@@ -1,15 +1,14 @@
-import {useState} from 'react'
+import {BrowserRouter, Route, Routes} from "react-router-dom";
+import Layout from "./pages/Layout.jsx";
+import Home from "./pages/Home.jsx";
+import NoPage from "./pages/NoPage.jsx";
 
 function App() {
-    const [count, setCount] = useState(0);
-
     return (
         <BrowserRouter>
             <Routes>
                 <Route path="/" element={<Layout/>}>
                     <Route index element={<Home/>}/>
-                    <Route path="blogs" element={<Blogs/>}/>
-                    <Route path="contact" element={<Contact/>}/>
                     <Route path="*" element={<NoPage/>}/>
                 </Route>
             </Routes>
