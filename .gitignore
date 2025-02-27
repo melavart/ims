@@ -1,2 +1,5 @@
 .idea
 .vs
+
+/src/main/resources/static/
+/target/
