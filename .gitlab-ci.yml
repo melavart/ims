@@ -3,7 +3,7 @@ stages:
 
 variables:
   NODE_IMAGE: node:22-alpine
-  JAVA_IMAGE: maven:3-openjdk-23
+  JAVA_IMAGE: maven-jdk23-image
 
   # This will suppress any download for dependencies and plugins or upload messages which would clutter the console log.
   # `showDateTime` will show the passed time in milliseconds. You need to specify `--batch-mode` to make this work.
