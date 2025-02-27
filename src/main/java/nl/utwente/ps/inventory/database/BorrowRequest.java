@@ -1,0 +1,76 @@
+package nl.utwente.ps.inventory.database;
+
+import jakarta.persistence.*;
+
+@Entity
+public class BorrowRequest {
+    @Id
+    @Column(name = "id", nullable = false)
+    private Integer id;
+
+    @ManyToOne(fetch = FetchType.LAZY, optional = false)
+    @JoinColumn(name = "user_id", nullable = false)
+    private User user;
+
+    @ManyToOne(fetch = FetchType.LAZY)
+    @JoinColumn(name = "supervisor_id")
+    private User supervisor;
+
+    @Column(name = "status", nullable = false)
+    private Integer status;
+
+    @Column(name = "request_date", nullable = false)
+    private Integer requestDate;
+
+    @Column(name = "response_date")
+    private Integer responseDate;
+
+    public Integer getId() {
+        return id;
+    }
+
+    public void setId(Integer id) {
+        this.id = id;
+    }
+
+    public User getUser() {
+        return user;
+    }
+
+    public void setUser(User user) {
+        this.user = user;
+    }
+
+    public User getSupervisor() {
+        return supervisor;
+    }
+
+    public void setSupervisor(User supervisor) {
+        this.supervisor = supervisor;
+    }
+
+    public Integer getStatus() {
+        return status;
+    }
+
+    public void setStatus(Integer status) {
+        this.status = status;
+    }
+
+    public Integer getRequestDate() {
+        return requestDate;
+    }
+
+    public void setRequestDate(Integer requestDate) {
+        this.requestDate = requestDate;
+    }
+
+    public Integer getResponseDate() {
+        return responseDate;
+    }
+
+    public void setResponseDate(Integer responseDate) {
+        this.responseDate = responseDate;
+    }
+
+}
