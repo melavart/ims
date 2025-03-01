@@ -3,7 +3,6 @@
     <module name="inventory" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="nl.utwente.ps.inventory.InventoryApplication" />
     <method v="2">
-      <option name="Make" enabled="true" />
       <option name="NpmBeforeRunTask" enabled="true">
         <package-json value="$PROJECT_DIR$/src/main/client/package.json" />
         <command value="run" />
@@ -13,6 +12,7 @@
         <node-interpreter value="project" />
         <envs />
       </option>
+      <option name="Make" enabled="true" />
     </method>
   </configuration>
 </component>
