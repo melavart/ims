@@ -1,5 +1,4 @@
 import PropTypes from "prop-types";
-import CustomButton from "./CustomButton.jsx";
 
 function darkModeOn() {
     return (Number(localStorage.getItem("darkMode")) || 0) === 1;
