@@ -1,9 +1,6 @@
 import CustomButton from "../components/CustomButton";
-import {useNavigate} from "react-router-dom";
 
 const Home = () => {
-    const navigate = useNavigate();
-
     return (
         <div>
             {/*first half of page with navigation */}
