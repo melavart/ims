@@ -3,8 +3,8 @@ import Navbar from "../components/Navbar";
 
 const Layout = () => {
     return (
-        <div className="">
-            <Navbar />
+        <div>
+            <Navbar/>
             <Outlet/>
         </div>
     )
