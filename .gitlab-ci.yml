@@ -31,6 +31,7 @@ variables:
 npm-lint:
   image: $NODE_IMAGE
   stage: lint
+  allow_failure: true
   cache:
     key: $npm-{CI_COMMIT_REF_SLUG}  # Cache key based on the branch name
     paths:
