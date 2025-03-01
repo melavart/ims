@@ -1,5 +1,6 @@
 stages:
   - build
+  - test
 
 variables:
   NODE_IMAGE: node:22-alpine
@@ -28,17 +29,26 @@ variables:
 npm-build:
   image: $NODE_IMAGE
   stage: build
+  cache:
+    key: $npm-{CI_COMMIT_REF_SLUG}  # Cache key based on the branch name
+    paths:
+      - node_modules/  # Cache the node_modules directory
   before_script:
     - cd src/main/client
     - npm install
   script:
     - npm run build
+  artifacts:
+    paths:
+      - src/main/resources/static/*
 
 # Build and test the java code
 java-build-and-test:
   # select the most appropriate image for your project
   image: $JAVA_IMAGE
-  stage: build
+  stage: test
+  dependencies:
+    - npm-build
   # Cache downloaded dependencies and plugins between builds.
   # The key here separates one cache per branch/tag ($CI_COMMIT_REF_SLUG)
   cache:
