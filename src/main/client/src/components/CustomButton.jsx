@@ -1,12 +1,13 @@
 import PropTypes from "prop-types";
+import {HashLink as Link} from 'react-router-hash-link';
 
 const CustomButton = ({text, icon, handleClick}) => {
     return (
         <div className="py-3 d-flex flex-column">
             <i className={`bi ${icon} mx-4`} style={{fontSize: "10vw"}}/>
-            <button className="btn btn-outline-primary" onClick={handleClick}>
+            <Link className="btn btn-outline-primary" to={handleClick}>
                 {text}
-            </button>
+            </Link>
         </div>
     );
 }
@@ -14,7 +15,7 @@ const CustomButton = ({text, icon, handleClick}) => {
 CustomButton.propTypes = {
     text: PropTypes.string.isRequired,
     icon: PropTypes.string.isRequired,
-    handleClick: PropTypes.func.isRequired,
+    handleClick: PropTypes.string.isRequired,
 };
 
 export default CustomButton;

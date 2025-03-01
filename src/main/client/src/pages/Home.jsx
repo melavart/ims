@@ -14,10 +14,11 @@ const Home = () => {
                 <div className="container mb-5">
                     <div className="d-flex gap-5 justify-content-center">
                         <CustomButton text={"Scanning items"} icon={"bi-upc-scan"}
-                                      handleClick={() => navigate("/")}/>
-                        <CustomButton text={"Borrowed items"} icon={"bi-receipt"} handleClick={() => navigate("/")}/>
+                                      handleClick={"/scan"}/>
+                        <CustomButton text={"Borrowed items"} icon={"bi-receipt"}
+                                      handleClick={"#borrowed-items"}/>
                         <CustomButton text={"View inventory"} icon={"bi-inboxes-fill"}
-                                      handleClick={() => navigate("/")}/>
+                                      handleClick={"/inventory"}/>
 
                     </div>
                 </div>
@@ -28,7 +29,7 @@ const Home = () => {
             {/**the current background color of the table is terrible, until we can manage to customize the color it was the most bearable option */}
             <div className="d-flex flex-column justify-content-center bg-body-secondary text-body-secondary"
                  style={{minHeight: "60vh"}}>
-                <h2 className="mt-0 fw-bold text-center">Borrowed Items</h2>
+                <h2 className="mt-0 fw-bold text-center" id="borrowed-items">Borrowed Items</h2>
                 <table className="table table-hover table-transparent table-body-secondary mx-auto"
                        style={{width: "90%"}}>
                     <thead>
