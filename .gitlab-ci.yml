@@ -1,7 +1,10 @@
 stages:
+  - lint
   - build
+  - test
 
 variables:
+  PROJECT_NAME: "PS Inventory System"
   NODE_IMAGE: node:22-alpine
   JAVA_IMAGE: maven-jdk23-image
 
@@ -24,35 +27,96 @@ variables:
     -DinstallAtEnd=true
     -DdeployAtEnd=true  
     
+# Check for lints in the front-end code
+npm-lint:
+  image: $NODE_IMAGE
+  stage: lint
+  allow_failure: true
+  cache:
+    key: $npm-{CI_COMMIT_REF_SLUG}  # Cache key based on the branch name
+    paths:
+      - node_modules/  # Cache the node_modules directory
+  before_script:
+    - echo "Installing npm dependencies..."
+    - cd src/main/client
+    - npm install
+  script:
+    - echo "Running ESLint..."
+    - npm run lint -- --format json --output-file eslint-report.json
+  artifacts:
+    name: "${PROJECT_NAME} eslint-report ${CI_COMMIT_REF_NAME}-${CI_PIPELINE_ID}"
+    when: always
+    paths:
+      - src/main/client/eslint-report.json
+  only:
+    - main
+    - front-end
+
 # Build the front-end code
 npm-build:
   image: $NODE_IMAGE
   stage: build
+  cache:
+    key: "npm-${CI_COMMIT_REF_SLUG}"  # Cache key based on the branch name
+    paths:
+      - "node_modules/"  # Cache the node_modules directory
   before_script:
+    - echo "Installing npm dependencies..."
     - cd src/main/client
     - npm install
   script:
+    - echo "Building npm project..."
     - npm run build
+  artifacts:
+    name: "${PROJECT_NAME} client ${CI_COMMIT_REF_NAME}-${CI_PIPELINE_ID}"
+    when: always
+    paths:
+      - "src/main/resources/static/*"
+  only:
+    - main
 
 # Build and test the java code
-java-build-and-test:
+java-build:
   # select the most appropriate image for your project
   image: $JAVA_IMAGE
   stage: build
+  dependencies:
+    - npm-build
   # Cache downloaded dependencies and plugins between builds.
   # The key here separates one cache per branch/tag ($CI_COMMIT_REF_SLUG)
   cache:
-    key: "maven-$CI_COMMIT_REF_SLUG"
+    key: "maven-${CI_COMMIT_REF_SLUG}"
+    paths:
+      - ".m2/repository"
+  script:
+    - echo "Building Java project..."
+    - mvn $MAVEN_CLI_OPTS clean package
+  artifacts:
+    name: "${PROJECT_NAME} server ${CI_COMMIT_REF_NAME}-${CI_PIPELINE_ID}"
+    when: always
+    paths:
+      - "target/*.jar"
+  only:
+    - main
+
+java-test:
+  image: $JAVA_IMAGE
+  stage: test
+  dependencies:
+    - java-build
+  cache:
+    key: "maven-${CI_COMMIT_REF_SLUG}"
     paths:
       - .m2/repository
   script:
-    # the 'verify' goal is definitely the most appropriate here
-    - mvn $MAVEN_CLI_OPTS verify
+    - echo "Running Java tests..."
+    - mvn $MAVEN_CLI_OPTS test
   artifacts:
-    name: "Maven artifacts from $CI_PROJECT_NAME on $CI_COMMIT_REF_SLUG"
-    paths:
-      - "target/*.jar"
+    name: "${PROJECT_NAME} junit-reports ${CI_COMMIT_REF_NAME}-${CI_PIPELINE_ID}"
+    when: always
     reports:
       # declare the JUnit reports (recursive pattern for multi-module projects)
       junit:
         - "target/*-reports/TEST-*.xml"
+  only:
+    - main
