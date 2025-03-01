@@ -1,3 +1,6 @@
+import PropTypes from "prop-types";
+import CustomButton from "./CustomButton.jsx";
+
 function darkModeOn() {
     return (Number(localStorage.getItem("darkMode")) || 0) === 1;
 }
@@ -16,11 +19,17 @@ function toggleDarkMode() {
 }
 
 function DarkModeToggle({styleClasses}) {
+    loadDarkMode();
+
     return (
-        <button className={styleClasses} onClick={toggleDarkMode} onLoad={loadDarkMode}>
+        <button className={styleClasses} onClick={toggleDarkMode}>
             Toggle dark mode
         </button>
     );
 }
+
+DarkModeToggle.propTypes = {
+    styleClasses: PropTypes.string.isRequired
+};
 
 export default DarkModeToggle

@@ -12,6 +12,7 @@ function LocationsMatch(currentLocation, storedLocation) {
 }
 
 function Navbar() {
+    const path = useLocation().pathname;
 
     return (
         <nav className="navbar navbar-expand-lg bg-primary">
@@ -29,7 +30,7 @@ function Navbar() {
                     <ul className="navbar-nav me-auto mb-2 mb-lg-0">
                         {pages.map(({text, url}) => {
                             let classes;
-                            if (LocationsMatch(useLocation().pathname, url)) {
+                            if (LocationsMatch(path, url)) {
                                 classes = "nav-link active"
                             } else {
                                 classes = "nav-link"

@@ -5,8 +5,7 @@ import App from './App.jsx'
 // import bootstrap
 import './scss/styles.scss';
 import 'bootstrap-icons/font/bootstrap-icons.min.css';
-import * as bootstrap from 'bootstrap'
-
+import 'bootstrap';
 
 createRoot(document.getElementById('root')).render(
     <StrictMode>
