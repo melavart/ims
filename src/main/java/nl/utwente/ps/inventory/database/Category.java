@@ -3,8 +3,10 @@ package nl.utwente.ps.inventory.database;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
+import jakarta.persistence.Table;
 
 @Entity
+@Table(name="Category")
 public class Category {
     @Id
     @Column(name = "id", nullable = false)
