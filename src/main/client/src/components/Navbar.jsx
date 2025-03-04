@@ -3,12 +3,97 @@ import {pages} from "../data/pages";
 import logo from "/logo.png";
 import DarkModeToggle from "./DarkModeToggle.jsx";
 
-function LocationsMatch(currentLocation, storedLocation) {
-    if (currentLocation.endsWith("/") && currentLocation !== "/") {
-        return currentLocation === storedLocation + "/"
+function RemoveEmpty(list) {
+    let i = 0;
+    let result = [];
+    while (i < list.length) {
+        if (list[i] !== "") {
+            result.push(list[i]);
+        }
+
+        i++;
     }
 
-    return currentLocation === storedLocation;
+    return result;
+}
+
+function LocationsMatch(location, currentPath) {
+    if (!currentPath.startsWith("/")) {
+        currentPath = "/" + currentPath;
+    }
+
+    const splitLocation = RemoveEmpty(location.split("/"));
+    const splitPath = RemoveEmpty(currentPath.split("/"));
+
+    if (splitLocation.length !== splitPath.length) {
+        return false;
+    }
+
+    for (let i = 0; i < splitLocation.length; i++) {
+        if (splitLocation[i] === "*") {
+            continue;
+        }
+
+        if (splitLocation[i] !== splitPath[i]) {
+            return false;
+        }
+    }
+
+    return true;
+}
+
+function LocationSelected(element, path) {
+    if (element.url != null && LocationsMatch(element.url, path)) {
+        return true;
+    }
+
+    if (element.subPages != null) {
+        for (const subPage of element.subPages) {
+            if (LocationSelected(subPage, path)) {
+                return true;
+            }
+        }
+    }
+
+    for (const url of element.additional) {
+        if (LocationsMatch(url, path)) {
+            return true;
+        }
+    }
+}
+
+function createNavigation(element, path) {
+    let classes;
+
+    if (LocationSelected(element, path)) {
+        classes = "nav-link active"
+    } else {
+        classes = "nav-link"
+    }
+
+    if (element.url == null) {
+        return (
+            <li className="nav-item dropdown" key={element.text}>
+                <a className={classes + " dropdown-toggle"} href="#" role="button" data-bs-toggle="dropdown"
+                   aria-expanded="false">
+                    {element.text}
+                </a>
+                <ul className="dropdown-menu">
+                    {element.subPages.map(subElement => {
+                        return (<li key={subElement.url}>
+                            <Link className="dropdown-item" to={subElement.url}>{subElement.text}</Link>
+                        </li>)
+                    })}
+                </ul>
+            </li>
+        );
+    }
+
+    return (
+        <li className="nav-item" key={element.url}>
+            <Link className={classes} to={element.url}>{element.text}</Link>
+        </li>
+    );
 }
 
 function Navbar() {
@@ -27,19 +112,8 @@ function Navbar() {
                     <span className="navbar-toggler-icon"></span>
                 </button>
                 <div className="collapse navbar-collapse" id="navbarSupportedContent">
-                    <ul className="navbar-nav me-auto mb-2 mb-lg-0">
-                        {pages.map(({text, url}) => {
-                            let classes;
-                            if (LocationsMatch(path, url)) {
-                                classes = "nav-link active"
-                            } else {
-                                classes = "nav-link"
-                            }
-
-                            return (<li className="nav-item" key={url}>
-                                <Link className={classes} to={url}>{text}</Link>
-                            </li>);
-                        })}
+                    <ul className="navbar-nav nav-underline me-auto mb-2 mb-lg-0">
+                        {pages.map(element => createNavigation(element, path))}
                     </ul>
                     <div className="d-flex justify-content-center">
                         <button type="button" className="btn btn-outline-dark position-relative me-3">
@@ -59,6 +133,12 @@ function Navbar() {
                                 <li><Link className="dropdown-item" to="/account">Account</Link></li>
                                 <li>
                                     <DarkModeToggle styleClasses={"dropdown-item"}/>
+                                </li>
+                                <li>
+                                    <hr className="dropdown-divider"/>
+                                </li>
+                                <li>
+                                    <Link className="dropdown-item" to={"/logout"}>Logout</Link>
                                 </li>
                             </ul>
                         </div>

@@ -4,18 +4,16 @@
 
 .navbar .nav-item {
   .nav-link {
-    transition: color 200ms ease-in-out;
+    margin: 0 2px;
     color: $light;
   }
 
   .active {
     color: $dark;
-    border-bottom: 3px solid;
   }
 
   .nav-link:hover {
     color: $dark;
-    border-bottom: 3px solid $dark;
   }
 }
 
