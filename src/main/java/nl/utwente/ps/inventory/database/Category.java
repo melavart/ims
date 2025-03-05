@@ -1,24 +1,30 @@
 package nl.utwente.ps.inventory.database;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
-import jakarta.persistence.Table;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.*;
+
+import java.util.Set;
 
 @Entity
 @Table(name = "Category")
 public class Category {
 
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
     @Column(name = "name", nullable = false)
     private String name;
 
-    public Category(Integer id, String name) {
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @JsonManagedReference
+    private Set<Variable> variables;
+
+    public Category(Integer id, String name, Set<Variable> variables) {
         this.id = id;
         this.name = name;
+        this.variables = variables;
     }
 
     public Category() {
@@ -40,5 +46,11 @@ public class Category {
         this.name = name;
     }
 
+    public Set<Variable> getVariables() {
+        return variables;
+    }
 
+    public void setVariables(Set<Variable> variables) {
+        this.variables = variables;
+    }
 }

@@ -1,15 +1,19 @@
 package nl.utwente.ps.inventory.database;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
 @Entity
 public class Variable {
+
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "category_id", nullable = false)
+    @JsonBackReference
     private Category category;
 
     @Column(name = "name", nullable = false)
@@ -22,11 +26,11 @@ public class Variable {
 
     }
 
-    public Variable(Integer type, String name, Category category, Integer id) {
-        this.type = type;
+    public Variable(Integer id, String name, Category category, Integer type) {
+        this.id = id;
         this.name = name;
         this.category = category;
-        this.id = id;
+        this.type = type;
     }
 
 
