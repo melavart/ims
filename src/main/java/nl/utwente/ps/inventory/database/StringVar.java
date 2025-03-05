@@ -21,6 +21,16 @@ public class StringVar {
     @Column(name = "value", nullable = false)
     private String value;
 
+    public StringVar() {
+    }
+
+    public StringVar(StringVarId id, ItemCollection item, Variable variable, String value) {
+        this.id = id;
+        this.item = item;
+        this.variable = variable;
+        this.value = value;
+    }
+
     public StringVarId getId() {
         return id;
     }

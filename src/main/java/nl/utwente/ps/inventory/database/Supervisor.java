@@ -6,22 +6,29 @@ import jakarta.persistence.*;
 public class Supervisor {
     @EmbeddedId
     private SupervisorId id;
-
     @MapsId("userId")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
     private User user;
-
     @MapsId("supervisorId")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "supervisor_id", nullable = false)
     private User supervisor;
-
     @Column(name = "status", nullable = false)
     private Integer status;
-
     @Column(name = "response_date")
     private Integer responseDate;
+
+    public Supervisor() {
+    }
+
+    public Supervisor(SupervisorId id, User user, User supervisor, Integer status, Integer responseDate) {
+        this.id = id;
+        this.user = user;
+        this.supervisor = supervisor;
+        this.status = status;
+        this.responseDate = responseDate;
+    }
 
     public SupervisorId getId() {
         return id;

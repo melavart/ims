@@ -18,6 +18,16 @@ public class Item {
     @Column(name = "status", nullable = false)
     private Integer status;
 
+    public Item() {
+    }
+
+    public Item(Integer id, ItemCollection itemCollection, Integer state, Integer status) {
+        this.id = id;
+        this.itemCollection = itemCollection;
+        this.state = state;
+        this.status = status;
+    }
+
     public Integer getId() {
         return id;
     }

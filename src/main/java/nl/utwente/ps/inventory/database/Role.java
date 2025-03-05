@@ -18,6 +18,15 @@ public class Role {
     @Column(name = "permissions", nullable = false)
     private Integer permissions;
 
+    public Role() {
+    }
+
+    public Role(Integer id, String name, Integer permissions) {
+        this.id = id;
+        this.name = name;
+        this.permissions = permissions;
+    }
+
     public Integer getId() {
         return id;
     }

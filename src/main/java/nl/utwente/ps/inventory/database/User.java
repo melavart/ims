@@ -27,6 +27,19 @@ public class User {
     @Column(name = "university_id")
     private String universityId;
 
+    public User(Integer id, Role role, String firstName, String lastName, String email, String password, String universityId) {
+        this.id = id;
+        this.role = role;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.password = password;
+        this.universityId = universityId;
+    }
+
+    public User() {
+    }
+
     public Integer getId() {
         return id;
     }

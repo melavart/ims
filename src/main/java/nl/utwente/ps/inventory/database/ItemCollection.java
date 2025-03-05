@@ -40,6 +40,22 @@ public class ItemCollection {
     @Column(name = "position")
     private String position;
 
+    public ItemCollection() {
+    }
+
+    public ItemCollection(Integer id, Category category, String name, Integer type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position) {
+        this.id = id;
+        this.category = category;
+        this.name = name;
+        this.type = type;
+        this.totalQuantity = totalQuantity;
+        this.availableQuantity = availableQuantity;
+        this.description = description;
+        this.vendor = vendor;
+        this.room = room;
+        this.position = position;
+    }
+
     public Integer getId() {
         return id;
     }

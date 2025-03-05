@@ -18,6 +18,18 @@ public class Variable {
     @Column(name = "type", nullable = false)
     private Integer type;
 
+    public Variable() {
+
+    }
+
+    public Variable(Integer type, String name, Category category, Integer id) {
+        this.type = type;
+        this.name = name;
+        this.category = category;
+        this.id = id;
+    }
+
+
     public Integer getId() {
         return id;
     }

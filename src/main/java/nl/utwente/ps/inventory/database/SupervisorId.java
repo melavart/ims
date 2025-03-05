@@ -15,6 +15,14 @@ public class SupervisorId implements java.io.Serializable {
     @Column(name = "supervisor_id", nullable = false)
     private Integer supervisorId;
 
+    public SupervisorId() {
+    }
+
+    public SupervisorId(Integer userId, Integer supervisorId) {
+        this.userId = userId;
+        this.supervisorId = supervisorId;
+    }
+
     public Integer getUserId() {
         return userId;
     }

@@ -20,6 +20,16 @@ public class IntVar {
     @Column(name = "value", nullable = false)
     private Integer value;
 
+    public IntVar() {
+    }
+
+    public IntVar(IntVarId id, ItemCollection item, Variable variable, Integer value) {
+        this.id = id;
+        this.item = item;
+        this.variable = variable;
+        this.value = value;
+    }
+
     public IntVarId getId() {
         return id;
     }

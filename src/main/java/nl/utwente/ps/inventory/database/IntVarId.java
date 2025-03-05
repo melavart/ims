@@ -15,6 +15,14 @@ public class IntVarId implements java.io.Serializable {
     @Column(name = "variable_id", nullable = false)
     private Integer variableId;
 
+    public IntVarId() {
+    }
+
+    public IntVarId(Integer itemId, Integer variableId) {
+        this.itemId = itemId;
+        this.variableId = variableId;
+    }
+
     public Integer getItemId() {
         return itemId;
     }

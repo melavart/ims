@@ -25,6 +25,18 @@ public class BorrowRequest {
     @Column(name = "response_date")
     private Integer responseDate;
 
+    public BorrowRequest() {
+    }
+
+    public BorrowRequest(Integer id, User user, User supervisor, Integer status, Integer requestDate, Integer responseDate) {
+        this.id = id;
+        this.user = user;
+        this.supervisor = supervisor;
+        this.status = status;
+        this.requestDate = requestDate;
+        this.responseDate = responseDate;
+    }
+
     public Integer getId() {
         return id;
     }

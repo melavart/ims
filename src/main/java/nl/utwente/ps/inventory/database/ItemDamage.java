@@ -25,6 +25,18 @@ public class ItemDamage {
     @Column(name = "quantity")
     private Integer quantity;
 
+    public ItemDamage() {
+    }
+
+    public ItemDamage(Integer id, BorrowItem borrow, String description, Integer state, Integer reportedDate, Integer quantity) {
+        this.id = id;
+        this.borrow = borrow;
+        this.description = description;
+        this.state = state;
+        this.reportedDate = reportedDate;
+        this.quantity = quantity;
+    }
+
     public Integer getId() {
         return id;
     }

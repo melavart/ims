@@ -15,6 +15,14 @@ public class DoubleVarId implements java.io.Serializable {
     @Column(name = "variable_id", nullable = false)
     private Integer variableId;
 
+    public DoubleVarId() {
+    }
+
+    public DoubleVarId(Integer itemId, Integer variableId) {
+        this.itemId = itemId;
+        this.variableId = variableId;
+    }
+
     public Integer getItemId() {
         return itemId;
     }

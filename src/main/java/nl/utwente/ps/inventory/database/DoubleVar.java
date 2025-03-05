@@ -20,6 +20,16 @@ public class DoubleVar {
     @Column(name = "value", nullable = false)
     private Double value;
 
+    public DoubleVar() {
+    }
+
+    public DoubleVar(DoubleVarId id, ItemCollection item, Variable variable, Double value) {
+        this.id = id;
+        this.item = item;
+        this.variable = variable;
+        this.value = value;
+    }
+
     public DoubleVarId getId() {
         return id;
     }
