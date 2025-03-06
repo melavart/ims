@@ -4,7 +4,7 @@ const Home = () => {
     return (
         <div>
             {/*first half of page with navigation */}
-            <div className="d-flex flex-column justify-content-center align-items-center"
+            <div className="d-flex flex-column justify-content-center align-items-center body-primary"
                  style={{minHeight: "40vh"}}>
                 <h2 className="fw-bold mt-5">Pervasive Systems</h2>
                 <h3 className="fw-semibold">Inventory Management</h3>
@@ -24,7 +24,7 @@ const Home = () => {
 
             {/*borrowed items */}
             {/**the current background color of the table is terrible, until we can manage to customize the color it was the most bearable option */}
-            <div className="d-flex flex-column justify-content-center bg-body-secondary text-body-secondary"
+            <div className="d-flex flex-column justify-content-center bg-body-secondary"
                  style={{minHeight: "60vh"}}>
                 <h2 className="mt-0 fw-bold text-center" id="borrowed-items">Borrowed Items</h2>
                 <table className="table table-hover table-transparent table-body-secondary mx-auto"
