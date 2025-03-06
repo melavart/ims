@@ -2,11 +2,12 @@ package nl.utwente.ps.inventory.api.category;
 
 import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.Variable;
+import nl.utwente.ps.inventory.database.VariableType;
 
-public class VariableBody {
+public class CategoryVariableDTO {
 
     private String name;
-    private Integer type;
+    private VariableType type;
 
 
     public String getName() {
@@ -17,11 +18,11 @@ public class VariableBody {
         this.name = name;
     }
 
-    public Integer getType() {
+    public VariableType getType() {
         return type;
     }
 
-    public void setType(Integer type) {
+    public void setType(VariableType type) {
         this.type = type;
     }
 

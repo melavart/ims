@@ -3,14 +3,14 @@ package nl.utwente.ps.inventory.repository;
 import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.Variable;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
 import java.util.Optional;
 
-public interface VariableRepository extends JpaRepository<Variable, Integer> {
+public interface VariableRepository extends JpaRepository<Variable, Integer>, JpaSpecificationExecutor<Variable> {
 
     /**
      * Find a variable by its ID and category
      */
     Optional<Variable> findByIdAndCategory(Integer id, Category category);
-
 }

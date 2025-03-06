@@ -5,11 +5,11 @@ import nl.utwente.ps.inventory.database.Category;
 import java.util.ArrayList;
 import java.util.List;
 
-public class CategoryBody {
+public class CategoryDTO {
 
     private String name;
 
-    private List<VariableBody> variables = new ArrayList<>();
+    private List<CategoryVariableDTO> variables = new ArrayList<>();
 
     public String getName() {
         return name;
@@ -19,15 +19,15 @@ public class CategoryBody {
         this.name = name;
     }
 
-    public List<VariableBody> getVariables() {
+    public List<CategoryVariableDTO> getVariables() {
         return variables;
     }
 
-    public void setVariables(List<VariableBody> variables) {
+    public void setVariables(List<CategoryVariableDTO> variables) {
         this.variables = variables;
     }
 
     public Category createCategory() {
-        return new Category(null, name, null);
+        return new Category(null, name, null, null);
     }
 }

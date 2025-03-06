@@ -31,13 +31,13 @@ public class CategoryController {
 
     @Transactional
     @PostMapping("/")
-    public Category newCategory(@RequestBody CategoryBody body) {
+    public Category newCategory(@RequestBody CategoryDTO body) {
         // save the category
         Category category = categoryRepository.save(body.createCategory());
 
         // save all variables
         Set<Variable> variables = new HashSet<>();
-        for (VariableBody variableBody : body.getVariables()) {
+        for (CategoryVariableDTO variableBody : body.getVariables()) {
             Variable variable = variableBody.createVariable(category);
             variableRepository.save(variable);
             variables.add(variable);
@@ -59,7 +59,7 @@ public class CategoryController {
     }
 
     @PostMapping("/{id}")
-    Variable newVariable(@PathVariable Integer id, @RequestBody VariableBody body) {
+    Variable newVariable(@PathVariable Integer id, @RequestBody CategoryVariableDTO body) {
 
         Category category = categoryRepository.findById(id).orElseThrow();
         return variableRepository.save(body.createVariable(category));
