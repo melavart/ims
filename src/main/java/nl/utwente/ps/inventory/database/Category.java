@@ -17,17 +17,30 @@ public class Category {
     @Column(name = "name", nullable = false)
     private String name;
 
-    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.EAGER)
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
     private Set<Variable> variables;
 
-    public Category(Integer id, String name, Set<Variable> variables) {
+    @OneToMany(mappedBy = "category", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @JsonManagedReference
+    private Set<ItemCollection> itemCollections;
+
+    public Category(Integer id, String name, Set<Variable> variables, Set<ItemCollection> itemCollections) {
         this.id = id;
         this.name = name;
         this.variables = variables;
+        this.itemCollections = itemCollections;
     }
 
     public Category() {
+    }
+
+    public Set<ItemCollection> getItemCollections() {
+        return itemCollections;
+    }
+
+    public void setItemCollections(Set<ItemCollection> itemCollections) {
+        this.itemCollections = itemCollections;
     }
 
     public Integer getId() {

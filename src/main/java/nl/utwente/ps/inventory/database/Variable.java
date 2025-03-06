@@ -19,14 +19,14 @@ public class Variable {
     @Column(name = "name", nullable = false)
     private String name;
 
+    @Enumerated(EnumType.ORDINAL)
     @Column(name = "type", nullable = false)
-    private Integer type;
+    private VariableType type;
 
     public Variable() {
-
     }
 
-    public Variable(Integer id, String name, Category category, Integer type) {
+    public Variable(Integer id, String name, Category category, VariableType type) {
         this.id = id;
         this.name = name;
         this.category = category;
@@ -58,11 +58,11 @@ public class Variable {
         this.name = name;
     }
 
-    public Integer getType() {
+    public VariableType getType() {
         return type;
     }
 
-    public void setType(Integer type) {
+    public void setType(VariableType type) {
         this.type = type;
     }
 

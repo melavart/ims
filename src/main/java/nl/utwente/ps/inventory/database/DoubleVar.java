@@ -1,57 +1,16 @@
 package nl.utwente.ps.inventory.database;
 
-import jakarta.persistence.*;
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
 
 @Entity
-public class DoubleVar {
-    @EmbeddedId
-    private DoubleVarId id;
-
-    @MapsId("itemId")
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "item_id", nullable = false)
-    private ItemCollection item;
-
-    @MapsId("variableId")
-    @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "variable_id", nullable = false)
-    private Variable variable;
+public class DoubleVar extends TypeVar<Double> {
 
     @Column(name = "value", nullable = false)
     private Double value;
 
     public DoubleVar() {
-    }
-
-    public DoubleVar(DoubleVarId id, ItemCollection item, Variable variable, Double value) {
-        this.id = id;
-        this.item = item;
-        this.variable = variable;
-        this.value = value;
-    }
-
-    public DoubleVarId getId() {
-        return id;
-    }
-
-    public void setId(DoubleVarId id) {
-        this.id = id;
-    }
-
-    public ItemCollection getItem() {
-        return item;
-    }
-
-    public void setItem(ItemCollection item) {
-        this.item = item;
-    }
-
-    public Variable getVariable() {
-        return variable;
-    }
-
-    public void setVariable(Variable variable) {
-        this.variable = variable;
+        super();
     }
 
     public Double getValue() {
@@ -61,5 +20,14 @@ public class DoubleVar {
     public void setValue(Double value) {
         this.value = value;
     }
+
+    @Override
+    public void set(TypeVarId id, ItemCollection item, Variable variable, Double value) {
+        this.setId(id);
+        this.setItem(item);
+        this.setVariable(variable);
+        this.value = value;
+    }
+
 
 }

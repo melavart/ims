@@ -66,6 +66,15 @@ CREATE TABLE IF NOT EXISTS DoubleVar(
     CONSTRAINT fk_doublevar_variable FOREIGN KEY (variable_id) REFERENCES Variable(id)
 ) ENGINE=InnoDB;
 
+CREATE TABLE IF NOT EXISTS BoolVar(
+    item_id INT UNSIGNED NOT NULL,
+    variable_id INT UNSIGNED NOT NULL,
+    value BOOL NOT NULL,
+    PRIMARY KEY (item_id, variable_id),
+    CONSTRAINT fk_boolvar_item FOREIGN KEY (item_id) REFERENCES ItemCollection(id),
+    CONSTRAINT fk_boolvar_variable FOREIGN KEY (variable_id) REFERENCES Variable(id)
+) ENGINE=InnoDB;
+
 -- User
 CREATE TABLE IF NOT EXISTS Role (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,

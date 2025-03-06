@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 @Entity
 public class ItemDamage {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
@@ -16,8 +17,9 @@ public class ItemDamage {
     @Column(name = "description", nullable = false)
     private String description;
 
+    @Enumerated(EnumType.ORDINAL)
     @Column(name = "state", nullable = false)
-    private Integer state;
+    private DamageCondition damageCondition;
 
     @Column(name = "reported_date", nullable = false)
     private Integer reportedDate;
@@ -28,11 +30,11 @@ public class ItemDamage {
     public ItemDamage() {
     }
 
-    public ItemDamage(Integer id, BorrowItem borrow, String description, Integer state, Integer reportedDate, Integer quantity) {
+    public ItemDamage(Integer id, BorrowItem borrow, String description, DamageCondition damageCondition, Integer reportedDate, Integer quantity) {
         this.id = id;
         this.borrow = borrow;
         this.description = description;
-        this.state = state;
+        this.damageCondition = damageCondition;
         this.reportedDate = reportedDate;
         this.quantity = quantity;
     }
@@ -61,12 +63,12 @@ public class ItemDamage {
         this.description = description;
     }
 
-    public Integer getState() {
-        return state;
+    public DamageCondition getDamageCondition() {
+        return damageCondition;
     }
 
-    public void setState(Integer state) {
-        this.state = state;
+    public void setDamageCondition(DamageCondition state) {
+        this.damageCondition = state;
     }
 
     public Integer getReportedDate() {

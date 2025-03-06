@@ -1,30 +1,35 @@
 package nl.utwente.ps.inventory.database;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
 @Entity
 public class Item {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "item_collection_id", nullable = false)
+    @JsonBackReference
     private ItemCollection itemCollection;
 
+    @Enumerated(EnumType.ORDINAL)
     @Column(name = "state", nullable = false)
-    private Integer state;
+    private ItemCondition condition;
 
+    @Enumerated(EnumType.ORDINAL)
     @Column(name = "status", nullable = false)
-    private Integer status;
+    private ItemStatus status;
 
     public Item() {
     }
 
-    public Item(Integer id, ItemCollection itemCollection, Integer state, Integer status) {
+    public Item(Integer id, ItemCollection itemCollection, ItemCondition condition, ItemStatus status) {
         this.id = id;
         this.itemCollection = itemCollection;
-        this.state = state;
+        this.condition = condition;
         this.status = status;
     }
 
@@ -44,19 +49,19 @@ public class Item {
         this.itemCollection = itemCollection;
     }
 
-    public Integer getState() {
-        return state;
+    public ItemCondition getCondition() {
+        return condition;
     }
 
-    public void setState(Integer state) {
-        this.state = state;
+    public void setCondition(ItemCondition state) {
+        this.condition = state;
     }
 
-    public Integer getStatus() {
+    public ItemStatus getStatus() {
         return status;
     }
 
-    public void setStatus(Integer status) {
+    public void setStatus(ItemStatus status) {
         this.status = status;
     }
 
