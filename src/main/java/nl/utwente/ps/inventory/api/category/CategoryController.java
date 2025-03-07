@@ -1,6 +1,8 @@
 package nl.utwente.ps.inventory.api.category;
 
 
+import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
+import nl.utwente.ps.inventory.api.exception.VariableNotFoundException;
 import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.Variable;
 import nl.utwente.ps.inventory.repository.CategoryRepository;
@@ -50,7 +52,8 @@ public class CategoryController {
 
     @GetMapping("/{id}")
     Category one(@PathVariable Integer id) {
-        return categoryRepository.findById(id).orElseThrow();
+        return categoryRepository.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException(id));
     }
 
     @DeleteMapping("/{id}")
@@ -61,14 +64,29 @@ public class CategoryController {
     @PostMapping("/{id}")
     Variable newVariable(@PathVariable Integer id, @RequestBody CategoryVariableDTO body) {
 
-        Category category = categoryRepository.findById(id).orElseThrow();
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException(id));
+
         return variableRepository.save(body.createVariable(category));
+    }
+
+    @GetMapping("/{id}/{variableId}")
+    Variable getVariable(@PathVariable Integer id, @PathVariable Integer variableId) {
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException(id));
+
+        return variableRepository.findByIdAndCategory(variableId, category)
+                .orElseThrow(() -> new VariableNotFoundException("Variable " + id + " does not exist in category " + id));
     }
 
     @DeleteMapping("/{id}/{variableId}")
     void deleteVariable(@PathVariable Integer id, @PathVariable Integer variableId) {
-        Category category = categoryRepository.findById(id).orElseThrow();
-        Variable variable = variableRepository.findByIdAndCategory(variableId, category).orElseThrow();
+
+        Category category = categoryRepository.findById(id)
+                .orElseThrow(() -> new CategoryNotFoundException(id));
+
+        Variable variable = variableRepository.findByIdAndCategory(variableId, category)
+                .orElseThrow(() -> new VariableNotFoundException("Variable " + id + " does not exist in category " + id));
 
         category.getVariables().remove(variable);
         variableRepository.delete(variable);
