@@ -1,4 +1,4 @@
-package nl.utwente.ps.inventory.api;
+package nl.utwente.ps.inventory.api.user;
 
 public class UserDTO {
 

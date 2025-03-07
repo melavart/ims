@@ -1,4 +1,4 @@
-package nl.utwente.ps.inventory.api;
+package nl.utwente.ps.inventory.api.user;
 
 import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.database.User;
