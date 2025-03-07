@@ -27,7 +27,7 @@ public class CategoryController {
     }
 
     @GetMapping("/")
-    List<Category> all() {
+    List<Category> getAllCategories() {
         return categoryRepository.findAll();
     }
 
