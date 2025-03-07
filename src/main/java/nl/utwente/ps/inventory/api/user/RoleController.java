@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.user;
 
+import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
 import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.repository.RoleRepository;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -26,7 +27,8 @@ public class RoleController {
 
     @GetMapping("/{id}")
     Role getRole(@PathVariable Integer id) {
-        return roleRepository.findById(id).orElseThrow();
+        return roleRepository.findById(id)
+                .orElseThrow(() -> new RoleNotFoundException(id));
     }
 
 
