@@ -16,7 +16,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  * Controller which handles all exceptions thrown in the api controllers
  *
  * <p>
- *     The handler returns in all cases a JSON response containing:
+ * The handler returns in all cases a JSON response containing:
  *     <ul>
  *          <li>title - The error title</li>
  *          <li>status - The HTTP status</li>
@@ -66,6 +66,7 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     /**
      * Construct a status exception using the Exception, HTTPStatus and instance
+     *
      * @return the resulting JSON response
      */
     private ResponseEntity<JsonNode> handleStatusException(Exception ex, HttpStatus status, String instance) {

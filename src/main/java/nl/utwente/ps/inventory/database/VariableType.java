@@ -3,7 +3,6 @@ package nl.utwente.ps.inventory.database;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-import java.lang.reflect.InvocationTargetException;
 import java.util.function.Supplier;
 
 /**
@@ -14,8 +13,7 @@ public enum VariableType implements BaseValueEnum {
     BOOL(0, BoolVar::new, Boolean.class),
     INT(1, IntVar::new, Integer.class),
     DOUBLE(2, DoubleVar::new, Double.class),
-    STRING(3, StringVar::new, String.class),
-    ;
+    STRING(3, StringVar::new, String.class);
 
     private final Integer value;
 
@@ -56,6 +54,7 @@ public enum VariableType implements BaseValueEnum {
 
     /**
      * Validate the object with the variable type
+     *
      * @param obj the object to validate
      * @return if the <code>obj</code> is an instance of <code>valueClass</code>
      */

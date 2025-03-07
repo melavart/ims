@@ -8,6 +8,7 @@ import java.util.List;
 
 /**
  * An interface implementing all functions a TypeVar repository should have
+ *
  * @param <T> the TypeVar class
  */
 interface BaseTypeVarRepository<T extends TypeVar<?>> {

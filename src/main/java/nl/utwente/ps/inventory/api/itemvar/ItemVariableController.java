@@ -1,7 +1,6 @@
 package nl.utwente.ps.inventory.api.itemvar;
 
 
-import nl.utwente.ps.inventory.database.Variable;
 import nl.utwente.ps.inventory.repository.VariableRepository;
 import nl.utwente.ps.inventory.specification.VariableSpecification;
 import org.springframework.web.bind.annotation.GetMapping;

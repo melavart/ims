@@ -9,8 +9,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
 /**
  * Controller which handles servlet errors (e.g. non-existing methods)
  * <p>
- *     When /api/error is called, an ApiErrorException is thrown with the dispatched error message.
- *     This allows the error to be handled by the GlobalExceptionHandler
+ * When /api/error is called, an ApiErrorException is thrown with the dispatched error message.
+ * This allows the error to be handled by the GlobalExceptionHandler
  * </p>
  */
 @Controller

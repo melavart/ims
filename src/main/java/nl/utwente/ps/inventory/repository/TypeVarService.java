@@ -27,6 +27,7 @@ public class TypeVarService {
 
     /**
      * Find all type variables of an item
+     *
      * @param item the item
      * @return the item variables
      */
@@ -42,6 +43,7 @@ public class TypeVarService {
 
     /**
      * Find all type variables by their variable
+     *
      * @param variable the variable
      * @return the variable's values
      */
@@ -57,6 +59,7 @@ public class TypeVarService {
 
     /**
      * Find all variable values by a category
+     *
      * @param category the category
      * @return all variable values of the respective category variables
      */

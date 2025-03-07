@@ -9,12 +9,14 @@ import java.util.List;
 
 public final class VariableSpecification {
 
-    private VariableSpecification() {}
+    private VariableSpecification() {
+    }
 
     /**
      * Filter variables by their name or category.
-     * @param categoryId the category ID
-     * @param variableName the variable name
+     *
+     * @param categoryId    the category ID
+     * @param variableName  the variable name
      * @param caseSensitive if the filter should be case-sensitive
      * @return the filter specification
      */
@@ -26,7 +28,7 @@ public final class VariableSpecification {
             }
             if (variableName != null) {
                 if (caseSensitive) {
-                    predicates.add(criteriaBuilder.equal(root.get("name"),variableName.toLowerCase()));
+                    predicates.add(criteriaBuilder.equal(root.get("name"), variableName.toLowerCase()));
                 } else {
                     // make root name and variable name lowercase
                     predicates.add(criteriaBuilder.equal(
@@ -44,9 +46,10 @@ public final class VariableSpecification {
     /**
      * Filter variables by their name or category.
      * <p>
-     *     Name is case-sensitive
+     * Name is case-sensitive
      * </p>
-     * @param categoryId the category ID
+     *
+     * @param categoryId   the category ID
      * @param variableName the variable name
      * @return the filter specification
      */
