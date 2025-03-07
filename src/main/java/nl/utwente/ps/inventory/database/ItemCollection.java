@@ -5,6 +5,7 @@ import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
 
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -48,17 +49,19 @@ public class ItemCollection {
 
     @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
-    private Set<TypeVar<?>> variables;
+    private Set<TypeVar<?>> variables = new HashSet<>();
 
 
     @OneToMany(mappedBy = "itemCollection", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
-    private Set<Item> items;
+    private Set<Item> items = new HashSet<>();
 
     public ItemCollection() {
     }
 
-    public ItemCollection(Integer id, Category category, String name, Integer type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<TypeVar<?>> variables, Set<Item> items) {
+    public ItemCollection(Integer id, Category category, String name, Integer type, Integer totalQuantity,
+                          Integer availableQuantity, String description, String vendor, String room,
+                          String position, Set<TypeVar<?>> variables, Set<Item> items) {
         this.id = id;
         this.category = category;
         this.name = name;
