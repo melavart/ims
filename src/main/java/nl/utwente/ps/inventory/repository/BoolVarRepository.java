@@ -4,5 +4,15 @@ import nl.utwente.ps.inventory.database.BoolVar;
 import nl.utwente.ps.inventory.database.TypeVarId;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+/**
+ * Repository for managing {@link BoolVar} entities.
+ *
+ * <p>
+ *     <b>WARNING</b> This repository is intended for internal use only.
+ *     Please use {@link TypeVarService} instead.
+ * </p>
+ *
+ * @see TypeVarService
+ */
 public interface BoolVarRepository extends JpaRepository<BoolVar, TypeVarId>, BaseTypeVarRepository<BoolVar> {
 }

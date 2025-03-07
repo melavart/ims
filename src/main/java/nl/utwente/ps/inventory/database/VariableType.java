@@ -6,7 +6,7 @@ import com.fasterxml.jackson.annotation.JsonValue;
 import java.util.function.Supplier;
 
 /**
- * Variable types used for Variables linked to categories and item collections
+ * Variable types used for categories and item collections
  */
 public enum VariableType implements BaseValueEnum {
 
