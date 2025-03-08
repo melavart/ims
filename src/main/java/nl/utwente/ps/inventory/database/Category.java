@@ -5,7 +5,7 @@ import jakarta.persistence.Entity;
 import jakarta.persistence.Id;
 
 @Entity
-public class Category {
+public class    Category {
     @Id
     @Column(name = "id", nullable = false)
     private Integer id;
