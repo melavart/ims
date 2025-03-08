@@ -1,0 +1,129 @@
+package nl.utwente.ps.inventory.api;
+
+import com.fasterxml.jackson.core.type.TypeReference;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.jayway.jsonpath.JsonPath;
+import nl.utwente.ps.inventory.api.category.CategoryDTO;
+import nl.utwente.ps.inventory.database.Category;
+import org.junit.jupiter.api.BeforeEach;
+import org.junit.jupiter.api.Test;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.MediaType;
+import org.springframework.test.context.ActiveProfiles;
+import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
+import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.web.context.WebApplicationContext;
+
+import java.util.HashSet;
+import java.util.List;
+import java.util.UUID;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;  // For GET requests
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;  // To check the HTTP status
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;  // To check JSON responses
+
+
+@SpringBootTest
+@ActiveProfiles("test")
+class CategoryControllerTest {
+
+    @Autowired
+    private WebApplicationContext webApplicationContext;
+
+    private MockMvc mockMvc;
+
+    @Autowired
+    private ObjectMapper objectMapper;  // For converting objects to JSON
+
+    private static final String API = "/api/category/";
+
+
+    @BeforeEach
+    void init() {
+        mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+    }
+
+    @Test
+    void testCategoryDTO() {
+
+        CategoryDTO dto = new CategoryDTO("test", List.of());
+
+        assertEquals("test", dto.getName());
+        assertEquals(List.of(), dto.getVariables());
+
+        Category entity = new Category(null, "test", null, null);
+        assertEquals(entity, dto.createCategory());
+
+    }
+
+
+    @Test
+    void testGetAllCategories() throws Exception {
+        // test if we get an array, can be empty
+        mockMvc.perform(get(API))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray());
+    }
+
+    List<CategoryDTO> getAllCategories() throws Exception {
+        // test if we get an array, can be empty
+        MvcResult getAll = mockMvc.perform(get(API))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andReturn();
+        String jsonResult = getAll.getResponse().getContentAsString();
+
+        return objectMapper.readValue(jsonResult, new TypeReference<>() {});
+    }
+
+
+    @Test
+    void testAddGetDeleteCategory() throws Exception {
+
+        String jsonResult;
+        List<CategoryDTO> categoriesBefore = getAllCategories();
+
+        // insert a new category
+        String categoryName = UUID.randomUUID().toString();
+        CategoryDTO categoryDTO = new CategoryDTO(categoryName, List.of());
+        String requestBody = objectMapper.writeValueAsString(categoryDTO);
+        MvcResult response = mockMvc.perform(post(API)
+                        .contentType(MediaType.APPLICATION_JSON)
+                        .content(requestBody))
+                .andExpect(status().isCreated())
+                .andExpect(jsonPath("$.id").isNumber())
+                .andExpect(jsonPath("$.name").value(categoryName))
+                .andExpect(jsonPath("$.variables").isArray())
+                .andReturn();
+        jsonResult = response.getResponse().getContentAsString();
+        Integer categoryId = JsonPath.read(jsonResult, "$.id");
+
+        List<CategoryDTO> categoriesAfterAdd = getAllCategories();
+
+        // before should be 1 less than the current size of categories
+        // WARNING: Since this makes use of the database, it is possible (in a rare scenario) that this fails
+        assertEquals(categoriesBefore.size() + 1, categoriesAfterAdd.size());
+
+        // Validate the category information
+        mockMvc.perform(get(API + categoryId))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$.id").value(categoryId))
+                .andExpect(jsonPath("$.name").value(categoryName))
+                .andExpect(jsonPath("$.variables").isArray())
+                .andExpect(jsonPath("$.itemCollections").isArray())
+                .andReturn();
+
+        // remove the category
+//        mockMvc.perform(delete(API + categoryId))
+//                .andExpect(status().isOk())
+//                .andReturn();
+//
+//        List<CategoryDTO> categoriesAfterRemove = getAllCategories();
+//
+//        assertEquals(categoriesBefore.size(), categoriesAfterRemove.size());
+    }
+
+}
