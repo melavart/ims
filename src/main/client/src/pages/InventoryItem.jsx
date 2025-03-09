@@ -7,7 +7,11 @@ import BorrowModal from "../components/BorrowModal.jsx";
 import ReturnModal from "../components/ReturnModal.jsx";
 import {Fragment} from "react";
 
-function getButton(references, item, itemName) {
+function getIndividualButton(bag, references, item, itemName) {
+    if (bag.bag.getCount(item.id) !== 0) {
+        return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
+    }
+
     if (item.borrowed === "Available") {
         return (<button className="btn btn-outline-primary" type="button"
                         onClick={() => BorrowModal.showBorrowModal(references.borrowModal, itemName, [{
@@ -32,7 +36,7 @@ function getButton(references, item, itemName) {
     return (<></>);
 }
 
-function createIndividualTable(references, items) {
+function createIndividualTable(bag, references, items) {
     return (<table className="table table-hover text-start table-transparent table-body">
         <thead>
         <tr>
@@ -43,13 +47,13 @@ function createIndividualTable(references, items) {
         </tr>
         </thead>
         <tbody>
-        {items.stock.map(stock => {
+        {items.stock.map(item => {
             return (
-                <tr key={stock.id}>
-                    <th scope="row">{stock.id}</th>
-                    <td>{utils.getHtmlState(stock.state)}</td>
-                    <td>{utils.getHtmlBorrowed(stock.borrowed)}</td>
-                    <td>{getButton(references, stock, items.name)}</td>
+                <tr key={item.id}>
+                    <th scope="row">{item.id}</th>
+                    <td>{utils.getHtmlState(item.state)}</td>
+                    <td>{utils.getHtmlBorrowed(item.borrowed)}</td>
+                    <td>{getIndividualButton(bag, references, item, items.name)}</td>
                 </tr>
             );
         })}
@@ -57,7 +61,25 @@ function createIndividualTable(references, items) {
     </table>);
 }
 
-function createGroupedTable(references, items) {
+function getGroupedButton(bag, references, item, itemName) {
+    if (item.available === 0) {
+        return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
+    }
+
+    if (item.available <= bag.bag.getCount(item.id)) {
+        return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
+    }
+
+    return (<button className="btn btn-outline-primary" type="button"
+                    onClick={() => BorrowModal.showBorrowModal(references.borrowModal, itemName, [{
+                        details: item,
+                        count: 1
+                    }])}>
+        Add to bag
+    </button>);
+}
+
+function createGroupedTable(bag, references, items) {
     return (<table className="table table-hover text-start table-transparent table-body">
         <thead>
         <tr>
@@ -68,13 +90,13 @@ function createGroupedTable(references, items) {
         </tr>
         </thead>
         <tbody>
-        {items.stock.map(stock => {
+        {items.stock.map(item => {
             return (
-                <tr key={stock.id}>
-                    <th scope="row">{stock.id}</th>
-                    <td>{stock.total}</td>
-                    <td>{stock.available}</td>
-                    <td>{getButton(references, stock, items.name)}</td>
+                <tr key={item.id}>
+                    <th scope="row">{item.id}</th>
+                    <td>{item.total}</td>
+                    <td>{item.available}</td>
+                    <td>{getGroupedButton(bag, references, item, items.name)}</td>
                 </tr>
             );
         })}
@@ -83,13 +105,13 @@ function createGroupedTable(references, items) {
 }
 
 
-function createItemTable(references, items) {
+function createItemTable(bag, references, items) {
     if (items.stock_type === "Individual") {
-        return createIndividualTable(references, items);
+        return createIndividualTable(bag, references, items);
     }
 
     if (items.stock_type === "Grouped") {
-        return createGroupedTable(references, items);
+        return createGroupedTable(bag, references, items);
     }
 
     return <></>;
@@ -149,7 +171,7 @@ function InventoryItem(bag) {
                     </button>
                 </div>
             </div>
-            {createItemTable(references, itemGroup)}
+            {createItemTable(bag, references, itemGroup)}
         </div>
     );
 }

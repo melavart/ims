@@ -37,6 +37,16 @@ class Bag {
         return count;
     }
 
+    getCount(itemId) {
+        let item = this.bag.contents.find(x => x.itemId === itemId);
+
+        if (item == null) {
+            return 0;
+        }
+
+        return item.count;
+    }
+
     list() {
         return this.bag.contents;
     }
