@@ -8,7 +8,7 @@ import ReturnModal from "../components/ReturnModal.jsx";
 import {Fragment} from "react";
 
 function getIndividualButton(bag, references, item, itemName) {
-    if (bag.bag.getCount(item.id) !== 0) {
+    if (bag.getCount(item.id) !== 0) {
         return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
     }
 
@@ -66,7 +66,7 @@ function getGroupedButton(bag, references, item, itemName) {
         return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
     }
 
-    if (item.available <= bag.bag.getCount(item.id)) {
+    if (item.available <= bag.getCount(item.id)) {
         return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
     }
 
@@ -117,7 +117,21 @@ function createItemTable(bag, references, items) {
     return <></>;
 }
 
-function InventoryItem(bag) {
+function maxBorrowCount(bag, itemGroup) {
+    let stock = utils.countStock(itemGroup.stock_type, itemGroup.stock);
+
+    for (const item of itemGroup.stock) {
+        stock -= bag.getCount(item.id);
+    }
+
+    if (stock < 0) {
+        return 0;
+    }
+
+    return stock;
+}
+
+function InventoryItem({bag}) {
     const params = useParams();
 
     if (params.id == null) {
@@ -162,7 +176,7 @@ function InventoryItem(bag) {
                     })}
                 </p>
                 <div>
-                    <input type="number" min="0" max={utils.countStock(itemGroup.stock_type, itemGroup.stock)}
+                    <input type="number" min="0" max={maxBorrowCount(bag, itemGroup)}
                            defaultValue="0"
                            className="form-control" placeholder="Recipient's username"
                            aria-label="Recipient's username with two button addons"/>

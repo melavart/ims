@@ -48,7 +48,7 @@ function BorrowModal({modal, bag}) {
                         <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">Close
                         </button>
                         <button type="button" className="btn btn-outline-primary" data-bs-dismiss="modal"
-                                onClick={() => bag.bag.addItems(borrowInfo.itemName, borrowInfo.items)}>
+                                onClick={() => bag.addItems(borrowInfo.itemName, borrowInfo.items)}>
                             Add to bag
                         </button>
                     </div>
