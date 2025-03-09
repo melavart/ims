@@ -96,7 +96,7 @@ function createNavigation(element, path) {
     );
 }
 
-function Navbar() {
+function Navbar({bag}) {
     const path = useLocation().pathname;
 
     return (
@@ -116,14 +116,14 @@ function Navbar() {
                         {pages.map(element => createNavigation(element, path))}
                     </ul>
                     <div className="d-flex justify-content-center">
-                        <button type="button" className="btn btn-outline-dark position-relative me-3">
+                        <Link className="btn btn-outline-dark position-relative me-3" to="/checkout">
                             <i className="bi bi-bag-fill"></i>
                             <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill
                                 bg-dark">
-                                0
+                                {bag.bagCount()}
                                 <span className="visually-hidden">Bag contents</span>
                             </span>
-                        </button>
+                        </Link>
                         <div className="dropdown">
                             <button className="btn btn-outline-dark dropdown-toggle" type="button"
                                     data-bs-toggle="dropdown" aria-expanded="false">

@@ -5,6 +5,7 @@ import utils from "../utils/inventory_utils.jsx";
 import ModalHelper from "../utils/modal_utils.jsx";
 import BorrowModal from "../components/BorrowModal.jsx";
 import ReturnModal from "../components/ReturnModal.jsx";
+import {Fragment} from "react";
 
 function getButton(references, stock, itemName) {
     if (stock.borrowed === "Available") {
@@ -65,7 +66,7 @@ function createItemTable(references, item) {
     return createGroupedTable(references, item);
 }
 
-function InventoryItem() {
+function InventoryItem(bag) {
     const params = useParams();
 
     if (params.id == null) {
@@ -91,7 +92,7 @@ function InventoryItem() {
 
     return (
         <div className="d-flex flex-column text-center contents">
-            <BorrowModal.BorrowModal modal={borrowModal}/>
+            <BorrowModal.BorrowModal modal={borrowModal} bag={bag}/>
             <ReturnModal.ReturnModal modal={returnModal}/>
             <div className="d-flex flex-row">
                 <Link className="btn btn-outline-primary align-self-center" to="/inventory">
@@ -103,10 +104,10 @@ function InventoryItem() {
             <div className="d-flex flex-row text-start justify-content-between">
                 <p>
                     {item.variables.map(variable => {
-                        return (<>
+                        return (<Fragment key={variable.name}>
                             {variable.name}: {variable.value}
                             <br/>
-                        </>);
+                        </Fragment>);
                     })}
                 </p>
                 <div>

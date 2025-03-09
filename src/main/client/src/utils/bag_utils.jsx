@@ -14,41 +14,55 @@ class Bag {
             initial = [];
         }
 
-        const [bag, setBag] = useState(initial);
+        const [bag, setBag] = useState({update: 0, contents: initial});
 
         this.bag = bag;
         this.setBag = setBag;
     }
 
-    updateBag(bag) {
-        localStorage.setItem('bag', JSON.stringify(bag));
-        this.setBag(bag);
+    updateBag(contents) {
+        localStorage.setItem('bag', JSON.stringify(contents));
+        this.setBag({
+            update: this.bag.last + 1,
+            contents: contents
+        });
     }
 
-    addItem(itemId, count) {
-        console.log("adding")
-        let itemIndex = this.bag.findIndex(x => x.itemId === itemId);
-
-        if (itemIndex === -1) {
-            this.bag.push({itemId: itemId, count: count});
-        } else {
-            this.bag[itemIndex].count += count;
+    bagCount() {
+        let count = 0;
+        for (const item of this.bag.contents) {
+            count += item.count;
         }
 
-        console.log(this.bag);
-        this.updateBag(this.bag);
+        return count;
+    }
+
+    list() {
+        return this.bag.contents;
+    }
+
+    addItem(itemId, itemName, count) {
+        let itemIndex = this.bag.contents.findIndex(x => x.itemId === itemId);
+
+        if (itemIndex === -1) {
+            this.bag.contents.push({itemId: itemId, itemName: itemName, count: count});
+        } else {
+            this.bag.contents[itemIndex].count += count;
+        }
+
+        this.updateBag(this.bag.contents);
     }
 
     removeItem(itemId) {
-        let itemIndex = this.bag.findIndex(x => x.itemId === itemId);
+        let itemIndex = this.bag.contents.findIndex(x => x.itemId === itemId);
 
         if (itemIndex === -1) {
             console.log("Could not remove element, not in array");
             return;
         }
 
-        this.bag.splice(itemIndex, 1);
-        this.updateBag(this.bag);
+        this.bag.contents.splice(itemIndex, 1);
+        this.updateBag(this.bag.contents);
     }
 }
 

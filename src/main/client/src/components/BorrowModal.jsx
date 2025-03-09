@@ -1,5 +1,4 @@
 import utils from "../utils/inventory_utils.jsx";
-import Bag from "../utils/bag_utils.jsx";
 
 function showBorrowModal(modal, stock, itemName, count) {
     modal.setModalInfo({
@@ -12,8 +11,7 @@ function showBorrowModal(modal, stock, itemName, count) {
     modal.show();
 }
 
-function BorrowModal({modal}) {
-    const bag = new Bag();
+function BorrowModal({modal, bag}) {
     let borrowInfo = modal.modalInfo;
 
     return (<div className="modal fade" id="borrowModal" tabIndex="-1" aria-labelledby="BorrowModal" aria-hidden="true"
@@ -46,7 +44,7 @@ function BorrowModal({modal}) {
                         <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">Close
                         </button>
                         <button type="button" className="btn btn-outline-primary" data-bs-dismiss="modal"
-                                onClick={() => bag.addItem(borrowInfo.itemId, borrowInfo.itemCount)}>
+                                onClick={() => bag.bag.addItem(borrowInfo.itemId, borrowInfo.itemName, borrowInfo.itemCount)}>
                             Add to bag
                         </button>
                     </div>

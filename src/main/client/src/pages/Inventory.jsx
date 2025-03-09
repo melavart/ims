@@ -33,9 +33,9 @@ function Inventory() {
                 <div className="offcanvas-body d-flex flex-column">
                     <div className="mb-3">
                         <label htmlFor="category-select" className="form-label">Category</label>
-                        <select className="form-select" id="category-select">
-                            <option selected>No category selected</option>
-                            <option value="1">Batteries</option>
+                        <select className="form-select" id="category-select" defaultValue="null">
+                            <option value="null">No category selected</option>
+                            <option value="Batteries">Batteries</option>
                         </select>
                     </div>
                     <div className="mb-3">
