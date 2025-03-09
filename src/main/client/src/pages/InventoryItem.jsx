@@ -120,6 +120,10 @@ function createItemTable(bag, references, items) {
 function maxBorrowCount(bag, itemGroup) {
     let stock = utils.countStock(itemGroup.stock_type, itemGroup.stock);
 
+    if (typeof (stock) !== "number") {
+        return 100; // Default value, limiting the infinite and unknown counts to 100
+    }
+
     for (const item of itemGroup.stock) {
         stock -= bag.getCount(item.id);
     }
@@ -155,6 +159,41 @@ function InventoryItem({bag}) {
         returnModal: returnModal
     }
 
+    function borrowMultiple(data) {
+        let count = Number(data.get("count"));
+
+        // Type coercion is needed here to always ignore 0 values
+        if (count > maxBorrowCount(bag, itemGroup) || count == 0 || count == null) {
+            console.log("Cannot borrow more than is available!");
+            return;
+        }
+
+        let items = [];
+        for (const item of itemGroup.stock) {
+            if (itemGroup.stock_type === "Individual") {
+                if (bag.getCount(item.id) === 0 && item.state !== "Broken") {
+                    items.push({details: item, count: 1});
+                    count--;
+                }
+            } else if (itemGroup.stock_type === "Grouped") {
+                let remaining = Math.min(item.available - bag.getCount(item.id), count);
+                if (remaining !== 0) {
+                    items.push({details: item, count: remaining})
+                    count -= remaining;
+                }
+            } else {
+                items.push({details: item, count: count})
+                count = 0;
+            }
+
+            if (count <= 0) {
+                break;
+            }
+        }
+
+        BorrowModal.showBorrowModal(references.borrowModal, itemGroup.name, items)
+    }
+
     return (
         <div className="d-flex flex-column text-center contents">
             <BorrowModal.BorrowModal modal={borrowModal} bag={bag}/>
@@ -176,13 +215,15 @@ function InventoryItem({bag}) {
                     })}
                 </p>
                 <div>
-                    <input type="number" min="0" max={maxBorrowCount(bag, itemGroup)}
-                           defaultValue="0"
-                           className="form-control" placeholder="Recipient's username"
-                           aria-label="Recipient's username with two button addons"/>
-                    <button className="btn btn-outline-primary w-100 mt-2">
-                        Add to bag
-                    </button>
+                    <form action={borrowMultiple}>
+                        <input type="number" min="0" max={maxBorrowCount(bag, itemGroup)}
+                               defaultValue="0" name="count"
+                               className="form-control" placeholder="Recipient's username"
+                               aria-label="Recipient's username with two button addons"/>
+                        <button type="submit" className="btn btn-outline-primary w-100 mt-2">
+                            Add to bag
+                        </button>
+                    </form>
                 </div>
             </div>
             {createItemTable(bag, references, itemGroup)}
