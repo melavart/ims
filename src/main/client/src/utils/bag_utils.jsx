@@ -41,13 +41,15 @@ class Bag {
         return this.bag.contents;
     }
 
-    addItem(itemId, itemName, count) {
-        let itemIndex = this.bag.contents.findIndex(x => x.itemId === itemId);
+    addItems(itemName, items) {
+        for (const item of items) {
+            let itemIndex = this.bag.contents.findIndex(x => x.itemId === item.itemId);
 
-        if (itemIndex === -1) {
-            this.bag.contents.push({itemId: itemId, itemName: itemName, count: count});
-        } else {
-            this.bag.contents[itemIndex].count += count;
+            if (itemIndex === -1) {
+                this.bag.contents.push({itemId: item.itemId, itemName: itemName, count: item.itemCount});
+            } else {
+                this.bag.contents[itemIndex].count += item.itemCount;
+            }
         }
 
         this.updateBag(this.bag.contents);

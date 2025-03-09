@@ -1,14 +1,22 @@
 import utils from "../utils/inventory_utils.jsx";
 
-function showBorrowModal(modal, stock, itemName, count) {
+function showBorrowModal(modal, itemName, countedItems) {
     modal.setModalInfo({
         itemName: itemName,
-        itemId: stock.id,
-        itemState: stock.state,
-        itemCount: count
+        items: countedItems.map(item => {
+            return {itemId: item.details.id, itemState: item.details.state, itemCount: item.count}
+        })
     });
 
     modal.show();
+}
+
+function createBorrowRow(stock) {
+    return (<tr key={stock.itemId}>
+        <th scope="row">{stock.itemId}</th>
+        <td>{utils.getHtmlState(stock.itemState)}</td>
+        <td>{stock.itemCount}</td>
+    </tr>);
 }
 
 function BorrowModal({modal, bag}) {
@@ -32,11 +40,7 @@ function BorrowModal({modal, bag}) {
                             </tr>
                             </thead>
                             <tbody>
-                            <tr>
-                                <th scope="row">{borrowInfo.itemId}</th>
-                                <td>{utils.getHtmlState(borrowInfo.itemState)}</td>
-                                <td>{borrowInfo.itemCount}</td>
-                            </tr>
+                            {borrowInfo.items.map(createBorrowRow)}
                             </tbody>
                         </table>
                     </div>
@@ -44,7 +48,7 @@ function BorrowModal({modal, bag}) {
                         <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">Close
                         </button>
                         <button type="button" className="btn btn-outline-primary" data-bs-dismiss="modal"
-                                onClick={() => bag.bag.addItem(borrowInfo.itemId, borrowInfo.itemName, borrowInfo.itemCount)}>
+                                onClick={() => bag.bag.addItems(borrowInfo.itemName, borrowInfo.items)}>
                             Add to bag
                         </button>
                     </div>

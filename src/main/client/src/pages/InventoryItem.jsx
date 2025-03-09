@@ -7,21 +7,24 @@ import BorrowModal from "../components/BorrowModal.jsx";
 import ReturnModal from "../components/ReturnModal.jsx";
 import {Fragment} from "react";
 
-function getButton(references, stock, itemName) {
-    if (stock.borrowed === "Available") {
+function getButton(references, item, itemName) {
+    if (item.borrowed === "Available") {
         return (<button className="btn btn-outline-primary" type="button"
-                        onClick={() => BorrowModal.showBorrowModal(references.borrowModal, stock, itemName, 1)}>
+                        onClick={() => BorrowModal.showBorrowModal(references.borrowModal, itemName, [{
+                            details: item,
+                            count: 1
+                        }])}>
             Add to bag
         </button>);
     }
 
-    if (stock.borrowed === "Borrowed") {
+    if (item.borrowed === "Borrowed") {
         return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
     }
 
-    if (stock.borrowed === "SelfBorrowed") {
+    if (item.borrowed === "SelfBorrowed") {
         return <button className="btn btn-outline-primary" type="button"
-                       onClick={() => ReturnModal.showReturnModal(references.returnModal, itemName, stock.id, 1)}>
+                       onClick={() => ReturnModal.showReturnModal(references.returnModal, itemName, item.id, 1)}>
             Return
         </button>;
     }
@@ -29,7 +32,7 @@ function getButton(references, stock, itemName) {
     return (<></>);
 }
 
-function createIndividualTable(references, item) {
+function createIndividualTable(references, items) {
     return (<table className="table table-hover text-start table-transparent table-body">
         <thead>
         <tr>
@@ -40,13 +43,13 @@ function createIndividualTable(references, item) {
         </tr>
         </thead>
         <tbody>
-        {item.stock.map(stock => {
+        {items.stock.map(stock => {
             return (
                 <tr key={stock.id}>
                     <th scope="row">{stock.id}</th>
                     <td>{utils.getHtmlState(stock.state)}</td>
                     <td>{utils.getHtmlBorrowed(stock.borrowed)}</td>
-                    <td>{getButton(references, stock, item.name)}</td>
+                    <td>{getButton(references, stock, items.name)}</td>
                 </tr>
             );
         })}
@@ -54,7 +57,7 @@ function createIndividualTable(references, item) {
     </table>);
 }
 
-function createGroupedTable(references, item) {
+function createGroupedTable(references, items) {
     return (<table className="table table-hover text-start table-transparent table-body">
         <thead>
         <tr>
@@ -65,13 +68,13 @@ function createGroupedTable(references, item) {
         </tr>
         </thead>
         <tbody>
-        {item.stock.map(stock => {
+        {items.stock.map(stock => {
             return (
                 <tr key={stock.id}>
                     <th scope="row">{stock.id}</th>
                     <td>{stock.total}</td>
                     <td>{stock.available}</td>
-                    <td>{getButton(references, stock, item.name)}</td>
+                    <td>{getButton(references, stock, items.name)}</td>
                 </tr>
             );
         })}
@@ -80,13 +83,13 @@ function createGroupedTable(references, item) {
 }
 
 
-function createItemTable(references, item) {
-    if (item.stock_type === "Individual") {
-        return createIndividualTable(references, item);
+function createItemTable(references, items) {
+    if (items.stock_type === "Individual") {
+        return createIndividualTable(references, items);
     }
 
-    if (item.stock_type === "Grouped") {
-        return createGroupedTable(references, item);
+    if (items.stock_type === "Grouped") {
+        return createGroupedTable(references, items);
     }
 
     return <></>;
@@ -104,12 +107,12 @@ function InventoryItem(bag) {
         return <NoPage/>
     }
 
-    const item = inventory.find(x => x.id === id);
-    if (item == null) {
+    const itemGroup = inventory.find(x => x.id === id);
+    if (itemGroup == null) {
         return <NoPage/>
     }
 
-    let borrowModal = new ModalHelper();
+    let borrowModal = new ModalHelper({items: []});
     let returnModal = new ModalHelper();
     let references = {
         borrowModal: borrowModal,
@@ -125,11 +128,11 @@ function InventoryItem(bag) {
                     <i className="bi bi-arrow-left-circle me-2"></i>
                     Return
                 </Link>
-                <h1 className="fw-bold mx-auto">{item.name}</h1>
+                <h1 className="fw-bold mx-auto">{itemGroup.name}</h1>
             </div>
             <div className="d-flex flex-row text-start justify-content-between">
                 <p>
-                    {item.variables.map(variable => {
+                    {itemGroup.variables.map(variable => {
                         return (<Fragment key={variable.name}>
                             {variable.name}: {variable.value}
                             <br/>
@@ -137,7 +140,8 @@ function InventoryItem(bag) {
                     })}
                 </p>
                 <div>
-                    <input type="number" min="0" max={utils.countStock(item.stock_type, item.stock)} defaultValue="0"
+                    <input type="number" min="0" max={utils.countStock(itemGroup.stock_type, itemGroup.stock)}
+                           defaultValue="0"
                            className="form-control" placeholder="Recipient's username"
                            aria-label="Recipient's username with two button addons"/>
                     <button className="btn btn-outline-primary w-100 mt-2">
@@ -145,7 +149,7 @@ function InventoryItem(bag) {
                     </button>
                 </div>
             </div>
-            {createItemTable(references, item)}
+            {createItemTable(references, itemGroup)}
         </div>
     );
 }

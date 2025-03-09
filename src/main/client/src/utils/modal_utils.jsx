@@ -2,8 +2,8 @@ import {useRef, useState} from "react";
 import {Modal} from 'bootstrap';
 
 class ModalHelper {
-    constructor() {
-        const [modalInfo, setModalInfo] = useState({});
+    constructor(initial = {}) {
+        const [modalInfo, setModalInfo] = useState(initial);
         this.modalInfo = modalInfo;
         this.setModalInfo = setModalInfo;
 
