@@ -2,8 +2,9 @@ import {Link, useParams} from "react-router-dom";
 import NoPage from "./NoPage.jsx";
 import {inventory} from "../data/dummy_inventory.jsx";
 import utils from "../utils/inventory_utils.jsx";
-import BorrowModal from "../components/BorrowModal.jsx";
 import ModalHelper from "../utils/modal_utils.jsx";
+import BorrowModal from "../components/BorrowModal.jsx";
+import ReturnModal from "../components/ReturnModal.jsx";
 
 function getButton(references, stock, itemName) {
     if (stock.borrowed === "Available") {
@@ -18,7 +19,10 @@ function getButton(references, stock, itemName) {
     }
 
     if (stock.borrowed === "SelfBorrowed") {
-        return <button className="btn btn-outline-primary" type="button">Return</button>;
+        return <button className="btn btn-outline-primary" type="button"
+                       onClick={() => ReturnModal.showReturnModal(references.returnModal, itemName, stock.id, 1)}>
+            Return
+        </button>;
     }
 
     return (<></>);
@@ -79,13 +83,16 @@ function InventoryItem() {
     }
 
     let borrowModal = new ModalHelper();
+    let returnModal = new ModalHelper();
     let references = {
-        borrowModal: borrowModal
+        borrowModal: borrowModal,
+        returnModal: returnModal
     }
 
     return (
         <div className="d-flex flex-column text-center contents">
             <BorrowModal.BorrowModal modal={borrowModal}/>
+            <ReturnModal.ReturnModal modal={returnModal}/>
             <div className="d-flex flex-row">
                 <Link className="btn btn-outline-primary align-self-center" to="/inventory">
                     <i className="bi bi-arrow-left-circle me-2"></i>
