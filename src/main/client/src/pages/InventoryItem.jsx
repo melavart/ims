@@ -1,25 +1,30 @@
-import {useParams} from "react-router-dom";
+import {Link, useParams} from "react-router-dom";
 import NoPage from "./NoPage.jsx";
 import {inventory} from "../data/dummy_inventory.jsx";
 import utils from "../utils/inventory_utils.jsx";
+import BorrowModal from "../components/BorrowModal.jsx";
+import ModalHelper from "../utils/modal_utils.jsx";
 
-function getButton(borrowed) {
-    if (borrowed === "Available") {
-        return <button className="btn btn-outline-primary" type="button">Add to bag</button>;
+function getButton(references, stock, itemName) {
+    if (stock.borrowed === "Available") {
+        return (<button className="btn btn-outline-primary" type="button"
+                        onClick={() => BorrowModal.showBorrowModal(references.borrowModal, stock, itemName, 1)}>
+            Add to bag
+        </button>);
     }
 
-    if (borrowed === "Borrowed") {
+    if (stock.borrowed === "Borrowed") {
         return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
     }
 
-    if (borrowed === "SelfBorrowed") {
+    if (stock.borrowed === "SelfBorrowed") {
         return <button className="btn btn-outline-primary" type="button">Return</button>;
     }
 
     return (<></>);
 }
 
-function createIndividualTable(item) {
+function createIndividualTable(references, item) {
     return (<table className="table table-hover text-start table-transparent table-body">
         <thead>
         <tr>
@@ -32,11 +37,11 @@ function createIndividualTable(item) {
         <tbody>
         {item.stock.map(stock => {
             return (
-                <tr>
+                <tr key={stock.id}>
                     <th scope="row">{stock.id}</th>
                     <td>{utils.getHtmlState(stock.state)}</td>
                     <td>{utils.getHtmlBorrowed(stock.borrowed)}</td>
-                    <td>{getButton(stock.borrowed)}</td>
+                    <td>{getButton(references, stock, item.name)}</td>
                 </tr>
             );
         })}
@@ -44,16 +49,16 @@ function createIndividualTable(item) {
     </table>);
 }
 
-function createGroupedTable(item) {
+function createGroupedTable(references, item) {
 
 }
 
-function createItemTable(item) {
+function createItemTable(references, item) {
     if (item.stock_type === "Individual") {
-        return createIndividualTable(item);
+        return createIndividualTable(references, item);
     }
 
-    return createGroupedTable(item);
+    return createGroupedTable(references, item);
 }
 
 function InventoryItem() {
@@ -73,9 +78,21 @@ function InventoryItem() {
         return <NoPage/>
     }
 
+    let borrowModal = new ModalHelper();
+    let references = {
+        borrowModal: borrowModal
+    }
+
     return (
         <div className="d-flex flex-column text-center contents">
-            <h1 className="fw-bold">{item.name}</h1>
+            <BorrowModal.BorrowModal modal={borrowModal}/>
+            <div className="d-flex flex-row">
+                <Link className="btn btn-outline-primary align-self-center" to="/inventory">
+                    <i className="bi bi-arrow-left-circle me-2"></i>
+                    Return
+                </Link>
+                <h1 className="fw-bold mx-auto">{item.name}</h1>
+            </div>
             <div className="d-flex flex-row text-start justify-content-between">
                 <p>
                     {item.variables.map(variable => {
@@ -94,7 +111,7 @@ function InventoryItem() {
                     </button>
                 </div>
             </div>
-            {createItemTable(item)}
+            {createItemTable(references, item)}
         </div>
     );
 }
