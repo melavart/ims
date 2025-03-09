@@ -63,3 +63,22 @@
     }
   }
 }
+
+// placeholder and card //
+
+@include color-mode(light) {
+  .card {
+    input::placeholder {
+      color: $dark;
+      opacity: 0.6;
+    }
+  }
+}
+
+@include color-mode(dark) {
+  .card 
+    input::placeholder {
+      color: $light;
+      opacity: 0.6;
+    }
+}
