@@ -55,15 +55,41 @@ function createIndividualTable(references, item) {
 }
 
 function createGroupedTable(references, item) {
-
+    return (<table className="table table-hover text-start table-transparent table-body">
+        <thead>
+        <tr>
+            <th scope="col">Item ID</th>
+            <th scope="col">Total</th>
+            <th scope="col">Stock</th>
+            <th scope="col"></th>
+        </tr>
+        </thead>
+        <tbody>
+        {item.stock.map(stock => {
+            return (
+                <tr key={stock.id}>
+                    <th scope="row">{stock.id}</th>
+                    <td>{stock.total}</td>
+                    <td>{stock.available}</td>
+                    <td>{getButton(references, stock, item.name)}</td>
+                </tr>
+            );
+        })}
+        </tbody>
+    </table>);
 }
+
 
 function createItemTable(references, item) {
     if (item.stock_type === "Individual") {
         return createIndividualTable(references, item);
     }
 
-    return createGroupedTable(references, item);
+    if (item.stock_type === "Grouped") {
+        return createGroupedTable(references, item);
+    }
+
+    return <></>;
 }
 
 function InventoryItem(bag) {
