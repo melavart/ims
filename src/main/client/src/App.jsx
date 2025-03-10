@@ -1,5 +1,5 @@
 import {BrowserRouter, Route, Routes} from "react-router-dom";
-import Bag from "./utils/bag_utils.jsx"
+import Bag from "./utils/bag.jsx"
 import Layout from "./pages/Layout.jsx";
 import Home from "./pages/Home.jsx";
 import NoPage from "./pages/NoPage.jsx";

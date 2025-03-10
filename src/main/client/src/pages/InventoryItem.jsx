@@ -1,117 +1,24 @@
 import {Link, useParams} from "react-router-dom";
 import NoPage from "./NoPage.jsx";
 import {inventory} from "../data/dummy_inventory.jsx";
-import utils from "../utils/inventory_utils.jsx";
-import ModalHelper from "../utils/modal_utils.jsx";
+import utils from "../utils/inventory.jsx";
+import ModalHelper from "../utils/modal.jsx";
 import BorrowModal from "../components/BorrowModal.jsx";
 import ReturnModal from "../components/ReturnModal.jsx";
 import {Fragment} from "react";
-
-function getIndividualButton(bag, references, item, itemName) {
-    if (bag.getCount(item.id) !== 0) {
-        return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
-    }
-
-    if (item.borrowed === "Available") {
-        return (<button className="btn btn-outline-primary" type="button"
-                        onClick={() => BorrowModal.showBorrowModal(references.borrowModal, itemName, [{
-                            details: item,
-                            count: 1
-                        }])}>
-            Add to bag
-        </button>);
-    }
-
-    if (item.borrowed === "Borrowed") {
-        return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
-    }
-
-    if (item.borrowed === "SelfBorrowed") {
-        return <button className="btn btn-outline-primary" type="button"
-                       onClick={() => ReturnModal.showReturnModal(references.returnModal, itemName, item.id, 1)}>
-            Return
-        </button>;
-    }
-
-    return (<></>);
-}
-
-function createIndividualTable(bag, references, items) {
-    return (<table className="table table-hover text-start table-transparent table-body">
-        <thead>
-        <tr>
-            <th scope="col">Item ID</th>
-            <th scope="col">State</th>
-            <th scope="col">Borrowed</th>
-            <th scope="col"></th>
-        </tr>
-        </thead>
-        <tbody>
-        {items.stock.map(item => {
-            return (
-                <tr key={item.id}>
-                    <th scope="row">{item.id}</th>
-                    <td>{utils.getHtmlState(item.state)}</td>
-                    <td>{utils.getHtmlBorrowed(item.borrowed)}</td>
-                    <td>{getIndividualButton(bag, references, item, items.name)}</td>
-                </tr>
-            );
-        })}
-        </tbody>
-    </table>);
-}
-
-function getGroupedButton(bag, references, item, itemName) {
-    if (item.available === 0) {
-        return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
-    }
-
-    if (item.available <= bag.getCount(item.id)) {
-        return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
-    }
-
-    return (<button className="btn btn-outline-primary" type="button"
-                    onClick={() => BorrowModal.showBorrowModal(references.borrowModal, itemName, [{
-                        details: item,
-                        count: 1
-                    }])}>
-        Add to bag
-    </button>);
-}
-
-function createGroupedTable(bag, references, items) {
-    return (<table className="table table-hover text-start table-transparent table-body">
-        <thead>
-        <tr>
-            <th scope="col">Item ID</th>
-            <th scope="col">Total</th>
-            <th scope="col">Stock</th>
-            <th scope="col"></th>
-        </tr>
-        </thead>
-        <tbody>
-        {items.stock.map(item => {
-            return (
-                <tr key={item.id}>
-                    <th scope="row">{item.id}</th>
-                    <td>{item.total}</td>
-                    <td>{item.available}</td>
-                    <td>{getGroupedButton(bag, references, item, items.name)}</td>
-                </tr>
-            );
-        })}
-        </tbody>
-    </table>);
-}
+import IndividualTable from "../components/inventoryItem/IndividualItemTable.jsx";
+import GroupedTable from "../components/inventoryItem/GroupedItemTable.jsx";
 
 
 function createItemTable(bag, references, items) {
     if (items.stock_type === "Individual") {
-        return createIndividualTable(bag, references, items);
+        return <IndividualTable bag={bag} borrowModal={references.borrowModal} returnModal={references.returnModal}
+                                items={items}/>;
     }
 
     if (items.stock_type === "Grouped") {
-        return createGroupedTable(bag, references, items);
+        return <GroupedTable bag={bag} borrowModal={references.borrowModal} returnModal={references.returnModal}
+                             items={items}/>;
     }
 
     return <></>;

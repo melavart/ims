@@ -1,5 +1,5 @@
 import CustomButton from "../components/CustomButton";
-import ModalHelper from "../utils/modal_utils.jsx";
+import ModalHelper from "../utils/modal.jsx";
 import ReturnModal from "../components/ReturnModal.jsx";
 
 const Home = () => {

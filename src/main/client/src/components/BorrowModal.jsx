@@ -1,4 +1,4 @@
-import utils from "../utils/inventory_utils.jsx";
+import utils from "../utils/inventory.jsx";
 
 function showBorrowModal(modal, itemName, countedItems) {
     modal.setModalInfo({
@@ -11,11 +11,11 @@ function showBorrowModal(modal, itemName, countedItems) {
     modal.show();
 }
 
-function createBorrowRow(stock) {
-    return (<tr key={stock.itemId}>
-        <th scope="row">{stock.itemId}</th>
-        <td>{utils.getHtmlState(stock.itemState)}</td>
-        <td>{stock.itemCount}</td>
+function createBorrowRow(item) {
+    return (<tr key={item.itemId}>
+        <th scope="row">{item.itemId}</th>
+        <td>{utils.getHtmlState(item.itemState)}</td>
+        <td>{item.itemCount}</td>
     </tr>);
 }
 
