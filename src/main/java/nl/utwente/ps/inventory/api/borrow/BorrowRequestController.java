@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.borrow;
 
+import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.exception.*;
 import nl.utwente.ps.inventory.database.BorrowRequest;
 import nl.utwente.ps.inventory.database.User;
@@ -11,61 +12,48 @@ import org.springframework.web.bind.annotation.*;
 import java.util.List;
 
 @RestController
+@RequiredArgsConstructor
 @RequestMapping("/api/borrowRequest")
 public class BorrowRequestController {
 
-    private final BorrowRequestRepository borrowRequestRepository;
-    private final UserRepository userRepository;
-
-    BorrowRequestController(BorrowRequestRepository borrowRequestRepository, UserRepository userRepository) {
-        this.borrowRequestRepository = borrowRequestRepository;
-        this.userRepository = userRepository;
-    }
+    private final BorrowRequestService borrowRequestService;
+    private final UserRepository userService;
 
     @GetMapping("/")
     List<BorrowRequest> all() {
-        return borrowRequestRepository.findAll();
+        return borrowRequestService.getAllBorrowRequests();
     }
 
     @Transactional
     @PostMapping("/")
     public BorrowRequest newBorrowRequest(@RequestBody BorrowRequestDTO body) {
-        User user = userRepository.findById(body.getUserId())
+        User user = userService.findById(body.getUserId())
                 .orElseThrow(() -> new UserNotFoundException(body.getUserId()));
-        User supervisor = body.getSupervisorId() != null ? userRepository.findById(body.getSupervisorId())
+        User supervisor = body.getSupervisorId() != null ? userService.findById(body.getSupervisorId())
                 .orElse(null) : null;
 
         BorrowRequest borrowRequest = body.createBorrowRequest(user, supervisor);
-        return borrowRequestRepository.save(borrowRequest);
+        return borrowRequestService.createBorrowRequest(borrowRequest);
     }
 
     @GetMapping("/{id}")
     BorrowRequest one(@PathVariable Integer id) {
-        return borrowRequestRepository.findById(id)
-                .orElseThrow(() -> new BorrowRequestNotFoundException(id));
+        return borrowRequestService.getBorrowRequestById(id);
     }
 
     @DeleteMapping("/{id}")
     void deleteBorrowRequest(@PathVariable Integer id) {
-        borrowRequestRepository.deleteById(id);
+        borrowRequestService.deleteBorrowRequest(id);
     }
 
     @PutMapping("/{id}")
     BorrowRequest updateBorrowRequest(@PathVariable Integer id, @RequestBody BorrowRequestDTO body) {
-        BorrowRequest borrowRequest = borrowRequestRepository.findById(id)
-                .orElseThrow(() -> new BorrowRequestNotFoundException(id));
-
-        User user = userRepository.findById(body.getUserId())
+        User user = userService.findById(body.getUserId())
                 .orElseThrow(() -> new BorrowRequestNotFoundException(body.getUserId()));
-        User supervisor = body.getSupervisorId() != null ? userRepository.findById(body.getSupervisorId())
+        User supervisor = body.getSupervisorId() != null ? userService.findById(body.getSupervisorId())
                 .orElse(null) : null;
 
-        borrowRequest.setUser(user);
-        borrowRequest.setSupervisor(supervisor);
-        borrowRequest.setStatus(body.getStatus());
-        borrowRequest.setRequestDate(body.getRequestDate());
-        borrowRequest.setResponseDate(body.getResponseDate());
-
-        return borrowRequestRepository.save(borrowRequest);
+        BorrowRequest borrowRequest = body.createBorrowRequest(user, supervisor);
+        return borrowRequestService.updateBorrowRequest(id, borrowRequest);
     }
 }
