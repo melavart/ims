@@ -1,9 +1,14 @@
 package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.*;
+import jdk.jfr.DataAmount;
+
+import java.time.LocalDate;
+
 
 @Entity
-public class BorrowItem {
+@Table(name = "BorrowItem")
+public class   BorrowItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
@@ -29,18 +34,18 @@ public class BorrowItem {
     private Integer quantity;
 
     @Column(name = "borrow_date")
-    private Integer borrowDate;
+    private LocalDate borrowDate;
 
     @Column(name = "borrow_duration")
     private Integer borrowDuration;
 
     @Column(name = "return_date")
-    private Integer returnDate;
+    private LocalDate returnDate;
 
     public BorrowItem() {
     }
 
-    public BorrowItem(Integer id, User user, ItemCollection itemCollection, Item item, BorrowRequest request, Integer quantity, Integer borrowDate, Integer borrowDuration, Integer returnDate) {
+    public BorrowItem(Integer id, User user, ItemCollection itemCollection, Item item, BorrowRequest request, Integer quantity, LocalDate borrowDate, Integer borrowDuration, LocalDate returnDate) {
         this.id = id;
         this.user = user;
         this.itemCollection = itemCollection;
@@ -100,11 +105,11 @@ public class BorrowItem {
         this.quantity = quantity;
     }
 
-    public Integer getBorrowDate() {
+    public LocalDate getBorrowDate() {
         return borrowDate;
     }
 
-    public void setBorrowDate(Integer borrowDate) {
+    public void setBorrowDate(LocalDate borrowDate) {
         this.borrowDate = borrowDate;
     }
 
@@ -116,11 +121,11 @@ public class BorrowItem {
         this.borrowDuration = borrowDuration;
     }
 
-    public Integer getReturnDate() {
+    public LocalDate getReturnDate() {
         return returnDate;
     }
 
-    public void setReturnDate(Integer returnDate) {
+    public void setReturnDate(LocalDate returnDate) {
         this.returnDate = returnDate;
     }
 
