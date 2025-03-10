@@ -1,9 +1,6 @@
 package nl.utwente.ps.inventory.repository;
 
-import nl.utwente.ps.inventory.database.Category;
-import nl.utwente.ps.inventory.database.ItemCollection;
-import nl.utwente.ps.inventory.database.TypeVar;
-import nl.utwente.ps.inventory.database.Variable;
+import nl.utwente.ps.inventory.database.*;
 import org.springframework.stereotype.Service;
 
 import java.util.ArrayList;
@@ -72,4 +69,14 @@ public class TypeVarService {
 
         return variables;
     }
+    public TypeVar<?> createTypeVar(String type) {
+        return switch (type.toLowerCase()) {
+            case "bool" -> new BoolVar();
+            case "int" -> new IntVar();
+            case "double" -> new DoubleVar();
+            case "string" -> new StringVar();
+            default -> throw new IllegalArgumentException("Unknown type: " + type);
+        };
+    }
+
 }

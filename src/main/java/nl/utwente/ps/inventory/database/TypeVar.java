@@ -2,7 +2,9 @@ package nl.utwente.ps.inventory.database;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
+import lombok.Getter;
 
+@Getter
 @MappedSuperclass
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
@@ -30,24 +32,12 @@ public abstract class TypeVar<T> {
 
     public abstract void setValue(T value);
 
-    public ItemCollection getItem() {
-        return item;
-    }
-
     public void setItem(ItemCollection item) {
         this.item = item;
     }
 
-    public Variable getVariable() {
-        return variable;
-    }
-
     public void setVariable(Variable variable) {
         this.variable = variable;
-    }
-
-    public TypeVarId getId() {
-        return id;
     }
 
     public void setId(TypeVarId id) {
