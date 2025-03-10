@@ -11,14 +11,8 @@ import nl.utwente.ps.inventory.database.*;
 @AllArgsConstructor
 public class CollectionDTO {
     private String name;
-    /**
-     * Required.
-     */
     private Category category;
     private Set<TypeVarDTO<?>> variables;
-    /**
-     * Required.
-     */
     private Integer type;
     private Integer totalQuantity;
     private Integer availableQuantity;

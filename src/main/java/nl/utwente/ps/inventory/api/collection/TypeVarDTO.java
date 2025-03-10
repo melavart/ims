@@ -11,6 +11,4 @@ public class TypeVarDTO<T> {
     private ItemDTO item;
     private ItemVariableDTO itemVariable;
 
-
-
 }

@@ -14,11 +14,9 @@ import org.mapstruct.Mapping;
 @Mapper(componentModel = "spring")
 public interface CollectionMapper {
     @Mapping(target = "items", source = "items")
-    @Mapping(target = "variables", source = "variables")
     CollectionDTO toDTO(ItemCollection collection);
 
     @Mapping(target = "items", source = "items")
-    @Mapping(target = "variables", source = "variables")
     ItemCollection toEntity(CollectionDTO userDTO);
 
     List<CollectionDTO> toDTOList(List<ItemCollection> collection);
@@ -28,8 +26,4 @@ public interface CollectionMapper {
     Set<ItemDTO> itemListToDTO(Set<Item> items);
 
     Set<Item> itemListToEntity(Set<ItemDTO> itemDTOs);
-
-    Set<TypeVarDTO<?>> variableListToDTO(Set<TypeVarId> vars);
-
-    Set<TypeVarId> variableListToEntity(Set<TypeVarDTO<?>> dtos);
 }
