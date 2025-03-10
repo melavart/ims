@@ -1,8 +1,8 @@
 package nl.utwente.ps.inventory.api.collection;
 
 import java.util.*;
-import java.util.stream.Collectors;
 import nl.utwente.ps.inventory.database.ItemCollection;
+import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
 import org.springframework.stereotype.Service;
 

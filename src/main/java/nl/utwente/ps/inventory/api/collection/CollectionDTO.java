@@ -1,6 +1,5 @@
 package nl.utwente.ps.inventory.api.collection;
 
-import java.util.HashSet;
 import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
@@ -16,7 +15,7 @@ public class CollectionDTO {
      * Required.
      */
     private Category category;
-    private Set<TypeVarIdDTO> variables;
+    private Set<TypeVarDTO> variables;
     /**
      * Required.
      */

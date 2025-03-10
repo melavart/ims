@@ -1,5 +1,5 @@
 package nl.utwente.ps.inventory.api.collection;
 
-public class TypeVarIdDTO {
+public class TypeVarDTO {
 
 }
