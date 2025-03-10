@@ -7,21 +7,22 @@ import org.springframework.web.bind.annotation.*;
 
 @RestController
 @RequestMapping("/api/collections")
-public class CollectionsController {
+public class CollectionController {
 
-    private final CollectionsService collectionsService;
+    private final CollectionService collectionsService;
 
-    public CollectionsController(CollectionsService collectionsService) { this.collectionsService = collectionsService; }
+    public CollectionController(CollectionService collectionsService) { this.collectionsService = collectionsService; }
 
 
     @GetMapping("/")
-    List<ItemCollection> collections() {
+    List<CollectionDTO> collections() {
         return collectionsService.getAll();
     }
 
     @PostMapping("/")
-    public ItemCollection createCollection(@RequestBody ItemCollection collection) {
-        return collectionsService.createCollection(collection)
+    public CollectionDTO createCollection(@RequestBody CollectionDTO collection) {
+        return collectionsService.createCollection(collection);
     }
+
 
 }

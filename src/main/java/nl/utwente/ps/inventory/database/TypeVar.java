@@ -3,6 +3,7 @@ package nl.utwente.ps.inventory.database;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
+@MappedSuperclass
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 public abstract class TypeVar<T> {
