@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.mappers;
 
 import java.util.List;
+import java.util.Set;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
 import nl.utwente.ps.inventory.api.collection.TypeVarDTO;
@@ -24,11 +25,11 @@ public interface CollectionMapper {
 
     List<ItemCollection> toEntityList(List<CollectionDTO> DTOs);
 
-    List<ItemDTO> itemListToDTO(List<Item> items);
+    Set<ItemDTO> itemListToDTO(Set<Item> items);
 
-    List<Item> itemListToEntity(List<ItemDTO> itemDTOs);
+    Set<Item> itemListToEntity(Set<ItemDTO> itemDTOs);
 
-    List<TypeVarDTO> variableListToDTO(List<TypeVarId> vars);
+    Set<TypeVarDTO<?>> variableListToDTO(Set<TypeVarId> vars);
 
-    List<TypeVarId> variableListToEntity(List<TypeVarDTO> dtos);
+    Set<TypeVarId> variableListToEntity(Set<TypeVarDTO<?>> dtos);
 }

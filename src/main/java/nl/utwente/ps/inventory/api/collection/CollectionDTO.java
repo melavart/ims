@@ -15,7 +15,7 @@ public class CollectionDTO {
      * Required.
      */
     private Category category;
-    private Set<TypeVarDTO> variables;
+    private Set<TypeVarDTO<?>> variables;
     /**
      * Required.
      */

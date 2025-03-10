@@ -24,5 +24,10 @@ public class CollectionController {
         return collectionsService.createCollection(collection);
     }
 
+    @GetMapping("/{collectionId}")
+    public CollectionDTO getCollection(@PathVariable Integer collectionId){
+        return collectionsService.getCollectionById(collectionId);
+    }
+
 
 }
