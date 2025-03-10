@@ -130,7 +130,9 @@ function Navbar() {
                                 mXXXXXXX
                             </button>
                             <ul className="dropdown-menu dropdown-menu-end">
-                                <li><Link className="dropdown-item" to="/account">Account</Link></li>
+                                <li>    <a className="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
+                                            Account
+                                        </a></li>
                                 <li>
                                     <DarkModeToggle styleClasses={"dropdown-item"}/>
                                 </li>

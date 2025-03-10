@@ -15,7 +15,7 @@ function App() {
                     <Route path="*" element={<NoPage/>}/>
                     <Route path="/home" element={<Home/>}/>
                     <Route path="/signup" element={<Signup/>}/>
-                    <Route path="/forgotpassword" element={<ResetPassword/>} />
+                    <Route path="/forgotpassword" element={<ResetPassword/>}/>
                 </Route>
             </Routes>
         </BrowserRouter>
