@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.api.role;
 
 import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
+import nl.utwente.ps.inventory.mappers.RoleMapper;
 import nl.utwente.ps.inventory.repository.RoleRepository;
 import org.springframework.stereotype.Service;
 
@@ -18,7 +19,7 @@ public class RoleService {
     }
 
     List<RoleDTO> findAllRoles() {
-        return roleMapper.toDTO(roleRepository.findAll());
+        return roleMapper.toDTOList(roleRepository.findAll());
     }
 
     RoleDTO findRoleById(Integer id) {
