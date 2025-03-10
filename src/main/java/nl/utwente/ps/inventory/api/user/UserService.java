@@ -3,6 +3,7 @@ package nl.utwente.ps.inventory.api.user;
 import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.database.Role;
+import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.repository.RoleRepository;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.springframework.stereotype.Service;
@@ -16,14 +17,14 @@ public class UserService {
     private final RoleRepository roleRepository;
     private final UserMapper userMapper;
 
-    public UserService(UserRepository userRepository, RoleRepository roleRepository, UserMapping userMapper) {
+    public UserService(UserRepository userRepository, RoleRepository roleRepository, UserMapper userMapper) {
         this.userRepository = userRepository;
-        this.roleRepository = roleRespository;
+        this.roleRepository = roleRepository;
         this.userMapper = userMapper;
     }
 
     public List<UserDTO> findAllUsers() {
-        return userMapper.toDTO(userRepository.findAll());
+        return userMapper.toDTOList(userRepository.findAll());
     }
 
     public UserDTO findUserById(Integer id) {
@@ -36,11 +37,14 @@ public class UserService {
         Role role = roleRepository.findById(roleId).
                 orElseThrow(() -> new RoleNotFoundException(roleId));
 
-        return userMapper.toDTO(userRepository.findByRole(role));
+        return userMapper.toDTOList(userRepository.findByRole(role));
 
     }
 
-    public UserDTO findUserByCredentials(String email, String password) {
+    public UserDTO findUserByCredentials(UserLoginDTO userLoginDTO) {
+        //TODO implement securely
+        String email = userLoginDTO.getEmail();
+        String password = userLoginDTO.getPassword();
         return userMapper.toDTO(userRepository.findByEmailAndPassword(email, password)
                 .orElseThrow(() -> new UserNotFoundException("Invalid email address or password")));
 

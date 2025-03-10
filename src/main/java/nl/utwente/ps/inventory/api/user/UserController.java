@@ -35,10 +35,7 @@ public class UserController {
     @PostMapping("/login")
     ResponseEntity<LoginResponse> validateCredentials(@RequestBody UserLoginDTO userBody) {
         //TODO implement securely
-        String email = userBody.getEmail();
-        String password = userBody.getPassword();
-
-        UserDTO user = userService.findUserByCredentials(email, password);
+        UserDTO user = userService.findUserByCredentials(userBody);
 
         UUID uuid = UUID.randomUUID();
         long expireTime = System.currentTimeMillis() + 1000 * 3600;
