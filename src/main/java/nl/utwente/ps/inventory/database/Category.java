@@ -3,6 +3,7 @@ package nl.utwente.ps.inventory.database;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 
+import java.util.Objects;
 import java.util.Set;
 
 @Entity
@@ -65,5 +66,16 @@ public class Category {
 
     public void setVariables(Set<Variable> variables) {
         this.variables = variables;
+    }
+
+    @Override
+    public boolean equals(Object o) {
+        if (!(o instanceof Category category)) return false;
+        return Objects.equals(id, category.id) && Objects.equals(name, category.name) && Objects.equals(variables, category.variables) && Objects.equals(itemCollections, category.itemCollections);
+    }
+
+    @Override
+    public int hashCode() {
+        return Objects.hash(id, name, variables, itemCollections);
     }
 }

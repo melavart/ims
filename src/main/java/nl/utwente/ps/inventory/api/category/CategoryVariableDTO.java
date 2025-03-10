@@ -13,6 +13,10 @@ public class CategoryVariableDTO {
     private String name;
     private VariableType type;
 
+    public CategoryVariableDTO(String name, VariableType type) {
+        this.name = name;
+        this.type = type;
+    }
 
     public void setName(String name) {
         this.name = name;
