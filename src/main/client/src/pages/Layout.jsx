@@ -2,10 +2,10 @@ import {Outlet} from "react-router-dom";
 import Navbar from "../components/Navbar";
 import Account from "./Account";
 
-const Layout = () => {
+const Layout = ({bag}) => {
     return (
         <div>
-            <Navbar/>
+            <Navbar bag={bag}/>
             <Account/>
             <Outlet/>
         </div>
