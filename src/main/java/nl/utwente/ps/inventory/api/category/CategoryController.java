@@ -7,6 +7,8 @@ import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.Variable;
 import nl.utwente.ps.inventory.repository.CategoryRepository;
 import nl.utwente.ps.inventory.repository.VariableRepository;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -33,6 +35,7 @@ public class CategoryController {
 
     @Transactional
     @PostMapping("/")
+    @ResponseStatus(HttpStatus.CREATED)
     public Category newCategory(@RequestBody CategoryDTO body) {
         // save the category
         Category category = categoryRepository.save(body.createCategory());
@@ -62,6 +65,7 @@ public class CategoryController {
     }
 
     @PostMapping("/{id}")
+    @ResponseStatus(HttpStatus.CREATED)
     Variable newVariable(@PathVariable Integer id, @RequestBody CategoryVariableDTO body) {
 
         Category category = categoryRepository.findById(id)

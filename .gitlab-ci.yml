@@ -2,11 +2,13 @@ stages:
   - lint
   - build
   - test
+  - deploy
 
 variables:
   PROJECT_NAME: "PS Inventory System"
   NODE_IMAGE: node:22-alpine
   JAVA_IMAGE: maven-jdk23-image
+  DOCKER_IMAGE: docker:20.10.12-dind-alpine3.15
 
   # This will suppress any download for dependencies and plugins or upload messages which would clutter the console log.
   # `showDateTime` will show the passed time in milliseconds. You need to specify `--batch-mode` to make this work.
@@ -74,6 +76,7 @@ npm-build:
       - "src/main/resources/static/*"
   only:
     - main
+    - front-end
 
 # Build and test the java code
 java-build:
@@ -98,6 +101,7 @@ java-build:
       - "target/*.jar"
   only:
     - main
+    - testing
 
 java-test:
   image: $JAVA_IMAGE
@@ -118,5 +122,21 @@ java-test:
       # declare the JUnit reports (recursive pattern for multi-module projects)
       junit:
         - "target/*-reports/TEST-*.xml"
+  only:
+    - main
+    - testing
+
+docker-image:
+  image: $DOCKER_IMAGE
+  stage: deploy
+  dependencies:
+    - java-build
+  services:
+    - docker:dind
+  before_script:
+    - echo "$CI_REGISTRY_PASSWORD" | docker login $CI_REGISTRY -u $CI_REGISTRY_USER --password-stdin
+  script:
+    - docker build -t registry.gitlab.utwente.nl/s2987716/design-project-group-12 .
+    - docker push registry.gitlab.utwente.nl/s2987716/design-project-group-12
   only:
     - main

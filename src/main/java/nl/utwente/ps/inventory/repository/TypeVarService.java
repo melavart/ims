@@ -9,6 +9,11 @@ import org.springframework.stereotype.Service;
 import java.util.ArrayList;
 import java.util.List;
 
+/**
+ * Service for managing {@link BaseTypeVarRepository} repositories
+ *
+ * @see BaseTypeVarRepository
+ */
 @Service
 public class TypeVarService {
 
