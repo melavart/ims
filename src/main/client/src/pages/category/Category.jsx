@@ -1,6 +1,8 @@
 import {Link} from "react-router-dom";
 import ApiRequestData from "../../utils/api.jsx";
 import {useState} from "react";
+import CreateCategoryModal from "../../components/category/CreateCategoryModal.jsx";
+import ModalHelper from "../../utils/modal.jsx";
 
 function showCategory(category) {
     const targetUrl = "/manage/categories/" + category.id;
@@ -17,7 +19,7 @@ function showCategory(category) {
     )
 }
 
-function Categories({apiData, search}) {
+function Categories({apiData, search, createModal}) {
     if (!apiData.hasData()) {
         return (<tr>
             <td><span className="placeholder col-4"></span></td>
@@ -43,7 +45,7 @@ function Categories({apiData, search}) {
         return (<div className="text-center">
             <h3>No categories found</h3>
             <p>
-                Try checking your search query or <Link to="#">create a new category</Link>.
+                Try checking your search query or <a href="#" onClick={() => createModal.show()}>create a new category</a>.
             </p>
         </div>);
     }
@@ -53,6 +55,7 @@ function Categories({apiData, search}) {
 
 function Category() {
     const apiData = new ApiRequestData("/api/category/", "GET");
+    const createModal = new ModalHelper();
     const [search, setSearch] = useState("");
     apiData.request();
 
@@ -67,6 +70,7 @@ function Category() {
     }
 
     return (<div className="contents">
+        <CreateCategoryModal modal={createModal}/>
         <form action={submitSearch}>
             <div className="input-group mb-3">
                 <input type="text" className="form-control" placeholder="Search" name="search" id="searchInput"
@@ -75,6 +79,11 @@ function Category() {
                         onSubmit={event => event.preventDefault()}>
                     <i className="bi bi-search me-2"></i>
                     Search
+                </button>
+                <button className="btn btn-outline-primary px-4" type="button"
+                        onClick={() => createModal.show()}>
+                    <i className="bi bi-plus-circle me-2"></i>
+                    Create
                 </button>
             </div>
         </form>
@@ -87,7 +96,7 @@ function Category() {
             </tr>
             </thead>
             <tbody>
-            <Categories apiData={apiData} search={search}/>
+            <Categories apiData={apiData} search={search} createModal={createModal}/>
             </tbody>
         </table>
     </div>);
