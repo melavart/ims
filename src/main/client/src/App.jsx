@@ -3,8 +3,8 @@ import Bag from "./utils/bag.jsx"
 import Layout from "./pages/Layout.jsx";
 import Home from "./pages/Home.jsx";
 import NoPage from "./pages/NoPage.jsx";
-import Inventory from "./pages/Inventory.jsx";
-import InventoryItem from "./pages/InventoryItem.jsx";
+import Inventory from "./pages/inventory/Inventory.jsx";
+import InventoryItem from "./pages/inventory/InventoryItem.jsx";
 import Checkout from "./pages/Checkout.jsx";
 
 function App() {

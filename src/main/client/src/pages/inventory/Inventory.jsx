@@ -1,6 +1,6 @@
-import {inventory} from "../data/dummy_inventory.jsx";
+import {inventory} from "../../data/dummy_inventory.jsx";
 import {Link} from "react-router-dom";
-import utils from "../utils/inventory.jsx";
+import utils from "../../utils/inventory.jsx";
 
 function showItem(itemGroup) {
     const targetUrl = "/inventory/" + itemGroup.id;

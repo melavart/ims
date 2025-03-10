@@ -1,13 +1,13 @@
 import {Link, useParams} from "react-router-dom";
-import NoPage from "./NoPage.jsx";
-import {inventory} from "../data/dummy_inventory.jsx";
-import utils from "../utils/inventory.jsx";
-import ModalHelper from "../utils/modal.jsx";
-import BorrowModal from "../components/BorrowModal.jsx";
-import ReturnModal from "../components/ReturnModal.jsx";
+import NoPage from "../NoPage.jsx";
+import {inventory} from "../../data/dummy_inventory.jsx";
+import utils from "../../utils/inventory.jsx";
+import ModalHelper from "../../utils/modal.jsx";
+import BorrowModal from "../../components/BorrowModal.jsx";
+import ReturnModal from "../../components/ReturnModal.jsx";
 import {Fragment} from "react";
-import IndividualTable from "../components/inventoryItem/IndividualItemTable.jsx";
-import GroupedTable from "../components/inventoryItem/GroupedItemTable.jsx";
+import IndividualTable from "../../components/inventory/IndividualItemTable.jsx";
+import GroupedTable from "../../components/inventory/GroupedItemTable.jsx";
 
 
 function createItemTable(bag, references, items) {
