@@ -1,20 +1,22 @@
 import {useRef, useState} from "react";
+import ApiRequestData from "../../utils/api.jsx";
 
-function CreateCategoryModal({modal}) {
+function CreateCategoryModal({modal, created}) {
     const [vars, setVars] = useState([]);
+    const createCategoryData = new ApiRequestData("/api/category/", "POST", true);
     const varNameRef = useRef(null);
     const varTypeRef = useRef(null);
 
     function VariableRow({variable}) {
         let typeText;
 
-        if (variable.type === "bool") {
+        if (variable.type === "0") {
             typeText = "Boolean (true/false)";
-        } else if (variable.type === "int") {
+        } else if (variable.type === "1") {
             typeText = "Integer (e.g. 0, 1, 2)";
-        } else if (variable.type === "double") {
+        } else if (variable.type === "2") {
             typeText = "Decimal number (e.g. 0.69, 4.20)";
-        } else if (variable.type === "string") {
+        } else if (variable.type === "3") {
             typeText = "Text";
         } else {
             typeText = "Unknown!"
@@ -23,11 +25,45 @@ function CreateCategoryModal({modal}) {
         return (<tr key={variable.name}>
             <th scope="row">{variable.name}</th>
             <td>{typeText}</td>
+            <td>
+                <button className="btn btn-outline-danger text-danger-emphasis" type="button"
+                        onClick={() => removeVariable(variable.name)}>
+                    <i className="bi bi-trash"></i>
+                </button>
+            </td>
         </tr>);
     }
 
     function createCategory(data) {
+        const name = data.get("categoryName");
+        if (name === "" || name == null) {
+            console.log("no name!")
+            return;
+        }
 
+        let requestData
+        try {
+            requestData = {
+                name: name,
+                variables: vars.map(x => {
+                    return {
+                        name: x.name,
+                        type: Number(x.type)
+                    }
+                })
+            }
+        } catch {
+            return;
+        }
+
+        createCategoryData.request(requestData).then(response => {
+            if (response.success) {
+                setVars([]);
+                created();
+            } else {
+                console.error("Failed request!")
+            }
+        })
     }
 
     function removeVariable(name) {
@@ -43,12 +79,10 @@ function CreateCategoryModal({modal}) {
     }
 
     function createVariable() {
-        console.log("Creating variable");
-
         const name = varNameRef.current.value;
         const type = varTypeRef.current.value;
 
-        if (type === "null") {
+        if (type === "-1") {
             console.error("Invalid variable type selected!");
             return;
         }
@@ -65,28 +99,27 @@ function CreateCategoryModal({modal}) {
         }
 
         varNameRef.current.value = "";
-        varTypeRef.current.value = "null";
+        varTypeRef.current.value = "-1";
 
         const newVars = [...vars];
         newVars.push({name: name, type: type});
         setVars(newVars);
     }
 
-    console.log("Vars: " + JSON.stringify(vars));
-
-    return (<div className="modal fade" id="borrowModal" tabIndex="-1" aria-labelledby="BorrowModal" aria-hidden="true"
+    return (<form action={createCategory}>
+            <div className="modal fade" id="borrowModal" tabIndex="-1" aria-labelledby="BorrowModal" aria-hidden="true"
                  ref={modal.modalRef}>
-            <div className="modal-dialog modal-dialog-scrollable">
-                <div className="modal-content">
-                    <div className="modal-header">
-                        <h1 className="modal-title fs-5" id="BorrowModal">Create new category</h1>
-                        <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <form>
+                <div className="modal-dialog modal-dialog-scrollable">
+                    <div className="modal-content">
+                        <div className="modal-header">
+                            <h1 className="modal-title fs-5" id="BorrowModal">Create new category</h1>
+                            <button type="button" className="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                        </div>
                         <div className="modal-body">
                             <div className="mb-3">
                                 <label htmlFor="categoryName" className="form-label">Category name</label>
-                                <input type="text" className="form-control" id="categoryName" name="name"/>
+                                <input type="text" className="form-control" id="categoryName" name="categoryName"/>
                             </div>
                             <hr/>
                             <div className="mb-3">
@@ -96,11 +129,11 @@ function CreateCategoryModal({modal}) {
                             <div className="mb-3">
                                 <label htmlFor="categoryName" className="form-label">Variable type</label>
                                 <select className="form-select" aria-label="Default select example" ref={varTypeRef}>
-                                    <option value="null">Select variable type</option>
-                                    <option value="bool">Boolean (true/false)</option>
-                                    <option value="int">Integer (e.g. 0, 1, 2)</option>
-                                    <option value="double">Decimal number (e.g. 0.69, 4.20)</option>
-                                    <option value="string">Text</option>
+                                    <option value="-1">Select variable type</option>
+                                    <option value="0">Boolean (true/false)</option>
+                                    <option value="1">Integer (e.g. 0, 1, 2)</option>
+                                    <option value="2">Decimal number (e.g. 0.69, 4.20)</option>
+                                    <option value="3">Text</option>
                                 </select>
                             </div>
                             <button type="button" className="btn btn-primary w-100" onClick={createVariable}>
@@ -112,6 +145,7 @@ function CreateCategoryModal({modal}) {
                                 <tr>
                                     <th scope="col">Name</th>
                                     <th scope="col">Type</th>
+                                    <th></th>
                                 </tr>
                                 </thead>
                                 <tbody>
@@ -128,10 +162,10 @@ function CreateCategoryModal({modal}) {
                                 Create category
                             </button>
                         </div>
-                    </form>
+                    </div>
                 </div>
             </div>
-        </div>
+        </form>
     );
 }
 

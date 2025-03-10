@@ -45,7 +45,8 @@ function Categories({apiData, search, createModal}) {
         return (<div className="text-center">
             <h3>No categories found</h3>
             <p>
-                Try checking your search query or <a href="#" onClick={() => createModal.show()}>create a new category</a>.
+                Try checking your search query or <a href="#" onClick={() => createModal.show()}>create a new
+                category</a>.
             </p>
         </div>);
     }
@@ -57,7 +58,12 @@ function Category() {
     const apiData = new ApiRequestData("/api/category/", "GET");
     const createModal = new ModalHelper();
     const [search, setSearch] = useState("");
-    apiData.request();
+    apiData.request(null, true).then(
+        response => {
+            // TODO: Show error if failed!
+            console.log("APIREQUEST: " + response.success);
+        }
+    );
 
     function submitSearch(data) {
         const newSearch = data.get("search");
@@ -70,7 +76,7 @@ function Category() {
     }
 
     return (<div className="contents">
-        <CreateCategoryModal modal={createModal}/>
+        <CreateCategoryModal modal={createModal} created={apiData.clear}/>
         <form action={submitSearch}>
             <div className="input-group mb-3">
                 <input type="text" className="form-control" placeholder="Search" name="search" id="searchInput"
