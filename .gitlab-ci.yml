@@ -74,6 +74,7 @@ npm-build:
       - "src/main/resources/static/*"
   only:
     - main
+    - front-end
 
 # Build and test the java code
 java-build:
@@ -98,6 +99,7 @@ java-build:
       - "target/*.jar"
   only:
     - main
+    - testing
 
 java-test:
   image: $JAVA_IMAGE
@@ -120,3 +122,4 @@ java-test:
         - "target/*-reports/TEST-*.xml"
   only:
     - main
+    - testing
