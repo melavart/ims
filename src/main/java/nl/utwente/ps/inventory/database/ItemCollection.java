@@ -3,10 +3,12 @@ package nl.utwente.ps.inventory.database;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import lombok.Getter;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.util.Set;
 
+@Getter
 @Entity
 public class ItemCollection {
     @Id
@@ -73,96 +75,48 @@ public class ItemCollection {
         this.items = items;
     }
 
-    public Integer getId() {
-        return id;
-    }
-
     public void setId(Integer id) {
         this.id = id;
-    }
-
-    public Category getCategory() {
-        return category;
     }
 
     public void setCategory(Category category) {
         this.category = category;
     }
 
-    public String getName() {
-        return name;
-    }
-
     public void setName(String name) {
         this.name = name;
-    }
-
-    public Integer getType() {
-        return type;
     }
 
     public void setType(Integer type) {
         this.type = type;
     }
 
-    public Integer getTotalQuantity() {
-        return totalQuantity;
-    }
-
     public void setTotalQuantity(Integer totalQuantity) {
         this.totalQuantity = totalQuantity;
-    }
-
-    public Integer getAvailableQuantity() {
-        return availableQuantity;
     }
 
     public void setAvailableQuantity(Integer availableQuantity) {
         this.availableQuantity = availableQuantity;
     }
 
-    public String getDescription() {
-        return description;
-    }
-
     public void setDescription(String description) {
         this.description = description;
-    }
-
-    public Set<TypeVar<?>> getVariables() {
-        return variables;
     }
 
     public void setVariables(Set<TypeVar<?>> variables) {
         this.variables = variables;
     }
 
-    public String getVendor() {
-        return vendor;
-    }
-
     public void setVendor(String vendor) {
         this.vendor = vendor;
-    }
-
-    public String getRoom() {
-        return room;
     }
 
     public void setRoom(String room) {
         this.room = room;
     }
 
-    public String getPosition() {
-        return position;
-    }
-
     public void setPosition(String position) {
         this.position = position;
-    }
-
-    public Set<Item> getItems() {
-        return items;
     }
 
     public void setItems(Set<Item> items) {
