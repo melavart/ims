@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.repository;
 
 import nl.utwente.ps.inventory.database.Category;
+import nl.utwente.ps.inventory.database.DoubleVar;
 import nl.utwente.ps.inventory.database.Variable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
@@ -8,6 +9,9 @@ import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * Repository for managing {@link Variable} entities.
+ */
 public interface VariableRepository extends JpaRepository<Variable, Integer>, JpaSpecificationExecutor<Variable> {
 
     /**
