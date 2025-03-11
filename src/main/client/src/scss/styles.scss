@@ -119,9 +119,10 @@
 }
 
 @include color-mode(dark) {
-  .card 
+  .card {
     input::placeholder {
       color: $light;
       opacity: 0.6;
     }
+  }
 }
