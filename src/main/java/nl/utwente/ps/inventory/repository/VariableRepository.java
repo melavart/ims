@@ -5,6 +5,7 @@ import nl.utwente.ps.inventory.database.Variable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 
+import java.util.List;
 import java.util.Optional;
 
 public interface VariableRepository extends JpaRepository<Variable, Integer>, JpaSpecificationExecutor<Variable> {
@@ -13,4 +14,6 @@ public interface VariableRepository extends JpaRepository<Variable, Integer>, Jp
      * Find a variable by its ID and category
      */
     Optional<Variable> findByIdAndCategory(Integer id, Category category);
+
+    List<Variable> getByCategory(Category category);
 }

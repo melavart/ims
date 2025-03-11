@@ -1,15 +1,16 @@
 package nl.utwente.ps.inventory.api.category;
 
 
+import com.fasterxml.jackson.annotation.JsonView;
 import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
 import nl.utwente.ps.inventory.api.exception.VariableNotFoundException;
 import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.Variable;
-import nl.utwente.ps.inventory.repository.CategoryRepository;
-import nl.utwente.ps.inventory.repository.VariableRepository;
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
@@ -18,30 +19,36 @@ import java.util.Set;
 @RequestMapping("/api/category")
 public class CategoryController {
 
-    private final CategoryRepository categoryRepository;
-    private final VariableRepository variableRepository;
+    private final CategoryService categoryService;
 
-    CategoryController(CategoryRepository categoryRepository, VariableRepository variableRepository) {
-        this.categoryRepository = categoryRepository;
-        this.variableRepository = variableRepository;
+
+    private final CategoryMapper mapper;
+
+    CategoryController(CategoryService categoryService, CategoryMapper mapper) {
+        this.categoryService = categoryService;
+        this.mapper = mapper;
     }
 
     @GetMapping("/")
-    List<Category> all() {
-        return categoryRepository.findAll();
+    List<BaseCategoryDTO> getAllCategories() {
+        return categoryService.getAllCategories();
     }
 
     @Transactional
     @PostMapping("/")
-    public Category newCategory(@RequestBody CategoryDTO body) {
+    @ResponseStatus(HttpStatus.CREATED)
+    public CategoryDTO newCategory(@RequestBody CategoryDTO body) {
+
+        // unset the ID, will be auto generated
+        body.setId(null);
+
         // save the category
-            Category category = categoryRepository.save(body.createCategory());
+        CategoryDTO category = categoryService.createCategory(body);
 
         // save all variables
-        Set<Variable> variables = new HashSet<>();
-        for (CategoryVariableDTO variableBody : body.getVariables()) {
-            Variable variable = variableBody.createVariable(category);
-            variableRepository.save(variable);
+        List<VariableDTO> variables = new ArrayList<>();
+        for (VariableDTO variableBody : body.getVariables()) {
+            VariableDTO variable = categoryService.addVariable(category, variableBody);
             variables.add(variable);
         }
 
@@ -51,45 +58,40 @@ public class CategoryController {
     }
 
     @GetMapping("/{id}")
-    Category one(@PathVariable Integer id) {
-        return categoryRepository.findById(id)
-                .orElseThrow(() -> new CategoryNotFoundException(id));
+    CategoryDTO getById(@PathVariable Integer id) {
+        return categoryService.getCategoryById(id);
     }
 
     @DeleteMapping("/{id}")
     void deleteCategory(@PathVariable Integer id) {
-        categoryRepository.deleteById(id);
+        CategoryDTO category = categoryService.getCategoryById(id);
+        categoryService.deleteCategory(category);
     }
 
     @PostMapping("/{id}")
-    Variable newVariable(@PathVariable Integer id, @RequestBody CategoryVariableDTO body) {
+    @ResponseStatus(HttpStatus.CREATED)
+    VariableDTO newVariable(@PathVariable Integer id, @RequestBody VariableDTO body) {
 
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new CategoryNotFoundException(id));
+        CategoryDTO category = categoryService.getCategoryById(id);
 
-        return variableRepository.save(body.createVariable(category));
+        return categoryService.addVariable(category, body);
     }
 
     @GetMapping("/{id}/{variableId}")
-    Variable getVariable(@PathVariable Integer id, @PathVariable Integer variableId) {
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new CategoryNotFoundException(id));
+    VariableDTO getVariable(@PathVariable Integer id, @PathVariable Integer variableId) {
+        CategoryDTO category = categoryService.getCategoryById(id);
 
-        return variableRepository.findByIdAndCategory(variableId, category)
-                .orElseThrow(() -> new VariableNotFoundException("Variable " + id + " does not exist in category " + id));
+        return categoryService.getVariableById(category, variableId);
     }
 
     @DeleteMapping("/{id}/{variableId}")
     void deleteVariable(@PathVariable Integer id, @PathVariable Integer variableId) {
 
-        Category category = categoryRepository.findById(id)
-                .orElseThrow(() -> new CategoryNotFoundException(id));
-
-        Variable variable = variableRepository.findByIdAndCategory(variableId, category)
-                .orElseThrow(() -> new VariableNotFoundException("Variable " + id + " does not exist in category " + id));
+        CategoryDTO category = categoryService.getCategoryById(id);
+        VariableDTO variable = categoryService.getVariableById(category, variableId);
 
         category.getVariables().remove(variable);
-        variableRepository.delete(variable);
+        categoryService.deleteVariable(category, variable);
     }
 
 }
