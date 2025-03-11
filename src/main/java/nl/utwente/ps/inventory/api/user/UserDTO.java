@@ -7,6 +7,7 @@ import lombok.Setter;
 @Setter
 public class UserDTO {
 
-    private String utId;
+    private String email;
 
+    private String universityId;
 }
