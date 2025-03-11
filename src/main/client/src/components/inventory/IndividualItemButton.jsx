@@ -1,7 +1,11 @@
 import BorrowModal from "../BorrowModal.jsx";
 import ReturnModal from "../ReturnModal.jsx";
+import {useContext} from "react";
+import {GlobalContext} from "../../pages/Layout.jsx";
 
-function IndividualButton({bag, borrowModal, returnModal, item, itemName}) {
+function IndividualButton({borrowModal, returnModal, item, itemName}) {
+    const {bag} = useContext(GlobalContext);
+
     if (bag.getCount(item.id) !== 0) {
         return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
     }

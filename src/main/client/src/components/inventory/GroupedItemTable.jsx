@@ -1,6 +1,6 @@
 import GroupedButton from "./GroupedItemButton.jsx";
 
-function GroupedTable({bag, borrowModal, returnModal, items}) {
+function GroupedTable({borrowModal, returnModal, items}) {
     return (<table className="table table-hover text-start table-transparent table-body">
         <thead>
         <tr>
@@ -18,7 +18,7 @@ function GroupedTable({bag, borrowModal, returnModal, items}) {
                     <td>{item.total}</td>
                     <td>{item.available}</td>
                     <td>
-                        <GroupedButton bag={bag} borrowModal={borrowModal} returnModal={returnModal} item={item}
+                        <GroupedButton borrowModal={borrowModal} returnModal={returnModal} item={item}
                                        itemName={items.name}/>
                     </td>
                 </tr>
