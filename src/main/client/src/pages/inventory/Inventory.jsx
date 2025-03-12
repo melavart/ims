@@ -1,6 +1,6 @@
 import {inventory} from "../../data/dummy_inventory.jsx";
 import {Link} from "react-router-dom";
-import utils from "../../utils/inventory.jsx";
+import countStock from "../../utils/inventory.jsx";
 
 function showItem(itemGroup) {
     const targetUrl = "/inventory/" + itemGroup.id;
@@ -8,7 +8,7 @@ function showItem(itemGroup) {
         <tr key={itemGroup.id}>
             <th scope="row">{itemGroup.name}</th>
             <td>{itemGroup.location}</td>
-            <td>{utils.countStock(itemGroup.stock_type, itemGroup.stock)}</td>
+            <td>{countStock(itemGroup.stock_type, itemGroup.stock)}</td>
             <td>
                 <Link className="btn btn-outline-primary" to={targetUrl}>
                     View

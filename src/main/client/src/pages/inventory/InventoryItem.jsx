@@ -1,7 +1,6 @@
 import {Link, useParams} from "react-router-dom";
 import NoPage from "../NoPage.jsx";
 import {inventory} from "../../data/dummy_inventory.jsx";
-import utils from "../../utils/inventory.jsx";
 import ModalHelper from "../../utils/modal.jsx";
 import BorrowModal from "../../components/BorrowModal.jsx";
 import ReturnModal from "../../components/ReturnModal.jsx";
@@ -9,6 +8,7 @@ import {Fragment, useContext} from "react";
 import IndividualTable from "../../components/inventory/IndividualItemTable.jsx";
 import GroupedTable from "../../components/inventory/GroupedItemTable.jsx";
 import {GlobalContext} from "../Layout.jsx";
+import countStock from "../../utils/inventory.jsx";
 
 
 function createItemTable(references, items) {
@@ -26,7 +26,7 @@ function createItemTable(references, items) {
 }
 
 function maxBorrowCount(bag, itemGroup) {
-    let stock = utils.countStock(itemGroup.stock_type, itemGroup.stock);
+    let stock = countStock(itemGroup.stock_type, itemGroup.stock);
 
     if (typeof (stock) !== "number") {
         return 100; // Default value, limiting the infinite and unknown counts to 100

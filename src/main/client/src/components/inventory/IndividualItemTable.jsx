@@ -1,5 +1,5 @@
-import utils from "../../utils/inventory.jsx";
 import IndividualButton from "./IndividualItemButton.jsx";
+import {getHtmlBorrowed, getHtmlState} from "../../utils/enums.jsx";
 
 function IndividualTable({borrowModal, returnModal, items}) {
     return (<table className="table table-hover text-start table-transparent table-body">
@@ -16,11 +16,11 @@ function IndividualTable({borrowModal, returnModal, items}) {
             return (
                 <tr key={item.id}>
                     <th scope="row">{item.id}</th>
-                    <td>{utils.getHtmlState(item.state)}</td>
-                    <td>{utils.getHtmlBorrowed(item.borrowed)}</td>
+                    <td>{getHtmlState(item.state)}</td>
+                    <td>{getHtmlBorrowed(item.borrowed)}</td>
                     <td>
                         <IndividualButton borrowModal={borrowModal} returnModal={returnModal} item={item}
-                                              itemName={items.name}/>
+                                          itemName={items.name}/>
                     </td>
                 </tr>
             );

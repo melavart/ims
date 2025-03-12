@@ -1,6 +1,6 @@
-import utils from "../utils/inventory.jsx";
 import {useContext} from "react";
 import {GlobalContext} from "../pages/Layout.jsx";
+import {getHtmlState} from "../utils/enums.jsx";
 
 function showBorrowModal(modal, itemName, countedItems) {
     modal.setModalInfo({
@@ -16,7 +16,7 @@ function showBorrowModal(modal, itemName, countedItems) {
 function createBorrowRow(item) {
     return (<tr key={item.itemId}>
         <th scope="row">{item.itemId}</th>
-        <td>{utils.getHtmlState(item.itemState)}</td>
+        <td>{getHtmlState(item.itemState)}</td>
         <td>{item.itemCount}</td>
     </tr>);
 }

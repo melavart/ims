@@ -2,6 +2,7 @@ import {useRef, useState} from "react";
 import ApiRequestData from "../../utils/api.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
 import {setAlert} from "../Alert.jsx";
+import {getVariableTypeText} from "../../utils/enums.jsx";
 
 function CreateCategoryModal({modal, created}) {
     const [vars, setVars] = useState([]);
@@ -10,19 +11,7 @@ function CreateCategoryModal({modal, created}) {
     const varTypeRef = useRef(null);
 
     function variableRow(variable) {
-        let typeText;
-
-        if (variable.type === "0") {
-            typeText = "Boolean (true/false)";
-        } else if (variable.type === "1") {
-            typeText = "Integer (e.g. 0, 1, 2)";
-        } else if (variable.type === "2") {
-            typeText = "Decimal number (e.g. 0.69, 4.20)";
-        } else if (variable.type === "3") {
-            typeText = "Text";
-        } else {
-            typeText = "Unknown!"
-        }
+        let typeText = getVariableTypeText(variable.type);
 
         return (<tr key={variable.name}>
             <th scope="row">{variable.name}</th>
