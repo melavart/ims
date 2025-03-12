@@ -20,12 +20,16 @@ function showCategory(category) {
 }
 
 function Categories({apiData, search, createModal}) {
-    if (!apiData.hasData()) {
+    if (apiData.isRequesting()) {
         return (<tr>
             <td><span className="placeholder col-4"></span></td>
             <td><span className="placeholder col-4"></span></td>
             <td><span className="placeholder col-4"></span></td>
         </tr>);
+    }
+
+    if (!apiData.hasData()) {
+        return (<></>);
     }
 
     let data = apiData.response();

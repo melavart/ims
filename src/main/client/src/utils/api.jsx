@@ -81,7 +81,15 @@ class ApiRequestData {
     }
 
     hasData() {
-        return this.data.loaded
+        return this.data.loaded;
+    }
+
+    hasFailed() {
+        return this.data.failed;
+    }
+
+    isRequesting() {
+        return this.data.requested;
     }
 
     response() {

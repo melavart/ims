@@ -157,10 +157,15 @@ function CreateCategoryModal({modal, created}) {
                             <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
                                 Close
                             </button>
-                            <button type="submit" className="btn btn-outline-primary" data-bs-dismiss="modal"
-                                    onSubmit={event => event.preventDefault()}>
-                                Create category
-                            </button>
+                            {createCategoryData.isRequesting() ?
+                                <button type="button" className="btn btn-outline-primary" disabled>
+                                    <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
+                                    <span role="status">Processing...</span>
+                                </button> :
+                                <button type="submit" className="btn btn-outline-primary"
+                                        onSubmit={event => event.preventDefault()}>
+                                    Create category
+                                </button>}
                         </div>
                     </div>
                 </div>
