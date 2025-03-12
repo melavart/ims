@@ -1,14 +1,18 @@
 package nl.utwente.ps.inventory.api.category;
 
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Setter
 @Getter
+@NoArgsConstructor
+@AllArgsConstructor
+@RequiredArgsConstructor
+@EqualsAndHashCode
 public class BaseCategoryDTO {
 
     private Integer id;
 
+    @NonNull
     private String name;
 
 }
