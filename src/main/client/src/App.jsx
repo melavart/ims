@@ -8,6 +8,7 @@ import ResetPassword from "./pages/login/ResetPassword.jsx";
 import Inventory from "./pages/inventory/Inventory.jsx";
 import InventoryItem from "./pages/inventory/InventoryItem.jsx";
 import Checkout from "./pages/Checkout.jsx";
+import Users from "./pages/manage/users/Users.jsx";
 import Category from "./pages/category/Category.jsx";
 
 function App() {
@@ -23,6 +24,7 @@ function App() {
                     <Route path="/signup" element={<Signup/>}/>
                     <Route path="/forgotpassword" element={<ResetPassword/>}/>
                     <Route path="/manage/categories" element={<Category/>}/>
+                    <Route path="/manage/users" element={<Users/>}/>
                     <Route path="*" element={<NoPage/>}/>
                 </Route>
             </Routes>

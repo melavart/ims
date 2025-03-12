@@ -4,7 +4,7 @@ const Signup = () => {
     return (
         <div className="d-flex flex-column justify-content-center align-items-center mt-4">
 
-            <div className="card p-4 shadow-lg mt-3">
+            <div className="card p-4 shadow-lg">
                 <div className="text-center mb-3">
                     <img className="img-fluid" src="/logo_text.png" style={{ maxWidth: "300px"}} alt="logo"/>
                     <h4 className="fw-bold ">Inventory System</h4>
@@ -12,12 +12,16 @@ const Signup = () => {
                 </div>
                 <form >
                     <div className="mb-3">
+                        <input type="text" className="form-control" id="inputName1"
+                        placeholder="Name Surname"/>
+                    </div>
+                    <div className="mb-3">
                         <input type="email" className="form-control" id="inputEmail1" aria-describedby="emailHelp" 
                         placeholder="Email address"/>
                     </div>
                     <div className="mb-3">
-                        <input type="text" className="form-control" id="enumber" 
-                        placeholder="Employee number"/>
+                        <input type="text" className="form-control" id="uniNumber" 
+                        placeholder="University ID"/>
                     </div>
                     <div className="mb-3">
                         <input type="password" className="form-control" id="inputPassword1" 
@@ -40,3 +44,7 @@ const Signup = () => {
 };
 
 export default Signup;
+
+
+//handle layout if we still have a valid session token 
+//if so directly move into the home page, otherwise the login page

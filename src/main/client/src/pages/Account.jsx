@@ -4,6 +4,8 @@ import {Link} from 'react-router-dom';
 const Account = () => {
 
     const [data, setData] = useState([]);
+    const [canEdit, setCanEdit] = useState(false);
+    const [finalPsw, setFinalPsw] = useState("");
 
     useEffect(() => {
         async function fetchData() {
@@ -23,6 +25,13 @@ const Account = () => {
       }, []);
 
 
+    function setPassword(newPsw) {
+        //handle the real change later
+        console.log(newPsw);
+        setFinalPsw(newPsw);
+        setCanEdit(false);
+    }
+
     return (
     <div>
 
@@ -32,19 +41,20 @@ const Account = () => {
                 <div className="modal-content">
                     <div className="modal-header">
                         <h1 className="modal-title fs-5 fw-bold" id="staticBackdropLabel">Account Details</h1>
+                        <Link>
+                            <i title="Edit" className={`bi bi-pencil-square mx-2`} style={{fontSize: "1.6vw"}}
+                            onClick={() => setCanEdit(!canEdit)}/>                        
+                        </Link>
                         <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div className="modal-body">
 
                     <form>
-                        <fieldset disabled>
-                            <legend>Disabled fieldset example</legend>
+                        <fieldset>
+                            <legend>Personal Information</legend>
 
                             <div className="mb-4">
                                 <label htmlFor="disabledMail" className="form-label">Email Address</label>
-                                    <Link>
-                                        <i className={`bi bi-pencil-square mx-2`} style={{fontSize: "1.5vw"}}/>                        
-                                    </Link>
                                 <input type="text" id="disabledMail" className="form-control" 
                                 value={data.length > 0 ? data[0].email : "Loading..."} disabled />
                             </div>
@@ -57,11 +67,8 @@ const Account = () => {
 
                             <div className="mb-4">
                                 <label htmlFor="disabledPsw" className="form-label">Password</label>
-                                    <Link>
-                                        <i className={`bi bi-pencil-square mx-2`} style={{fontSize: "1.5vw"}}/>                        
-                                    </Link>
                                 <input type="password" id="disabledPsw" className="form-control" 
-                                value={data.length > 0 ? data[0].password : "Loading..."} disabled />
+                                onChange={(event) => setFinalPsw(event.target.value)} disabled={!canEdit}/>
                             </div>
                         </fieldset>
                     </form>
@@ -69,7 +76,10 @@ const Account = () => {
                         
                     </div>
                     <div className="modal-footer">
-                        <button type="button" className="btn btn-secondary px-4" data-bs-dismiss="modal">Close</button>
+                    <button type="button" className="btn btn-primary px-4"
+                    onClick={() =>setPassword(finalPsw)}>Save Changes</button>
+                    <button type="button" className="btn btn-secondary px-4" data-bs-dismiss="modal"
+                    onClick={() => setCanEdit(false)}>Cancel</button>
                     </div>
                 </div>
 
