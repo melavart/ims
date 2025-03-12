@@ -9,7 +9,7 @@ function CreateCategoryModal({modal, created}) {
     const varNameRef = useRef(null);
     const varTypeRef = useRef(null);
 
-    function VariableRow({variable}) {
+    function variableRow(variable) {
         let typeText;
 
         if (variable.type === "0") {
@@ -39,7 +39,7 @@ function CreateCategoryModal({modal, created}) {
     function createCategory(data) {
         const name = data.get("categoryName");
         if (name === "" || name == null) {
-            console.log("no name!")
+            setAlert("warning", "You need to enter a name for the category!");
             return;
         }
 
@@ -55,6 +55,7 @@ function CreateCategoryModal({modal, created}) {
                 })
             }
         } catch {
+            setAlert("error", "Failed to collect your variables. Refresh the page and try again.");
             return;
         }
 
@@ -74,10 +75,12 @@ function CreateCategoryModal({modal, created}) {
     }
 
     function removeVariable(name) {
-        let index = vars.indexOf(x => x.name === name);
+        let index = vars.findIndex(x => x.name === name);
 
         if (index === -1) {
+            setAlert("error", "Failed to find variable.");
             console.error("Could not find index for var with name: " + name);
+            return;
         }
 
         const copy = [...vars];
@@ -90,17 +93,18 @@ function CreateCategoryModal({modal, created}) {
         const type = varTypeRef.current.value;
 
         if (type === "-1") {
-            console.error("Invalid variable type selected!");
+            setAlert("warning", "A variable type is required to create a variable.")
             return;
         }
 
         if (name == null || name === "") {
-            console.error("No variable name given!");
+            setAlert("warning", "A variable name is required to create a variable.")
             return;
         }
 
         for (const variable of vars) {
             if (variable.name.toLowerCase() === name.toLowerCase()) {
+                setAlert("warning", "There is already a variable with this name created.")
                 return;
             }
         }
@@ -156,7 +160,7 @@ function CreateCategoryModal({modal, created}) {
                                 </tr>
                                 </thead>
                                 <tbody>
-                                {vars.map(variable => <VariableRow variable={variable}/>)}
+                                {vars.map(variableRow)}
                                 </tbody>
                             </table>
                         </div>
