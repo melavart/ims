@@ -4,11 +4,16 @@ import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
+import jdk.jfr.DataAmount;
+
+import java.time.LocalDate;
+
 
 @Setter
 @Getter
 @Entity
 @EqualsAndHashCode
+@Table(name = "BorrowItem")
 public class BorrowItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -35,18 +40,18 @@ public class BorrowItem {
     private Integer quantity;
 
     @Column(name = "borrow_date")
-    private Integer borrowDate;
+    private LocalDate borrowDate;
 
     @Column(name = "borrow_duration")
     private Integer borrowDuration;
 
     @Column(name = "return_date")
-    private Integer returnDate;
+    private LocalDate returnDate;
 
     public BorrowItem() {
     }
 
-    public BorrowItem(Integer id, User user, ItemCollection itemCollection, Item item, BorrowRequest request, Integer quantity, Integer borrowDate, Integer borrowDuration, Integer returnDate) {
+    public BorrowItem(Integer id, User user, ItemCollection itemCollection, Item item, BorrowRequest request, Integer quantity, LocalDate borrowDate, Integer borrowDuration, LocalDate returnDate) {
         this.id = id;
         this.user = user;
         this.itemCollection = itemCollection;
