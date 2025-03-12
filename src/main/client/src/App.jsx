@@ -10,7 +10,6 @@ import InventoryItem from "./pages/inventory/InventoryItem.jsx";
 import Checkout from "./pages/Checkout.jsx";
 import Users from "./pages/manage/users/Users.jsx";
 import Category from "./pages/category/Category.jsx";
-import AccountRequests from "./pages/manage/accounts/AccountRequests.jsx";
 
 function App() {
     return (
@@ -26,7 +25,6 @@ function App() {
                     <Route path="/forgotpassword" element={<ResetPassword/>}/>
                     <Route path="/manage/categories" element={<Category/>}/>
                     <Route path="/manage/users" element={<Users/>}/>
-                    <Route path="/manage/accounts" element={<AccountRequests/>}/>
                     <Route path="*" element={<NoPage/>}/>
                 </Route>
             </Routes>
