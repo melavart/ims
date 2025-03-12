@@ -3,6 +3,7 @@ import ApiRequestData from "../../utils/api.jsx";
 import {useState} from "react";
 import CreateCategoryModal from "../../components/category/CreateCategoryModal.jsx";
 import ModalHelper from "../../utils/modal.jsx";
+import {setAlert} from "../../components/Alert.jsx";
 
 function showCategory(category) {
     const targetUrl = "/manage/categories/" + category.id;
@@ -59,12 +60,15 @@ function Categories({apiData, search, createModal}) {
 }
 
 function Category() {
-    const apiData = new ApiRequestData("/api/category/", "GET");
+    const apiData = new ApiRequestData("/api/category/", "GET", false, false);
     const createModal = new ModalHelper();
     const [search, setSearch] = useState("");
     apiData.request(null, true).then(
         response => {
-            // TODO: Show error if failed!
+            if (!response.success && response.status >= -1) {
+                setAlert("error", `Failed to load the page information (${response.status}). 
+                Refresh the page to try again.`);
+            }
         }
     );
 

@@ -63,8 +63,12 @@ function CreateCategoryModal({modal, created}) {
                 setVars([]);
                 created();
             } else {
+                if (response.status < 0) {
+                    return;
+                }
+
+                // TODO: Add better response checks based on the API
                 setAlert("error", "Something unexpected went wrong during the request");
-                console.error("Failed request!")
             }
         })
     }

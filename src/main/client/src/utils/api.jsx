@@ -1,7 +1,8 @@
 import {useState} from "react";
+import {setAlert} from "../components/Alert.jsx";
 
 class ApiRequestData {
-    constructor(url, method, allowMultiple = false) {
+    constructor(url, method, allowMultiple = false, showDefaultErrors = true) {
         const [data, setData] = useState({
             loaded: false,
             requested: false,
@@ -24,14 +25,21 @@ class ApiRequestData {
 
         this.method = method;
         this.allowMultiple = allowMultiple;
+        this.showDefaultErrors = showDefaultErrors;
     }
 
     async request(requestData = null, expectData = false) {
         if (this.data.requested) {
+            if (this.showDefaultErrors) {
+                setAlert("warning", "Already attempting this action. Please wait until it is finished!");
+            }
             return {success: false, status: -2}; // If we are still awaiting a request response, don't allow anything.
         }
 
         if ((this.data.loaded || this.data.failed) && !this.allowMultiple) {
+            if (this.showDefaultErrors) {
+                setAlert("warning", "Action is already finished.");
+            }
             return {success: false, status: -3}; // If we don't allow multiple, and already got a response, don't make a request again.
         }
 
@@ -58,6 +66,9 @@ class ApiRequestData {
             response = await fetch(this.url, requestInfo);
         } catch {
             this.setFailed();
+            if (this.showDefaultErrors) {
+                setAlert("error", "Failed to connect to the server. Refresh the page and try again.");
+            }
             return {success: false, status: -1}; // Failed to create request
         }
 
