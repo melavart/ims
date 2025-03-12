@@ -2,7 +2,9 @@ package nl.utwente.ps.inventory.database;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
+import lombok.Builder;
 
+@Builder
 @Entity
 public class User {
     @Id

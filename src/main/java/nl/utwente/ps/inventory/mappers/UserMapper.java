@@ -1,19 +1,42 @@
 package nl.utwente.ps.inventory.mappers;
 
+import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
-import nl.utwente.ps.inventory.api.user.UserLoginDTO;
+import nl.utwente.ps.inventory.api.user.UserSignupDTO;
 import nl.utwente.ps.inventory.database.User;
+import nl.utwente.ps.inventory.repository.RoleRepository;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
+import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
-public interface UserMapper {
+public abstract class UserMapper {
 
-    UserDTO toDTO(User user);
+    private final RoleRepository roleRepository;
 
-    User toEntity(UserLoginDTO userLoginDTO);
+    @Autowired
+    UserMapper(RoleRepository roleRepository) {
+        this.roleRepository = roleRepository;
+    }
 
-    List<UserDTO> toDTOList(List<User> users);
+    public abstract UserDTO toDTO(User user);
+
+    public User toEntity(UserSignupDTO userSignupDTO) {
+        User.UserBuilder user = User.builder()
+                .firstName(userSignupDTO.getFirstName())
+                .lastName(userSignupDTO.getLastName())
+                .email(userSignupDTO.getEmail())
+                .universityId(userSignupDTO.getUniversityId());
+
+        //TODO hash
+        user.password(userSignupDTO.getPassword());
+
+        user.role(roleRepository.findById(1).orElseThrow(() -> new RoleNotFoundException(1)));
+
+        return user.build();
+    }
+
+    public abstract List<UserDTO> toDTOList(List<User> users);
 }
