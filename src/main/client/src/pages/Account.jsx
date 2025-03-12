@@ -43,7 +43,7 @@ const Account = () => {
                         <h1 className="modal-title fs-5 fw-bold" id="staticBackdropLabel">Account Details</h1>
                         <Link>
                             <i title="Edit" className={`bi bi-pencil-square mx-2`} style={{fontSize: "1.6vw"}}
-                            onClick={() => setCanEdit(true)}/>                        
+                            onClick={() => setCanEdit(!canEdit)}/>                        
                         </Link>
                         <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
@@ -76,7 +76,7 @@ const Account = () => {
                         
                     </div>
                     <div className="modal-footer">
-                    <button type="button" className="btn btn-primary px-4" data-bs-dismiss="modal"
+                    <button type="button" className="btn btn-primary px-4"
                     onClick={() =>setPassword(finalPsw)}>Save Changes</button>
                     <button type="button" className="btn btn-secondary px-4" data-bs-dismiss="modal"
                     onClick={() => setCanEdit(false)}>Cancel</button>
