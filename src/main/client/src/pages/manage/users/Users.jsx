@@ -1,12 +1,12 @@
 
 import PropTypes from "prop-types";
-import UserModal from "../../../components/UserModal";
-import { useState } from "react";
+import UserModal from "../.././../components/UserModal";
+import { useState, useEffect } from "react";
 
 const users = [
     {
         name: "Maria Terzi",
-        id: "e1234567",
+        id: "m1234567",
         mail: "researcher1@utwente.nl"
     },
     {
@@ -16,7 +16,7 @@ const users = [
     },
     {
         name: "Elen Taylor",
-        id: "e8291820",
+        id: "m8291820",
         mail: "researcher2@utwente.nl"
     },
     {
@@ -26,12 +26,12 @@ const users = [
     },
     {
         name: "William Smith",
-        id: "e1928192",
+        id: "m1928192",
         mail: "employee@utwente.nl"
     },  
     {
         name: "George Reader",
-        id: "e8298086",
+        id: "m8298086",
         mail: "researcher3@utwente.nl"
     },
     {
@@ -41,7 +41,7 @@ const users = [
     },
     {
         name: "Eloise May",
-        id: "e9273927",
+        id: "m9273927",
         mail: "employee1@utwente.nl"
     }
 ]
@@ -54,12 +54,23 @@ function UserInfo({id, index, name, mail, setModalUserInfo}) {
             <td>{name}</td>
             <td>{id}</td>
             <td>{mail}</td>
-            <td colSpan="2">
+            <td>
                 <button type="button" className="btn btn-outline-primary" 
                 data-bs-toggle="modal" data-bs-target="#userModal"
                         onClick={() => setModalUserInfo({name,userID: id,mail})}>
                             Borrower Information
                 </button>
+            </td>
+            <td colSpan="2">
+                <form>
+                    <div className="input-group mb-2">
+                        <select className="form-select" id="inputGroupSelect03" aria-label="change role">
+                            <option value="2">Guest</option>
+                            <option value="3">Employee</option>
+                        </select>
+                        <button className="btn btn-primary" type="button">Confirm new role</button>
+                    </div>
+                </form>
             </td>
         </tr>
     );
@@ -76,10 +87,20 @@ UserInfo.propTypes = {
 function Users() {
     const [modalUserInfo, setModalUserInfo] = useState({ name: "", userID: "", mail: "" });
     const [searchName, setSearchName] = useState("");
+    const [searchedUsers, setSearchedUsers] = useState(users);
+    const [showOnlyBorrowed, setShowOnlyBorrowed] = useState(false);
 
-    const searchedUsers = users.filter(user =>
-        user.name.toLowerCase().includes(searchName.toLocaleLowerCase())
-    );
+    //temporary list, to be raplaced
+    //hardcoded the expected behaviour
+    const borrowedUsers = ["s9899810", "m1928192", "m8291820", "s9891827"];
+
+    useEffect(() => {
+        setSearchedUsers(users.filter(user =>
+        user.name.toLowerCase().includes(searchName.toLocaleLowerCase()) &&
+        (!showOnlyBorrowed || borrowedUsers.includes(user.id))
+    ));}, [searchName, showOnlyBorrowed]);
+
+
 
     return(
         <div>
@@ -94,12 +115,16 @@ function Users() {
                 <div className="input-group" style={{width: "30%"}}> 
                     <div className="dropdown">
                         <button className="btn btn-primary dropdown-toggle" type="button"
-                         data-bs-toggle="dropdown" aria-expanded="false">
-                            Show all users
+                         data-bs-toggle="dropdown" aria-expanded="false" style={{minWidth:"280px"}}>
+                            {!showOnlyBorrowed ? "Show all users" : "Only users with borrowed items"}
                         </button>
                         <ul className="dropdown-menu">
-                            <li><a className="dropdown-item" href="#">Show all users</a></li>
-                            <li><a className="dropdown-item" href="#">Only users with borrowed items</a></li>
+                            <li><a className="dropdown-item" href="#"
+                            onClick={() => setShowOnlyBorrowed(false)}>
+                                Show all users</a></li>
+                            <li><a className="dropdown-item" href="#"
+                            onClick={() => setShowOnlyBorrowed(true)}>
+                                Only users with borrowed items</a></li>
                         </ul>
                     </div>
                 </div>
@@ -108,11 +133,12 @@ function Users() {
             style={{width: "85%"}}>
                 <thead>
                 <tr>
-                    <th scope = "col">#</th>
+                    <th scope ="col">#</th>
                     <th scope="col">Name</th>
                     <th scope="col">University ID</th>
                     <th scope="col">User Email</th>
                     <th scope="col">Borrower Information</th>
+                    <th scope="col">Role</th>
                     <th/>
                 </tr>
                 </thead>
