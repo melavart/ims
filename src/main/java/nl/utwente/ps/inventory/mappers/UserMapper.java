@@ -33,7 +33,8 @@ public abstract class UserMapper {
         //TODO hash
         user.password(userSignupDTO.getPassword());
 
-        user.role(roleRepository.findById(1).orElseThrow(() -> new RoleNotFoundException(1)));
+        // Get role object based on permission the guest level permissions, level 0
+        user.role(roleRepository.findByPermissions(0).orElseThrow(() -> new RoleNotFoundException(1)));
 
         return user.build();
     }
