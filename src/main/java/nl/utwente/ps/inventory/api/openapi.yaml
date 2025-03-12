@@ -1,0 +1,1034 @@
+openapi: 3.1.1
+x-stoplight:
+  id: ky6jx9gwgcwsv
+info:
+  description: |
+    This yaml file describes the Representational State Transfer (REST)
+    Application Programmers Interface (API) to the Inventory Management System for 
+    Pervasive Systems Laboratory. The Inventory Management is part of a collection 
+    of services of the Pervasive Systems Research Group within University of Twente.
+    Pervasive Systems department owns a storage room of hardware available for 
+    borrowing, and this system aims to store, manage this equipment and handle the 
+    lending process to ensure accountability.
+  license:
+    name: Apache 2.0
+    url: 'https://www.apache.org/licenses/LICENSE-2.0.html'
+  title: Inventory Management System for Pervasive Systems
+  version: '1.0'
+  contact:
+    name: John Doe
+    email: johndoe@example.com
+    url: 'https://www.johndoe.com'
+servers:
+  - url: 'https://127.0.0.1:8080/v1'
+tags:
+  - description: Operations related to borrowing process
+    name: borrow
+  - description: Operations related to categories of items
+    name: category
+  - description: Operations related to handle damage on hardware
+    name: damage
+  - description: Operations related to the storage and management of hardware
+    name: hardware
+  - description: Operations related to requesting borrowing of hardware
+    name: request
+  - description: Operations related to users management
+    name: users
+paths:
+  /users:
+    get:
+      description: Returns a response containing a status code and a list of all users
+      operationId: getAllUsers
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/User'
+          description: OK
+        '204':
+          $ref: '#/components/responses/NoContent'
+          description: No users
+      summary: Retrieve a list of all users in the system
+      tags:
+        - users
+      x-stoplight:
+        id: 4a03igtuge30y
+  '/users/{userId}':
+    get:
+      description: Fetches the information of a user whose id is received via a path parameter.
+      operationId: getUserById
+      parameters:
+        - description: Id of the user
+          explode: false
+          in: path
+          name: userId
+          required: true
+          schema: {}
+          style: simple
+          example: 1
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/UserDetails'
+          description: OK
+        '404':
+          $ref: '#/components/responses/UserNotFound'
+          description: User not found
+      summary: Returns the details of the user registered under a specific identifier
+      tags:
+        - users
+      x-stoplight:
+        id: yu1j2l8x69jd7
+    delete:
+      description: Deletes a user by identifier
+      operationId: deleteUser
+      parameters:
+        - description: The identifier of the user to be deleted
+          explode: false
+          in: path
+          name: userId
+          required: true
+          schema: {}
+          style: simple
+          example: 1
+      responses:
+        '200':
+          $ref: '#/components/responses/OK'
+          description: OK
+        '404':
+          $ref: '#/components/responses/UserNotFound'
+          description: User id not found
+      summary: Delete a user by its identifier
+      tags:
+        - users
+      x-stoplight:
+        id: 4f2vpdsgtcpr1
+    description: Alters the state of a user by its identifier
+    summary: Accesses a particular user
+  /collections:
+    description: Manages operations of a certain collection of multiple hardware items
+    get:
+      description: Gets a list of all collections of items
+      operationId: getItemCollections
+      responses:
+        '200':
+          content:
+            application\json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Collection'
+          description: OK
+        '400':
+          $ref: '#/components/responses/NoContent'
+          description: Nothing to show
+        '404':
+          $ref: '#/components/responses/CollectionNotFound'
+          description: Item collection not found
+      summary: Returns the list of all collections of hardware items in the inventory
+      tags:
+        - hardware
+      x-stoplight:
+        id: ur58ezo07wnw9
+    post:
+      description: Creates a new item collection object and adds it to the database
+      operationId: createCollection
+      requestBody:
+        description: The item collection to be added to the database
+        content:
+          application/json:
+            schema:
+              items:
+                $ref: '#/components/schemas/Collection'
+        required: true
+      summary: Adds a collection of items to the database
+      tags:
+        - hardware
+      x-stoplight:
+        id: yqkatti9en5yk
+    summary: Handles operations on collections of items
+  '/collections/{collectionId}':
+    description: Manages information about a collection with the identifier 'collectionId'
+    get:
+      description: |
+        Retrieves the information about a collection with identifier 'collectionId'
+      operationId: getCollection
+      parameters:
+        - name: collectionId
+          in: path
+          description: The identifier of the hardware item collection
+          required: true
+          style: simple
+          schema:
+            type: integer
+            format: int64
+          example: 435723
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Collection'
+          description: OK
+        '404':
+          $ref: '#/components/responses/CollectionNotFound'
+          description: Item collection identifier not found
+      summary: Returns information about the item collection
+      tags:
+        - hardware
+      x-stoplight:
+        id: ojrd6msg1d127
+    delete:
+      description: Deletes an item collection with identifier 'collectionId' from the database
+      operationId: deleteCollection
+      parameters:
+        - name: collectionId
+          in: path
+          description: The identifier of the hardware item collection
+          required: true
+          style: simple
+          schema:
+            type: integer
+            format: int64
+          example: 435723
+      responses:
+        '200':
+          $ref: '#/components/responses/OK'
+          description: OK
+        '404':
+          $ref: '#/components/responses/CollectionNotFound'
+          description: Not found
+        '500':
+          $ref: '#/components/responses/ErrorDeletingCollection'
+          description: Error while deleting
+      summary: Deletes a specific item collection
+      tags:
+        - hardware
+      x-stoplight:
+        id: d2yerw6d7qnl6
+    summary: Operations on a collection with a specific identifier
+  '/collections/{collectionId}/item':
+    description: Handles operations on items within a collection with identifier 'collectionId'
+    get:
+      description: Returns a list of the items of a collection with identifier 'collectionId'
+      operationId: getItemsCollection
+      parameters:
+        - name: collectionId
+          in: path
+          description: The identifier of the hardware item collection
+          required: true
+          style: simple
+          schema:
+            type: integer
+            format: int64
+          example: 435723
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/HardwareItem'
+          description: OK
+        '204':
+          $ref: '#/components/responses/NoContent'
+          description: List of items in collection is empty
+      summary: Gets information about the items in collection
+      tags:
+        - hardware
+      x-stoplight:
+        id: 3c422kb2ji2ei
+    post:
+      description: Add a hardware item from the request content into a collection with identifier 'collectionId'
+      operationId: addItem
+      parameters:
+        - name: collectionId
+          in: path
+          description: The identifier of the hardware item collection
+          required: true
+          style: simple
+          schema:
+            type: integer
+            format: int64
+          example: 435723
+      requestBody:
+        description: The hardware item to be added to the collection
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HardwareItem'
+        required: true
+      responses:
+        '200':
+          $ref: '#/components/responses/OK'
+          description: OK
+        '404':
+          $ref: '#/components/responses/CollectionNotFound'
+        '500':
+          $ref: '#/components/responses/ErrorAddingItem'
+      summary: Add a hardware item to a collection
+      tags:
+        - hardware
+      x-stoplight:
+        id: uojbj0cr8s1cz
+    summary: Manages information about items within a collection of hardware
+  /category:
+    description: Handles the operations on the list of categories with their variables
+    get:
+      description: Retrieves a list with all categories and their variables
+      operationId: getCategories
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/Category'
+          description: OK
+        '204':
+          $ref: '#/components/responses/NoContent'
+          description: List of categories is empty
+      summary: Gets information about a categories in bulk
+      tags:
+        - category
+      x-stoplight:
+        id: g396s5s3pml2x
+    post:
+      description: Add a category from the request content to the database
+      operationId: addCategory
+      requestBody:
+        description: Category to be added to the database
+        content:
+          application\json:
+            schema:
+              $ref: '#/components/schemas/Category'
+        required: true
+      responses:
+        '200':
+          $ref: '#/components/responses/OK'
+          description: OK
+        '500':
+          $ref: '#/components/responses/ErrorAddingCategory'
+      summary: Adds a new category allowing for the variables to be immediately filled in
+      tags:
+        - category
+      x-stoplight:
+        id: frahapyy2ghsw
+    summary: Manages operations on list of all categories
+  '/category/{categoryId}':
+    description: Manages a category with identifier 'categoryId'
+    get:
+      description: Retrieves the category with identifier 'categoryId' with all its variables
+      operationId: getCategory
+      parameters:
+        - name: categoryId
+          description: The identifier of the category
+          explode: false
+          in: path
+          required: true
+          schema:
+            type: string
+          style: simple
+          example: Battery
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/Category'
+          description: Ok
+        '404':
+          $ref: '#/components/responses/CategoryNotFound'
+          description: Not Found
+      summary: Gets a category by identifier
+      tags:
+        - category
+      x-stoplight:
+        id: eqc3q6iu88cdv
+    post:
+      description: Adds a new variable to a category
+      operationId: addVariable
+      parameters:
+        - name: categoryId
+          description: The identifier of the category
+          explode: false
+          in: path
+          required: true
+          schema:
+            type: string
+          style: simple
+          example: Battery
+      requestBody:
+        description: Variable to be added to the category
+        content:
+          application\json:
+            schema:
+              $ref: '#/components/schemas/Variable'
+        required: true
+      responses:
+        '200':
+          $ref: '#/components/responses/OK'
+          description: Ok
+        '404':
+          $ref: '#/components/responses/CategoryNotFound'
+          description: Not Found
+        '500':
+          $ref: '#/components/responses/ErrorAddingVariable'
+          description: Error with adding the variable to the category
+      summary: Adds a variable to the category
+      tags:
+        - category
+      x-stoplight:
+        id: 2zfbfm89g8mar
+    delete:
+      description: Deletes a category with identifier 'categoryId' and all its variables
+      operationId: deleteCategory
+      parameters:
+        - name: categoryId
+          in: path
+          description: The identifier of the hardware item collection
+          required: true
+          style: simple
+          schema:
+            type: integer
+            format: int64
+          example: 435723
+      responses:
+        '200':
+          $ref: '#/components/responses/OK'
+          description: OK
+        '404':
+          $ref: '#/components/responses/CollectionNotFound'
+          description: Not found
+        '500':
+          $ref: '#/components/responses/ErrorDeletingCategory'
+          description: Error while deleting a category
+      summary: Deletes a specific category with all its variables
+      tags:
+        - category
+      x-stoplight:
+        id: vgnpj03mch3xp
+    summary: Manages operations on a category
+  /borrow:
+    description: Operations to be done on the list of borrowings
+    get:
+      description: Retrieves a list of borrows with overdue deadlines
+      operationId: getBorrows
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/BorrowItem'
+          description: OK
+        '204':
+          $ref: '#/components/responses/NoContent'
+          description: No outstanding borrows to show
+      tags:
+        - borrow
+      x-stoplight:
+        id: bw37o0p5zjtdo
+    post:
+      description: When a user borrows a hardware item a new borrowing is created linking the account of the user with the item
+      operationId: createBorrow
+      requestBody:
+        description: Borrow to be added to the database linking the user and item
+        content:
+          application\json:
+            schema:
+              $ref: '#/components/schemas/BorrowItem'
+        required: true
+      responses:
+        '200':
+          $ref: '#/components/responses/OK'
+          description: Ok
+        '500':
+          $ref: '#/components/responses/ErrorAddingBorrow'
+          description: Error with adding the borrowing
+      summary: Creates a new borrowing
+      tags:
+        - borrow
+      x-stoplight:
+        id: j4s5tlfbogcru
+    summary: Manages the borrowings of hardware items
+  '/borrow/user/{userId}':
+    description: Manages the borrowings of a specific user with identifier 'userId'
+    get:
+      description: Retrieves a list of borrows of a user identified by 'userId'
+      operationId: getUserBorrows
+      parameters:
+        - name: userId
+          in: path
+          description: The identifier of the user
+          required: true
+          schema:
+            type: integer
+            format: int64
+            example: 1376
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array # Indicating that the response is an array
+                items:
+                  $ref: '#/components/schemas/BorrowItem' # Array items are of type BorrowItem
+          description: OK
+        '204':
+          $ref: '#/components/responses/NoContent'
+          description: No borrows to show for this user
+      tags:
+        - borrow
+    summary: Manages the borrowings of a user
+
+  '/borrow/{borrowId}':
+    description: Manages the data about a borrow identified by the 'borrowId' parameter
+    get:
+      description: 'Retrieves the user, date and duration of a borrowing identified by ''borrowId'''
+      operationId: getBorrowInfo
+      parameters:
+        - name: borrowId
+          in: path
+          description: The identifier of the borrowing
+          required: true
+          schema:
+            type: integer
+            format: int64
+          example: 2337478484
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                type: array
+                items:
+                  $ref: '#/components/schemas/BorrowItem'
+          description: OK
+        '404':
+          $ref: '#/components/responses/BorrowNotFound'
+          description: Borrowing not found
+      summary: Gets the details about a borrow
+      tags:
+        - borrow
+      x-stoplight:
+        id: 9qxjxbslp4bn7
+    summary: Manages the operations on a specific borrowing
+  /borrow/return:
+    post:
+      description: Returns a borrowed item. The item is made available for borrowing again
+      operationId: returnItem
+      parameters: []
+      requestBody:
+        description: The hardware item that is returned
+        content:
+          application\json:
+            schema:
+              $ref: '#/components/schemas/HardwareItem'
+      responses:
+        '200':
+          $ref: '#/components/responses/OK'
+          description: OK
+        '500':
+          $ref: '#/components/responses/ErrorAddingReturn'
+          description: An error occurred while returning the item
+      summary: Returns a hardware item
+      tags:
+        - borrow
+      x-stoplight:
+        id: kdmtfzvzky3ds
+    description: Manages information on returns of items
+  /borrow/request:
+    description: Manages the bulk of requests for borrowing hardware items
+    get:
+      description: |
+        Gets the list of active requests
+      operationId: getActiveRequests
+      parameters: []
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/BorrowRequest'
+          description: OK
+        '204':
+          $ref: '#/components/responses/NoContent'
+          description: There are no active requests
+      summary: Gets the list of requests that have not been answered yet
+      tags:
+        - borrow
+        - request
+      x-stoplight:
+        id: t9kbmt5d14k18
+    post:
+      description: Creates a new request and adds it to the list of active requests to be denied  or approved
+      operationId: addRequest
+      requestBody:
+        description: The request to be added to the database
+        content:
+          application\json:
+            schema:
+              $ref: '#/components/schemas/BorrowRequest'
+        required: true
+      summary: Adds a new request to the list of active requests
+      tags:
+        - borrow
+        - request
+      x-stoplight:
+        id: hgirlpq4z7x03
+    summary: Manages status of requests for borrowing hardware
+  '/borrow/request/{requestId}':
+    description: Manages a request identified by 'requestId'
+    get:
+      description: |
+        Gets the list of active requests
+      operationId: getRequests
+      parameters:
+        - name: requestId
+          in: path
+          description: The identifier of the request
+          required: true
+          style: simple
+          schema:
+            type: integer
+            format: int64
+          example: 37645732
+      responses:
+        '200':
+          content:
+            application/json:
+              schema:
+                items:
+                  $ref: '#/components/schemas/BorrowRequest'
+          description: OK
+        '204':
+          $ref: '#/components/responses/NoContent'
+          description: There are no active requests
+      summary: Gets the list of requests that have not been answered yet
+      tags:
+        - borrow
+        - request
+      x-stoplight:
+        id: o2jl61gabi76m
+  '/borrow/request/{requestId}/approve':
+    post:
+      description: Approves a request identified by the 'requestId'
+      operationId: approveRequest
+      parameters:
+        - description: The identifier of the stream
+          example: 12672
+          explode: false
+          in: path
+          name: requestId
+          required: true
+          schema:
+            type: integer
+            format: int64
+          style: simple
+      responses:
+        '200':
+          $ref: '#/components/responses/OK'
+          description: OK
+        '404':
+          $ref: '#/components/responses/RequestNotFound'
+          description: Request is not found
+        '500':
+          $ref: '#/components/responses/ErrorChangingState'
+          description: An error occurred while approving the request
+      tags:
+        - borrow
+        - request
+      x-stoplight:
+        id: zbgpn2x7ifswy
+  '/borrow/request/{requestId}/deny':
+    post:
+      description: Denies a request identified by the 'requestId'
+      operationId: denyRequest
+      parameters:
+        - description: The identifier of the stream
+          example: 12672
+          explode: false
+          in: path
+          name: requestId
+          required: true
+          schema:
+            type: integer
+            format: int64
+          style: simple
+      responses:
+        '200':
+          $ref: '#/components/responses/OK'
+          description: OK
+        '404':
+          $ref: '#/components/responses/RequestNotFound'
+          description: Request is not found
+        '500':
+          $ref: '#/components/responses/ErrorChangingState'
+          description: An error occurred while denying the request
+      tags:
+        - borrow
+        - request
+      x-stoplight:
+        id: 9votrffmt6j9u
+components:
+  responses:
+    OK:
+      description: OK
+    NoContent:
+      description: The list is empty
+    UserNotFound:
+      description: User not found
+    CollectionNotFound:
+      description: Collection id not found
+    CategoryNotFound:
+      description: Category id is not found
+    BorrowNotFound:
+      description: Borrow id is not found
+    RequestNotFound:
+      description: Request id is not found
+    ErrorAddingItem:
+      description: Error while adding an item to collection
+    ErrorAddingCategory:
+      description: Error while adding a category
+    ErrorAddingVariable:
+      description: Error while adding a variable to a category
+    ErrorAddingBorrow:
+      description: Error while registering a new borrowing of an item
+    ErrorAddingReturn:
+      description: Error while registering a return of an item
+    ErrorChangingState:
+      description: Error while denying/approving a request for borrowing
+    ErrorDeletingCollection:
+      description: Error while deleting a collection
+    ErrorDeletingCategory:
+      description: Error while deleting a category
+  schemas:
+    User:
+      properties:
+        id:
+          description: Unique identifier of the record
+          type: integer
+          format: int32
+          example: 1
+        roleId:
+          description: The identifier of user role within the system
+          type: integer
+          format: int32
+          example: 2
+        universityId:
+          description: The identifier of the user within University of Twente
+          type: string
+          example: m3064042
+        firstName:
+          description: The first name of the user
+          type: string
+          example: Kassandra
+        lastName:
+          description: The last name of the user
+          type: string
+          example: Van der Aa
+        email:
+          description: The email of the user within University of Twente
+          type: string
+          format: email
+          example: d.wouter@student.utwente.nl
+        password:
+          type: string
+          format: password
+          minLength: 8
+          maxLength: 128
+          description: 'User password, must be at least 8 characters long.'
+      required:
+        - id
+        - universityId
+        - roleId
+        - email
+        - firstName
+        - lastName
+        - password
+      example:
+        id: 1
+        universityId: m35642720
+        roleId: 3
+        email: l.kassandra@student.utwente.nl
+        firstName: Kassandra
+        lastName: Light
+        password: password123
+      x-stoplight:
+        id: bhp14swgxc4nc
+    UserDetails:
+      description: The information that will be shown to admins about borrows
+      properties:
+        universityId:
+          description: The identifier of the user within University of Twente
+          type: string
+          example: m3064042
+        firstName:
+          description: The first name of the user
+          type: string
+          example: Kassandra
+        lastName:
+          description: The last name of the user
+          type: string
+          example: Van der Aa
+        email:
+          description: The email of the user within University of Twente
+          type: string
+          format: email
+          example: d.wouter@student.utwente.nl
+      required:
+        - firstName
+        - lastName
+        - universityId
+        - email
+      example:
+        universityId: m35642720
+        email: l.kassandra@student.utwente.nl
+        firstName: Kassandra
+        lastName: Light
+      x-stoplight:
+        id: o788jd9gnyayx
+    Collection:
+      description: The information about a collection of hardware within the system
+      properties:
+        id:
+          description: The unique identifier of the collection
+          type: integer
+          format: int64
+          example: 2772
+        categoryId:
+          description: Category that the collection is part of
+          schema:
+            $ref: '#/components/schemas/Category'
+        name:
+          description: Name of the collection
+          type: string
+          example: Wires
+        type:
+          description: Whether the collection is only one item or a bulk of items
+          type: string
+          enum:
+            - UNIQUE
+            - BULK
+          example: BULK
+        totalQuantity:
+          description: Total quantity of items of a collection
+          type: integer
+          format: int32
+          default: 0
+          example: 4
+        availableQuantity:
+          description: Quantity of items in a collection available for borrowing
+          type: integer
+          format: int32
+          default: 0
+          example: 2
+        description:
+          description: 'Description of the collection, can contain additional information about  the collection'
+          type: string
+          example: Set of wires from copper
+        vendor:
+          description: The producer and vendor of the hardware item
+          type: string
+          example: ASML
+        room:
+          description: The room in which the collection is located
+          type: string
+          example: T1300
+        position:
+          description: The room in which the collection is located
+          type: string
+          example: T1300
+      required:
+        - id
+        - categoryId
+        - name
+        - type
+        - totalQuantity
+      example:
+        id: 1
+        categoryId: []
+        name: Wires
+        type: BULK
+        totalQuantity: 50
+      x-stoplight:
+        id: uku5ur2fp5s24
+    Category:
+      description: The category of an item or collection
+      properties:
+        id:
+          description: Id of the category
+          format: int32
+          example: 1
+        name:
+          description: The name of the category
+          example: Battery
+      required:
+        - id
+        - name
+      example:
+        name: Wires
+        id: 4
+      x-stoplight:
+        id: ig8mcjvl1ra6q
+    Variable:
+      description: 'The variable, part of a category represents a specification of  the hardware item'
+      properties:
+        id:
+          description: Id of the variable
+          format: int32
+          example: 1
+        categoryId:
+          description: Category that the variable is part of
+          schema:
+            $ref: '#/components/schemas/Category'
+        name:
+          description: Name of the variable
+          type: string
+          example: Voltage
+        type:
+          description: Number of type of variable
+          type: integer
+          format: int32
+          example: 3
+      required:
+        - id
+        - categoryId
+        - name
+        - type
+      example:
+        id: 4
+        categoryId:
+          id: 2
+          name: Battery
+        name: Normal capacity
+        type: 2
+      x-stoplight:
+        id: yg9i2e5rrgw39
+    HardwareItem:
+      description: 'The model for a piece of hardware, it is part of a collection'
+      properties:
+        id:
+          description: Id of the variable
+          format: int32
+          example: 1
+        collection:
+          description: Collection that the item is part of
+          $ref: '#/components/schemas/Collection'
+        state:
+          description: State of the item
+          format: int32
+          example: 1
+        status:
+          description: Status of the item
+          format: int32
+          example: 1
+      required:
+        - id
+        - collection
+        - state
+        - status
+      example:
+        id: 2
+        collection:
+          id: 1
+          name: Arduino Nano
+          type: UNIQUE
+          totalQuantity: 5
+          availableQuantity: 1
+          categoryId:
+            id: 1
+            name: Arduinos
+        state: 3
+        status: 4
+      x-stoplight:
+        id: f8lon0vy2uspo
+    BorrowItem:
+      description: 'The model of a borrow, links the item to the user that borrowed it and contains  information about time and duration'
+      properties:
+        id:
+          description: Id of the variable
+          type: integer
+          format: int32
+          example: 1
+        userId:
+          description: The user that borrows
+          $ref: '#/components/schemas/User'
+        collectionId:
+          description: The collection borrowed item is part of
+          $ref: '#/components/schemas/Collection'
+        itemId:
+          description: The item borrowed
+          $ref: '#/components/schemas/HardwareItem'
+        requestId:
+          description: The request linked to the borrowing if applicable
+          $ref: '#/components/schemas/BorrowRequest'
+        quantity:
+          description: The amount of items borrowed
+          type: integer
+          example: 3
+        borrowDate:
+          description: The date when the item was borrowed
+          type: string
+          format: date
+          example: '2023-10-05'
+        borrowDuration:
+          description: The date when the item was borrowed
+          type: integer
+          format: int64
+        returnDate:
+          description: The date when the item is to be returned
+          type: string
+          format: date
+          example: '2023-10-05'
+        supervisor:
+          description: The supervisor employee of a borrow
+          $ref: '#/components/schemas/User'
+      required:
+        - id
+        - userId
+        - collectionId
+        - quantity
+      example:
+        id: 1
+        userId:
+          id: 2
+          email: m.kaja@student.utwente.nl
+          lastName: Kaja
+          firstName: Maria
+          roleId: 1
+          universityId: s2376542
+          password: somePass
+        collectionId:
+          id: 1
+          categoryId: []
+          name: Wires
+          type: BULK
+          totalQuantity: 50
+        quantity: 27
+        itemId: null
+        borrowDate: '2023-10-05'
+        borrowDuration: 10
+        returnDate: '2023-10-05'
+        supervisor: null
+      x-stoplight:
+        id: hqk678lo010na
+    BorrowRequest:
+      description: The model of a request for borrowing a hardware item
+      properties:
+        id: null
+        userId: null
+        supervisorId: null
+        status: null
+        requestDate: null
+        responseDate: null
+      required:
+        - status
+        - id
+        - requestDate
+        - userId

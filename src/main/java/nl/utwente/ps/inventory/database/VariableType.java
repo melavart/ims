@@ -53,7 +53,7 @@ public enum VariableType implements BaseValueEnum {
     }
 
     /**
-     * Validate the object with the variable type
+     * Validate the object with the variable type.
      *
      * @param obj the object to validate
      * @return if the <code>obj</code> is an instance of <code>valueClass</code>

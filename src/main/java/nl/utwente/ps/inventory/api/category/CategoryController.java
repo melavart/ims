@@ -38,7 +38,7 @@ public class CategoryController {
     @ResponseStatus(HttpStatus.CREATED)
     public Category newCategory(@RequestBody CategoryDTO body) {
         // save the category
-        Category category = categoryRepository.save(body.createCategory());
+            Category category = categoryRepository.save(body.createCategory());
 
         // save all variables
         Set<Variable> variables = new HashSet<>();

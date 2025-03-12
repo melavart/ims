@@ -1,9 +1,13 @@
 package nl.utwente.ps.inventory.api.category;
 
+import lombok.Getter;
+import lombok.Setter;
 import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.Variable;
 import nl.utwente.ps.inventory.database.VariableType;
 
+@Getter
+@Setter
 public class CategoryVariableDTO {
 
     private String name;
@@ -14,16 +18,8 @@ public class CategoryVariableDTO {
         this.type = type;
     }
 
-    public String getName() {
-        return name;
-    }
-
     public void setName(String name) {
         this.name = name;
-    }
-
-    public VariableType getType() {
-        return type;
     }
 
     public void setType(VariableType type) {
@@ -31,7 +27,7 @@ public class CategoryVariableDTO {
     }
 
     /**
-     * Create a new variable from the body data
+     * Create a new variable from the body data.
      */
     public Variable createVariable(Category category) {
         return new Variable(null, name, category, type);
