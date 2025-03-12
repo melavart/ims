@@ -3,8 +3,10 @@ package nl.utwente.ps.inventory.api.user;
 import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
 import nl.utwente.ps.inventory.api.exception.UserAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
+import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.database.User;
+import nl.utwente.ps.inventory.mappers.RoleMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.repository.RoleRepository;
 import nl.utwente.ps.inventory.repository.UserRepository;
@@ -18,11 +20,13 @@ public class UserService {
     private final UserRepository userRepository;
     private final RoleRepository roleRepository;
     private final UserMapper userMapper;
+    private final RoleMapper roleMapper;
 
-    public UserService(UserRepository userRepository, RoleRepository roleRepository, UserMapper userMapper) {
+    public UserService(UserRepository userRepository, RoleRepository roleRepository, UserMapper userMapper, RoleMapper roleMapper) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.userMapper = userMapper;
+        this.roleMapper = roleMapper;
     }
 
     public List<UserDTO> findAllUsers() {
@@ -42,6 +46,16 @@ public class UserService {
 
     }
 
+    public UserDTO updateUserRole(RoleDTO roleDTO, Integer id) {
+
+        return userRepository.findById(id)
+                .map(user -> {
+                    user.setRole(roleMapper.toEntity(roleDTO));
+                    return userMapper.toDTO(userRepository.save(user));
+                })
+                .orElseThrow(() -> new UserNotFoundException(id));
+    }
+
     public UserDTO findUserByCredentials(UserLoginDTO userLoginDTO) {
         //TODO implement securely
         String email = userLoginDTO.getEmail();
@@ -59,4 +73,5 @@ public class UserService {
         }
         return userMapper.toDTO(userRepository.save(user));
     }
+
 }

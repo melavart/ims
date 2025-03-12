@@ -14,10 +14,11 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public abstract class UserMapper {
 
-    private final RoleRepository roleRepository;
+    @Autowired
+    private RoleRepository roleRepository;
 
     @Autowired
-    UserMapper(RoleRepository roleRepository) {
+    void setRoleRepository(RoleRepository roleRepository) {
         this.roleRepository = roleRepository;
     }
 
@@ -34,7 +35,7 @@ public abstract class UserMapper {
         user.password(userSignupDTO.getPassword());
 
         // Get role object based on permission the guest level permissions, level 0
-        user.role(roleRepository.findByPermissions(0).orElseThrow(() -> new RoleNotFoundException(1)));
+        user.role(roleRepository.findByPermissions(0).orElseThrow(() -> new RoleNotFoundException(0)));
 
         return user.build();
     }

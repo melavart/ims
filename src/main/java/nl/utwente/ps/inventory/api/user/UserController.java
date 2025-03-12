@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.user;
 
+import nl.utwente.ps.inventory.api.role.RoleDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -31,6 +32,13 @@ public class UserController {
     @GetMapping("/role/{roleId}")
     List<UserDTO> getUsersByRole(@PathVariable Integer roleId) {
         return userService.findUsersByRoleId(roleId);
+    }
+
+    @PutMapping("/{id}/role")
+    UserDTO changeUserRole(@RequestBody RoleDTO roleDTO, @PathVariable Integer id) {
+        //TODO header info to validate permissions?
+
+        return userService.updateUserRole(roleDTO, id);
     }
 
     @PostMapping("/signup")
