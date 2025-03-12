@@ -5,6 +5,7 @@ class ApiRequestData {
         const [data, setData] = useState({
             loaded: false,
             requested: false,
+            failed: false,
             response: null
         })
 
@@ -25,56 +26,58 @@ class ApiRequestData {
         this.allowMultiple = allowMultiple;
     }
 
-    clear() {
-        this.setData({
-            loaded: false,
-            requested: false,
-            response: null
-        });
-    }
-
     async request(requestData = null, expectData = false) {
-        if ((this.data.loaded === false && this.data.requested === false) || this.allowMultiple) {
-            let requestInfo = {
-                method: this.method
+        if (this.data.requested) {
+            return {success: false, status: -2}; // If we are still awaiting a request response, don't allow anything.
+        }
+
+        if ((this.data.loaded || this.data.failed) && !this.allowMultiple) {
+            return {success: false, status: -3}; // If we don't allow multiple, and already got a response, don't make a request again.
+        }
+
+        if (import.meta.env.DEV) {
+            console.log("Creating request to: " + this.url);
+        }
+
+        let requestInfo = {
+            method: this.method
+        }
+
+        if (requestData != null) {
+            requestInfo.headers = {
+                "Content-Type": "application/json",
             }
+            requestInfo.body = JSON.stringify(requestData);
+        }
 
-            if (requestData != null) {
-                requestInfo.headers = {
-                    "Content-Type": "application/json",
-                }
-                requestInfo.body = JSON.stringify(requestData);
-            }
+        // Indicate that we are making a request.
+        this.setRequesting()
 
-            this.setData({loaded: false, requested: true, response: null})
+        let response;
+        try {
+            response = await fetch(this.url, requestInfo);
+        } catch {
+            this.setFailed();
+            return {success: false, status: -1}; // Failed to create request
+        }
 
-            let response;
-            try {
-                response = await fetch(this.url, requestInfo);
-            } catch {
-                return {success: false, status: -1}; // Failed to create request
-            }
-
-            if (response.ok) {
-                if (!expectData) {
-                    this.setData({loaded: true, requested: false, response: null});
-                    return {success: true, status: response.status};
-                }
-
-                try {
-                    let json = await response.json();
-                    this.setData({loaded: true, requested: false, response: json});
-                } catch {
-                    return {success: false, status: response.status}; // Failed to read the expected data
-                }
-
+        if (response.ok) {
+            if (!expectData) {
+                this.setLoaded(null);
                 return {success: true, status: response.status};
             }
 
-            return {success: false, status: response.status}; // Did not get an ok response
+            try {
+                this.setLoaded(await response.json());
+                return {success: true, status: response.status};
+            } catch {
+                this.setFailed()
+                return {success: false, status: response.status}; // Failed to read the expected data
+            }
         }
 
-        return {success: false, status: -1}; // Could not create request
+        this.setFailed();
+        return {success: false, status: response.status}; // Did not get an ok response
     }
 
     hasData() {
@@ -87,6 +90,26 @@ class ApiRequestData {
         }
 
         return null;
+    }
+
+    setRequesting() {
+        this.setData({loaded: false, requested: true, failed: false, response: null})
+    }
+
+    setLoaded(json) {
+        this.setData({loaded: true, requested: false, failed: false, response: json});
+    }
+
+    setFailed() {
+        this.setData({loaded: false, requested: false, failed: true, response: null});
+    }
+
+    clear() {
+        this.setData({
+            loaded: false,
+            requested: false,
+            response: null
+        });
     }
 }
 

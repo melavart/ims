@@ -61,7 +61,6 @@ function Category() {
     apiData.request(null, true).then(
         response => {
             // TODO: Show error if failed!
-            console.log("APIREQUEST: " + response.success);
         }
     );
 
