@@ -7,7 +7,7 @@ UserModal.propTypes = {
     mail: PropTypes.string.isRequired
 };
 
-function UserModal({name, userID, mail}) {
+function UserModal({name="", userID="", mail=""}) {
 
 
     //fetch the borrower data 
@@ -15,7 +15,6 @@ function UserModal({name, userID, mail}) {
 
     return(
         <div>
-
         <div className="modal fade" id="userModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
             <div className="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
                 <div className="modal-content">
@@ -43,70 +42,67 @@ function UserModal({name, userID, mail}) {
                                 <td>0623254147</td>
                                 <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
                                 <td>4</td>
-                                <td>28/02/2025 (2 days)</td>
-                                
+                                <td>28/02/2025 (2 days)</td>     
                             </tr>
                             <tr>
                                 <td>0623254147</td>
                                 <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
                                 <td>4</td>
                                 <td>28/02/2025 (2 days)</td>
-
                             </tr>
                             <tr>
                                 <td>0623254147</td>
                                 <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
                                 <td>4</td>
                                 <td>28/02/2025 (2 days)</td>
-
-                            </tr>                            <tr>
+                            </tr>                            
+                            <tr>
                                 <td>0623254147</td>
                                 <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
                                 <td>4</td>
                                 <td>28/02/2025 (2 days)</td>
-
-                            </tr>                            <tr>
+                            </tr>                            
+                            <tr>
                                 <td>0623254147</td>
                                 <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
                                 <td>4</td>
                                 <td>28/02/2025 (2 days)</td>
-
-                            </tr>                            <tr>
+                            </tr>                            
+                            <tr>
                                 <td>0623254147</td>
                                 <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
                                 <td>4</td>
                                 <td>28/02/2025 (2 days)</td>
-
-                            </tr>                            <tr>
+                            </tr>                            
+                            <tr>
                                 <td>0623254147</td>
                                 <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
                                 <td>4</td>
                                 <td>28/02/2025 (2 days)</td>
-
-                            </tr>                            <tr>
+                            </tr>                            
+                            <tr>
                                 <td>0623254147</td>
                                 <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
                                 <td>4</td>
                                 <td>28/02/2025 (2 days)</td>
-
-                            </tr>                            <tr>
+                            </tr>                            
+                            <tr>
                                 <td>0623254147</td>
                                 <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
                                 <td>4</td>
                                 <td>28/02/2025 (2 days)</td>
-
-                            </tr>                            <tr>
+                            </tr>                            
+                            <tr>
                                 <td>0623254147</td>
                                 <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
                                 <td>4</td>
                                 <td>28/02/2025 (2 days)</td>
-
-                            </tr>                            <tr>
+                            </tr>                            
+                            <tr>
                                 <td>0623254147</td>
                                 <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
                                 <td>4</td>
                                 <td>28/02/2025 (2 days)</td>
-
                             </tr>
                         </tbody>
                 </table>

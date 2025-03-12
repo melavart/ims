@@ -57,7 +57,7 @@ function UserInfo({id, index, name, mail, setModalUserInfo}) {
             <td colSpan="2">
                 <button type="button" className="btn btn-outline-primary" 
                 data-bs-toggle="modal" data-bs-target="#userModal"
-                        onClick={() => setModalUserInfo([name,id,mail])}>
+                        onClick={() => setModalUserInfo({name,userID: id,mail})}>
                             Borrower Information
                 </button>
             </td>
@@ -74,7 +74,7 @@ UserInfo.propTypes = {
 };
 
 function Users() {
-    const [modalUserInfo, setModalUserInfo] = useState([]);
+    const [modalUserInfo, setModalUserInfo] = useState({ name: "", userID: "", mail: "" });
     const [searchName, setSearchName] = useState("");
 
     const searchedUsers = users.filter(user =>
@@ -117,18 +117,22 @@ function Users() {
                 </tr>
                 </thead>
                 <tbody>
-                    { searchedUsers.length > 0 ?
-                    (searchedUsers.map((user, index) => (
-                    <UserInfo key={user.id} index={index} name={user.name} 
-                    id={user.id} mail={user.mail} setModalUserInfo={setModalUserInfo}/>
-                    ))) : (
-                        <tr>
-                            <td colSpan="6" className="text-center">No results were found by the given name</td>
-                        </tr>
-                    )}
+                {searchedUsers.length > 0 ? (
+                    searchedUsers.map((user, index) => (
+                    <UserInfo key={user.id} index={index} name={user.name}
+                        id={user.id} mail={user.mail} setModalUserInfo={setModalUserInfo}
+                    />
+                    ))
+                ) : (
+                    <tr>
+                    <td colSpan="6" className="text-center">
+                        No results were found by the given name
+                    </td>
+                    </tr>
+                )}
                 </tbody>
             </table>
-            <UserModal name={modalUserInfo[0]} userID={modalUserInfo[1]} mail={modalUserInfo[2]}/>
+            <UserModal name={modalUserInfo.name} userID={modalUserInfo.userID} mail={modalUserInfo.mail}/>
         </div>
     );
 }
