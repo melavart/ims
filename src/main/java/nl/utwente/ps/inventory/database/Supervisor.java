@@ -1,7 +1,13 @@
 package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
+@Setter
+@Getter
+@EqualsAndHashCode
 @Entity
 public class Supervisor {
     @EmbeddedId
@@ -29,46 +35,6 @@ public class Supervisor {
         this.user = user;
         this.supervisor = supervisor;
         this.status = status;
-        this.responseDate = responseDate;
-    }
-
-    public SupervisorId getId() {
-        return id;
-    }
-
-    public void setId(SupervisorId id) {
-        this.id = id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public User getSupervisor() {
-        return supervisor;
-    }
-
-    public void setSupervisor(User supervisor) {
-        this.supervisor = supervisor;
-    }
-
-    public ResponseStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(ResponseStatus status) {
-        this.status = status;
-    }
-
-    public Integer getResponseDate() {
-        return responseDate;
-    }
-
-    public void setResponseDate(Integer responseDate) {
         this.responseDate = responseDate;
     }
 

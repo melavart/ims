@@ -2,11 +2,15 @@ package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
-import org.hibernate.Hibernate;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
 import java.io.Serial;
-import java.util.Objects;
 
+@Setter
+@Getter
+@EqualsAndHashCode
 @Embeddable
 public class TypeVarId implements java.io.Serializable {
     @Serial
@@ -24,36 +28,6 @@ public class TypeVarId implements java.io.Serializable {
     public TypeVarId(Integer itemId, Integer variableId) {
         this.itemId = itemId;
         this.variableId = variableId;
-    }
-
-    public Integer getItemId() {
-        return itemId;
-    }
-
-    public void setItemId(Integer itemId) {
-        this.itemId = itemId;
-    }
-
-    public Integer getVariableId() {
-        return variableId;
-    }
-
-    public void setVariableId(Integer variableId) {
-        this.variableId = variableId;
-    }
-
-    @Override
-    public boolean equals(Object o) {
-        if (this == o) return true;
-        if (o == null || Hibernate.getClass(this) != Hibernate.getClass(o)) return false;
-        TypeVarId entity = (TypeVarId) o;
-        return Objects.equals(this.itemId, entity.itemId) &&
-                Objects.equals(this.variableId, entity.variableId);
-    }
-
-    @Override
-    public int hashCode() {
-        return Objects.hash(itemId, variableId);
     }
 
 }

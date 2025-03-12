@@ -2,10 +2,16 @@ package nl.utwente.ps.inventory.database;
 
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.util.Set;
 
+@Setter
+@Getter
+@EqualsAndHashCode
 @Entity
 public class Role {
     @Id
@@ -30,29 +36,5 @@ public class Role {
         this.permissions = permissions;
     }
 
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Integer getPermissions() {
-        return permissions;
-    }
-
-
-    public void setPermissions(Integer permissions) {
-        this.permissions = permissions;
-    }
 
 }
