@@ -1,16 +1,12 @@
 package nl.utwente.ps.inventory.api.typevar;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import nl.utwente.ps.inventory.database.VariableType;
 
 @Getter
 @Setter
-@NoArgsConstructor
-@AllArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class BoolVarDTO extends TypeVarDTO<Boolean> {
 
     @JsonProperty("type")

@@ -2,7 +2,13 @@ package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
+@EqualsAndHashCode(callSuper = true)
 @Entity
 public class StringVar extends TypeVar<String> {
 
@@ -11,16 +17,6 @@ public class StringVar extends TypeVar<String> {
 
     public StringVar() {
         super();
-    }
-
-    @Override
-    public String getValue() {
-        return value;
-    }
-
-    @Override
-    public void setValue(String value) {
-        this.value = value;
     }
 
     @Override

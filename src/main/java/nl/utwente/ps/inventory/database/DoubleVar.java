@@ -2,7 +2,13 @@ package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
+@Setter
+@Getter
+@EqualsAndHashCode(callSuper = true)
 @Entity
 public class DoubleVar extends TypeVar<Double> {
 
@@ -11,14 +17,6 @@ public class DoubleVar extends TypeVar<Double> {
 
     public DoubleVar() {
         super();
-    }
-
-    public Double getValue() {
-        return value;
-    }
-
-    public void setValue(Double value) {
-        this.value = value;
     }
 
     @Override
