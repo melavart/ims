@@ -1,15 +1,18 @@
 package nl.utwente.ps.inventory.database;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
 
 @Entity
 public class User {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "role_id", nullable = false)
+    @JsonBackReference
     private Role role;
 
     @Column(name = "first_name", nullable = false)
@@ -26,6 +29,19 @@ public class User {
 
     @Column(name = "university_id")
     private String universityId;
+
+    public User(Integer id, Role role, String firstName, String lastName, String email, String password, String universityId) {
+        this.id = id;
+        this.role = role;
+        this.firstName = firstName;
+        this.lastName = lastName;
+        this.email = email;
+        this.password = password;
+        this.universityId = universityId;
+    }
+
+    public User() {
+    }
 
     public Integer getId() {
         return id;

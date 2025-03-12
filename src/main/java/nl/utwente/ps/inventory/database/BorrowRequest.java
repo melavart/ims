@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 @Entity
 public class BorrowRequest {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
@@ -16,14 +17,27 @@ public class BorrowRequest {
     @JoinColumn(name = "supervisor_id")
     private User supervisor;
 
+    @Enumerated(EnumType.ORDINAL)
     @Column(name = "status", nullable = false)
-    private Integer status;
+    private ResponseStatus status;
 
     @Column(name = "request_date", nullable = false)
     private Integer requestDate;
 
     @Column(name = "response_date")
     private Integer responseDate;
+
+    public BorrowRequest() {
+    }
+
+    public BorrowRequest(Integer id, User user, User supervisor, ResponseStatus status, Integer requestDate, Integer responseDate) {
+        this.id = id;
+        this.user = user;
+        this.supervisor = supervisor;
+        this.status = status;
+        this.requestDate = requestDate;
+        this.responseDate = responseDate;
+    }
 
     public Integer getId() {
         return id;
@@ -49,11 +63,11 @@ public class BorrowRequest {
         this.supervisor = supervisor;
     }
 
-    public Integer getStatus() {
+    public ResponseStatus getStatus() {
         return status;
     }
 
-    public void setStatus(Integer status) {
+    public void setStatus(ResponseStatus status) {
         this.status = status;
     }
 
