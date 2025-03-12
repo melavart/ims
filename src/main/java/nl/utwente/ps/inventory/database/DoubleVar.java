@@ -19,6 +19,16 @@ public class DoubleVar extends TypeVar<Double> {
         super();
     }
 
+    public DoubleVar(Double value) {
+        super();
+        this.value = value;
+    }
+
+    public DoubleVar(TypeVarId id, ItemCollection item, Variable variable, Double value) {
+        super(id, item, variable);
+        this.value = value;
+    }
+
     @Override
     public void set(TypeVarId id, ItemCollection item, Variable variable, Double value) {
         this.setId(id);

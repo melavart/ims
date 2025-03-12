@@ -19,6 +19,16 @@ public class StringVar extends TypeVar<String> {
         super();
     }
 
+    public StringVar(String value) {
+        super();
+        this.value = value;
+    }
+
+    public StringVar(TypeVarId id, ItemCollection item, Variable variable, String value) {
+        super(id, item, variable);
+        this.value = value;
+    }
+
     @Override
     public void set(TypeVarId id, ItemCollection item, Variable variable, String value) {
         this.setId(id);

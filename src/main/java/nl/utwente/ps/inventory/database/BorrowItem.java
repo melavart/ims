@@ -1,8 +1,14 @@
 package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
+@Setter
+@Getter
 @Entity
+@EqualsAndHashCode
 public class BorrowItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -49,78 +55,6 @@ public class BorrowItem {
         this.quantity = quantity;
         this.borrowDate = borrowDate;
         this.borrowDuration = borrowDuration;
-        this.returnDate = returnDate;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public ItemCollection getItemCollection() {
-        return itemCollection;
-    }
-
-    public void setItemCollection(ItemCollection itemCollection) {
-        this.itemCollection = itemCollection;
-    }
-
-    public Item getItem() {
-        return item;
-    }
-
-    public void setItem(Item item) {
-        this.item = item;
-    }
-
-    public BorrowRequest getRequest() {
-        return request;
-    }
-
-    public void setRequest(BorrowRequest request) {
-        this.request = request;
-    }
-
-    public Integer getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(Integer quantity) {
-        this.quantity = quantity;
-    }
-
-    public Integer getBorrowDate() {
-        return borrowDate;
-    }
-
-    public void setBorrowDate(Integer borrowDate) {
-        this.borrowDate = borrowDate;
-    }
-
-    public Integer getBorrowDuration() {
-        return borrowDuration;
-    }
-
-    public void setBorrowDuration(Integer borrowDuration) {
-        this.borrowDuration = borrowDuration;
-    }
-
-    public Integer getReturnDate() {
-        return returnDate;
-    }
-
-    public void setReturnDate(Integer returnDate) {
         this.returnDate = returnDate;
     }
 

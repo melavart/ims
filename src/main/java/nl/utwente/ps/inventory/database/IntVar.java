@@ -19,6 +19,16 @@ public class IntVar extends TypeVar<Integer> {
         super();
     }
 
+    public IntVar(Integer value) {
+        super();
+        this.value = value;
+    }
+
+    public IntVar(TypeVarId id, ItemCollection item, Variable variable, Integer value) {
+        super(id, item, variable);
+        this.value = value;
+    }
+
     @Override
     public void set(TypeVarId id, ItemCollection item, Variable variable, Integer value) {
         this.setId(id);

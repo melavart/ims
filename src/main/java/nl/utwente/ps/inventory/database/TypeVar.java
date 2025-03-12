@@ -32,6 +32,12 @@ public abstract class TypeVar<T> {
     protected TypeVar() {
     }
 
+    protected TypeVar(TypeVarId id, ItemCollection item, Variable variable) {
+        this.id = id;
+        this.item = item;
+        this.variable = variable;
+    }
+
     public abstract T getValue();
 
     public abstract void setValue(T value);

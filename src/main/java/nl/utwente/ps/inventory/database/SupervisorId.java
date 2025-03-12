@@ -2,10 +2,16 @@ package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Embeddable;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.Hibernate;
 
 import java.util.Objects;
 
+@Setter
+@Getter
+@EqualsAndHashCode
 @Embeddable
 public class SupervisorId implements java.io.Serializable {
     private static final long serialVersionUID = -1507321384566701286L;
@@ -20,22 +26,6 @@ public class SupervisorId implements java.io.Serializable {
 
     public SupervisorId(Integer userId, Integer supervisorId) {
         this.userId = userId;
-        this.supervisorId = supervisorId;
-    }
-
-    public Integer getUserId() {
-        return userId;
-    }
-
-    public void setUserId(Integer userId) {
-        this.userId = userId;
-    }
-
-    public Integer getSupervisorId() {
-        return supervisorId;
-    }
-
-    public void setSupervisorId(Integer supervisorId) {
         this.supervisorId = supervisorId;
     }
 
