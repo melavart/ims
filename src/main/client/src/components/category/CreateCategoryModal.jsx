@@ -1,5 +1,6 @@
 import {useRef, useState} from "react";
 import ApiRequestData from "../../utils/api.jsx";
+import FormSubmitButton from "../FormSubmitButton.jsx";
 
 function CreateCategoryModal({modal, created}) {
     const [vars, setVars] = useState([]);
@@ -157,15 +158,7 @@ function CreateCategoryModal({modal, created}) {
                             <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
                                 Close
                             </button>
-                            {createCategoryData.isRequesting() ?
-                                <button type="button" className="btn btn-outline-primary" disabled>
-                                    <span className="spinner-border spinner-border-sm me-2" aria-hidden="true"></span>
-                                    <span role="status">Processing...</span>
-                                </button> :
-                                <button type="submit" className="btn btn-outline-primary"
-                                        onSubmit={event => event.preventDefault()}>
-                                    Create category
-                                </button>}
+                            {<FormSubmitButton text="Create category" apiRequest={createCategoryData}/>}
                         </div>
                     </div>
                 </div>
