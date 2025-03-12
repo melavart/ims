@@ -1,16 +1,22 @@
 package nl.utwente.ps.inventory.database;
 
+import com.fasterxml.jackson.annotation.JsonBackReference;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
+
+import java.util.Set;
 
 @Entity
 public class ItemCollection {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "category_id", nullable = false)
+    @JsonBackReference
     private Category category;
 
     @Column(name = "name", nullable = false)
@@ -39,6 +45,33 @@ public class ItemCollection {
 
     @Column(name = "position")
     private String position;
+
+    @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @JsonManagedReference
+    private Set<TypeVar<?>> variables;
+
+
+    @OneToMany(mappedBy = "itemCollection", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @JsonManagedReference
+    private Set<Item> items;
+
+    public ItemCollection() {
+    }
+
+    public ItemCollection(Integer id, Category category, String name, Integer type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<TypeVar<?>> variables, Set<Item> items) {
+        this.id = id;
+        this.category = category;
+        this.name = name;
+        this.type = type;
+        this.totalQuantity = totalQuantity;
+        this.availableQuantity = availableQuantity;
+        this.description = description;
+        this.vendor = vendor;
+        this.room = room;
+        this.position = position;
+        this.variables = variables;
+        this.items = items;
+    }
 
     public Integer getId() {
         return id;
@@ -96,6 +129,14 @@ public class ItemCollection {
         this.description = description;
     }
 
+    public Set<TypeVar<?>> getVariables() {
+        return variables;
+    }
+
+    public void setVariables(Set<TypeVar<?>> variables) {
+        this.variables = variables;
+    }
+
     public String getVendor() {
         return vendor;
     }
@@ -120,4 +161,11 @@ public class ItemCollection {
         this.position = position;
     }
 
+    public Set<Item> getItems() {
+        return items;
+    }
+
+    public void setItems(Set<Item> items) {
+        this.items = items;
+    }
 }

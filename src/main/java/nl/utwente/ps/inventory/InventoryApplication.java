@@ -9,13 +9,13 @@ import org.springframework.web.bind.annotation.RestController;
 @SpringBootApplication
 public class InventoryApplication {
 
+    public static void main(String[] args) {
+        SpringApplication.run(InventoryApplication.class, args);
+    }
+
     @RequestMapping("/api")
     String home() {
         return "Hello World";
     }
-
-	public static void main(String[] args) {
-		SpringApplication.run(InventoryApplication.class, args);
-	}
 
 }

@@ -5,6 +5,7 @@ import jakarta.persistence.*;
 @Entity
 public class BorrowItem {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
@@ -35,6 +36,21 @@ public class BorrowItem {
 
     @Column(name = "return_date")
     private Integer returnDate;
+
+    public BorrowItem() {
+    }
+
+    public BorrowItem(Integer id, User user, ItemCollection itemCollection, Item item, BorrowRequest request, Integer quantity, Integer borrowDate, Integer borrowDuration, Integer returnDate) {
+        this.id = id;
+        this.user = user;
+        this.itemCollection = itemCollection;
+        this.item = item;
+        this.request = request;
+        this.quantity = quantity;
+        this.borrowDate = borrowDate;
+        this.borrowDuration = borrowDuration;
+        this.returnDate = returnDate;
+    }
 
     public Integer getId() {
         return id;

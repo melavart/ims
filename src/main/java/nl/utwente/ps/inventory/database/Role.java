@@ -1,13 +1,15 @@
 package nl.utwente.ps.inventory.database;
 
-import jakarta.persistence.Column;
-import jakarta.persistence.Entity;
-import jakarta.persistence.Id;
+import com.fasterxml.jackson.annotation.JsonManagedReference;
+import jakarta.persistence.*;
 import org.hibernate.annotations.ColumnDefault;
+
+import java.util.Set;
 
 @Entity
 public class Role {
     @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
@@ -17,6 +19,20 @@ public class Role {
     @ColumnDefault("0")
     @Column(name = "permissions", nullable = false)
     private Integer permissions;
+
+    @OneToMany(mappedBy = "role", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
+    @JsonManagedReference
+    private Set<User> users;
+
+    public Role() {
+    }
+
+    public Role(Integer id, String name, Integer permissions, Set<User> users) {
+        this.id = id;
+        this.name = name;
+        this.permissions = permissions;
+        this.users = users;
+    }
 
     public Integer getId() {
         return id;
@@ -38,8 +54,17 @@ public class Role {
         return permissions;
     }
 
+
     public void setPermissions(Integer permissions) {
         this.permissions = permissions;
     }
 
+
+    public Set<User> getUsers() {
+        return users;
+    }
+
+    public void setUsers(Set<User> users) {
+        this.users = users;
+    }
 }
