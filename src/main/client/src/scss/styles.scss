@@ -1,0 +1,65 @@
+@import "color_scheme";
+
+// Navbar SCSS //
+
+.navbar .nav-item {
+  .nav-link {
+    margin: 0 2px;
+    color: $light;
+  }
+
+  .active {
+    color: $dark;
+  }
+
+  .nav-link:hover {
+    color: $dark;
+  }
+}
+
+// Table styles //
+.table-transparent {
+  --bs-table-bg: transparent !important;
+}
+
+@include color-mode(light) {
+  .table-body {
+    th {
+      color: $dark;
+    }
+
+    td {
+      color: $dark;
+    }
+  }
+  .table-body-secondary {
+    th {
+      color: $light;
+    }
+
+    td {
+      color: $light;
+    }
+  }
+}
+
+@include color-mode(dark) {
+  .table-body {
+    th {
+      color: $dark;
+    }
+
+    td {
+      color: $dark;
+    }
+  }
+  .table-body-secondary {
+    th {
+      color: $dark;
+    }
+
+    td {
+      color: $dark;
+    }
+  }
+}

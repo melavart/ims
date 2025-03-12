@@ -1,0 +1,45 @@
+// Replace the colors
+
+@import "../../node_modules/bootstrap/scss/functions";
+
+// New color scheme
+
+$black: #000000;
+$white: #FFFFFF;
+$primary: #46a18e;
+$dark: #2b6055;
+$light: #cff1eb;
+
+// Modify light theme
+
+$light-text-emphasis: tint-color($dark, 10%) !default;
+$dark-text-emphasis: tint-color($dark, 20%) !default;
+
+$body-color: $dark !default;
+$body-bg: $light !default;
+$body-secondary-color: $light !default;
+$body-secondary-bg: $dark !default;
+$body-tertiary-color: rgba($body-color, .5) !default;
+$body-tertiary-bg: mix($body-color, $body-secondary-color, 50%) !default;
+$body-emphasis-color: $black !default;
+$border-color: tint-color($dark, 30%) !default;
+$border-color-translucent: rgba($border-color, .15) !default;
+
+// Modify dark theme
+
+$light-text-emphasis-dark: mix($black, $light, 10%) !default;
+$dark-text-emphasis-dark: mix($black, $light, 20%) !default;
+
+$body-color-dark: $light !default;
+$body-bg-dark: $dark !default;
+$body-secondary-color-dark: $dark !default;
+$body-secondary-bg-dark: $primary !default;
+$body-tertiary-color-dark: rgba($body-color-dark, .5) !default;
+$body-tertiary-bg-dark: mix($body-color, $body-secondary-color, 50%) !default;
+$body-emphasis-color-dark: $white !default;
+$border-color-dark: tint-color($dark, 70%) !default;
+$border-color-translucent-dark: rgba($white, .15) !default;
+
+// set changes
+@import "bootstrap";
+
