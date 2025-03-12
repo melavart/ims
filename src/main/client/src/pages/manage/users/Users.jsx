@@ -1,12 +1,12 @@
 
 import PropTypes from "prop-types";
-import UserModal from "../../../components/UserModal";
+import UserModal from "../.././../components/UserModal";
 import { useState } from "react";
 
 const users = [
     {
         name: "Maria Terzi",
-        id: "e1234567",
+        id: "m1234567",
         mail: "researcher1@utwente.nl"
     },
     {
@@ -16,7 +16,7 @@ const users = [
     },
     {
         name: "Elen Taylor",
-        id: "e8291820",
+        id: "m8291820",
         mail: "researcher2@utwente.nl"
     },
     {
@@ -26,12 +26,12 @@ const users = [
     },
     {
         name: "William Smith",
-        id: "e1928192",
+        id: "m1928192",
         mail: "employee@utwente.nl"
     },  
     {
         name: "George Reader",
-        id: "e8298086",
+        id: "m8298086",
         mail: "researcher3@utwente.nl"
     },
     {
@@ -41,7 +41,7 @@ const users = [
     },
     {
         name: "Eloise May",
-        id: "e9273927",
+        id: "m9273927",
         mail: "employee1@utwente.nl"
     }
 ]
@@ -54,12 +54,23 @@ function UserInfo({id, index, name, mail, setModalUserInfo}) {
             <td>{name}</td>
             <td>{id}</td>
             <td>{mail}</td>
-            <td colSpan="2">
+            <td>
                 <button type="button" className="btn btn-outline-primary" 
                 data-bs-toggle="modal" data-bs-target="#userModal"
                         onClick={() => setModalUserInfo({name,userID: id,mail})}>
                             Borrower Information
                 </button>
+            </td>
+            <td colSpan="2">
+                <form>
+                    <div className="input-group mb-2">
+                        <select className="form-select" id="inputGroupSelect03" aria-label="change role">
+                            <option value="2">Guest</option>
+                            <option value="3">Employee</option>
+                        </select>
+                        <button className="btn btn-primary" type="button">Confirm new role</button>
+                    </div>
+                </form>
             </td>
         </tr>
     );
@@ -113,6 +124,7 @@ function Users() {
                     <th scope="col">University ID</th>
                     <th scope="col">User Email</th>
                     <th scope="col">Borrower Information</th>
+                    <th scope="col">Role</th>
                     <th/>
                 </tr>
                 </thead>
