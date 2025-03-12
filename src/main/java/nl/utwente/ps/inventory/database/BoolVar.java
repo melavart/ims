@@ -5,10 +5,12 @@ import jakarta.persistence.Entity;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 @Setter
 @Getter
 @EqualsAndHashCode(callSuper = true)
+@ToString(callSuper = true)
 @Entity
 public class BoolVar extends TypeVar<Boolean> {
 

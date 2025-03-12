@@ -5,11 +5,13 @@ import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 
 
 @Setter
 @Getter
 @EqualsAndHashCode
+@ToString
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 public abstract class TypeVar<T> {

@@ -11,4 +11,15 @@ public class IntVarDTO extends TypeVarDTO<Integer> {
 
     @JsonProperty("type")
     private final int type = VariableType.INT.getValue();
+
+    public IntVarDTO() {}
+
+    public IntVarDTO(@NonNull Integer value) {
+        super(value);
+    }
+
+    public IntVarDTO(TypeVarIdDTO id, @NonNull Integer value) {
+        super(id, value);
+    }
+
 }

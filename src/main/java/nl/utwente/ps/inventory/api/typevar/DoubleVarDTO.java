@@ -11,4 +11,15 @@ public class DoubleVarDTO extends TypeVarDTO<Double> {
 
     @JsonProperty("type")
     private final int type = VariableType.DOUBLE.getValue();
+
+    public DoubleVarDTO() {}
+
+    public DoubleVarDTO(@NonNull Double value) {
+        super(value);
+    }
+
+    public DoubleVarDTO(TypeVarIdDTO id, @NonNull Double value) {
+        super(id, value);
+    }
+
 }

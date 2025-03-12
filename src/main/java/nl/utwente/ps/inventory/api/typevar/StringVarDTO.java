@@ -11,4 +11,14 @@ public class StringVarDTO extends TypeVarDTO<String> {
 
     @JsonProperty("type")
     private final int type = VariableType.STRING.getValue();
+
+    public StringVarDTO() {}
+
+    public StringVarDTO(@NonNull String value) {
+        super(value);
+    }
+
+    public StringVarDTO(TypeVarIdDTO id, @NonNull String value) {
+        super(id, value);
+    }
 }
