@@ -1,7 +1,6 @@
 package nl.utwente.ps.inventory.repository;
 
 import nl.utwente.ps.inventory.database.Category;
-import nl.utwente.ps.inventory.database.DoubleVar;
 import nl.utwente.ps.inventory.database.Variable;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;

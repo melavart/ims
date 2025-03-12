@@ -8,6 +8,7 @@ import org.mapstruct.Mapping;
 public interface TypeVarMapper {
 
     TypeVarId typeVarIdToEntity(TypeVarIdDTO typeVarId);
+
     TypeVarIdDTO typeVarIdToDTO(TypeVarId typeVarId);
 
     @Mapping(source = "id.itemId", target = "item.id")

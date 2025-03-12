@@ -9,11 +9,13 @@ import org.mapstruct.ReportingPolicy;
 public interface CategoryMapper {
 
     CategoryDTO categoryToCategoryDTO(Category category);
+
     BaseCategoryDTO categoryToBaseCategoryDTO(Category category);
 
     Category categoryDTOtoCategory(BaseCategoryDTO categoryDTO);
 
     VariableDTO variableToVariableDTO(Variable variable);
+
     Variable variableDTOtoVariable(VariableDTO variableDTO);
 
 }

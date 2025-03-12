@@ -8,8 +8,8 @@ import org.springframework.data.jpa.repository.JpaRepository;
  * Repository for managing {@link StringVar} entities.
  *
  * <p>
- *     <b>WARNING</b> This repository is intended for internal use only.
- *     Please use {@link TypeVarService} instead.
+ * <b>WARNING</b> This repository is intended for internal use only.
+ * Please use {@link TypeVarService} instead.
  * </p>
  *
  * @see TypeVarService

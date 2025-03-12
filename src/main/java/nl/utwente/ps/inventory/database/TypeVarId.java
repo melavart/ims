@@ -5,10 +5,8 @@ import jakarta.persistence.Embeddable;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
-import org.hibernate.Hibernate;
 
 import java.io.Serial;
-import java.util.Objects;
 
 @Setter
 @Getter

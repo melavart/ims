@@ -1,19 +1,12 @@
 package nl.utwente.ps.inventory.api.category;
 
 
-import com.fasterxml.jackson.annotation.JsonView;
-import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
-import nl.utwente.ps.inventory.api.exception.VariableNotFoundException;
-import nl.utwente.ps.inventory.database.Category;
-import nl.utwente.ps.inventory.database.Variable;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @RestController
 @RequestMapping("/api/category")
