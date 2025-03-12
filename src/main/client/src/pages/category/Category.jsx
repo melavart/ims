@@ -63,7 +63,7 @@ function Category() {
     const apiData = new ApiRequestData("/api/category/", "GET", false, false);
     const createModal = new ModalHelper();
     const [search, setSearch] = useState("");
-    apiData.request(null, true).then(
+    apiData.request(null, null, true).then(
         response => {
             if (!response.success && response.status >= -1) {
                 setAlert("error", `Failed to load the page information (${response.status}). 

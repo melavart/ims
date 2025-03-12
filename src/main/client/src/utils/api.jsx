@@ -7,6 +7,7 @@ class ApiRequestData {
             loaded: false,
             requested: false,
             failed: false,
+            status: 0,
             response: null
         })
 
@@ -28,7 +29,7 @@ class ApiRequestData {
         this.showDefaultErrors = showDefaultErrors;
     }
 
-    async request(requestData = null, expectData = false) {
+    async request(requestData = null, pathExtension = null, expectData = false) {
         if (this.data.requested) {
             if (this.showDefaultErrors) {
                 setAlert("warning", "Already attempting this action. Please wait until it is finished!");
@@ -43,8 +44,13 @@ class ApiRequestData {
             return {success: false, status: -3}; // If we don't allow multiple, and already got a response, don't make a request again.
         }
 
+        let url = this.url;
+        if (pathExtension != null) {
+            url += pathExtension;
+        }
+
         if (import.meta.env.DEV) {
-            console.log("Creating request to: " + this.url);
+            console.log("Creating request to: " + url);
         }
 
         let requestInfo = {
@@ -63,9 +69,9 @@ class ApiRequestData {
 
         let response;
         try {
-            response = await fetch(this.url, requestInfo);
+            response = await fetch(url, requestInfo);
         } catch {
-            this.setFailed();
+            this.setFailed(-1, null);
             if (this.showDefaultErrors) {
                 setAlert("error", "Failed to connect to the server. Refresh the page and try again.");
             }
@@ -82,12 +88,19 @@ class ApiRequestData {
                 this.setLoaded(await response.json());
                 return {success: true, status: response.status};
             } catch {
-                this.setFailed()
+                this.setFailed(response.status, null);
                 return {success: false, status: response.status}; // Failed to read the expected data
             }
         }
 
-        this.setFailed();
+        let json = null;
+        try {
+            json = await response.json();
+        } catch {
+            //Ignore
+        }
+
+        this.setFailed(response.status, json);
         return {success: false, status: response.status}; // Did not get an ok response
     }
 
@@ -112,15 +125,15 @@ class ApiRequestData {
     }
 
     setRequesting() {
-        this.setData({loaded: false, requested: true, failed: false, response: null})
+        this.setData({loaded: false, requested: true, failed: false, status: 0, response: null})
     }
 
     setLoaded(json) {
-        this.setData({loaded: true, requested: false, failed: false, response: json});
+        this.setData({loaded: true, requested: false, failed: false, status: 200, response: json});
     }
 
-    setFailed() {
-        this.setData({loaded: false, requested: false, failed: true, response: null});
+    setFailed(status, json) {
+        this.setData({loaded: false, requested: false, failed: true, status: status, response: json});
     }
 
     clear() {

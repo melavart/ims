@@ -1,0 +1,174 @@
+import {Link, useParams} from "react-router-dom";
+import ApiRequestData from "../../utils/api.jsx";
+import {setAlert} from "../../components/Alert.jsx";
+import {getVariableTypeText} from "../../utils/enums.jsx";
+import FormSubmitButton from "../../components/FormSubmitButton.jsx";
+import NoPage from "../NoPage.jsx";
+
+function Variables({categoryId, apiData}) {
+    const deleteVarRequest = new ApiRequestData("/api/category/" + categoryId, "DELETE", true);
+
+    function deleteVar(id) {
+        deleteVarRequest.request(null, "/" + id).then(response => {
+            if (response.success) {
+                apiData.clear();
+                setAlert("success", `Deleted the variable [${id}]`);
+            } else {
+                if (response.status < 0) {
+                    return;
+                }
+
+                // TODO: Add better response checks based on the API
+                setAlert("error", "Something unexpected went wrong during the request");
+            }
+        })
+    }
+
+    function variableRow(variable) {
+        return (<tr key={variable.name}>
+            <th scope="row">{variable.name}</th>
+            <td>{getVariableTypeText(variable.type)}</td>
+            <td>
+                <button className="btn btn-outline-danger text-danger-emphasis" type="button"
+                        onClick={() => deleteVar(variable.id)}>
+                    <i className="bi bi-trash"></i>
+                </button>
+            </td>
+        </tr>);
+    }
+
+    if (apiData.isRequesting()) {
+        return (<tr>
+            <td><span className="placeholder col-4"></span></td>
+            <td><span className="placeholder col-4"></span></td>
+            <td><span className="placeholder col-4"></span></td>
+        </tr>);
+    }
+
+    if (!apiData.hasData()) {
+        return (<></>);
+    }
+
+    let data = apiData.response().variables;
+
+    if (data.length === 0) {
+        return (<div className="text-center">
+            <h3>No variables</h3>
+            <p>
+                This category does not have any variables yet.
+            </p>
+        </div>);
+    }
+
+    return data.map(variable => variableRow(variable, apiData, deleteVarRequest));
+}
+
+
+function ViewCategory() {
+    const params = useParams();
+    const apiData = new ApiRequestData("/api/category/" + params.id, "GET", false, false);
+    const createVarRequest = new ApiRequestData("/api/category/" + +params.id, "POST", true);
+    apiData.request(null, null, true).then(response => {
+        if (!response.success && response.status >= -1) {
+            setAlert("error", `Failed to load the page information (${response.status}). 
+                Refresh the page to try again.`);
+        }
+    });
+
+    function createVar(data) {
+        const name = data.get("varName");
+        const type = data.get("varType");
+
+        if (name == null || name === "") {
+            setAlert("warning", "Name is required for variables.");
+            return;
+        }
+
+        if (type === "-1") {
+            setAlert("warning", "Type is required for variables.");
+            return;
+        }
+
+        let requestData;
+        try {
+            requestData = {
+                name: name,
+                type: Number(type)
+            }
+        } catch {
+            setAlert("error", "Failed to collect your variables. Refresh the page and try again.");
+        }
+
+        createVarRequest.request(requestData).then(response => {
+            if (response.success) {
+                apiData.clear();
+                setAlert("success", "Created the new variable");
+            } else {
+                if (response.status < 0) {
+                    return;
+                }
+
+                // TODO: Add better response checks based on the API
+                setAlert("error", "Something unexpected went wrong during the request");
+            }
+        })
+    }
+
+    if (apiData.hasFailed()) {
+        return <NoPage/>
+    }
+
+    return (<div className="contents">
+        <div className="d-flex flex-row">
+            <Link className="btn btn-outline-primary align-self-center" to="/manage/categories">
+                <i className="bi bi-arrow-left-circle me-2"></i>
+                Return
+            </Link>
+            {apiData.hasData() ?
+                <h1 className="fw-bold mx-auto">{apiData.response().name}</h1> :
+                <h1 className="fw-bold mx-auto">
+                    <div className="spinner-border text-primary me-2" role="status"></div>
+                    <span role="status">Loading information...</span>
+                </h1>
+            }
+        </div>
+        <div className="d-flex justify-content-center py-4">
+            <div className="col-4 mx-3 mb-3">
+                <form action={createVar}>
+                    <div className="mb-3">
+                        <label htmlFor="categoryName" className="form-label">Variable name</label>
+                        <input type="text" className="form-control" id="categoryName" name="varName"/>
+                    </div>
+                    <div className="mb-3">
+                        <label htmlFor="categoryName" className="form-label">Variable type</label>
+                        <select className="form-select" aria-label="Default select example" name="varType">
+                            <option value="-1">Select variable type</option>
+                            <option value="0">Boolean (true/false)</option>
+                            <option value="1">Integer (e.g. 0, 1, 2)</option>
+                            <option value="2">Decimal number (e.g. 0.69, 4.20)</option>
+                            <option value="3">Text</option>
+                        </select>
+                    </div>
+                    <FormSubmitButton apiRequest={createVarRequest} text="Create variable" classes="w-100"/>
+                </form>
+            </div>
+            <div className="vr"></div>
+            <div className="col-6 mx-3 mb-3">
+                <table className="table table-hover">
+                    <thead>
+                    <tr>
+                        <th scope="col">Variable name</th>
+                        <th scope="col">Type</th>
+                        <th scope="col"></th>
+                    </tr>
+                    </thead>
+                    <tbody>
+                    <Variables apiData={apiData} categoryId={params.id}/>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>);
+}
+
+export default ViewCategory;
