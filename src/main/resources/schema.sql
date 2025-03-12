@@ -42,7 +42,7 @@ CREATE TABLE IF NOT EXISTS Variable(
 CREATE TABLE IF NOT EXISTS StringVar(
     item_id INT UNSIGNED NOT NULL,
     variable_id INT UNSIGNED NOT NULL,
-    value TEXT NOT NULL,
+    `alue` TEXT NOT NULL,
     PRIMARY KEY (item_id, variable_id),
     CONSTRAINT fk_stringvar_item FOREIGN KEY (item_id) REFERENCES ItemCollection(id),
     CONSTRAINT fk_stringvar_variable FOREIGN KEY (variable_id) REFERENCES Variable(id)
@@ -51,7 +51,7 @@ CREATE TABLE IF NOT EXISTS StringVar(
 CREATE TABLE IF NOT EXISTS IntVar(
     item_id INT UNSIGNED NOT NULL,
     variable_id INT UNSIGNED NOT NULL,
-    value INT UNSIGNED NOT NULL,
+    `value` INT UNSIGNED NOT NULL,
     PRIMARY KEY (item_id, variable_id),
     CONSTRAINT fk_intvar_item FOREIGN KEY (item_id) REFERENCES ItemCollection(id),
     CONSTRAINT fk_intvar_variable FOREIGN KEY (variable_id) REFERENCES Variable(id)
@@ -60,7 +60,7 @@ CREATE TABLE IF NOT EXISTS IntVar(
 CREATE TABLE IF NOT EXISTS DoubleVar(
     item_id INT UNSIGNED NOT NULL,
     variable_id INT UNSIGNED NOT NULL,
-    value DOUBLE NOT NULL,
+    `value` DOUBLE NOT NULL,
     PRIMARY KEY (item_id, variable_id),
     CONSTRAINT fk_doublevar_item FOREIGN KEY (item_id) REFERENCES ItemCollection(id),
     CONSTRAINT fk_doublevar_variable FOREIGN KEY (variable_id) REFERENCES Variable(id)
@@ -69,7 +69,7 @@ CREATE TABLE IF NOT EXISTS DoubleVar(
 CREATE TABLE IF NOT EXISTS BoolVar(
     item_id INT UNSIGNED NOT NULL,
     variable_id INT UNSIGNED NOT NULL,
-    value BOOL NOT NULL,
+    `value` BOOL NOT NULL,
     PRIMARY KEY (item_id, variable_id),
     CONSTRAINT fk_boolvar_item FOREIGN KEY (item_id) REFERENCES ItemCollection(id),
     CONSTRAINT fk_boolvar_variable FOREIGN KEY (variable_id) REFERENCES Variable(id)
@@ -82,7 +82,7 @@ CREATE TABLE IF NOT EXISTS Role (
     permissions INT UNSIGNED NOT NULL DEFAULT 0
 ) ENGINE=InnoDB;
 
-CREATE TABLE IF NOT EXISTS User (
+CREATE TABLE IF NOT EXISTS `User` (
     id INT UNSIGNED AUTO_INCREMENT PRIMARY KEY,
     role_id INT UNSIGNED NOT NULL,
     first_name VARCHAR(255) NOT NULL,
@@ -94,13 +94,13 @@ CREATE TABLE IF NOT EXISTS User (
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS Supervisor(
-    user_id INT UNSIGNED NOT NULL REFERENCES User(id),
-    supervisor_id INT UNSIGNED NOT NULL REFERENCES User(id),
+    user_id INT UNSIGNED NOT NULL REFERENCES `User`(id),
+    supervisor_id INT UNSIGNED NOT NULL REFERENCES `User`(id),
     status INT UNSIGNED NOT NULL,
     response_date INT,
     PRIMARY KEY (user_id, supervisor_id),
-    CONSTRAINT fk_supervisor_user FOREIGN KEY (user_id) REFERENCES User(id),
-    CONSTRAINT fk_supervisor_supervisor FOREIGN KEY (supervisor_id) REFERENCES User(id)
+    CONSTRAINT fk_supervisor_user FOREIGN KEY (user_id) REFERENCES `User`(id),
+    CONSTRAINT fk_supervisor_supervisor FOREIGN KEY (supervisor_id) REFERENCES `User`(id)
 ) ENGINE=InnoDB;
 
 -- Borrow
@@ -111,8 +111,8 @@ CREATE TABLE IF NOT EXISTS BorrowRequest (
     status INT UNSIGNED NOT NULL,
     request_date INT UNSIGNED NOT NULL,
     response_date INT,
-    CONSTRAINT fk_request_user FOREIGN KEY (user_id) REFERENCES User(id),
-    CONSTRAINT fk_request_supervisor FOREIGN KEY (supervisor_id) REFERENCES User(id)
+    CONSTRAINT fk_request_user FOREIGN KEY (user_id) REFERENCES `User`(id),
+    CONSTRAINT fk_request_supervisor FOREIGN KEY (supervisor_id) REFERENCES `User`(id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS BorrowItem (
@@ -125,7 +125,7 @@ CREATE TABLE IF NOT EXISTS BorrowItem (
     borrow_date INT,
     borrow_duration INT,
     return_date INT,
-    CONSTRAINT fk_borrow_user FOREIGN KEY (user_id) REFERENCES User(id),
+    CONSTRAINT fk_borrow_user FOREIGN KEY (user_id) REFERENCES `User`(id),
     CONSTRAINT fk_borrow_collection FOREIGN KEY (item_collection_id) REFERENCES ItemCollection(id),
     CONSTRAINT fk_borrow_item FOREIGN KEY (item_id) REFERENCES Item(id),
     CONSTRAINT fk_borrow_request FOREIGN KEY (request_id) REFERENCES BorrowRequest(id)

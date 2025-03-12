@@ -15,6 +15,11 @@ public class CategoryDTO {
         return name;
     }
 
+    public CategoryDTO(String name, List<CategoryVariableDTO> variables) {
+        this.name = name;
+        this.variables = variables;
+    }
+
     public void setName(String name) {
         this.name = name;
     }

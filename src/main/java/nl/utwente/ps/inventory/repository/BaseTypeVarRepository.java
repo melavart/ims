@@ -7,9 +7,10 @@ import nl.utwente.ps.inventory.database.Variable;
 import java.util.List;
 
 /**
- * An interface implementing all functions a TypeVar repository should have
+ * Base repository for managing {@link TypeVar} entities.
  *
  * @param <T> the TypeVar class
+ * @see TypeVarService
  */
 interface BaseTypeVarRepository<T extends TypeVar<?>> {
 
