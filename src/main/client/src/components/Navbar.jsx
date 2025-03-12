@@ -2,65 +2,9 @@ import {Link, useLocation} from "react-router-dom";
 import {pages} from "../data/pages";
 import logo from "/logo.png";
 import DarkModeToggle from "./DarkModeToggle.jsx";
-
-function RemoveEmpty(list) {
-    let i = 0;
-    let result = [];
-    while (i < list.length) {
-        if (list[i] !== "") {
-            result.push(list[i]);
-        }
-
-        i++;
-    }
-
-    return result;
-}
-
-function LocationsMatch(location, currentPath) {
-    if (!currentPath.startsWith("/")) {
-        currentPath = "/" + currentPath;
-    }
-
-    const splitLocation = RemoveEmpty(location.split("/"));
-    const splitPath = RemoveEmpty(currentPath.split("/"));
-
-    if (splitLocation.length !== splitPath.length) {
-        return false;
-    }
-
-    for (let i = 0; i < splitLocation.length; i++) {
-        if (splitLocation[i] === "*") {
-            continue;
-        }
-
-        if (splitLocation[i] !== splitPath[i]) {
-            return false;
-        }
-    }
-
-    return true;
-}
-
-function LocationSelected(element, path) {
-    if (element.url != null && LocationsMatch(element.url, path)) {
-        return true;
-    }
-
-    if (element.subPages != null) {
-        for (const subPage of element.subPages) {
-            if (LocationSelected(subPage, path)) {
-                return true;
-            }
-        }
-    }
-
-    for (const url of element.additional) {
-        if (LocationsMatch(url, path)) {
-            return true;
-        }
-    }
-}
+import LocationSelected from "../utils/navigation.jsx";
+import {useContext} from "react";
+import {GlobalContext} from "../pages/Layout.jsx";
 
 function createNavigation(element, path) {
     let classes;
@@ -98,6 +42,7 @@ function createNavigation(element, path) {
 
 function Navbar() {
     const path = useLocation().pathname;
+    const {bag} = useContext(GlobalContext);
 
     return (
         <nav className="navbar navbar-expand-lg bg-primary">
@@ -116,21 +61,24 @@ function Navbar() {
                         {pages.map(element => createNavigation(element, path))}
                     </ul>
                     <div className="d-flex justify-content-center">
-                        <button type="button" className="btn btn-outline-dark position-relative me-3">
+                        <Link className="btn btn-outline-dark position-relative me-3" to="/checkout">
                             <i className="bi bi-bag-fill"></i>
                             <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill
                                 bg-dark">
-                                0
+                                {bag.bagCount()}
                                 <span className="visually-hidden">Bag contents</span>
                             </span>
-                        </button>
+                        </Link>
                         <div className="dropdown">
                             <button className="btn btn-outline-dark dropdown-toggle" type="button"
                                     data-bs-toggle="dropdown" aria-expanded="false">
                                 mXXXXXXX
                             </button>
                             <ul className="dropdown-menu dropdown-menu-end">
-                                <li><Link className="dropdown-item" to="/account">Account</Link></li>
+                                <li><a className="dropdown-item" href="#" data-bs-toggle="modal"
+                                       data-bs-target="#staticBackdrop">
+                                    Account
+                                </a></li>
                                 <li>
                                     <DarkModeToggle styleClasses={"dropdown-item"}/>
                                 </li>
