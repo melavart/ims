@@ -3,6 +3,8 @@ import {pages} from "../data/pages";
 import logo from "/logo.png";
 import DarkModeToggle from "./DarkModeToggle.jsx";
 import LocationSelected from "../utils/navigation.jsx";
+import {useContext} from "react";
+import {GlobalContext} from "../pages/Layout.jsx";
 
 function createNavigation(element, path) {
     let classes;
@@ -38,8 +40,9 @@ function createNavigation(element, path) {
     );
 }
 
-function Navbar({bag}) {
+function Navbar() {
     const path = useLocation().pathname;
+    const {bag} = useContext(GlobalContext);
 
     return (
         <nav className="navbar navbar-expand-lg bg-primary">
@@ -72,9 +75,10 @@ function Navbar({bag}) {
                                 mXXXXXXX
                             </button>
                             <ul className="dropdown-menu dropdown-menu-end">
-                                <li>    <a className="dropdown-item" href="#" data-bs-toggle="modal" data-bs-target="#staticBackdrop">
-                                            Account
-                                        </a></li>
+                                <li><a className="dropdown-item" href="#" data-bs-toggle="modal"
+                                       data-bs-target="#staticBackdrop">
+                                    Account
+                                </a></li>
                                 <li>
                                     <DarkModeToggle styleClasses={"dropdown-item"}/>
                                 </li>

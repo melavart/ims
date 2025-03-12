@@ -1,4 +1,6 @@
 import {Link} from "react-router-dom";
+import {useContext} from "react";
+import {GlobalContext} from "./Layout.jsx";
 
 function checkoutRow(bag, item) {
     return (<tr>
@@ -39,7 +41,9 @@ function showCheckoutTable(bag) {
     </table>);
 }
 
-function Checkout({bag}) {
+function Checkout() {
+    const {bag} = useContext(GlobalContext);
+
     return (<div className="d-flex flex-column contents">
         <h1 className="fw-bold text-center">Borrow items</h1>
         <div className="d-flex justify-content-center py-4">

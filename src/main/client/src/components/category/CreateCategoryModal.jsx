@@ -1,5 +1,7 @@
 import {useRef, useState} from "react";
 import ApiRequestData from "../../utils/api.jsx";
+import FormSubmitButton from "../FormSubmitButton.jsx";
+import {setAlert} from "../Alert.jsx";
 
 function CreateCategoryModal({modal, created}) {
     const [vars, setVars] = useState([]);
@@ -61,7 +63,12 @@ function CreateCategoryModal({modal, created}) {
                 setVars([]);
                 created();
             } else {
-                console.error("Failed request!")
+                if (response.status < 0) {
+                    return;
+                }
+
+                // TODO: Add better response checks based on the API
+                setAlert("error", "Something unexpected went wrong during the request");
             }
         })
     }
@@ -157,10 +164,7 @@ function CreateCategoryModal({modal, created}) {
                             <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
                                 Close
                             </button>
-                            <button type="submit" className="btn btn-outline-primary" data-bs-dismiss="modal"
-                                    onSubmit={event => event.preventDefault()}>
-                                Create category
-                            </button>
+                            {<FormSubmitButton text="Create category" apiRequest={createCategoryData}/>}
                         </div>
                     </div>
                 </div>

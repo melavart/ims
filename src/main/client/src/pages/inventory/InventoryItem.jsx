@@ -5,19 +5,20 @@ import utils from "../../utils/inventory.jsx";
 import ModalHelper from "../../utils/modal.jsx";
 import BorrowModal from "../../components/BorrowModal.jsx";
 import ReturnModal from "../../components/ReturnModal.jsx";
-import {Fragment} from "react";
+import {Fragment, useContext} from "react";
 import IndividualTable from "../../components/inventory/IndividualItemTable.jsx";
 import GroupedTable from "../../components/inventory/GroupedItemTable.jsx";
+import {GlobalContext} from "../Layout.jsx";
 
 
-function createItemTable(bag, references, items) {
+function createItemTable(references, items) {
     if (items.stock_type === "Individual") {
-        return <IndividualTable bag={bag} borrowModal={references.borrowModal} returnModal={references.returnModal}
+        return <IndividualTable borrowModal={references.borrowModal} returnModal={references.returnModal}
                                 items={items}/>;
     }
 
     if (items.stock_type === "Grouped") {
-        return <GroupedTable bag={bag} borrowModal={references.borrowModal} returnModal={references.returnModal}
+        return <GroupedTable borrowModal={references.borrowModal} returnModal={references.returnModal}
                              items={items}/>;
     }
 
@@ -42,8 +43,9 @@ function maxBorrowCount(bag, itemGroup) {
     return stock;
 }
 
-function InventoryItem({bag}) {
+function InventoryItem() {
     const params = useParams();
+    const {bag} = useContext(GlobalContext);
 
     if (params.id == null) {
         return <NoPage/>
@@ -103,7 +105,7 @@ function InventoryItem({bag}) {
 
     return (
         <div className="d-flex flex-column text-center contents">
-            <BorrowModal.BorrowModal modal={borrowModal} bag={bag}/>
+            <BorrowModal.BorrowModal modal={borrowModal}/>
             <ReturnModal.ReturnModal modal={returnModal}/>
             <div className="d-flex flex-row">
                 <Link className="btn btn-outline-primary align-self-center" to="/inventory">
@@ -133,7 +135,7 @@ function InventoryItem({bag}) {
                     </form>
                 </div>
             </div>
-            {createItemTable(bag, references, itemGroup)}
+            {createItemTable(references, itemGroup)}
         </div>
     );
 }

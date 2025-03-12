@@ -1,6 +1,10 @@
 import BorrowModal from "../BorrowModal.jsx";
+import {useContext} from "react";
+import {GlobalContext} from "../../pages/Layout.jsx";
 
-function GroupedButton({bag, borrowModal, returnModal, item, itemName}) {
+function GroupedButton({borrowModal, returnModal, item, itemName}) {
+    const {bag} = useContext(GlobalContext);
+
     if (item.available === 0) {
         return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
     }

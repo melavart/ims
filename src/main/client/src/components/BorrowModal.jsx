@@ -1,4 +1,6 @@
 import utils from "../utils/inventory.jsx";
+import {useContext} from "react";
+import {GlobalContext} from "../pages/Layout.jsx";
 
 function showBorrowModal(modal, itemName, countedItems) {
     modal.setModalInfo({
@@ -19,8 +21,9 @@ function createBorrowRow(item) {
     </tr>);
 }
 
-function BorrowModal({modal, bag}) {
+function BorrowModal({modal}) {
     let borrowInfo = modal.modalInfo;
+    const {bag} = useContext(GlobalContext);
 
     return (<div className="modal fade" id="borrowModal" tabIndex="-1" aria-labelledby="BorrowModal" aria-hidden="true"
                  ref={modal.modalRef}>

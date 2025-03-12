@@ -1,77 +1,106 @@
 import {useState} from "react";
+import {setAlert} from "../components/Alert.jsx";
 
 class ApiRequestData {
-    constructor(url, method, allowMultiple = false) {
+    constructor(url, method, allowMultiple = false, showDefaultErrors = true) {
         const [data, setData] = useState({
             loaded: false,
             requested: false,
+            failed: false,
             response: null
         })
 
         this.data = data;
         this.setData = setData;
 
-        this.url = url;
+        if (!url.startsWith("/")) {
+            url = "/" + url;
+        }
+
+        if (import.meta.env.DEV) {
+            this.url = `http://localhost:8080${url}`;
+        } else {
+            this.url = url;
+        }
+
         this.method = method;
         this.allowMultiple = allowMultiple;
-    }
-
-    clear() {
-        console.log("Clearing!");
-        this.setData({
-            loaded: false,
-            requested: false,
-            response: null
-        });
+        this.showDefaultErrors = showDefaultErrors;
     }
 
     async request(requestData = null, expectData = false) {
-        console.log(this.data);
-        if ((this.data.loaded === false && this.data.requested === false) || this.allowMultiple) {
-            let requestInfo = {
-                method: this.method
+        if (this.data.requested) {
+            if (this.showDefaultErrors) {
+                setAlert("warning", "Already attempting this action. Please wait until it is finished!");
             }
+            return {success: false, status: -2}; // If we are still awaiting a request response, don't allow anything.
+        }
 
-            if (requestData != null) {
-                requestInfo.headers = {
-                    "Content-Type": "application/json",
-                }
-                requestInfo.body = JSON.stringify(requestData);
+        if ((this.data.loaded || this.data.failed) && !this.allowMultiple) {
+            if (this.showDefaultErrors) {
+                setAlert("warning", "Action is already finished.");
             }
+            return {success: false, status: -3}; // If we don't allow multiple, and already got a response, don't make a request again.
+        }
 
-            this.setData({loaded: false, requested: true, response: null})
+        if (import.meta.env.DEV) {
+            console.log("Creating request to: " + this.url);
+        }
 
-            let response;
-            try {
-                response = await fetch(this.url, requestInfo);
-            } catch {
-                return {success: false, status: -1}; // Failed to create request
+        let requestInfo = {
+            method: this.method
+        }
+
+        if (requestData != null) {
+            requestInfo.headers = {
+                "Content-Type": "application/json",
             }
+            requestInfo.body = JSON.stringify(requestData);
+        }
 
-            if (response.ok) {
-                if (!expectData) {
-                    this.setData({loaded: true, requested: false, response: null});
-                    return {success: true, status: response.status};
-                }
+        // Indicate that we are making a request.
+        this.setRequesting()
 
-                try {
-                    let json = await response.json();
-                    this.setData({loaded: true, requested: false, response: json});
-                } catch {
-                    return {success: false, status: response.status}; // Failed to read the expected data
-                }
+        let response;
+        try {
+            response = await fetch(this.url, requestInfo);
+        } catch {
+            this.setFailed();
+            if (this.showDefaultErrors) {
+                setAlert("error", "Failed to connect to the server. Refresh the page and try again.");
+            }
+            return {success: false, status: -1}; // Failed to create request
+        }
 
+        if (response.ok) {
+            if (!expectData) {
+                this.setLoaded(null);
                 return {success: true, status: response.status};
             }
 
-            return {success: false, status: response.status}; // Did not get an ok response
+            try {
+                this.setLoaded(await response.json());
+                return {success: true, status: response.status};
+            } catch {
+                this.setFailed()
+                return {success: false, status: response.status}; // Failed to read the expected data
+            }
         }
 
-        return {success: false, status: -1}; // Could not create request
+        this.setFailed();
+        return {success: false, status: response.status}; // Did not get an ok response
     }
 
     hasData() {
-        return this.data.loaded
+        return this.data.loaded;
+    }
+
+    hasFailed() {
+        return this.data.failed;
+    }
+
+    isRequesting() {
+        return this.data.requested;
     }
 
     response() {
@@ -80,6 +109,26 @@ class ApiRequestData {
         }
 
         return null;
+    }
+
+    setRequesting() {
+        this.setData({loaded: false, requested: true, failed: false, response: null})
+    }
+
+    setLoaded(json) {
+        this.setData({loaded: true, requested: false, failed: false, response: json});
+    }
+
+    setFailed() {
+        this.setData({loaded: false, requested: false, failed: true, response: null});
+    }
+
+    clear() {
+        this.setData({
+            loaded: false,
+            requested: false,
+            response: null
+        });
     }
 }
 

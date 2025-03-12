@@ -1,6 +1,5 @@
 import {BrowserRouter, Route, Routes} from "react-router-dom";
-import Bag from "./utils/bag.jsx"
-import Layout from "./pages/Layout.jsx";
+import {Layout} from "./pages/Layout.jsx";
 import Home from "./pages/Home.jsx";
 import NoPage from "./pages/NoPage.jsx";
 import Login from "./pages/login/Login.jsx";
@@ -14,16 +13,14 @@ import Category from "./pages/category/Category.jsx";
 import AccountRequests from "./pages/manage/accounts/AccountRequests.jsx";
 
 function App() {
-    const bag = new Bag();
-
     return (
         <BrowserRouter>
             <Routes>
-                <Route path="/" element={<Layout bag={bag}/>}>
+                <Route path="/" element={<Layout/>}>
                     <Route index element={<Login/>}/>
-                    <Route path="/checkout" element={<Checkout bag={bag}/>}/>
+                    <Route path="/checkout" element={<Checkout/>}/>
                     <Route path="/inventory" element={<Inventory/>}/>
-                    <Route path="/inventory/:id" element={<InventoryItem bag={bag}/>}/>
+                    <Route path="/inventory/:id" element={<InventoryItem/>}/>
                     <Route path="/home" element={<Home/>}/>
                     <Route path="/signup" element={<Signup/>}/>
                     <Route path="/forgotpassword" element={<ResetPassword/>}/>
