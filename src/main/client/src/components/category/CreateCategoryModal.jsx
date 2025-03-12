@@ -1,6 +1,7 @@
 import {useRef, useState} from "react";
 import ApiRequestData from "../../utils/api.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
+import {setAlert} from "../Alert.jsx";
 
 function CreateCategoryModal({modal, created}) {
     const [vars, setVars] = useState([]);
@@ -62,6 +63,7 @@ function CreateCategoryModal({modal, created}) {
                 setVars([]);
                 created();
             } else {
+                setAlert("error", "Something unexpected went wrong during the request");
                 console.error("Failed request!")
             }
         })
