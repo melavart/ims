@@ -11,13 +11,21 @@ class ApiRequestData {
         this.data = data;
         this.setData = setData;
 
-        this.url = url;
+        if (!url.startsWith("/")) {
+            url = "/" + url;
+        }
+
+        if (import.meta.env.DEV) {
+            this.url = `http://localhost:8080${url}`;
+        } else {
+            this.url = url;
+        }
+
         this.method = method;
         this.allowMultiple = allowMultiple;
     }
 
     clear() {
-        console.log("Clearing!");
         this.setData({
             loaded: false,
             requested: false,
@@ -26,7 +34,6 @@ class ApiRequestData {
     }
 
     async request(requestData = null, expectData = false) {
-        console.log(this.data);
         if ((this.data.loaded === false && this.data.requested === false) || this.allowMultiple) {
             let requestInfo = {
                 method: this.method
