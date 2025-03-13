@@ -6,6 +6,9 @@ import nl.utwente.ps.inventory.database.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.util.Set;
+import java.util.stream.Collectors;
+
 @Mapper(componentModel = "spring")
 public interface TypeVarMapper {
 
@@ -13,24 +16,46 @@ public interface TypeVarMapper {
 
     TypeVarIdDTO typeVarIdToDTO(TypeVarId typeVarId);
 
-    default TypeVar<?> typeVarToEntity(TypeVarDTO<?> typeVarDTO) {
-        if (typeVarDTO instanceof BoolVarDTO
-                || typeVarDTO instanceof IntVarDTO
-                || typeVarDTO instanceof DoubleVarDTO
-                || typeVarDTO instanceof StringVarDTO) {
-            return typeVarToEntity(typeVarDTO);
-        }
+    /**
+     * Map a TypeVar DTO set to a TypeVar Entity set
+     */
+    default Set<TypeVar<?>> generalTypeVarSetToEntity(Set<TypeVarDTO<?>> dtoSet) {
+        return dtoSet.stream()
+                .map(this::generalTypeVarToEntity)
+                .collect(Collectors.toSet());
+    }
+
+    /**
+     * Map a TypeVar Entity set to a TypeVar DTO set
+     */
+    default Set<TypeVarDTO<?>> generalTypeVarSetToDTO(Set<TypeVar<?>> entitySet) {
+        return entitySet.stream()
+                .map(this::generalTypeVarToDTO)
+                .collect(Collectors.toSet());
+    }
+
+
+    /**
+     * Map any type var DTO to its corresponding Entity
+     */
+    default TypeVar<?> generalTypeVarToEntity(TypeVarDTO<?> typeVarDTO) {
+
+        if (typeVarDTO instanceof BoolVarDTO boolVarDTO) return typeVarToEntity(boolVarDTO);
+        if (typeVarDTO instanceof IntVarDTO intVarDTO) return typeVarToEntity(intVarDTO);
+        if (typeVarDTO instanceof DoubleVarDTO doubleVarDTO) return typeVarToEntity(doubleVarDTO);
+        if (typeVarDTO instanceof StringVarDTO stringVarDTO) return typeVarToEntity(stringVarDTO);
 
         throw new InvalidTypeVarException("TypeVarDTO " + typeVarDTO.getClass() + " is not supported");
     }
 
-    default TypeVarDTO<?> typeVarToDTO(TypeVar<?> typeVar) {
-        if (typeVar instanceof BoolVar
-                || typeVar instanceof IntVar
-                || typeVar instanceof DoubleVar
-                || typeVar instanceof StringVar) {
-            return typeVarToDTO(typeVar);
-        }
+    /**
+     * Map any type var Entity to its corresponding DTO
+     */
+    default TypeVarDTO<?> generalTypeVarToDTO(TypeVar<?> typeVar) {
+        if (typeVar instanceof BoolVar boolVar) return typeVarToDTO(boolVar);
+        if (typeVar instanceof IntVar intVar) return typeVarToDTO(intVar);
+        if (typeVar instanceof DoubleVar doubleVar) return typeVarToDTO(doubleVar);
+        if (typeVar instanceof StringVar stringVar) return typeVarToDTO(stringVar);
 
         throw new InvalidTypeVarException("TypeVar " + typeVar.getClass() + " is not supported");
     }

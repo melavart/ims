@@ -112,18 +112,30 @@ class TypeVarTest {
         dto = new BoolVarDTO(true);
         entity = new BoolVar(true);
         assertEquals(entity, typeVarMapper.typeVarToEntity((BoolVarDTO) dto));
+        assertEquals(dto, typeVarMapper.typeVarToDTO((BoolVar) entity));
+        assertEquals(entity, typeVarMapper.generalTypeVarToEntity(dto));
+        assertEquals(dto, typeVarMapper.generalTypeVarToDTO(entity));
 
         dto = new IntVarDTO(r.nextInt());
         entity = new IntVar((Integer) dto.getValue());
         assertEquals(entity, typeVarMapper.typeVarToEntity((IntVarDTO) dto));
+        assertEquals(dto, typeVarMapper.typeVarToDTO((IntVar) entity));
+        assertEquals(entity, typeVarMapper.generalTypeVarToEntity(dto));
+        assertEquals(dto, typeVarMapper.generalTypeVarToDTO(entity));
 
         dto = new DoubleVarDTO(r.nextDouble());
         entity = new DoubleVar((Double) dto.getValue());
         assertEquals(entity, typeVarMapper.typeVarToEntity((DoubleVarDTO) dto));
+        assertEquals(dto, typeVarMapper.typeVarToDTO((DoubleVar) entity));
+        assertEquals(entity, typeVarMapper.generalTypeVarToEntity(dto));
+        assertEquals(dto, typeVarMapper.generalTypeVarToDTO(entity));
 
         dto = new StringVarDTO(RandomString.make());
         entity = new StringVar((String) dto.getValue());
         assertEquals(entity, typeVarMapper.typeVarToEntity((StringVarDTO) dto));
+        assertEquals(dto, typeVarMapper.typeVarToDTO((StringVar) entity));
+        assertEquals(entity, typeVarMapper.generalTypeVarToEntity(dto));
+        assertEquals(dto, typeVarMapper.generalTypeVarToDTO(entity));
 
         // define item and variables with the ID's
         ItemCollection item = new ItemCollection();
@@ -137,6 +149,8 @@ class TypeVarTest {
 
         assertEquals(entity, typeVarMapper.typeVarToEntity((BoolVarDTO) dto));
         assertEquals(dto, typeVarMapper.typeVarToDTO((BoolVar) entity));
+        assertEquals(entity, typeVarMapper.generalTypeVarToEntity(dto));
+        assertEquals(dto, typeVarMapper.generalTypeVarToDTO(entity));
 
     }
 }

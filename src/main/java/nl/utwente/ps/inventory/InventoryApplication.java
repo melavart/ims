@@ -10,7 +10,6 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 @SpringBootApplication
 @EnableJpaRepositories(basePackages = "nl.utwente.ps.inventory.repository")
-// Explicitly tell Spring where to find repositories
 @EntityScan(basePackages = "nl.utwente.ps.inventory.database")
 public class InventoryApplication {
 
