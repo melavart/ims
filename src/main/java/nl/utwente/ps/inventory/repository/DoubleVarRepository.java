@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.repository;
 
+import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.DoubleVar;
 import nl.utwente.ps.inventory.database.TypeVarId;
 import org.springframework.data.jpa.repository.JpaRepository;

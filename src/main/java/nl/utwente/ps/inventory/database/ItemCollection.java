@@ -28,8 +28,9 @@ public class ItemCollection {
     @Column(name = "name", nullable = false)
     private String name;
 
+    @Enumerated(EnumType.ORDINAL)
     @Column(name = "type", nullable = false)
-    private Integer type;
+    private ItemCollectionType type;
 
     @ColumnDefault("0")
     @Column(name = "total_quantity", nullable = false)
@@ -64,7 +65,7 @@ public class ItemCollection {
     public ItemCollection() {
     }
 
-    public ItemCollection(Integer id, Category category, String name, Integer type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<TypeVar<?>> variables, Set<Item> items) {
+    public ItemCollection(Integer id, Category category, String name, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<TypeVar<?>> variables, Set<Item> items) {
         this.id = id;
         this.category = category;
         this.name = name;
