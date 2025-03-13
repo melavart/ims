@@ -4,8 +4,8 @@ import nl.utwente.ps.inventory.database.Supervisor;
 import nl.utwente.ps.inventory.database.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 
-import java.util.Optional;
+import java.util.List;
 
 public interface SupervisorRepository extends JpaRepository<Supervisor, Integer> {
-    Optional<Supervisor> findByUser(User user);
+    List<Supervisor> findByUser(User user);
 }

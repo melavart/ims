@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.api.supervisor;
 
 import nl.utwente.ps.inventory.api.user.UserDTO;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -16,7 +17,7 @@ public class SupervisorController {
     }
 
     @GetMapping("/user")
-    List<UserDTO> getAllSupervisor() {
+    List<SupervisorDTO> getAllSupervisor() {
         //TODO get this user via header context
         UserDTO user = null;
 
@@ -24,10 +25,11 @@ public class SupervisorController {
     }
 
     @PostMapping("/user")
+    @ResponseStatus(HttpStatus.CREATED)
     SupervisorDTO newSupervisor(UserDTO supervisorBody) {
         //TODO get this user via header context
         UserDTO user = null;
-        return supervisorService.CreateSupervisor(user, supervisorBody);
+        return supervisorService.createSupervisor(user, supervisorBody);
     }
 
     @DeleteMapping("/user/{supervisorId}")

@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.supervisor;
 
+import nl.utwente.ps.inventory.api.exception.SupervisorNotFoundException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.database.ResponseStatus;
@@ -31,7 +32,7 @@ public class SupervisorService {
         return supervisorMapper.toDTOList(supervisorRepository.findByUser(user));
     }
 
-    public SupervisorDTO CreateSupervisor(UserDTO guestDTO, UserDTO employeeDTO) {
+    public SupervisorDTO createSupervisor(UserDTO guestDTO, UserDTO employeeDTO) {
         User guest = userRepository.findById(guestDTO.getId()).orElseThrow(() -> new UserNotFoundException(guestDTO.getId()));
         User employee = userRepository.findById(employeeDTO.getId()).orElseThrow(() -> new UserNotFoundException(employeeDTO.getId()));
         Supervisor supervisor = new Supervisor(null, guest, employee, ResponseStatus.PENDING, null);
@@ -39,7 +40,7 @@ public class SupervisorService {
     }
 
     public SupervisorDTO findSupervisorById(Integer id) {
-        return supervisorMapper.toDTO(supervisorRepository.findById(id));
+        return supervisorMapper.toDTO(supervisorRepository.findById(id).orElseThrow(() -> new SupervisorNotFoundException(id)));
     }
 
     @Transactional
