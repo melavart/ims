@@ -5,6 +5,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import net.bytebuddy.utility.RandomString;
 import nl.utwente.ps.inventory.api.typevar.*;
 import nl.utwente.ps.inventory.database.*;
+import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
