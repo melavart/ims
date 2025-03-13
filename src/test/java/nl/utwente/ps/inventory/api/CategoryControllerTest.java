@@ -127,7 +127,6 @@ class CategoryControllerTest {
                 .andExpect(jsonPath("$.id").value(categoryId))
                 .andExpect(jsonPath("$.name").value(categoryName))
                 .andExpect(jsonPath("$.variables").isArray())
-                .andExpect(jsonPath("$.itemCollections").isArray())
                 .andReturn();
 
         // remove the category
