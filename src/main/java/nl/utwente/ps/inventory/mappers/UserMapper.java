@@ -14,7 +14,6 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public abstract class UserMapper {
 
-    @Autowired
     private RoleRepository roleRepository;
 
     @Autowired
