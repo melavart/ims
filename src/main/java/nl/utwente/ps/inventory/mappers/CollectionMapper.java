@@ -4,7 +4,7 @@ import java.util.List;
 import java.util.Set;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
-import nl.utwente.ps.inventory.api.collection.TypeVarDTO;
+import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.database.Item;
 import nl.utwente.ps.inventory.database.ItemCollection;
 import nl.utwente.ps.inventory.database.TypeVarId;
