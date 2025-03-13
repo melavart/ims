@@ -11,7 +11,6 @@ import java.util.Objects;
 
 @Setter
 @Getter
-@EqualsAndHashCode
 @Embeddable
 public class SupervisorId implements java.io.Serializable {
     private static final long serialVersionUID = -1507321384566701286L;
