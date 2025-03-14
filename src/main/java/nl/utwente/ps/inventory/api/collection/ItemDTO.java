@@ -10,10 +10,8 @@ import nl.utwente.ps.inventory.database.ItemStatus;
 @Setter
 @AllArgsConstructor
 public class ItemDTO {
+    private Integer id;
     private CollectionDTO itemCollection;
     private ItemCondition condition;
-
     private ItemStatus status;
-
-
 }
