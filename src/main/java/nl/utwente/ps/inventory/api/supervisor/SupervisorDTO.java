@@ -3,13 +3,14 @@ package nl.utwente.ps.inventory.api.supervisor;
 import lombok.Getter;
 import lombok.Setter;
 import nl.utwente.ps.inventory.database.ResponseStatus;
+import nl.utwente.ps.inventory.database.SupervisorId;
 import nl.utwente.ps.inventory.database.User;
 
 @Getter
 @Setter
 public class SupervisorDTO {
 
-    private Integer supervisorId;
+    private SupervisorId supervisorId;
 
     private User user;
 
