@@ -10,6 +10,7 @@ import java.util.function.Supplier;
  */
 public enum VariableType implements BaseValueEnum {
 
+
     BOOL(0, BoolVar::new, Boolean.class),
     INT(1, IntVar::new, Integer.class),
     DOUBLE(2, DoubleVar::new, Double.class),

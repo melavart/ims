@@ -3,7 +3,10 @@ package nl.utwente.ps.inventory.api;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
+import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryDTO;
+import nl.utwente.ps.inventory.api.category.CategoryMapper;
+import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.database.Category;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -19,7 +22,7 @@ import org.springframework.web.context.WebApplicationContext;
 import java.util.List;
 import java.util.UUID;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.*;
 import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;  // For GET requests
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;  // To check the HTTP status
 import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;  // To check JSON responses
@@ -37,8 +40,13 @@ class CategoryControllerTest {
     @Autowired
     private ObjectMapper objectMapper;  // For converting objects to JSON
 
-    private static final String API = "/api/category/";
+    @Autowired
+    private CategoryService categoryService;
 
+    @Autowired
+    private CategoryMapper categoryMapper;
+
+    private static final String API = "/api/category/";
 
     @BeforeEach
     void init() {
@@ -47,27 +55,35 @@ class CategoryControllerTest {
 
     @Test
     void testCategoryDTO() {
+        BaseCategoryDTO dto = new BaseCategoryDTO(null, "test");
+        Category entity = new Category(null, "test");
 
-        CategoryDTO dto = new CategoryDTO("test", List.of());
-
-        assertEquals("test", dto.getName());
-        assertEquals(List.of(), dto.getVariables());
-
-        Category entity = new Category(null, "test", null, null);
-        assertEquals(entity, dto.createCategory());
-
+        assertEquals(entity, categoryMapper.categoryDTOtoCategory(dto));
+        assertEquals(dto, categoryMapper.categoryToBaseCategoryDTO(entity));
     }
-
 
     @Test
-    void testGetAllCategories() throws Exception {
-        // test if we get an array, can be empty
-        mockMvc.perform(get(API))
-                .andExpect(status().isOk())
-                .andExpect(jsonPath("$").isArray());
+    void testCategoryService() {
+        BaseCategoryDTO dto = new BaseCategoryDTO(null, "test");
+        CategoryDTO res = categoryService.createCategory(dto);
+
+        assertNotNull(res.getId());
+        assertNotNull(res.getVariables());
+
+        assertEquals(res, categoryService.getCategoryById(res.getId()));
+
+        List<BaseCategoryDTO> categories = categoryService.getAllCategories();
+        assertIterableEquals(List.of((BaseCategoryDTO) res), categories);
+
+        categoryService.deleteCategory(res);
+        assertIterableEquals(List.of(), categoryService.getAllCategories());
     }
 
-    List<CategoryDTO> getAllCategories() throws Exception {
+
+    /**
+     * Helper function to get all the categories from the API
+     */
+    List<CategoryDTO> getAllCategoriesFromAPI() throws Exception {
         // test if we get an array, can be empty
         MvcResult getAll = mockMvc.perform(get(API))
                 .andExpect(status().isOk())
@@ -78,16 +94,15 @@ class CategoryControllerTest {
         return objectMapper.readValue(jsonResult, new TypeReference<>() {});
     }
 
-
     @Test
-    void testAddGetDeleteCategory() throws Exception {
+    void testCategoryAPI() throws Exception {
 
         String jsonResult;
-        List<CategoryDTO> categoriesBefore = getAllCategories();
+        List<CategoryDTO> categoriesBefore = getAllCategoriesFromAPI();
 
         // insert a new category
         String categoryName = UUID.randomUUID().toString();
-        CategoryDTO categoryDTO = new CategoryDTO(categoryName, List.of());
+        BaseCategoryDTO categoryDTO = new BaseCategoryDTO(categoryName);
         String requestBody = objectMapper.writeValueAsString(categoryDTO);
         MvcResult response = mockMvc.perform(post(API)
                         .contentType(MediaType.APPLICATION_JSON)
@@ -100,7 +115,7 @@ class CategoryControllerTest {
         jsonResult = response.getResponse().getContentAsString();
         Integer categoryId = JsonPath.read(jsonResult, "$.id");
 
-        List<CategoryDTO> categoriesAfterAdd = getAllCategories();
+        List<CategoryDTO> categoriesAfterAdd = getAllCategoriesFromAPI();
 
         // before should be 1 less than the current size of categories
         // WARNING: Since this makes use of the database, it is possible (in a rare scenario) that this fails
@@ -112,17 +127,16 @@ class CategoryControllerTest {
                 .andExpect(jsonPath("$.id").value(categoryId))
                 .andExpect(jsonPath("$.name").value(categoryName))
                 .andExpect(jsonPath("$.variables").isArray())
-                .andExpect(jsonPath("$.itemCollections").isArray())
                 .andReturn();
 
         // remove the category
-//        mockMvc.perform(delete(API + categoryId))
-//                .andExpect(status().isOk())
-//                .andReturn();
-//
-//        List<CategoryDTO> categoriesAfterRemove = getAllCategories();
-//
-//        assertEquals(categoriesBefore.size(), categoriesAfterRemove.size());
+        mockMvc.perform(delete(API + categoryId))
+                .andExpect(status().isOk())
+                .andReturn();
+
+        List<CategoryDTO> categoriesAfterRemove = getAllCategoriesFromAPI();
+
+        assertEquals(categoriesBefore.size(), categoriesAfterRemove.size());
     }
 
 }

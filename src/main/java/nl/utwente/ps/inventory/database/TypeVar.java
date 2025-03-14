@@ -2,10 +2,16 @@ package nl.utwente.ps.inventory.database;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.Setter;
+import lombok.ToString;
 
+
+@Setter
 @Getter
-@MappedSuperclass
+@EqualsAndHashCode
+@ToString
 @Entity
 @Inheritance(strategy = InheritanceType.JOINED)
 public abstract class TypeVar<T> {
@@ -28,21 +34,15 @@ public abstract class TypeVar<T> {
     protected TypeVar() {
     }
 
-    public abstract T getValue();
-
-    public abstract void setValue(T value);
-
-    public void setItem(ItemCollection item) {
+    protected TypeVar(TypeVarId id, ItemCollection item, Variable variable) {
+        this.id = id;
         this.item = item;
-    }
-
-    public void setVariable(Variable variable) {
         this.variable = variable;
     }
 
-    public void setId(TypeVarId id) {
-        this.id = id;
-    }
+    public abstract T getValue();
+
+    public abstract void setValue(T value);
 
     /**
      * Set all values.
