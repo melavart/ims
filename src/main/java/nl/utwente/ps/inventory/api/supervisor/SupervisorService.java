@@ -48,4 +48,22 @@ public class SupervisorService {
         Supervisor supervisor = supervisorMapper.toEntity(supervisorDTO);
         supervisorRepository.delete(supervisor);
     }
+
+    public List<SupervisorDTO> findSupervisorRequests(UserDTO supervisorDTO) {
+        User supervisor = userRepository.findById(supervisorDTO.getId()).orElseThrow(() -> new UserNotFoundException(supervisorDTO.getId()));
+        return supervisorMapper.toDTOList(supervisorRepository.findBySupervisorAndStatus(supervisor, ResponseStatus.PENDING));
+    }
+
+    public SupervisorDTO updateSupervisorStatus(Integer guestId, UserDTO employeeDTO, ResponseStatus newStatus) {
+        User guest = userRepository.findById(guestId).orElseThrow(() -> new UserNotFoundException(guestId));
+        User employee = userRepository.findById(employeeDTO.getId()).orElseThrow(() -> new UserNotFoundException(employeeDTO.getId()));
+
+        return supervisorRepository.findByUserAndSupervisor(guest, employee)
+                .map(supervisor -> {
+                    supervisor.setStatus(newStatus);
+                    return supervisorMapper.toDTO(supervisorRepository.save(supervisor));
+                })
+                .orElseThrow(() -> new SupervisorNotFoundException("The supervisor request does not exist"));
+    }
+
 }
