@@ -26,13 +26,12 @@ public class CollectionDTO {
     private Set<TypeVarDTO<?>> variables;
     private Set<ItemDTO> items;
 
-
-    @Override
-    public String toString() {
-        return "CollectionDTO [id=" + id + ", name=" + name + ", category=" + category + ", type=" + type + ", totalQuantity=" + totalQuantity + ", availableQuantity=" + availableQuantity + ", description=" + description + ", vendor=" + vendor + ", room=" + room + ", position=" + position + "]";
-    }
     @Override
     public boolean equals(Object o) {
         return super.equals(o);
+    }
+    @Override
+    public int hashCode() {
+        return super.hashCode();
     }
 }
