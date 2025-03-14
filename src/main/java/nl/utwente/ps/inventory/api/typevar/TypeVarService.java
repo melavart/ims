@@ -1,6 +1,5 @@
 package nl.utwente.ps.inventory.api.typevar;
 
-import jakarta.el.VariableMapper;
 import nl.utwente.ps.inventory.api.category.CategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
@@ -11,11 +10,9 @@ import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.*;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 /**
  * Service for managing {@link BaseTypeVarRepository} repositories
@@ -58,7 +55,7 @@ public class TypeVarService {
         Set<TypeVarDTO<?>> variables = new HashSet<>();
 
         for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories) {
-            Set<TypeVar<?>> typeVars = (Set<TypeVar<?>>) repository.findAllByItem(itemMapper.toEntity(item));
+            Set<TypeVar<?>> typeVars = (Set<TypeVar<?>>) repository.findAllByItem(itemMapper.collectionToCollectionEntity(item));
 
             variables.addAll(mapper.generalTypeVarSetToDTO(typeVars));
         }
