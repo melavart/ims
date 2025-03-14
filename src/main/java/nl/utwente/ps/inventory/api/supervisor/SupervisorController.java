@@ -24,7 +24,7 @@ public class SupervisorController {
     @PostMapping("/user")
     @ResponseStatus(HttpStatus.CREATED)
     SupervisorDTO newSupervisor(@RequestHeader("id") Integer userId, @RequestBody UserDTO supervisorBody) {
-        return supervisorService.createSupervisor(userId, supervisorBody.getId());
+        return supervisorService.createSupervisor(userId, supervisorBody.getId(), false);
     }
 
     @GetMapping("/user/{employeeId}")
@@ -46,7 +46,7 @@ public class SupervisorController {
     @PostMapping("/employee")
     @ResponseStatus(value = HttpStatus.CREATED)
     SupervisorDTO newSupervised(@RequestHeader("id") Integer userId, @RequestBody UserDTO guestBody) {
-        return supervisorService.createSupervisor(guestBody.getId(), userId);
+        return supervisorService.createSupervisor(guestBody.getId(), userId, true);
     }
 
     @GetMapping("/employee/{guestId}")
@@ -68,13 +68,13 @@ public class SupervisorController {
     @PutMapping("/employee/request/{guestId}/approve")
     SupervisorDTO approveSupervisorRequest(@RequestHeader("id") Integer userId, @PathVariable Integer guestId) {
         SupervisorDTO supervisorDTO = supervisorService.findSupervisorByUserAndSupervisor(guestId, userId);
-        return supervisorService.updateSupervisorStatus(supervisorDTO,  nl.utwente.ps.inventory.database.ResponseStatus.APPROVED);
+        return supervisorService.updateSupervisorStatus(supervisorDTO, true);
     }
 
     @PutMapping("/employee/request/{guestId}/deny")
     SupervisorDTO denySupervisorRequest(@RequestHeader("id") Integer userId, @PathVariable Integer guestId) {
         SupervisorDTO supervisorDTO = supervisorService.findSupervisorByUserAndSupervisor(guestId, userId);
-        return supervisorService.updateSupervisorStatus(supervisorDTO, nl.utwente.ps.inventory.database.ResponseStatus.REJECTED);
+        return supervisorService.updateSupervisorStatus(supervisorDTO, false);
     }
 
 }
