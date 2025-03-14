@@ -12,6 +12,8 @@ import java.util.Optional;
 public interface SupervisorRepository extends JpaRepository<Supervisor, Integer> {
     List<Supervisor> findByUser(User user);
 
+    List<Supervisor> findBySupervisor(User supervisor);
+
     List<Supervisor> findBySupervisorAndStatus(User supervisor, ResponseStatus responseStatus);
 
     Optional<Supervisor> findByUserAndSupervisor(User guest, User employee);
