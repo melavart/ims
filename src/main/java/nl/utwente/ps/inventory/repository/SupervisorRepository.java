@@ -1,6 +1,5 @@
 package nl.utwente.ps.inventory.repository;
 
-import aj.org.objectweb.asm.commons.Remapper;
 import nl.utwente.ps.inventory.database.ResponseStatus;
 import nl.utwente.ps.inventory.database.Supervisor;
 import nl.utwente.ps.inventory.database.User;
