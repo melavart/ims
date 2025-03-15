@@ -1,0 +1,58 @@
+import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
+import ShowModalButton from "./ShowModal.jsx";
+import {useContext} from "react";
+import ApiButton from "../ApiButton.jsx";
+
+function Modal({children, confirm, apiHelper, requestData, pathExtension}) {
+    const context = useContext(GlobalModalContext).createContext("Confirmation.Modal");
+
+    return (<div className="modal fade" id="borrowModal" tabIndex="-1" aria-labelledby="BorrowModal" aria-hidden="true"
+                 ref={context.modalRef}>
+        <div className="modal-dialog">
+            <div className="modal-content">
+                <div className="modal-header">
+                    <h1 className="modal-title fs-5" id="BorrowModal">Confirm action</h1>
+                    <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div className="modal-body">
+                    {children}
+                </div>
+                <div className="modal-footer">
+                    <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+                    {apiHelper == null ?
+                        (<button type="button" className="btn btn-outline-primary" data-bs-dismiss="modal"
+                                 onClick={() => confirm()}>
+                            Confirm
+                        </button>) :
+                        (<ApiButton apiRequest={apiHelper} requestData={requestData}
+                                    pathExtension={pathExtension}>
+                            Confirm
+                        </ApiButton>)
+                    }
+                </div>
+            </div>
+        </div>
+    </div>);
+}
+
+function ConfirmationModal({
+                               buttonText,
+                               confirm,
+                               buttonClasses = "btn btn-outline-primary",
+                               apiHelper = null,
+                               requestData = null,
+                               pathExtension = null,
+                               children
+                           }) {
+    return (<GlobalModalContext.Provider value={new ModalContextProvider()}>
+        <Modal confirm={confirm} apiHelper={apiHelper} requestData={requestData}
+               pathExtension={pathExtension}>
+            {children}
+        </Modal>
+        <ShowModalButton text={buttonText} modalId="Confirmation.Modal" classes={buttonClasses}/>
+    </GlobalModalContext.Provider>);
+}
+
+export default ConfirmationModal;

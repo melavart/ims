@@ -4,6 +4,7 @@ import {setAlert} from "../../components/Alert.jsx";
 import {getVariableTypeText} from "../../utils/enums.jsx";
 import FormSubmitButton from "../../components/FormSubmitButton.jsx";
 import NoPage from "../NoPage.jsx";
+import ConfirmationModal from "../../components/modals/ConfirmationModal.jsx";
 
 function Variables({categoryId, apiData}) {
     const deleteVarRequest = new ApiRequestData("/api/category/" + categoryId, "DELETE", true);
@@ -68,6 +69,7 @@ function ViewCategory() {
     const params = useParams();
     const apiData = new ApiRequestData("/api/category/" + params.id, "GET", false, false);
     const createVarRequest = new ApiRequestData("/api/category/" + +params.id, "POST", true);
+    const deleteCategoryRequest = new ApiRequestData("/api/category/" + params.id, "DELETE", true);
     apiData.request(null, null, true).then(response => {
         if (!response.success && response.status >= -1) {
             setAlert("error", `Failed to load the page information (${response.status}). 
@@ -151,6 +153,12 @@ function ViewCategory() {
                     </div>
                     <FormSubmitButton apiRequest={createVarRequest} text="Create variable" classes="w-100"/>
                 </form>
+                <hr/>
+                <ConfirmationModal buttonText="Delete category" confirm={() => console.log("Deleting")}
+                                   buttonClasses="btn btn-outline-danger w-100" apiHelper={deleteCategoryRequest}>
+                    Are you sure you want to <b>permanently</b> delete this category.
+                    This will unlink <i>all</i> item groups from this category.
+                </ConfirmationModal>
             </div>
             <div className="vr"></div>
             <div className="col-6 mx-3 mb-3">
