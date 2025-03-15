@@ -4,12 +4,10 @@ import nl.utwente.ps.inventory.api.category.CategoryMapper;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.database.ItemCollection;
 import org.mapstruct.Mapper;
-import org.mapstruct.Mapping;
-import org.mapstruct.ReportingPolicy;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", uses = { TypeVarMapper.class, ItemMapper.class, CategoryMapper.class }, unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", uses = { TypeVarMapper.class, ItemMapper.class, CategoryMapper.class })
 
 public interface CollectionMapper {
 
