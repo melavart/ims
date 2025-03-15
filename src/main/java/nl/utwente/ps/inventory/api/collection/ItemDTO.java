@@ -6,6 +6,8 @@ import lombok.Setter;
 import nl.utwente.ps.inventory.database.ItemCondition;
 import nl.utwente.ps.inventory.database.ItemStatus;
 
+import java.util.Objects;
+
 @Getter
 @Setter
 @AllArgsConstructor
@@ -17,8 +19,17 @@ public class ItemDTO {
 
     @Override
     public boolean equals(Object o) {
-        return super.equals(o);
+        if (this == o) return true; // Same reference check
+        if (o == null || getClass() != o.getClass()) return false; // Null or different class
+
+        ItemDTO that = (ItemDTO) o;
+
+        return Objects.equals(id, that.id) &&
+                Objects.equals(itemCollection, that.itemCollection) &&
+                condition == that.condition &&
+                status == that.status;
     }
+
     @Override
     public int hashCode() {
         return super.hashCode();

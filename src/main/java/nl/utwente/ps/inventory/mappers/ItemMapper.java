@@ -6,7 +6,7 @@ import org.mapstruct.Mapper;
 
 import java.util.Set;
 
-@Mapper(componentModel = "spring", uses= TypeVarMapper.class)
+@Mapper(componentModel = "spring", uses= { TypeVarMapper.class })
 
 public interface ItemMapper {
     ItemDTO itemToItemDTO(Item item);
