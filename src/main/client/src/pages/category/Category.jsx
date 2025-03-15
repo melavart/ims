@@ -1,9 +1,10 @@
 import {Link} from "react-router-dom";
 import ApiRequestData from "../../utils/api.jsx";
 import {useState} from "react";
-import CreateCategoryModal from "../../components/category/CreateCategoryModal.jsx";
-import ModalHelper from "../../utils/modal.jsx";
 import {setAlert} from "../../components/Alert.jsx";
+import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
+import CreateCategoryModal from "../../components/modals/CreateCategoryModal.jsx";
+import ShowModal from "../../components/modals/ShowModal.jsx";
 
 function showCategory(category) {
     const targetUrl = "/manage/categories/" + category.id;
@@ -20,7 +21,7 @@ function showCategory(category) {
     )
 }
 
-function Categories({apiData, search, createModal}) {
+function Categories({apiData, search}) {
     if (apiData.isRequesting()) {
         return (<tr>
             <td><span className="placeholder col-4"></span></td>
@@ -50,7 +51,8 @@ function Categories({apiData, search, createModal}) {
         return (<div className="text-center">
             <h3>No categories found</h3>
             <p>
-                Try checking your search query or <a href="#" onClick={() => createModal.show()}>create a new
+                Try checking your search query or <a href="#" onClick={() => {
+            }}>create a new
                 category</a>.
             </p>
         </div>);
@@ -61,7 +63,6 @@ function Categories({apiData, search, createModal}) {
 
 function Category() {
     const apiData = new ApiRequestData("/api/category/", "GET", false, false);
-    const createModal = new ModalHelper();
     const [search, setSearch] = useState("");
     apiData.request(null, null, true).then(
         response => {
@@ -83,23 +84,22 @@ function Category() {
     }
 
     return (<div className="contents">
-        <CreateCategoryModal modal={createModal} created={apiData.clear}/>
-        <form action={submitSearch}>
-            <div className="input-group mb-3">
-                <input type="text" className="form-control" placeholder="Search" name="search" id="searchInput"
-                       defaultValue={search}/>
-                <button className="btn btn-outline-primary px-4" type="submit"
-                        onSubmit={event => event.preventDefault()}>
-                    <i className="bi bi-search me-2"></i>
-                    Search
-                </button>
-                <button className="btn btn-outline-primary px-4" type="button"
-                        onClick={() => createModal.show()}>
-                    <i className="bi bi-plus-circle me-2"></i>
-                    Create
-                </button>
-            </div>
-        </form>
+        <GlobalModalContext.Provider value={new ModalContextProvider()}>
+            <CreateCategoryModal created={() => apiData.clear()}/>
+            <form action={submitSearch}>
+                <div className="input-group mb-3">
+                    <input type="text" className="form-control" placeholder="Search" name="search" id="searchInput"
+                           defaultValue={search}/>
+                    <button className="btn btn-outline-primary px-4" type="submit"
+                            onSubmit={event => event.preventDefault()}>
+                        <i className="bi bi-search me-2"></i>
+                        Search
+                    </button>
+                    <ShowModal text={<><i className="bi bi-plus-circle me-2"></i>Create</>}
+                               modalId="Create.Category.Modal" classes="btn btn-outline-primary px-4"/>
+                </div>
+            </form>
+        </GlobalModalContext.Provider>
         <table className="table table-hover">
             <thead>
             <tr>
@@ -109,7 +109,7 @@ function Category() {
             </tr>
             </thead>
             <tbody>
-            <Categories apiData={apiData} search={search} createModal={createModal}/>
+            <Categories apiData={apiData} search={search}/>
             </tbody>
         </table>
     </div>);

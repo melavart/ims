@@ -1,11 +1,13 @@
-import {useRef, useState} from "react";
+import {useContext, useRef, useState} from "react";
 import ApiRequestData from "../../utils/api.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
 import {setAlert} from "../Alert.jsx";
 import {getVariableTypeText} from "../../utils/enums.jsx";
+import {GlobalModalContext} from "../../utils/modal.jsx";
 
-function CreateCategoryModal({modal, created}) {
+function CreateCategoryModal({created}) {
     const [vars, setVars] = useState([]);
+    const context = useContext(GlobalModalContext).createContext("Create.Category.Modal", null);
     const createCategoryData = new ApiRequestData("/api/category/", "POST", true);
     const varNameRef = useRef(null);
     const varTypeRef = useRef(null);
@@ -109,7 +111,7 @@ function CreateCategoryModal({modal, created}) {
 
     return (<form action={createCategory}>
             <div className="modal fade" id="borrowModal" tabIndex="-1" aria-labelledby="BorrowModal" aria-hidden="true"
-                 ref={modal.modalRef}>
+                 ref={context.modalRef}>
                 <div className="modal-dialog modal-dialog-scrollable">
                     <div className="modal-content">
                         <div className="modal-header">

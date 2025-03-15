@@ -1,17 +1,23 @@
-import {useRef, useState} from "react";
+import {createContext, useRef, useState} from "react";
 import {Modal} from 'bootstrap';
+import modal from "bootstrap/js/src/modal.js";
 
-class ModalHelper {
-    constructor(initial = {}) {
-        const [modalInfo, setModalInfo] = useState(initial);
-        this.modalInfo = modalInfo;
-        this.setModalInfo = setModalInfo;
+const GlobalModalContext = createContext(null);
 
-        this.modalRef = useRef(null);
+class ModalContext {
+    constructor(defaultInfo) {
+        const [data, setData] = useState(defaultInfo);
+        const modalRef = useRef(null);
+
+        this.data = data;
+        this.setData = setData;
+        this.modalRef = modalRef;
         this.modal = null;
     }
 
-    show() {
+    show(info = null) {
+        this.setData(info);
+
         if (this.modal == null) {
             this.modal = new Modal(this.modalRef.current);
         }
@@ -20,4 +26,20 @@ class ModalHelper {
     }
 }
 
-export default ModalHelper;
+class ModalContextProvider {
+    constructor() {
+        this.contexts = {};
+    }
+
+    createContext(modalName, defaultInfo) {
+        const context = new ModalContext(defaultInfo);
+        this.contexts[modalName] = context;
+        return context;
+    }
+
+    getContext(modalName) {
+        return this.contexts[modalName];
+    }
+}
+
+export {GlobalModalContext, ModalContext, ModalContextProvider};

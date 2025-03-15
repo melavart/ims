@@ -1,7 +1,50 @@
-import IndividualButton from "./IndividualItemButton.jsx";
 import {getHtmlBorrowed, getHtmlState} from "../../utils/enums.jsx";
+import {useContext} from "react";
+import {GlobalContext} from "../../pages/Layout.jsx";
+import {GlobalModalContext} from "../../utils/modal.jsx";
 
-function IndividualTable({borrowModal, returnModal, items}) {
+function IndividualTable({items}) {
+    const modalContextProvider = useContext(GlobalModalContext);
+    const {bag} = useContext(GlobalContext);
+
+    function IndividualButton({item, itemName}) {
+        if (bag.getCount(item.id) !== 0) {
+            return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
+        }
+
+        if (item.borrowed === "Available") {
+            return (<button className="btn btn-outline-primary" type="button"
+                            onClick={() => {
+                                modalContextProvider.getContext("Borrow.Modal").show({
+                                    itemName: itemName,
+                                    items: [{itemId: item.id, itemState: item.state, itemCount: 1}]
+                                });
+                            }}>
+                Add to bag
+            </button>);
+        }
+
+        if (item.borrowed === "Borrowed") {
+            return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
+        }
+
+        if (item.borrowed === "SelfBorrowed") {
+            return <button className="btn btn-outline-primary" type="button"
+                           onClick={() => {
+                               modalContextProvider.getContext("Return.Modal").show({
+                                   itemName: itemName,
+                                   itemId: item.id,
+                                   itemCount: 1
+                               });
+                           }}>
+                Return
+            </button>;
+        }
+
+        return (<></>);
+    }
+
+
     return (<table className="table table-hover text-start table-transparent table-body">
         <thead>
         <tr>
@@ -19,8 +62,7 @@ function IndividualTable({borrowModal, returnModal, items}) {
                     <td>{getHtmlState(item.state)}</td>
                     <td>{getHtmlBorrowed(item.borrowed)}</td>
                     <td>
-                        <IndividualButton borrowModal={borrowModal} returnModal={returnModal} item={item}
-                                          itemName={items.name}/>
+                        <IndividualButton item={item} itemName={items.name}/>
                     </td>
                 </tr>
             );
