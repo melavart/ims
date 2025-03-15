@@ -12,5 +12,5 @@ import lombok.Setter;
 public class RoleDTO {
     private Integer id;
     private String name;
-    private int permissions;
+    private Integer permissions;
 }
