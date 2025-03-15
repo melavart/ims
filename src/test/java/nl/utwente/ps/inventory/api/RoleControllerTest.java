@@ -52,7 +52,7 @@ class RoleControllerTest {
     }
 
     @Test
-    void testUserDTO() {
+    void testRoleDTO() {
         RoleDTO dto = new RoleDTO(null, "role", 10);
         Role entity = new Role(null, "role", 10);
 
