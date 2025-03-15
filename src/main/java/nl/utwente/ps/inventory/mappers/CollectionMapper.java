@@ -10,6 +10,7 @@ import org.mapstruct.ReportingPolicy;
 import java.util.List;
 
 @Mapper(componentModel = "spring", uses = { TypeVarMapper.class, ItemMapper.class, CategoryMapper.class }, unmappedTargetPolicy = ReportingPolicy.IGNORE)
+
 public interface CollectionMapper {
 
 

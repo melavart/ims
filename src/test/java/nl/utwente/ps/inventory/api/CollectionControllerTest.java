@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.api;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
@@ -55,16 +56,15 @@ public class CollectionControllerTest {
         Category category = new Category(null, "Batteries");
         Set<TypeVarDTO<?>> typeVars = new HashSet<>();
         Set<ItemDTO> items = new HashSet<>();
-        return new CollectionDTO(null,"Battery",category,ItemCollectionType.BULK, 40, 10, "a collection of batteries", "Strukton", "Zilverling 1024", "", typeVars, items);
+        return new CollectionDTO(null, category, "Battery", ItemCollectionType.BULK, 40, 10, "a collection of batteries", "Strukton", "Zilverling 1024", "", typeVars, items);
     }
 
     @Test
-    public void testCollectionDTO(){
+    public void testCollectionDTO() {
         ItemCollection collection = initNewCollection();
-        CollectionDTO  dto = initNewCollectionDTO();
-        assertEquals(collection,collectionMapper.collectionToCollectionEntity(dto));
+        CollectionDTO dto = initNewCollectionDTO();
+        assertEquals(collection, collectionMapper.collectionToCollectionEntity(dto));
         assertEquals(dto, collectionMapper.collectionToCollectionDTO(collection));
     }
-
-
 }
+
