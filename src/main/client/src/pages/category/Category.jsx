@@ -22,7 +22,7 @@ function showCategory(category) {
 }
 
 function Categories({apiData, search}) {
-    if (apiData.isRequesting()) {
+    if (apiData.isRequesting() && !apiData.hasData()) {
         return (<tr>
             <td><span className="placeholder col-4"></span></td>
             <td><span className="placeholder col-4"></span></td>
@@ -30,48 +30,58 @@ function Categories({apiData, search}) {
         </tr>);
     }
 
-    if (!apiData.hasData()) {
-        return (<></>);
-    }
+    if (apiData.hasData()) {
+        let data = apiData.response();
 
-    let data = apiData.response();
-
-    if (search !== "") {
-        let filtered = [];
-        for (const item of data) {
-            if (item.name.toLowerCase().includes(search)) {
-                filtered.push(item);
+        if (search !== "") {
+            let filtered = [];
+            for (const item of data) {
+                if (item.name.toLowerCase().includes(search)) {
+                    filtered.push(item);
+                }
             }
+
+            data = filtered;
         }
 
-        data = filtered;
+        if (data.length === 0) {
+            return (<div className="text-center">
+                <h3>No categories found</h3>
+                <p>
+                    Try checking your search query or <a href="#" onClick={() => {
+                }}>create a new
+                    category</a>.
+                </p>
+            </div>);
+        }
+
+        return data.map(showCategory);
     }
 
-    if (data.length === 0) {
-        return (<div className="text-center">
-            <h3>No categories found</h3>
-            <p>
-                Try checking your search query or <a href="#" onClick={() => {
-            }}>create a new
-                category</a>.
-            </p>
-        </div>);
-    }
-
-    return data.map(showCategory);
+    return (<div className="text-center">
+        <h3>Failed to load</h3>
+        <p>
+            Failed to load the page information, refresh the page to try again.
+        </p>
+    </div>);
 }
 
 function Category() {
     const apiData = new ApiRequestData("/api/category/", "GET", false, false);
     const [search, setSearch] = useState("");
-    apiData.request(null, null, true).then(
-        response => {
-            if (!response.success && response.status >= -1) {
-                setAlert("error", `Failed to load the page information (${response.status}). 
+
+    function makeRequest(force = false) {
+        apiData.request(null, null, true, force).then(
+            response => {
+                if (!response.success && response.status >= -1) {
+                    setAlert("error", `Failed to load the page information (${response.status}). 
                 Refresh the page to try again.`);
+                }
             }
-        }
-    );
+        );
+    }
+
+    makeRequest();
 
     function submitSearch(data) {
         const newSearch = data.get("search");
@@ -85,7 +95,7 @@ function Category() {
 
     return (<div className="contents">
         <GlobalModalContext.Provider value={new ModalContextProvider()}>
-            <CreateCategoryModal created={() => apiData.clear()}/>
+            <CreateCategoryModal created={() => makeRequest(true)}/>
             <form action={submitSearch}>
                 <div className="input-group mb-3">
                     <input type="text" className="form-control" placeholder="Search" name="search" id="searchInput"

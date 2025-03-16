@@ -6,13 +6,13 @@ import FormSubmitButton from "../../components/FormSubmitButton.jsx";
 import NoPage from "../NoPage.jsx";
 import ConfirmationModal from "../../components/modals/ConfirmationModal.jsx";
 
-function Variables({categoryId, apiData}) {
+function Variables({categoryId, apiData, retrieve}) {
     const deleteVarRequest = new ApiRequestData("/api/category/" + categoryId, "DELETE", true);
 
     function deleteVar(id) {
         deleteVarRequest.request(null, "/" + id).then(response => {
             if (response.success) {
-                apiData.clear();
+                retrieve(true);
                 setAlert("success", `Deleted the variable [${id}]`);
             } else {
                 if (response.status < 0) {
@@ -38,6 +38,21 @@ function Variables({categoryId, apiData}) {
         </tr>);
     }
 
+    if (apiData.hasData()) {
+        let data = apiData.response().variables;
+
+        if (data.length === 0) {
+            return (<div className="text-center">
+                <h3>No variables</h3>
+                <p>
+                    This category does not have any variables yet.
+                </p>
+            </div>);
+        }
+
+        return data.map(variable => variableRow(variable, apiData, deleteVarRequest));
+    }
+
     if (apiData.isRequesting()) {
         return (<tr>
             <td><span className="placeholder col-4"></span></td>
@@ -46,22 +61,7 @@ function Variables({categoryId, apiData}) {
         </tr>);
     }
 
-    if (!apiData.hasData()) {
-        return (<></>);
-    }
-
-    let data = apiData.response().variables;
-
-    if (data.length === 0) {
-        return (<div className="text-center">
-            <h3>No variables</h3>
-            <p>
-                This category does not have any variables yet.
-            </p>
-        </div>);
-    }
-
-    return data.map(variable => variableRow(variable, apiData, deleteVarRequest));
+    return (<></>);
 }
 
 
@@ -71,12 +71,17 @@ function ViewCategory() {
     const apiData = new ApiRequestData("/api/category/" + params.id, "GET", false, false);
     const createVarRequest = new ApiRequestData("/api/category/" + +params.id, "POST", true);
     const deleteCategoryRequest = new ApiRequestData("/api/category/" + params.id, "DELETE", true);
-    apiData.request(null, null, true).then(response => {
-        if (!response.success && response.status >= -1) {
-            setAlert("error", `Failed to load the page information (${response.status}). 
+
+    function retrieveData(force = false) {
+        apiData.request(null, null, true, force).then(response => {
+            if (!response.success && response.status >= -1) {
+                setAlert("error", `Failed to load the page information (${response.status}). 
                 Refresh the page to try again.`);
-        }
-    });
+            }
+        });
+    }
+
+    retrieveData();
 
     function createVar(data) {
         const name = data.get("varName");
@@ -104,7 +109,7 @@ function ViewCategory() {
 
         createVarRequest.request(requestData).then(response => {
             if (response.success) {
-                apiData.clear();
+                retrieveData(true);
                 setAlert("success", "Created the new variable");
             } else {
                 if (response.status < 0) {
@@ -180,7 +185,7 @@ function ViewCategory() {
                     </tr>
                     </thead>
                     <tbody>
-                    <Variables apiData={apiData} categoryId={params.id}/>
+                    <Variables apiData={apiData} categoryId={params.id} retrieve={retrieveData}/>
                     </tbody>
                 </table>
             </div>

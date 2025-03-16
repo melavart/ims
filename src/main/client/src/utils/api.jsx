@@ -29,7 +29,7 @@ class ApiRequestData {
         this.showDefaultErrors = showDefaultErrors;
     }
 
-    async request(requestData = null, pathExtension = null, expectData = false) {
+    async request(requestData = null, pathExtension = null, expectData = false, force = false) {
         if (this.data.requested) {
             if (this.showDefaultErrors) {
                 setAlert("warning", "Already attempting this action. Please wait until it is finished!");
@@ -37,7 +37,7 @@ class ApiRequestData {
             return {success: false, status: -2}; // If we are still awaiting a request response, don't allow anything.
         }
 
-        if ((this.data.loaded || this.data.failed) && !this.allowMultiple) {
+        if ((this.data.loaded || this.data.failed) && !this.allowMultiple && !force) {
             if (this.showDefaultErrors) {
                 setAlert("warning", "Action is already finished.");
             }
@@ -125,7 +125,13 @@ class ApiRequestData {
     }
 
     setRequesting() {
-        this.setData({loaded: false, requested: true, failed: false, status: 0, response: null})
+        this.setData({
+            loaded: this.data.loaded,
+            requested: true,
+            failed: false,
+            status: 0,
+            response: this.data.response
+        })
     }
 
     setLoaded(json) {
@@ -140,6 +146,8 @@ class ApiRequestData {
         this.setData({
             loaded: false,
             requested: false,
+            failed: false,
+            status: 0,
             response: null
         });
     }

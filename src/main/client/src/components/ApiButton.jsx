@@ -11,9 +11,9 @@ function ApiButton({classes, apiRequest, children, requestData = null, pathExten
             <span role="status">Processing...</span>
         </button> :
         <button type="button" className={allClasses}
-                onClick={() => apiRequest.request(requestData, pathExtension).then(success => {
+                onClick={() => apiRequest.request(requestData, pathExtension).then(response => {
                     if (onCompleted != null) {
-                        onCompleted(success);
+                        onCompleted(response);
                     }
                 })}>
             {children}

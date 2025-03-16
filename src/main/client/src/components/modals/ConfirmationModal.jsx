@@ -30,11 +30,11 @@ function Modal({children, confirm, apiHelper, requestData, pathExtension, onComp
                             Confirm
                         </button>) :
                         (<ApiButton apiRequest={apiHelper} requestData={requestData}
-                                    pathExtension={pathExtension} onCompleted={success => {
-                            if (success) {
+                                    pathExtension={pathExtension} onCompleted={response => {
+                            if (response.success) {
                                 context.hide();
                             }
-                            onCompleted(success);
+                            onCompleted(response.success);
                         }}>
                             Confirm
                         </ApiButton>)
