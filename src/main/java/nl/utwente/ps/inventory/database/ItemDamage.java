@@ -1,7 +1,13 @@
 package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
+@Setter
+@Getter
+@EqualsAndHashCode
 @Entity
 public class ItemDamage {
     @Id
@@ -36,54 +42,6 @@ public class ItemDamage {
         this.description = description;
         this.damageCondition = damageCondition;
         this.reportedDate = reportedDate;
-        this.quantity = quantity;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public BorrowItem getBorrow() {
-        return borrow;
-    }
-
-    public void setBorrow(BorrowItem borrow) {
-        this.borrow = borrow;
-    }
-
-    public String getDescription() {
-        return description;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public DamageCondition getDamageCondition() {
-        return damageCondition;
-    }
-
-    public void setDamageCondition(DamageCondition state) {
-        this.damageCondition = state;
-    }
-
-    public Integer getReportedDate() {
-        return reportedDate;
-    }
-
-    public void setReportedDate(Integer reportedDate) {
-        this.reportedDate = reportedDate;
-    }
-
-    public Integer getQuantity() {
-        return quantity;
-    }
-
-    public void setQuantity(Integer quantity) {
         this.quantity = quantity;
     }
 

@@ -1,7 +1,7 @@
 package nl.utwente.ps.inventory.database;
 
 /**
- * Interface for all enums which need an Integer state value, e.g. VariableType, Item.State, etc
+ * Interface for all enums which need an {@link Integer} state value
  */
 public interface BaseValueEnum {
 

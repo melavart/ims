@@ -1,11 +1,7 @@
 package nl.utwente.ps.inventory.api.user;
 
-import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
-import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
-import nl.utwente.ps.inventory.database.Role;
-import nl.utwente.ps.inventory.database.User;
-import nl.utwente.ps.inventory.repository.RoleRepository;
-import nl.utwente.ps.inventory.repository.UserRepository;
+import nl.utwente.ps.inventory.api.role.RoleDTO;
+import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -16,41 +12,45 @@ import java.util.UUID;
 @RequestMapping("/api/user")
 public class UserController {
 
-    private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
+    private final UserService userService;
 
-    UserController(UserRepository userRepository, RoleRepository roleRepository) {
-        this.userRepository = userRepository;
-        this.roleRepository = roleRepository;
+    public UserController(UserService userService) {
+        this.userService = userService;
     }
 
+
     @GetMapping("/")
-    List<User> getAllUsers() {
-        return userRepository.findAll();
+    List<UserDTO> getAllUsers() {
+        return userService.findAllUsers();
     }
 
     @GetMapping("/{id}")
-    User getUser(@PathVariable Integer id) {
-        return userRepository.findById(id).
-                orElseThrow(() -> new UserNotFoundException(id));
+    UserDTO getUser(@PathVariable Integer id) {
+        return userService.findUserById(id);
     }
 
     @GetMapping("/role/{roleId}")
-    List<User> getUsersByRole(@PathVariable Integer roleId) {
-        Role role = roleRepository.findById(roleId).
-                orElseThrow(() -> new RoleNotFoundException(roleId));
+    List<UserDTO> getUsersByRole(@PathVariable Integer roleId) {
+        return userService.findUsersByRoleId(roleId);
+    }
 
-        return userRepository.findByRole(role);
+    @PutMapping("/{id}/role")
+    UserDTO changeUserRole(@RequestBody RoleDTO roleDTO, @PathVariable Integer id) {
+        //TODO header info to validate permissions?
+
+        return userService.updateUserRole(roleDTO, id);
+    }
+
+    @PostMapping("/signup")
+    @ResponseStatus(HttpStatus.CREATED)
+    UserDTO newUser(@RequestBody UserSignupDTO userBody) {
+        return userService.createNewUser(userBody);
     }
 
     @PostMapping("/login")
-    ResponseEntity<LoginResponse> validateCredentials(@RequestBody UserDTO userBody) {
+    ResponseEntity<LoginResponse> validateCredentials(@RequestBody UserLoginDTO userBody) {
         //TODO implement securely
-        String email = userBody.getEmail();
-        String password = userBody.getPassword();
-
-        User user = userRepository.findByEmailAndPassword(email, password)
-                .orElseThrow(() -> new UserNotFoundException("Invalid email address or password"));
+        UserDTO user = userService.findUserByCredentials(userBody);
 
         UUID uuid = UUID.randomUUID();
         long expireTime = System.currentTimeMillis() + 1000 * 3600;
@@ -59,7 +59,7 @@ public class UserController {
         return ResponseEntity.ok(loginResponse);
     }
 
-    private record LoginResponse(User user, String token, long expireTime) { }
+    private record LoginResponse(UserDTO user, String token, long expireTime) { }
 
 }
 

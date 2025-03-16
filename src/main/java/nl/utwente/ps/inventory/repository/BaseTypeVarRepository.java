@@ -1,19 +1,22 @@
 package nl.utwente.ps.inventory.repository;
 
+import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.ItemCollection;
 import nl.utwente.ps.inventory.database.TypeVar;
 import nl.utwente.ps.inventory.database.Variable;
 
 import java.util.List;
+import java.util.Set;
 
 /**
- * An interface implementing all functions a TypeVar repository should have
+ * Base repository for managing {@link TypeVar} entities.
  *
  * @param <T> the TypeVar class
+ * @see TypeVarService
  */
-interface BaseTypeVarRepository<T extends TypeVar<?>> {
+public interface BaseTypeVarRepository<T extends TypeVar<?>> {
 
-    List<T> findAllByItem(ItemCollection item);
+    Set<T> findAllByItem(ItemCollection item);
 
-    List<T> findAllByVariable(Variable variable);
+    Set<T> findAllByVariable(Variable variable);
 }
