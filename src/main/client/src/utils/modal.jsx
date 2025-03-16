@@ -35,7 +35,7 @@ class ModalContext {
     }
 
     getModal() {
-        if (Modals[this.id] == null) {
+        if (Modals[this.id] == null || !Modals[this.id]._isShown) {
             Modals[this.id] = new Modal(this.modalRef.current);
         }
 
