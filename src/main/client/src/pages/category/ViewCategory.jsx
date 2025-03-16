@@ -1,4 +1,4 @@
-import {Link, useParams} from "react-router-dom";
+import {Link, useNavigate, useParams} from "react-router-dom";
 import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../../components/Alert.jsx";
 import {getVariableTypeText} from "../../utils/enums.jsx";
@@ -67,6 +67,7 @@ function Variables({categoryId, apiData}) {
 
 function ViewCategory() {
     const params = useParams();
+    const navigate = useNavigate();
     const apiData = new ApiRequestData("/api/category/" + params.id, "GET", false, false);
     const createVarRequest = new ApiRequestData("/api/category/" + +params.id, "POST", true);
     const deleteCategoryRequest = new ApiRequestData("/api/category/" + params.id, "DELETE", true);
@@ -116,6 +117,13 @@ function ViewCategory() {
         })
     }
 
+    function finishedDeleting(success) {
+        if (success) {
+            setAlert("success", "Deleted the category.");
+            navigate("/manage/categories");
+        }
+    }
+
     if (apiData.hasFailed()) {
         return <NoPage/>
     }
@@ -155,7 +163,8 @@ function ViewCategory() {
                 </form>
                 <hr/>
                 <ConfirmationModal buttonText="Delete category" confirm={() => console.log("Deleting")}
-                                   buttonClasses="btn btn-outline-danger w-100" apiHelper={deleteCategoryRequest}>
+                                   buttonClasses="btn btn-outline-danger w-100" apiHelper={deleteCategoryRequest}
+                                   onCompleted={finishedDeleting}>
                     Are you sure you want to <b>permanently</b> delete this category.
                     This will unlink <i>all</i> item groups from this category.
                 </ConfirmationModal>

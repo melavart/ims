@@ -1,4 +1,4 @@
-function ApiButton({classes, apiRequest, children, requestData = null, pathExtension = null}) {
+function ApiButton({classes, apiRequest, children, requestData = null, pathExtension = null, onCompleted = null}) {
     let allClasses = "btn btn-outline-primary";
 
     if (classes != null) {
@@ -11,7 +11,11 @@ function ApiButton({classes, apiRequest, children, requestData = null, pathExten
             <span role="status">Processing...</span>
         </button> :
         <button type="button" className={allClasses}
-                onClick={() => apiRequest.request(requestData, pathExtension)}>
+                onClick={() => apiRequest.request(requestData, pathExtension).then(success => {
+                    if (onCompleted != null) {
+                        onCompleted(success);
+                    }
+                })}>
             {children}
         </button>
 }

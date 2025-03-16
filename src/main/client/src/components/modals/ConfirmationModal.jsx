@@ -3,7 +3,7 @@ import ShowModalButton from "./ShowModal.jsx";
 import {useContext} from "react";
 import ApiButton from "../ApiButton.jsx";
 
-function Modal({children, confirm, apiHelper, requestData, pathExtension}) {
+function Modal({children, confirm, apiHelper, requestData, pathExtension, onCompleted}) {
     const context = useContext(GlobalModalContext).createContext("Confirmation.Modal");
 
     return (<div className="modal fade" id="borrowModal" tabIndex="-1" aria-labelledby="BorrowModal" aria-hidden="true"
@@ -23,11 +23,19 @@ function Modal({children, confirm, apiHelper, requestData, pathExtension}) {
                     </button>
                     {apiHelper == null ?
                         (<button type="button" className="btn btn-outline-primary" data-bs-dismiss="modal"
-                                 onClick={() => confirm()}>
+                                 onClick={() => {
+                                     confirm();
+                                     onCompleted(true);
+                                 }}>
                             Confirm
                         </button>) :
                         (<ApiButton apiRequest={apiHelper} requestData={requestData}
-                                    pathExtension={pathExtension}>
+                                    pathExtension={pathExtension} onCompleted={success => {
+                            if (success) {
+                                context.hide();
+                            }
+                            onCompleted(success);
+                        }}>
                             Confirm
                         </ApiButton>)
                     }
@@ -44,11 +52,12 @@ function ConfirmationModal({
                                apiHelper = null,
                                requestData = null,
                                pathExtension = null,
+                               onCompleted = null,
                                children
                            }) {
     return (<GlobalModalContext.Provider value={new ModalContextProvider()}>
         <Modal confirm={confirm} apiHelper={apiHelper} requestData={requestData}
-               pathExtension={pathExtension}>
+               pathExtension={pathExtension} onCompleted={onCompleted}>
             {children}
         </Modal>
         <ShowModalButton text={buttonText} modalId="Confirmation.Modal" classes={buttonClasses}/>
