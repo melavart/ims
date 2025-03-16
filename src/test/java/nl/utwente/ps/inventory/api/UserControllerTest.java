@@ -4,10 +4,13 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.api.role.RoleService;
 import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserLoginDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.api.user.UserSignupDTO;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.UserMapper;
+import nl.utwente.ps.inventory.repository.UserRepository;
+import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -18,8 +21,9 @@ import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
-import static org.junit.jupiter.api.Assertions.assertEquals;
-import static org.junit.jupiter.api.Assertions.assertNotEquals;
+import java.util.List;
+
+import static org.junit.jupiter.api.Assertions.*;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -41,30 +45,76 @@ class UserControllerTest {
     private UserMapper userMapper;
 
     private static final String API = "/api/user/";
+    @Autowired
+    private UserRepository userRepository;
 
     @BeforeEach
     void init() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
 
         // Create the roles, so we can create users with a role
-        roleService.createRole(new RoleDTO(null, "admin", 2));
-        roleService.createRole(new RoleDTO(null, "employee", 1));
-        roleService.createRole(new RoleDTO(null, "guest", 0));
+        if (roleService.findAllRoles().isEmpty()) {
+            roleService.createRole(new RoleDTO(null, "admin", 2));
+            roleService.createRole(new RoleDTO(null, "employee", 1));
+            roleService.createRole(new RoleDTO(null, "guest", 0));
+        }
     }
 
     @Test
     void testUserDTO() {
-        UserSignupDTO signupDTO = new UserSignupDTO("a.b@student.utwente.nl", "s1234567", "a", "b", "password");
+        UserSignupDTO signupDTO = new UserSignupDTO("a.b@student.utwente.nl",
+                "s1234567", "a", "b", "password");
         User entity = new User(null, null, "a", "b",
                 "a.b@student.utwente.nl", "password", "s1234567");
-        UserDTO dto = new UserDTO(null, "a.b@student.utwente.nl", "s1234567");
+        UserDTO dto = new UserDTO(null, null, "a", "b",
+                "a.b@student.utwente.nl", "s1234567");
 
-        // through mapping the role gets set to the role with permission level 0
         User mapped = userMapper.toEntity(signupDTO);
         assertNotEquals(entity, mapped);
+        // through mapping the role gets set to the role with permission level 0
         mapped.setRole(null);
         assertEquals(entity, mapped);
         assertEquals(dto, userMapper.toDTO(entity));
     }
 
+    @Test
+    void testUserService() {
+        //test createNewUser
+        UserSignupDTO signupDTO = new UserSignupDTO("e.mployee@utwente.nl",
+                "m9876543", "eee", "mployee", "passwordM");
+        UserDTO newUser = userService.createNewUser(signupDTO);
+        List<UserDTO> list1 = userService.findAllUsers();
+
+        assertNotNull(newUser.getId());
+        assertNotNull(newUser.getRole());
+        assertEquals(0, newUser.getRole().getPermissions());
+        assertEquals("e.mployee@utwente.nl", newUser.getEmail());
+        assertEquals("m9876543", newUser.getUniversityId());
+        assertEquals(1, list1.size());
+        assertEquals(newUser, list1.getFirst());
+
+        // test findAllUsers
+        UserDTO guest = userService.createNewUser(new UserSignupDTO("s.tudent@student.utwente.nl",
+                "s1234567", "sss", "tudent", "passwordS"));
+        List<UserDTO> list2 = userService.findAllUsers();
+        assertEquals(2, list2.size());
+        //test findUserById
+        assertEquals(guest, userService.findUserById(guest.getId()));
+        assertEquals(List.of(newUser, guest), list2);
+
+        //test findUsersByRoleId
+        List<UserDTO> list3 = userService.findUsersByRoleId(newUser.getRole().getId());
+        assertIterableEquals(list2, list3);
+
+        // test updateUserRole
+        UserDTO employee = userService.updateUserRole(roleService.findRoleByPermissionLevel(1), newUser.getId());
+        assertNotEquals(newUser.getRole(), employee.getRole());
+        assertEquals(1, userService.findUsersByRoleId(guest.getRole().getId()).size());
+        assertEquals(1, userService.findUsersByRoleId(employee.getRole().getId()).size());
+
+        // test validateUserByCredentials
+        UserLoginDTO loginEmployee = new UserLoginDTO("e.mployee.utwente.nl", "passwordM");
+        UserDTO loggedInEmployee = userService.validateUserByCredentials(loginEmployee);
+        assertEquals(employee, loggedInEmployee);
+    }
 }

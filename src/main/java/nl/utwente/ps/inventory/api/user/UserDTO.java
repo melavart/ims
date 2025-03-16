@@ -4,6 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
+import nl.utwente.ps.inventory.database.Role;
 
 @Getter
 @Setter
@@ -13,7 +14,17 @@ public class UserDTO {
 
     private Integer id;
 
+    private Role role;
+
+    private String firstName;
+
+    private String lastName;
+
     private String email;
 
     private String universityId;
+
+
+
+
 }

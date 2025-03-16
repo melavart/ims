@@ -27,6 +27,11 @@ public class RoleService {
                 .orElseThrow(() -> new RoleNotFoundException(id)));
     }
 
+    public RoleDTO findRoleByPermissionLevel(Integer permissionLevel) {
+        return roleMapper.toDTO(roleRepository.findByPermissions(permissionLevel).
+                orElseThrow(() -> new RoleNotFoundException(permissionLevel)));
+    }
+
     public RoleDTO createRole(RoleDTO roleDTO) {
         return roleMapper.toDTO(roleRepository.save(roleMapper.toEntity(roleDTO)));
     }
