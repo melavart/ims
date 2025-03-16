@@ -1,6 +1,8 @@
 package nl.utwente.ps.inventory.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
+import nl.utwente.ps.inventory.api.exception.UserAlreadyExistsException;
+import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.api.role.RoleService;
 import nl.utwente.ps.inventory.api.user.UserDTO;
@@ -10,7 +12,6 @@ import nl.utwente.ps.inventory.api.user.UserSignupDTO;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.repository.UserRepository;
-import org.junit.jupiter.api.BeforeAll;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,6 +20,7 @@ import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
 import java.util.List;
@@ -45,8 +47,6 @@ class UserControllerTest {
     private UserMapper userMapper;
 
     private static final String API = "/api/user/";
-    @Autowired
-    private UserRepository userRepository;
 
     @BeforeEach
     void init() {
@@ -54,9 +54,9 @@ class UserControllerTest {
 
         // Create the roles, so we can create users with a role
         if (roleService.findAllRoles().isEmpty()) {
-            roleService.createRole(new RoleDTO(null, "admin", 2));
-            roleService.createRole(new RoleDTO(null, "employee", 1));
-            roleService.createRole(new RoleDTO(null, "guest", 0));
+        roleService.createRole(new RoleDTO(null, "admin", 2));
+        roleService.createRole(new RoleDTO(null, "employee", 1));
+        roleService.createRole(new RoleDTO(null, "guest", 0));
         }
     }
 
@@ -78,6 +78,7 @@ class UserControllerTest {
     }
 
     @Test
+    @Transactional
     void testUserService() {
         //test createNewUser
         UserSignupDTO signupDTO = new UserSignupDTO("e.mployee@utwente.nl",
@@ -113,8 +114,30 @@ class UserControllerTest {
         assertEquals(1, userService.findUsersByRoleId(employee.getRole().getId()).size());
 
         // test validateUserByCredentials
-        UserLoginDTO loginEmployee = new UserLoginDTO("e.mployee.utwente.nl", "passwordM");
+        UserLoginDTO loginEmployee = new UserLoginDTO("e.mployee@utwente.nl", "passwordM");
         UserDTO loggedInEmployee = userService.validateUserByCredentials(loginEmployee);
         assertEquals(employee, loggedInEmployee);
+
+        // test login exception
+        UserLoginDTO nonExistingUser = new UserLoginDTO("s.tudent@utwente.nl", "wrongPassword");
+        UserNotFoundException notFoundException = assertThrows(UserNotFoundException.class, () -> {
+            userService.validateUserByCredentials(nonExistingUser);
+        });
+        assertEquals("Invalid email address or password", notFoundException.getMessage());
+
+        // test signup exception
+        UserSignupDTO existingUser = new UserSignupDTO("s.tudent@student.utwente.nl", "someId",
+                "firstName", "lastName", "somePassword");
+        UserAlreadyExistsException alreadyExistingException = assertThrows(UserAlreadyExistsException.class, () -> {
+            userService.createNewUser(existingUser);
+        });
+        assertTrue(alreadyExistingException.getMessage().contains(existingUser.getEmail()));
+
+        // test findById exception
+        Integer nonExistingId = 25;
+        UserNotFoundException idNotFoundException = assertThrows(UserNotFoundException.class, () -> {
+            userService.findUserById(25);
+        });
+        assertTrue(idNotFoundException.getMessage().contains(nonExistingId.toString()));
     }
 }
