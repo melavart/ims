@@ -2,7 +2,10 @@ package nl.utwente.ps.inventory.api;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
+import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
+import nl.utwente.ps.inventory.api.category.CategoryDTO;
+import nl.utwente.ps.inventory.api.category.CategoryMapper;
+import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
@@ -36,7 +39,13 @@ public class CollectionControllerTest {
     private CollectionService collectionService;
 
     @Autowired
+    private CategoryService categoryService;
+
+    @Autowired
     private CollectionMapper collectionMapper;
+
+    @Autowired
+    private CategoryMapper categoryMapper;
 
     private static final String API = "/api/collection/";
 
@@ -65,6 +74,34 @@ public class CollectionControllerTest {
         CollectionDTO dto = initNewCollectionDTO();
         assertEquals(collection, collectionMapper.collectionToCollectionEntity(dto));
         assertEquals(dto, collectionMapper.collectionToCollectionDTO(collection));
+    }
+
+    @Test
+    public void testCollectionSaving() {
+        ItemCollection collection = initNewCollection();
+        CollectionDTO dto = initNewCollectionDTO();
+        BaseCategoryDTO categoryDTO = categoryMapper.categoryToBaseCategoryDTO(dto.getCategory());
+        CategoryDTO cat = categoryService.createCategory(categoryDTO);
+        dto.setCategory(categoryMapper.categoryDTOtoCategory(cat));
+
+        CollectionDTO savedCollection =  collectionService.createCollection(dto);
+
+        assertNotNull(savedCollection.getId());
+        assertEquals(dto.getName(),savedCollection.getName());
+        assertEquals( dto.getType(),savedCollection.getType());
+        assertEquals(dto.getCategory(),savedCollection.getCategory());
+        assertEquals(dto.getTotalQuantity(),savedCollection.getTotalQuantity());
+        assertEquals(dto.getAvailableQuantity(),savedCollection.getAvailableQuantity());
+        assertEquals(dto.getDescription(),savedCollection.getDescription());
+        assertEquals(dto.getVendor(),savedCollection.getVendor());
+        assertEquals(dto.getRoom(),savedCollection.getRoom());
+        assertEquals(dto.getPosition(),savedCollection.getPosition());
+        assertEquals(dto.getVariables(),savedCollection.getVariables());
+        assertEquals(dto.getItems(),savedCollection.getItems());
+
+        System.out.println(collectionService.getAll());
+        assertEquals(savedCollection,collectionService.getCollectionById(savedCollection.getId()));
+
     }
 }
 

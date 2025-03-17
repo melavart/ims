@@ -9,6 +9,7 @@ import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class CollectionService {
@@ -22,30 +23,34 @@ public class CollectionService {
         this.mapper = mapper;
         this.itemMapper = itemMapper;
     }
+    @Transactional
     public List<CollectionDTO> getAll() {
         return mapper.collectionToDTOList(collectionRepository.findAll());
     }
-
+    @Transactional
     public CollectionDTO getCollectionById(Integer collectionId){
          Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
          return mapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
         }
+    @Transactional
     public void deleteCollection(Integer collectionId){
         collectionRepository.deleteById(collectionId);
     }
 
-
+    @Transactional
     public CollectionDTO createCollection(CollectionDTO collection){
         ItemCollection newCollection = mapper.collectionToCollectionEntity(collection);
         //TODO check if the collection exists already
         return mapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
     }
+    @Transactional
     public Set<ItemDTO> getItemsCollection(Integer collectionId){
         Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
         CollectionDTO dto = mapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
         return dto.getItems();
     }
 
+    @Transactional
     public CollectionDTO addItemToCollection(Integer collectionId, ItemDTO item) {
         ItemCollection collection = collectionRepository.findById(collectionId).orElseThrow(() -> new CollectionNotFoundException(collectionId));
         CollectionDTO dto = mapper.collectionToCollectionDTO(collection);
