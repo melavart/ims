@@ -84,5 +84,10 @@ public class CategoryService {
         variable.setCategory(category);
     }
 
+    @Transactional
+    public void deleteAll(){
+        categoryRepository.deleteAll();
+    }
+
 
 }

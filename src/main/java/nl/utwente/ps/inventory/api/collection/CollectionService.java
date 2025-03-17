@@ -1,7 +1,6 @@
 package nl.utwente.ps.inventory.api.collection;
 
 import java.util.*;
-import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
 import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
 import nl.utwente.ps.inventory.database.Item;
 import nl.utwente.ps.inventory.database.ItemCollection;
@@ -40,7 +39,10 @@ public class CollectionService {
     @Transactional
     public CollectionDTO createCollection(CollectionDTO collection){
         ItemCollection newCollection = mapper.collectionToCollectionEntity(collection);
-        //TODO check if the collection exists already
+        if (collection.getId() != null && collectionRepository.existsById(collection.getId())) {
+            throw new IllegalStateException("Collection with ID " + collection.getId() + " already exists.");
+        }
+        System.out.println(newCollection);
         return mapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
     }
     @Transactional
@@ -60,6 +62,11 @@ public class CollectionService {
         dto.setItems(items);
         collection.setItems(itemsEntity);
         return dto;
+    }
+
+    @Transactional
+    public void deleteAll(){
+        collectionRepository.deleteAll();
     }
 
 }
