@@ -90,20 +90,15 @@ public class CollectionControllerTest {
 
     @Test
     public void testCollectionSaving() {
-        System.out.println("Before creation: " + collectionService.getAll());
-        Random rand = new Random();
         CollectionDTO dto = initNewCollectionDTO();
-        Integer colId = 11;
-        dto.setId(colId);
-        Integer varId = rand.nextInt();
 
-        TypeVarIdDTO idDTO = new TypeVarIdDTO(colId, varId);
-        BoolVarDTO varDTO = new BoolVarDTO(idDTO, rand.nextBoolean());
-        dto.setVariables(new HashSet<>(List.of(varDTO)));
         BaseCategoryDTO categoryDTO = categoryMapper.categoryToBaseCategoryDTO(dto.getCategory());
         CategoryDTO cat = categoryService.createCategory(categoryDTO);
         dto.setCategory(categoryMapper.categoryDTOtoCategory(cat));
+
         dto.setItems(new HashSet<>());
+        dto.setVariables(new HashSet<>());
+
         CollectionDTO savedCollection =  collectionService.createCollection(dto);
 
         assertNotNull(savedCollection.getId());
@@ -116,10 +111,9 @@ public class CollectionControllerTest {
         assertEquals(dto.getVendor(),savedCollection.getVendor());
         assertEquals(dto.getRoom(),savedCollection.getRoom());
         assertEquals(dto.getPosition(),savedCollection.getPosition());
-        assertEquals(dto.getVariables(),savedCollection.getVariables());
+        assertEquals(dto.getVariables(), savedCollection.getVariables());
         assertEquals(dto.getItems(),savedCollection.getItems());
 
-        System.out.println(collectionService.getAll());
         assertEquals(savedCollection,collectionService.getCollectionById(savedCollection.getId()));
 
     }

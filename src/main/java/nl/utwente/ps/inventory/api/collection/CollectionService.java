@@ -39,10 +39,9 @@ public class CollectionService {
     @Transactional
     public CollectionDTO createCollection(CollectionDTO collection){
         ItemCollection newCollection = mapper.collectionToCollectionEntity(collection);
-        if (collection.getId() != null && collectionRepository.existsById(collection.getId())) {
+        if (collection.getId() != null && collectionRepository.existsByName(collection.getName())) {
             throw new IllegalStateException("Collection with ID " + collection.getId() + " already exists.");
         }
-        System.out.println(newCollection);
         return mapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
     }
     @Transactional
