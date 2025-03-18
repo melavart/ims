@@ -26,6 +26,7 @@ public class ConfigInitializer implements ApplicationContextInitializer<Configur
 
     /**
      * Check if all config files are present in the given config path
+     *
      * @param configPath the config path where all config files should be
      */
     private static void checkConfigFiles(Path configPath) {

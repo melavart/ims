@@ -10,5 +10,7 @@ public class UserNotFoundException extends RuntimeException {
         super(message);
     }
 
-    public UserNotFoundException(Integer id) { super("User '" + id + "' does not exist");}
+    public UserNotFoundException(Integer id) {
+        super("User '" + id + "' does not exist");
+    }
 }
