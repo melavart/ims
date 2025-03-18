@@ -117,4 +117,8 @@ public class TypeVarService {
         return createTypeVar(type);
     }
 
+    public void deleteAll(){
+        variableRepository.deleteAll();
+    }
+
 }

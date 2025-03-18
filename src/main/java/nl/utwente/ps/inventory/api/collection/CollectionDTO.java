@@ -9,13 +9,14 @@ import nl.utwente.ps.inventory.database.*;
 
 @Getter
 @Setter
+@ToString
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode
 public class CollectionDTO {
     private Integer id;
-    private Category category;
     private String name;
+    private Category category;
     private ItemCollectionType type;
     private Integer totalQuantity;
     private Integer availableQuantity;
