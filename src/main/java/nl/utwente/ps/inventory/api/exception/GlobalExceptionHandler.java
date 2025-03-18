@@ -56,7 +56,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         // handle unexpected error
         HttpStatus status;
-        if (responseStatusAnnotation == null) { status = HttpStatus.INTERNAL_SERVER_ERROR; } else {
+        if (responseStatusAnnotation == null) {
+            status = HttpStatus.INTERNAL_SERVER_ERROR;
+        } else {
             status = responseStatusAnnotation.value();
         }
 

@@ -4,6 +4,7 @@ import java.util.Set;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 import lombok.Setter;
+import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.database.*;
 
 @Getter
@@ -13,7 +14,7 @@ public class CollectionDTO {
     private String name;
     private Category category;
     private Set<TypeVarDTO<?>> variables;
-    private Integer type;
+    private ItemCollectionType type;
     private Integer totalQuantity;
     private Integer availableQuantity;
     private String description;

@@ -3,12 +3,16 @@ package nl.utwente.ps.inventory.database;
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.Setter;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.util.Set;
 
+@Setter
 @Getter
+@EqualsAndHashCode
 @Entity
 public class ItemCollection {
     @Id
@@ -24,8 +28,9 @@ public class ItemCollection {
     @Column(name = "name", nullable = false)
     private String name;
 
+    @Enumerated(EnumType.ORDINAL)
     @Column(name = "type", nullable = false)
-    private Integer type;
+    private ItemCollectionType type;
 
     @ColumnDefault("0")
     @Column(name = "total_quantity", nullable = false)
@@ -60,7 +65,7 @@ public class ItemCollection {
     public ItemCollection() {
     }
 
-    public ItemCollection(Integer id, Category category, String name, Integer type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<TypeVar<?>> variables, Set<Item> items) {
+    public ItemCollection(Integer id, Category category, String name, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<TypeVar<?>> variables, Set<Item> items) {
         this.id = id;
         this.category = category;
         this.name = name;
@@ -75,51 +80,4 @@ public class ItemCollection {
         this.items = items;
     }
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public void setCategory(Category category) {
-        this.category = category;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public void setType(Integer type) {
-        this.type = type;
-    }
-
-    public void setTotalQuantity(Integer totalQuantity) {
-        this.totalQuantity = totalQuantity;
-    }
-
-    public void setAvailableQuantity(Integer availableQuantity) {
-        this.availableQuantity = availableQuantity;
-    }
-
-    public void setDescription(String description) {
-        this.description = description;
-    }
-
-    public void setVariables(Set<TypeVar<?>> variables) {
-        this.variables = variables;
-    }
-
-    public void setVendor(String vendor) {
-        this.vendor = vendor;
-    }
-
-    public void setRoom(String room) {
-        this.room = room;
-    }
-
-    public void setPosition(String position) {
-        this.position = position;
-    }
-
-    public void setItems(Set<Item> items) {
-        this.items = items;
-    }
 }

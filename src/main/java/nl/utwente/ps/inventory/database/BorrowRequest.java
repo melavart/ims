@@ -1,8 +1,14 @@
 package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.*;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
+@Setter
+@Getter
 @Entity
+@EqualsAndHashCode
 public class BorrowRequest {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -36,54 +42,6 @@ public class BorrowRequest {
         this.supervisor = supervisor;
         this.status = status;
         this.requestDate = requestDate;
-        this.responseDate = responseDate;
-    }
-
-    public Integer getId() {
-        return id;
-    }
-
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public User getUser() {
-        return user;
-    }
-
-    public void setUser(User user) {
-        this.user = user;
-    }
-
-    public User getSupervisor() {
-        return supervisor;
-    }
-
-    public void setSupervisor(User supervisor) {
-        this.supervisor = supervisor;
-    }
-
-    public ResponseStatus getStatus() {
-        return status;
-    }
-
-    public void setStatus(ResponseStatus status) {
-        this.status = status;
-    }
-
-    public Integer getRequestDate() {
-        return requestDate;
-    }
-
-    public void setRequestDate(Integer requestDate) {
-        this.requestDate = requestDate;
-    }
-
-    public Integer getResponseDate() {
-        return responseDate;
-    }
-
-    public void setResponseDate(Integer responseDate) {
         this.responseDate = responseDate;
     }
 
