@@ -8,14 +8,12 @@ import nl.utwente.ps.inventory.api.category.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
-import nl.utwente.ps.inventory.api.collection.ItemDTO;
 import nl.utwente.ps.inventory.api.typevar.BoolVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarIdDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
-import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -115,6 +113,51 @@ public class CollectionControllerTest {
         assertEquals(dto.getItems(),savedCollection.getItems());
 
         assertEquals(savedCollection,collectionService.getCollectionById(savedCollection.getId()));
+
+    }
+
+    @Test
+    public void testCollectionVariableUpdate() {
+        Random rand = new Random();
+        CollectionDTO dto = initNewCollectionDTO();
+        Integer variableId = 10;
+
+        BaseCategoryDTO categoryDTO = categoryMapper.categoryToBaseCategoryDTO(dto.getCategory());
+        CategoryDTO cat = categoryService.createCategory(categoryDTO);
+        dto.setCategory(categoryMapper.categoryDTOtoCategory(cat));
+
+        dto.setItems(new HashSet<>());
+        dto.setVariables(new HashSet<>());
+
+        CollectionDTO savedCollection = collectionService.createCollection(dto);
+
+        TypeVarIdDTO idDTO = new TypeVarIdDTO(savedCollection.getId(), variableId);
+        TypeVarId idEntity = new TypeVarId(savedCollection.getId(), variableId);
+
+        Variable variable = new Variable();
+        variable.setId(variableId);
+        BoolVarDTO varDTO = new BoolVarDTO(idDTO, rand.nextBoolean());
+        BoolVar entity = new BoolVar(idEntity,collectionMapper.collectionToCollectionEntity(savedCollection), variable, (Boolean) varDTO.getValue());
+        Set<TypeVarDTO<?>> typeVarDTOs = new HashSet<>();
+        typeVarDTOs.add(varDTO);
+
+        CollectionDTO collectionWithVars = collectionService.addVariableToCollection(savedCollection.getId(),varDTO);
+        assertEquals(collectionWithVars.getId(),savedCollection.getId());
+        assertEquals(collectionWithVars.getName(),savedCollection.getName());
+        assertEquals(collectionWithVars.getType(),savedCollection.getType());
+        assertEquals(collectionWithVars.getCategory(),savedCollection.getCategory());
+        assertEquals(collectionWithVars.getTotalQuantity(),savedCollection.getTotalQuantity());
+        assertEquals(collectionWithVars.getAvailableQuantity(),savedCollection.getAvailableQuantity());
+        assertEquals(collectionWithVars.getDescription(),savedCollection.getDescription());
+        assertEquals(collectionWithVars.getVendor(),savedCollection.getVendor());
+        assertEquals(collectionWithVars.getRoom(),savedCollection.getRoom());
+        assertEquals(collectionWithVars.getPosition(),savedCollection.getPosition());
+        assertEquals(collectionWithVars.getItems(),savedCollection.getItems());
+
+        assertEquals(collectionWithVars,collectionService.getCollectionById(collectionWithVars.getId()));
+        assertEquals(collectionWithVars.getVariables(),typeVarDTOs);
+
+
 
     }
 }
