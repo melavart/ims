@@ -20,12 +20,14 @@ public class CollectionService {
     private final CollectionMapper mapper;
     private final ItemMapper itemMapper;
     private final TypeVarMapper typeVarMapper;
+    private final CollectionMapper collectionMapper;
 
-    public CollectionService(CollectionRepository collectionRepository, CollectionMapper mapper, ItemMapper itemMapper, TypeVarMapper typeVarMapper) {
+    public CollectionService(CollectionRepository collectionRepository, CollectionMapper mapper, ItemMapper itemMapper, TypeVarMapper typeVarMapper, CollectionMapper collectionMapper) {
         this.collectionRepository = collectionRepository;
         this.mapper = mapper;
         this.itemMapper = itemMapper;
         this.typeVarMapper = typeVarMapper;
+        this.collectionMapper = collectionMapper;
     }
     @Transactional
     public List<CollectionDTO> getAll() {
@@ -76,15 +78,13 @@ public class CollectionService {
 
     @Transactional
     public CollectionDTO addVariableToCollection(Integer collectionId, TypeVarDTO<?> variable) {
-        ItemCollection collection = collectionRepository.findById(collectionId).orElseThrow(() -> new CollectionNotFoundException(collectionId));
-        CollectionDTO dto = mapper.collectionToCollectionDTO(collection);
-        Set<TypeVarDTO<?>> variables = dto.getVariables();
-        variables.add(variable);
-        dto.setVariables(variables);
-        Set<TypeVar<?>> variableEntity = typeVarMapper.generalTypeVarSetToEntity(variables);
-        collection.setVariables(variableEntity);
-        collectionRepository.save(collection);
-        return dto;
-    }
+        CollectionDTO dto = getCollectionById(collectionId);
+        ItemCollection entity = collectionMapper.collectionToCollectionEntity(dto);
+        TypeVar<?> varEntity = typeVarMapper.generalTypeVarToEntity(variable);
+        entity.getVariables().add(varEntity);
 
+        return collectionMapper.collectionToCollectionDTO(collectionRepository.save(entity));
+    }
 }
+
+
