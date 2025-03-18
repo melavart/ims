@@ -1,5 +1,7 @@
 package nl.utwente.ps.inventory.api;
 
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import nl.utwente.ps.inventory.api.exception.UserAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
@@ -11,7 +13,6 @@ import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.api.user.UserSignupDTO;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.UserMapper;
-import nl.utwente.ps.inventory.repository.UserRepository;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -19,13 +20,18 @@ import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
+import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.io.UnsupportedEncodingException;
 import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.get;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 @SpringBootTest
 @ActiveProfiles("test")
@@ -139,5 +145,38 @@ class UserControllerTest {
             userService.findUserById(25);
         });
         assertTrue(idNotFoundException.getMessage().contains(nonExistingId.toString()));
+    }
+
+    @Test
+    void testUserAPI() throws Exception {
+        List<UserDTO> usersBefore = getAllUsersFromAPI();
+
+        // test getALLUsers /api/user/
+
+
+        // test getUser /api/user/{id}
+
+
+        // test getUsersByRole /api/user/role/{roleId}
+
+
+        // test changeUserRole /api/user/{id}/role
+
+
+        // test newUser /api/user/signup
+
+
+        // test validateCredentials /api/user/login
+    }
+
+    private List<UserDTO> getAllUsersFromAPI() throws Exception {
+        // test if we get an array, can be empty
+        MvcResult allUsers = mockMvc.perform(get(API))
+                .andExpect(status().isOk())
+                .andExpect(jsonPath("$").isArray())
+                .andReturn();
+        String jsonResult = allUsers.getResponse().getContentAsString();
+
+        return objectMapper.readValue(jsonResult, new TypeReference<>() {});
     }
 }
