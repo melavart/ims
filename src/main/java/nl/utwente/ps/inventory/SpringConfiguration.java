@@ -1,8 +1,12 @@
 package nl.utwente.ps.inventory;
 
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
+import org.springframework.core.env.Profiles;
 import org.springframework.core.io.Resource;
+import org.springframework.web.servlet.config.annotation.CorsRegistry;
 import org.springframework.web.servlet.config.annotation.ResourceHandlerRegistry;
 import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 import org.springframework.web.servlet.resource.PathResourceResolver;
@@ -14,6 +18,17 @@ import static java.util.Objects.nonNull;
 
 @Configuration
 public class SpringConfiguration implements WebMvcConfigurer {
+    @Autowired
+    private Environment environment;
+
+    @Override
+    public void addCorsMappings(CorsRegistry registry) {
+        if (environment.acceptsProfiles(Profiles.of("dev"))) {
+            System.out.println("\u001B[35m\033[1mEnabled development environment!\033[0m");
+            registry.addMapping("/api/**")
+                    .allowedOriginPatterns("*");
+        }
+    }
 
     @Override
     public void addResourceHandlers(ResourceHandlerRegistry registry) {

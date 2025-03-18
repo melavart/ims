@@ -6,6 +6,7 @@ import lombok.Setter;
 @Getter
 @Setter
 public class RoleDTO {
+    private Integer id;
     private String name;
     private int permissions;
 }
