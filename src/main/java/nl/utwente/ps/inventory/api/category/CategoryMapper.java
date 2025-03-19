@@ -3,13 +3,16 @@ package nl.utwente.ps.inventory.api.category;
 import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.Variable;
 import org.mapstruct.Mapper;
+import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface CategoryMapper {
 
+    @Named("toCategoryDTO")
     CategoryDTO categoryToCategoryDTO(Category category);
 
+    @Named("toBaseCategoryDTO")
     BaseCategoryDTO categoryToBaseCategoryDTO(Category category);
 
     Category categoryDTOtoCategory(BaseCategoryDTO categoryDTO);

@@ -1,43 +1,51 @@
 package nl.utwente.ps.inventory.api.collection;
 
-import java.util.*;
+import nl.utwente.ps.inventory.api.category.CategoryService;
+import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
-import nl.utwente.ps.inventory.database.Item;
+import nl.utwente.ps.inventory.api.typevar.TypeVarIdDTO;
+import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.ItemCollection;
-import nl.utwente.ps.inventory.database.TypeVar;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
+import nl.utwente.ps.inventory.repository.ItemRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
 public class CollectionService {
 
     private final CollectionRepository collectionRepository;
-    private final CollectionMapper mapper;
     private final ItemMapper itemMapper;
-    private final TypeVarMapper typeVarMapper;
     private final CollectionMapper collectionMapper;
+    private final ItemRepository itemRepository;
+    private final TypeVarService typeVarService;
+    private final CategoryService categoryService;
 
-    public CollectionService(CollectionRepository collectionRepository, CollectionMapper mapper, ItemMapper itemMapper, TypeVarMapper typeVarMapper, CollectionMapper collectionMapper) {
+    public CollectionService(CollectionRepository collectionRepository, ItemMapper itemMapper, CollectionMapper collectionMapper, ItemRepository itemRepository, TypeVarService typeVarService, CategoryService categoryService) {
         this.collectionRepository = collectionRepository;
-        this.mapper = mapper;
         this.itemMapper = itemMapper;
-        this.typeVarMapper = typeVarMapper;
         this.collectionMapper = collectionMapper;
+        this.itemRepository = itemRepository;
+        this.typeVarService = typeVarService;
+        this.categoryService = categoryService;
     }
     @Transactional
     public List<CollectionDTO> getAll() {
-        return mapper.collectionToDTOList(collectionRepository.findAll());
+        return collectionMapper.collectionToDTOList(collectionRepository.findAll());
     }
-    @Transactional
+
     public CollectionDTO getCollectionById(Integer collectionId){
          Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
-         return mapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
-        }
+         return collectionMapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
+    }
+
     @Transactional
     public void deleteCollection(Integer collectionId){
         collectionRepository.deleteById(collectionId);
@@ -45,30 +53,31 @@ public class CollectionService {
 
     @Transactional
     public CollectionDTO createCollection(CollectionDTO collection){
-        ItemCollection newCollection = mapper.collectionToCollectionEntity(collection);
+        ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
         if (collection.getId() != null && collectionRepository.existsByName(collection.getName())) {
             throw new IllegalStateException("Collection with ID " + collection.getId() + " already exists.");
         }
-        return mapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
+        return collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
     }
     @Transactional
-    public Set<ItemDTO> getItemsCollection(Integer collectionId){
-        Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
-        CollectionDTO dto = mapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
-        return dto.getItems();
+    public List<ItemDTO> getItemsInCollection(Integer collectionId) {
+        ItemCollection collection = collectionRepository.findById(collectionId).orElseThrow(() -> new CollectionNotFoundException(collectionId));
+
+        return itemRepository.getAllByItemCollection(collection).stream().map(itemMapper::itemToItemDTO).toList();
     }
 
     @Transactional
-    public CollectionDTO addItemToCollection(Integer collectionId, ItemDTO item) {
-        ItemCollection collection = collectionRepository.findById(collectionId).orElseThrow(() -> new CollectionNotFoundException(collectionId));
-        CollectionDTO dto = mapper.collectionToCollectionDTO(collection);
-        Set<ItemDTO> items = dto.getItems();
-        items.add(item);
-        dto.setItems(items);
-        Set<Item> itemsEntity = itemMapper.itemToEntitySet(items);
-        collection.setItems(itemsEntity);
-        collectionRepository.save(collection);
-        return dto;
+    public ItemDTO addItemToCollection(Integer collectionId, ItemDTO item) {
+        CollectionDTO collection = getCollectionById(collectionId);
+
+        // set ID to null, and set the collection
+        item.setId(null);
+        item.setItemCollection(collection);
+
+        // store the new item
+        item = itemMapper.itemToItemDTO(itemRepository.save(itemMapper.itemToItemEntity(item)));
+
+        return item;
     }
 
     @Transactional
@@ -77,13 +86,17 @@ public class CollectionService {
     }
 
     @Transactional
-    public CollectionDTO addVariableToCollection(Integer collectionId, TypeVarDTO<?> variable) {
-        CollectionDTO dto = getCollectionById(collectionId);
-        ItemCollection entity = collectionMapper.collectionToCollectionEntity(dto);
-        TypeVar<?> varEntity = typeVarMapper.generalTypeVarToEntity(variable);
-        entity.getVariables().add(varEntity);
+    public TypeVarDTO<?> addVariableToCollection(Integer collectionId, Integer variableId, TypeVarDTO<?> typeVar) {
+        // retrieve the collection and variable
+        CollectionDTO collection = getCollectionById(collectionId);
+        VariableDTO variable = categoryService.getVariableById(collection.getCategory(), variableId);
 
-        return collectionMapper.collectionToCollectionDTO(collectionRepository.save(entity));
+        // set the type var ID
+        typeVar.setId(new TypeVarIdDTO(collectionId, variableId));
+
+        typeVar = typeVarService.createTypeVar(collection, variable, typeVar);
+
+        return typeVar;
     }
 }
 

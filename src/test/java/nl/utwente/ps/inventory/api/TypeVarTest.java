@@ -20,7 +20,9 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.util.List;
 import java.util.Random;
+import java.util.Set;
 import java.util.UUID;
 
 import static java.lang.Math.abs;
@@ -41,10 +43,7 @@ class TypeVarTest {
     private TypeVarService typeVarService;
 
     @Autowired
-    private CategoryService categoryService;
-
-    @Autowired
-    private CollectionService collectionService;
+    private ApiUtils apiUtils;
 
 
     @Test
@@ -172,54 +171,27 @@ class TypeVarTest {
         assertEquals(dto, typeVarMapper.generalTypeVarToDTO(entity));
     }
 
-    /**
-     * Create a category to use in tests
-     * @return a new category
-     */
-    BaseCategoryDTO createCategory() {
-        String name = UUID.randomUUID().toString();
-        BaseCategoryDTO category = new BaseCategoryDTO(null, name);
 
-        return categoryService.createCategory(category);
-    }
-
-
-    /**
-     * Create an item collection to use in tests
-     * @return a new item collection
-     */
-    CollectionDTO createItemCollection(BaseCategoryDTO category) {
-        String name = UUID.randomUUID().toString();
-        CollectionDTO collection = new CollectionDTO(name, category, null, ItemCollectionType.BULK, 10, 10, "A Test Collection", "Tester", "Test 5", "Table 1", null);
-        return collectionService.createCollection(collection);
-    }
-
-    /**
-     * Create a variable to use in tests
-     * @return a new variable
-     */
-    VariableDTO createVariable(BaseCategoryDTO category, VariableType type) {
-        String name = UUID.randomUUID().toString();
-        VariableDTO variable = new VariableDTO(null, name, type);
-        return categoryService.addVariable(category, variable);
-
-    }
 
     @Test
     void testService() {
-        BaseCategoryDTO category = createCategory();
-        CollectionDTO collection = createItemCollection(category);
+        BaseCategoryDTO category = apiUtils.createCategory();
+        CollectionDTO collection = apiUtils.createItemCollection(category);
 
-        VariableDTO variable = createVariable(category, VariableType.BOOL);
+        VariableDTO variable = apiUtils.createVariable(category, VariableType.BOOL);
 
         TypeVarIdDTO valueId = new TypeVarIdDTO(collection.getId(), variable.getId());
-        TypeVarDTO<?> value = new BoolVarDTO(true);
+        TypeVarDTO<?> typeVar = new BoolVarDTO(true);
 
-        TypeVarDTO<?> result = typeVarService.createTypeVar(collection, variable, value);
-
+        TypeVarDTO<?> result = typeVarService.createTypeVar(collection, variable, typeVar);
 
         assertEquals(valueId, result.getId());
-        assertEquals(value, result.getValue());
+        assertEquals(typeVar.getValue(), result.getValue());
+
+        assertEquals(List.of(result), typeVarService.findAllByCategory(category));
+        assertEquals(List.of(result), typeVarService.findAllByVariable(variable));
+        assertEquals(List.of(result), typeVarService.findAllByItem(collection));
+
 
     }
 }

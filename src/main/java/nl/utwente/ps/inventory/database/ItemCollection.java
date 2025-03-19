@@ -1,16 +1,12 @@
 package nl.utwente.ps.inventory.database;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.annotations.ColumnDefault;
-
-import java.util.HashSet;
-import java.util.Set;
 
 @Setter
 @Getter
@@ -59,7 +55,7 @@ public class ItemCollection {
     public ItemCollection() {
     }
 
-    public ItemCollection(Integer id, String name, Category category,ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<TypeVar<?>> variables, Set<Item> items) {
+    public ItemCollection(Integer id, String name, Category category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position) {
         this.id = id;
         this.category = category;
         this.name = name;

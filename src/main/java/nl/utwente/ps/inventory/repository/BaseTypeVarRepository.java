@@ -6,7 +6,6 @@ import nl.utwente.ps.inventory.database.TypeVar;
 import nl.utwente.ps.inventory.database.Variable;
 
 import java.util.List;
-import java.util.Set;
 
 /**
  * Base repository for managing {@link TypeVar} entities.
@@ -16,9 +15,9 @@ import java.util.Set;
  */
 public interface BaseTypeVarRepository<T extends TypeVar<?>> {
 
-    Set<T> findAllByItem(ItemCollection item);
+    List<T> findAllByItem(ItemCollection item);
 
-    Set<T> findAllByVariable(Variable variable);
+    List<T> findAllByVariable(Variable variable);
 
-    TypeVar<?> save(TypeVar<?> typeVar);
+    T save(TypeVar<?> typeVar);
 }
