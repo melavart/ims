@@ -8,6 +8,8 @@ import nl.utwente.ps.inventory.api.category.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
+import nl.utwente.ps.inventory.api.collection.ItemDTO;
+import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
 import nl.utwente.ps.inventory.api.typevar.BoolVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarIdDTO;
@@ -31,7 +33,7 @@ import static org.junit.jupiter.api.Assertions.*;
 @SpringBootTest
 @ActiveProfiles("test")
 @Transactional
-public class CollectionControllerTest {
+class CollectionControllerTest {
     @Autowired
     private WebApplicationContext webApplicationContext;
     private MockMvc mockMvc;
@@ -54,50 +56,45 @@ public class CollectionControllerTest {
     @Autowired
     private TypeVarService typeVarService;
 
+    @Autowired
+    private ApiUtils apiUtils;
+
     private static final String API = "/api/collection/";
 
     @BeforeEach
     void init() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-        typeVarService.deleteAll();
-        collectionService.deleteAll();
-        categoryService.deleteAll();
+        apiUtils.deleteAll();
     }
 
     public ItemCollection initNewCollection() {
         Category category = new Category(null, "Batteries");
-        Set<TypeVar<?>> typeVars = new HashSet<>();
-        Set<Item> items = new HashSet<>();
-        return new ItemCollection(null, "Battery", category, ItemCollectionType.BULK, 40, 10, "a collection of batteries", "Strukton", "Zilverling 1024", "", typeVars, items);
+        return new ItemCollection(null, "Battery", category, ItemCollectionType.BULK, 40, 10, "a collection of batteries", "Strukton", "Zilverling 1024", "");
     }
 
     public CollectionDTO initNewCollectionDTO() {
-        Category category = new Category(null, "Batteries");
-        return new CollectionDTO(null, "Battery",category, ItemCollectionType.BULK, 40, 10, "a collection of batteries", "Strukton", "Zilverling 1024", "", null, null);
+        BaseCategoryDTO category = new BaseCategoryDTO(null, "Batteries");
+        return new CollectionDTO(null, "Battery",category, ItemCollectionType.BULK, 40, 10, "a collection of batteries", "Strukton", "Zilverling 1024", "");
     }
 
     @Test
-    public void testCollectionDTO() {
+    void testCollectionDTO() {
         ItemCollection collection = initNewCollection();
         CollectionDTO dto = initNewCollectionDTO();
-        dto.setItems(new HashSet<>());
-        dto.setVariables(new HashSet<>());
         assertEquals(collection, collectionMapper.collectionToCollectionEntity(dto));
         assertEquals(dto, collectionMapper.collectionToCollectionDTO(collection));
     }
 
     @Test
-    public void testCollectionSaving() {
+    void testCollectionSaving() {
         CollectionDTO dto = initNewCollectionDTO();
 
-        BaseCategoryDTO categoryDTO = categoryMapper.categoryToBaseCategoryDTO(dto.getCategory());
-        CategoryDTO cat = categoryService.createCategory(categoryDTO);
-        dto.setCategory(categoryMapper.categoryDTOtoCategory(cat));
+        // create a new test category using api utils which makes sure the category is in the DB
+        BaseCategoryDTO category = apiUtils.createCategory();
+        dto.setCategory(category);
 
-        dto.setItems(new HashSet<>());
-        dto.setVariables(new HashSet<>());
-
-        CollectionDTO savedCollection =  collectionService.createCollection(dto);
+        // save the collection
+        CollectionDTO savedCollection = collectionService.createCollection(dto);
 
         assertNotNull(savedCollection.getId());
         assertEquals(dto.getName(),savedCollection.getName());
@@ -109,56 +106,41 @@ public class CollectionControllerTest {
         assertEquals(dto.getVendor(),savedCollection.getVendor());
         assertEquals(dto.getRoom(),savedCollection.getRoom());
         assertEquals(dto.getPosition(),savedCollection.getPosition());
-        assertEquals(dto.getVariables(), savedCollection.getVariables());
-        assertEquals(dto.getItems(),savedCollection.getItems());
 
         assertEquals(savedCollection,collectionService.getCollectionById(savedCollection.getId()));
 
     }
 
     @Test
-    public void testCollectionVariableUpdate() {
-        Random rand = new Random();
-        CollectionDTO dto = initNewCollectionDTO();
-        Integer variableId = 10;
+    void testCollectionVariableUpdate() {
 
-        BaseCategoryDTO categoryDTO = categoryMapper.categoryToBaseCategoryDTO(dto.getCategory());
-        CategoryDTO cat = categoryService.createCategory(categoryDTO);
-        dto.setCategory(categoryMapper.categoryDTOtoCategory(cat));
+        BaseCategoryDTO category = apiUtils.createCategory();
+        CollectionDTO collection = apiUtils.createItemCollection(category);
 
-        dto.setItems(new HashSet<>());
-        dto.setVariables(new HashSet<>());
+        assertEquals(collection, collectionService.getCollectionById(collection.getId()));
+        assertEquals(new ArrayList<>(), typeVarService.findAllByItem(collection));
 
-        CollectionDTO savedCollection = collectionService.createCollection(dto);
+        collectionService.deleteCollection(collection.getId());
+        assertThrows(CollectionNotFoundException.class,
+                () -> collectionService.getCollectionById(collection.getId()));
+    }
 
-        TypeVarIdDTO idDTO = new TypeVarIdDTO(savedCollection.getId(), variableId);
-        TypeVarId idEntity = new TypeVarId(savedCollection.getId(), variableId);
+    @Test
+    void testCollectionItemAdd(){
+        BaseCategoryDTO category = apiUtils.createCategory();
+        CollectionDTO collection = apiUtils.createItemCollection(category);
 
-        Variable variable = new Variable();
-        variable.setId(variableId);
-        BoolVarDTO varDTO = new BoolVarDTO(idDTO, rand.nextBoolean());
-        BoolVar entity = new BoolVar(idEntity,collectionMapper.collectionToCollectionEntity(savedCollection), variable, (Boolean) varDTO.getValue());
-        Set<TypeVarDTO<?>> typeVarDTOs = new HashSet<>();
-        typeVarDTOs.add(varDTO);
+        ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
+        ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
+        ItemDTO item3 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
 
-        CollectionDTO collectionWithVars = collectionService.addVariableToCollection(savedCollection.getId(),varDTO);
-        assertEquals(collectionWithVars.getId(),savedCollection.getId());
-        assertEquals(collectionWithVars.getName(),savedCollection.getName());
-        assertEquals(collectionWithVars.getType(),savedCollection.getType());
-        assertEquals(collectionWithVars.getCategory(),savedCollection.getCategory());
-        assertEquals(collectionWithVars.getTotalQuantity(),savedCollection.getTotalQuantity());
-        assertEquals(collectionWithVars.getAvailableQuantity(),savedCollection.getAvailableQuantity());
-        assertEquals(collectionWithVars.getDescription(),savedCollection.getDescription());
-        assertEquals(collectionWithVars.getVendor(),savedCollection.getVendor());
-        assertEquals(collectionWithVars.getRoom(),savedCollection.getRoom());
-        assertEquals(collectionWithVars.getPosition(),savedCollection.getPosition());
-        assertEquals(collectionWithVars.getItems(),savedCollection.getItems());
+        List<ItemDTO> items = List.of(
+                collectionService.addItemToCollection(collection.getId(), item1),
+                collectionService.addItemToCollection(collection.getId(), item2),
+                collectionService.addItemToCollection(collection.getId(), item3)
+        );
 
-        assertEquals(collectionWithVars,collectionService.getCollectionById(collectionWithVars.getId()));
-        assertEquals(collectionWithVars.getVariables(),typeVarDTOs);
-
-
-
+        assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
     }
 }
 

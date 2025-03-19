@@ -6,6 +6,7 @@ import nl.utwente.ps.inventory.database.*;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
 
+import java.util.List;
 import java.util.Set;
 import java.util.stream.Collectors;
 
@@ -19,19 +20,19 @@ public interface TypeVarMapper {
     /**
      * Map a TypeVar DTO set to a TypeVar Entity set
      */
-    default Set<TypeVar<?>> generalTypeVarSetToEntity(Set<TypeVarDTO<?>> dtoSet) {
-        return dtoSet.stream()
+    default List<TypeVar<?>> generalTypeVarSetToEntity(List<TypeVarDTO<?>> dtoList) {
+        return dtoList.stream()
                 .map(this::generalTypeVarToEntity)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toList());
     }
 
     /**
      * Map a TypeVar Entity set to a TypeVar DTO set
      */
-    default Set<TypeVarDTO<?>> generalTypeVarSetToDTO(Set<TypeVar<?>> entitySet) {
-        return entitySet.stream()
+    default List<TypeVarDTO<?>> generalTypeVarListToDTO(List<TypeVar<?>> entityList) {
+        return entityList.stream()
                 .map(this::generalTypeVarToDTO)
-                .collect(Collectors.toSet());
+                .collect(Collectors.toList());
     }
 
 

@@ -3,15 +3,27 @@ package nl.utwente.ps.inventory.api;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import net.bytebuddy.utility.RandomString;
+import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
+import nl.utwente.ps.inventory.api.category.CategoryDTO;
+import nl.utwente.ps.inventory.api.category.CategoryService;
+import nl.utwente.ps.inventory.api.category.VariableDTO;
+import nl.utwente.ps.inventory.api.collection.CollectionDTO;
+import nl.utwente.ps.inventory.api.collection.CollectionService;
 import nl.utwente.ps.inventory.api.typevar.*;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
+import nl.utwente.ps.inventory.repository.CategoryRepository;
+import nl.utwente.ps.inventory.repository.CollectionRepository;
+import nl.utwente.ps.inventory.repository.VariableRepository;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.test.context.ActiveProfiles;
 
+import java.util.List;
 import java.util.Random;
+import java.util.Set;
+import java.util.UUID;
 
 import static java.lang.Math.abs;
 import static org.junit.jupiter.api.Assertions.assertEquals;
@@ -26,6 +38,12 @@ class TypeVarTest {
 
     @Autowired
     private TypeVarMapper typeVarMapper;
+
+    @Autowired
+    private TypeVarService typeVarService;
+
+    @Autowired
+    private ApiUtils apiUtils;
 
 
     @Test
@@ -151,6 +169,29 @@ class TypeVarTest {
         assertEquals(dto, typeVarMapper.typeVarToDTO((BoolVar) entity));
         assertEquals(entity, typeVarMapper.generalTypeVarToEntity(dto));
         assertEquals(dto, typeVarMapper.generalTypeVarToDTO(entity));
+    }
+
+
+
+    @Test
+    void testService() {
+        BaseCategoryDTO category = apiUtils.createCategory();
+        CollectionDTO collection = apiUtils.createItemCollection(category);
+
+        VariableDTO variable = apiUtils.createVariable(category, VariableType.BOOL);
+
+        TypeVarIdDTO valueId = new TypeVarIdDTO(collection.getId(), variable.getId());
+        TypeVarDTO<?> typeVar = new BoolVarDTO(true);
+
+        TypeVarDTO<?> result = typeVarService.createTypeVar(collection, variable, typeVar);
+
+        assertEquals(valueId, result.getId());
+        assertEquals(typeVar.getValue(), result.getValue());
+
+        assertEquals(List.of(result), typeVarService.findAllByCategory(category));
+        assertEquals(List.of(result), typeVarService.findAllByVariable(variable));
+        assertEquals(List.of(result), typeVarService.findAllByItem(collection));
+
 
     }
 }

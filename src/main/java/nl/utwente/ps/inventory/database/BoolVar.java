@@ -14,7 +14,7 @@ import lombok.ToString;
 @Entity
 public class BoolVar extends TypeVar<Boolean> {
 
-    @Column(name = "value", nullable = false)
+    @Column(name = "`value`", nullable = false)
     private Boolean value;
 
     public BoolVar() {
