@@ -105,7 +105,7 @@ class ApiRequestData {
     }
 
     hasData() {
-        return this.data.loaded;
+        return this.data.loaded && this.data.response != null;
     }
 
     hasFailed() {

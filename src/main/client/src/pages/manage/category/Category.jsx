@@ -1,10 +1,10 @@
 import {Link} from "react-router-dom";
-import ApiRequestData from "../../utils/api.jsx";
+import ApiRequestData from "../../../utils/api.jsx";
 import {useState} from "react";
-import {setAlert} from "../../components/Alert.jsx";
-import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
-import CreateCategoryModal from "../../components/modals/CreateCategoryModal.jsx";
-import ShowModal from "../../components/modals/ShowModal.jsx";
+import {setAlert} from "../../../components/Alert.jsx";
+import {GlobalModalContext, ModalContextProvider} from "../../../utils/modal.jsx";
+import CreateCategoryModal from "../../../components/modals/CreateCategoryModal.jsx";
+import ShowModal from "../../../components/modals/ShowModal.jsx";
 
 function showCategory(category) {
     const targetUrl = "/manage/categories/" + category.id;

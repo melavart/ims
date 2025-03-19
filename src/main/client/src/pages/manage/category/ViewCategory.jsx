@@ -1,10 +1,10 @@
 import {Link, useNavigate, useParams} from "react-router-dom";
-import ApiRequestData from "../../utils/api.jsx";
-import {setAlert} from "../../components/Alert.jsx";
-import {getVariableTypeText} from "../../utils/enums.jsx";
-import FormSubmitButton from "../../components/FormSubmitButton.jsx";
-import NoPage from "../NoPage.jsx";
-import ConfirmationModal from "../../components/modals/ConfirmationModal.jsx";
+import ApiRequestData from "../../../utils/api.jsx";
+import {setAlert} from "../../../components/Alert.jsx";
+import {getVariableTypeText} from "../../../utils/enums.jsx";
+import FormSubmitButton from "../../../components/FormSubmitButton.jsx";
+import NoPage from "../../NoPage.jsx";
+import ConfirmationModal from "../../../components/modals/ConfirmationModal.jsx";
 
 function Variables({categoryId, apiData, retrieve}) {
     const deleteVarRequest = new ApiRequestData("/api/category/" + categoryId, "DELETE", true);

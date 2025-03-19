@@ -55,7 +55,7 @@ function CreateCategoryModal({created}) {
                 setVars([]);
                 created();
                 context.hide();
-                setAlert("success", "Create the new category.");
+                setAlert("success", `Create the new category: ${name}`);
             } else {
                 if (response.status < 0) {
                     return;

@@ -11,6 +11,8 @@ import Checkout from "./pages/Checkout.jsx";
 import Users from "./pages/manage/users/Users.jsx";
 import Category from "./pages/category/Category.jsx";
 import ViewCategory from "./pages/category/ViewCategory.jsx";
+import Category from "./pages/manage/category/Category.jsx";
+import ViewCategory from "./pages/manage/category/ViewCategory.jsx";
 
 function App() {
     return (

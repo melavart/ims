@@ -84,9 +84,7 @@ function CreateForm({itemGroup}) {
 
     return (<form action={borrowMultiple}>
         <input type="number" min="0" max={maxBorrowCount(bag, itemGroup)}
-               defaultValue="0" name="count"
-               className="form-control" placeholder="Recipient's username"
-               aria-label="Recipient's username with two button addons"/>
+               defaultValue="0" name="count" className="form-control"/>
         <button type="submit" className="btn btn-outline-primary w-100 mt-2">
             Add to bag
         </button>
