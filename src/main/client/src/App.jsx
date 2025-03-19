@@ -9,10 +9,9 @@ import Inventory from "./pages/inventory/Inventory.jsx";
 import InventoryItem from "./pages/inventory/InventoryItem.jsx";
 import Checkout from "./pages/Checkout.jsx";
 import Users from "./pages/manage/users/Users.jsx";
-import Category from "./pages/category/Category.jsx";
-import ViewCategory from "./pages/category/ViewCategory.jsx";
 import Category from "./pages/manage/category/Category.jsx";
 import ViewCategory from "./pages/manage/category/ViewCategory.jsx";
+import CreateItem from "./pages/manage/CreateItem.jsx";
 
 function App() {
     return (
@@ -26,6 +25,7 @@ function App() {
                     <Route path="/home" element={<Home/>}/>
                     <Route path="/signup" element={<Signup/>}/>
                     <Route path="/forgotpassword" element={<ResetPassword/>}/>
+                    <Route path="/manage/create-item" element={<CreateItem/>}/>
                     <Route path="/manage/categories" element={<Category/>}/>
                     <Route path="/manage/categories/:id" element={<ViewCategory/>}/>
                     <Route path="/manage/users" element={<Users/>}/>
