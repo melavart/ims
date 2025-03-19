@@ -6,6 +6,7 @@ import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
+import lombok.ToString;
 import org.hibernate.annotations.ColumnDefault;
 
 import java.util.HashSet;
@@ -13,6 +14,7 @@ import java.util.Set;
 
 @Setter
 @Getter
+@ToString
 @EqualsAndHashCode
 @Entity
 public class ItemCollection {
@@ -57,7 +59,7 @@ public class ItemCollection {
     public ItemCollection() {
     }
 
-    public ItemCollection(Integer id, Category category, String name, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<TypeVar<?>> variables, Set<Item> items) {
+    public ItemCollection(Integer id, String name, Category category,ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<TypeVar<?>> variables, Set<Item> items) {
         this.id = id;
         this.category = category;
         this.name = name;

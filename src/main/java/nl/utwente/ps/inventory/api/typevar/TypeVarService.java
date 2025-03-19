@@ -58,7 +58,7 @@ public class TypeVarService {
         Set<TypeVarDTO<?>> variables = new HashSet<>();
 
         for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories.values()) {
-            Set<TypeVar<?>> typeVars = (Set<TypeVar<?>>) repository.findAllByItem(itemMapper.toEntity(item));
+            Set<TypeVar<?>> typeVars = (Set<TypeVar<?>>) repository.findAllByItem(itemMapper.collectionToCollectionEntity(item));
 
             variables.addAll(mapper.generalTypeVarSetToDTO(typeVars));
         }
@@ -109,6 +109,10 @@ public class TypeVarService {
         BaseTypeVarRepository<?> repository = repositories.get(variable.getType());
         TypeVar<?> result = repository.save(typeVarMapper.generalTypeVarToEntity(typeVar));
         return typeVarMapper.generalTypeVarToDTO(result);
+    }
+
+    public void deleteAll(){
+        variableRepository.deleteAll();
     }
 
 }

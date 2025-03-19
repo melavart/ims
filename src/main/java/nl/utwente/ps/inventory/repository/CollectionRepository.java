@@ -5,4 +5,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
 
 public interface CollectionRepository extends JpaRepository<ItemCollection, Integer> {
 
+    boolean existsByName(String name);
 }
