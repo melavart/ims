@@ -6,7 +6,8 @@ import com.fasterxml.jackson.annotation.JsonValue;
 public enum ResponseStatus implements BaseValueEnum {
     PENDING(0),
     APPROVED(1),
-    REJECTED(2);
+    REJECTED(2)
+    ;
 
     private final Integer value;
 

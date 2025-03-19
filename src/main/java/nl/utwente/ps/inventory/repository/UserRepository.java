@@ -11,4 +11,6 @@ public interface UserRepository extends JpaRepository<User, Integer> {
     List<User> findByRole(Role role);
 
     Optional<User> findByEmailAndPassword(String email, String password);
+
+    boolean existsByEmail(String email);
 }

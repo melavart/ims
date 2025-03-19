@@ -26,18 +26,14 @@ public class Role {
     @Column(name = "permissions", nullable = false)
     private Integer permissions;
 
-    @OneToMany(mappedBy = "role", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @JsonManagedReference
-    private Set<User> users;
 
     public Role() {
     }
 
-    public Role(Integer id, String name, Integer permissions, Set<User> users) {
+    public Role(Integer id, String name, Integer permissions) {
         this.id = id;
         this.name = name;
         this.permissions = permissions;
-        this.users = users;
     }
 
 

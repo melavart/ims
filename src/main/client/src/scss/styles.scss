@@ -1,0 +1,128 @@
+@import "color_scheme";
+
+// Main style //
+
+@include color-mode(light) {
+  .body-primary {
+    color: $body-color;
+    background-color: $body-bg;
+  }
+
+  .body-secondary {
+    color: $body-secondary-color;
+    background-color: $body-secondary-bg;
+  }
+
+  .body-tertiary {
+    color: $body-tertiary-color;
+    background-color: $body-tertiary-bg;
+  }
+}
+
+@include color-mode(dark) {
+  .body-primary {
+    color: $body-color-dark;
+    background-color: $body-bg-dark;
+  }
+
+  .body-secondary {
+    color: $body-secondary-color-dark;
+    background-color: $body-secondary-bg-dark;
+  }
+
+  .body-tertiary {
+    color: $body-tertiary-color-dark;
+    background-color: $body-tertiary-bg-dark;
+  }
+}
+
+.contents {
+  background-color: $light;
+  margin: 2% 6%;
+  padding: 2%;
+  border-radius: 15px;
+}
+
+// Navbar SCSS //
+
+.navbar .nav-item {
+  .nav-link {
+    margin: 0 2px;
+    color: $light;
+  }
+
+  .active {
+    color: $dark;
+  }
+
+  .nav-link:hover {
+    color: $dark;
+  }
+}
+
+// Table styles //
+.table-transparent {
+  --bs-table-bg: transparent !important;
+}
+
+@include color-mode(light) {
+  .table-body {
+    th {
+      color: $dark;
+    }
+
+    td {
+      color: $dark;
+    }
+  }
+  .table-body-secondary {
+    th {
+      color: $light;
+    }
+
+    td {
+      color: $light;
+    }
+  }
+}
+
+@include color-mode(dark) {
+  .table-body {
+    th {
+      color: $dark;
+    }
+
+    td {
+      color: $dark;
+    }
+  }
+  .table-body-secondary {
+    th {
+      color: $dark;
+    }
+
+    td {
+      color: $dark;
+    }
+  }
+}
+
+// placeholder and card //
+
+@include color-mode(light) {
+  .card {
+    input::placeholder {
+      color: $dark;
+      opacity: 0.6;
+    }
+  }
+}
+
+@include color-mode(dark) {
+  .card {
+    input::placeholder {
+      color: $light;
+      opacity: 0.6;
+    }
+  }
+}

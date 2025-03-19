@@ -9,7 +9,6 @@ import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.annotations.ColumnDefault;
 
-import java.util.HashSet;
 import java.util.Set;
 
 @Setter
@@ -58,12 +57,12 @@ public class ItemCollection {
 
     @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
-    private Set<TypeVar<?>> variables = new HashSet<>();
+    private Set<TypeVar<?>> variables;
 
 
     @OneToMany(mappedBy = "itemCollection", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
-    private Set<Item> items = new HashSet<>();
+    private Set<Item> items;
 
     public ItemCollection() {
     }
