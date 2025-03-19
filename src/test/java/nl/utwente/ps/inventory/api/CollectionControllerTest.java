@@ -64,9 +64,7 @@ class CollectionControllerTest {
     @BeforeEach
     void init() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-        typeVarService.deleteAll();
-        collectionService.deleteAll();
-        categoryService.deleteAll();
+        apiUtils.deleteAll();
     }
 
     public ItemCollection initNewCollection() {

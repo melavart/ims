@@ -129,7 +129,9 @@ public class TypeVarService {
 
     @Transactional
     public void deleteAll(){
-        variableRepository.deleteAll();
+        for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories.values()) {
+            repository.deleteAll();
+        }
     }
 
 }

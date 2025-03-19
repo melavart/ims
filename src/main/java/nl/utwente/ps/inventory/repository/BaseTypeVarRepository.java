@@ -20,4 +20,6 @@ public interface BaseTypeVarRepository<T extends TypeVar<?>> {
     List<T> findAllByVariable(Variable variable);
 
     T save(TypeVar<?> typeVar);
+
+    void deleteAll();
 }

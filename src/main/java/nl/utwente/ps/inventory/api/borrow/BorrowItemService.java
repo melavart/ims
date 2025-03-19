@@ -45,4 +45,8 @@ public class BorrowItemService {
     public void deleteBorrowItem(Integer id) {
         borrowItemRepository.deleteById(id);
     }
+
+    public void deleteAll() {
+        borrowItemRepository.deleteAll();
+    }
 }

@@ -82,6 +82,7 @@ public class CollectionService {
 
     @Transactional
     public void deleteAll(){
+        itemRepository.deleteAll();
         collectionRepository.deleteAll();
     }
 
