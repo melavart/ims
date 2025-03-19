@@ -19,4 +19,6 @@ public interface BaseTypeVarRepository<T extends TypeVar<?>> {
     Set<T> findAllByItem(ItemCollection item);
 
     Set<T> findAllByVariable(Variable variable);
+
+    TypeVar<?> save(TypeVar<?> typeVar);
 }

@@ -9,12 +9,10 @@ import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.*;
+import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 import java.util.stream.Collectors;
 
 /**
@@ -26,26 +24,28 @@ import java.util.stream.Collectors;
 public class TypeVarService {
 
 
-    private final List<BaseTypeVarRepository<? extends TypeVar<?>>> repositories;
+    private final Map<VariableType, BaseTypeVarRepository<? extends TypeVar<?>>> repositories;
 
     private final VariableRepository variableRepository;
 
     private final TypeVarMapper mapper;
     private final CollectionMapper itemMapper;
     private final CategoryMapper categoryMapper;
+    private final TypeVarMapper typeVarMapper;
 
 
-    public TypeVarService(BoolVarRepository boolVarRepository, IntVarRepository intVarRepository, DoubleVarRepository doubleVarRepository, StringVarRepository stringVarRepository, VariableRepository variableRepository, TypeVarMapper mapper, CollectionMapper itemMapper, CategoryMapper categoryMapper) {
+    public TypeVarService(BoolVarRepository boolVarRepository, IntVarRepository intVarRepository, DoubleVarRepository doubleVarRepository, StringVarRepository stringVarRepository, VariableRepository variableRepository, TypeVarMapper mapper, CollectionMapper itemMapper, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper) {
         this.variableRepository = variableRepository;
         this.mapper = mapper;
         this.itemMapper = itemMapper;
         this.categoryMapper = categoryMapper;
-        repositories = List.of(
-                boolVarRepository,
-                intVarRepository,
-                doubleVarRepository,
-                stringVarRepository
-        );
+        this.typeVarMapper = typeVarMapper;
+
+        repositories = new EnumMap<>(VariableType.class);
+        repositories.put(VariableType.BOOL, boolVarRepository);
+        repositories.put(VariableType.INT, intVarRepository);
+        repositories.put(VariableType.DOUBLE, doubleVarRepository);
+        repositories.put(VariableType.STRING, stringVarRepository);
     }
 
     /**
@@ -57,7 +57,7 @@ public class TypeVarService {
     public Set<TypeVarDTO<?>> findAllByItem(CollectionDTO item) {
         Set<TypeVarDTO<?>> variables = new HashSet<>();
 
-        for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories) {
+        for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories.values()) {
             Set<TypeVar<?>> typeVars = (Set<TypeVar<?>>) repository.findAllByItem(itemMapper.toEntity(item));
 
             variables.addAll(mapper.generalTypeVarSetToDTO(typeVars));
@@ -75,7 +75,7 @@ public class TypeVarService {
     public Set<TypeVarDTO<?>> findAllByVariable(VariableDTO variable) {
         Set<TypeVarDTO<?>> variables = new HashSet<>();
 
-        for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories) {
+        for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories.values()) {
             Set<TypeVar<?>> typeVars = (Set<TypeVar<?>>) repository.findAllByVariable(categoryMapper.variableDTOtoVariable(variable));
             variables.addAll(mapper.generalTypeVarSetToDTO(typeVars));
         }
@@ -103,21 +103,12 @@ public class TypeVarService {
         return variableValues;
     }
 
-    public TypeVarDTO<?> createTypeVar(VariableType type) {
-        return switch (type) {
-            case VariableType.BOOL -> new BoolVarDTO();
-            case VariableType.INT -> new IntVarDTO();
-            case VariableType.DOUBLE -> new DoubleVarDTO();
-            case VariableType.STRING -> new StringVarDTO();
-        };
-    }
+    public TypeVarDTO<?> createTypeVar(CollectionDTO collection, VariableDTO variable, TypeVarDTO<?> typeVar) {
+        typeVar.setId(new TypeVarIdDTO(collection.getId(), variable.getId()));
 
-    /**
-     * Create a TypeVar using an Integer variable type
-     */
-    public TypeVarDTO<?> createTypeVar(Integer typeValue) {
-        VariableType type = VariableType.fromValue(typeValue);
-        return createTypeVar(type);
+        BaseTypeVarRepository<?> repository = repositories.get(variable.getType());
+        TypeVar<?> result = repository.save(typeVarMapper.generalTypeVarToEntity(typeVar));
+        return typeVarMapper.generalTypeVarToDTO(result);
     }
 
 }

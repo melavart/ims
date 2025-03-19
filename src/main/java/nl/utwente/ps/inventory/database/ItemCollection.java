@@ -54,15 +54,6 @@ public class ItemCollection {
     @Column(name = "position")
     private String position;
 
-    @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @JsonManagedReference
-    private Set<TypeVar<?>> variables = new HashSet<>();
-
-
-    @OneToMany(mappedBy = "itemCollection", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @JsonManagedReference
-    private Set<Item> items = new HashSet<>();
-
     public ItemCollection() {
     }
 
@@ -77,8 +68,19 @@ public class ItemCollection {
         this.vendor = vendor;
         this.room = room;
         this.position = position;
-        this.variables = variables;
-        this.items = items;
+    }
+
+    public ItemCollection(Integer id, Category category, String name, ItemCollectionType type, Integer totalQuantity, String description, String vendor, String room, String position) {
+        this.id = id;
+        this.category = category;
+        this.name = name;
+        this.type = type;
+        this.totalQuantity = totalQuantity;
+        this.availableQuantity = totalQuantity;
+        this.description = description;
+        this.vendor = vendor;
+        this.room = room;
+        this.position = position;
     }
 
 }

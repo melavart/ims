@@ -13,7 +13,6 @@ import java.util.Set;
 @Mapper(componentModel = "spring", uses = TypeVarMapper.class)
 public interface CollectionMapper {
 
-    @Mapping(target = "items", source = "items")
     CollectionDTO toDTO(ItemCollection collection);
 
     @Mapping(target = "items", source = "items")
