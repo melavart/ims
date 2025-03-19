@@ -9,6 +9,7 @@ import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.annotations.ColumnDefault;
 
+import java.util.List;
 import java.util.Set;
 
 @Setter
@@ -62,12 +63,12 @@ public class ItemCollection {
 
     @OneToMany(mappedBy = "itemCollection", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
     @JsonManagedReference
-    private Set<Item> items;
+    private List<Item> items;
 
     public ItemCollection() {
     }
 
-    public ItemCollection(Integer id, String name, Category category,ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<TypeVar<?>> variables, Set<Item> items) {
+    public ItemCollection(Integer id, String name, Category category,ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<TypeVar<?>> variables, List<Item> items) {
         this.id = id;
         this.category = category;
         this.name = name;

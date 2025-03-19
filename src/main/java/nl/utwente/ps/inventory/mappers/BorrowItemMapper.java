@@ -4,6 +4,7 @@ import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.database.BorrowItem;
 import org.mapstruct.Mapper;
 
+import java.util.List;
 import java.util.Set;
 
 @Mapper(componentModel = "spring")
@@ -13,7 +14,7 @@ public interface BorrowItemMapper {
 
     BorrowItem borrowItemDTOToBorrowItem(BorrowItemDTO borrowItemDTO);
 
-    Set<BorrowItemDTO> borrowItemToDTOSet(Set<BorrowItem> borrowItems);
+    List<BorrowItemDTO> borrowItemToDTOSet(List<BorrowItem> borrowItems);
 
-    Set<BorrowItem> borrowItemToEntitySet(Set<BorrowItemDTO> borrowItemDTOs);
+    List<BorrowItem> borrowItemToEntitySet(List<BorrowItemDTO> borrowItemDTOs);
 }

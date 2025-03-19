@@ -4,6 +4,7 @@ import nl.utwente.ps.inventory.api.collection.ItemDTO;
 import nl.utwente.ps.inventory.database.Item;
 import org.mapstruct.Mapper;
 
+import java.util.List;
 import java.util.Set;
 
 @Mapper(componentModel = "spring", uses= { TypeVarMapper.class })
@@ -11,6 +12,6 @@ import java.util.Set;
 public interface ItemMapper {
     ItemDTO itemToItemDTO(Item item);
     Item itemToItemEntity(ItemDTO itemDTO);
-    Set<ItemDTO> itemToDTOSet(Set<Item> items);
-    Set<Item> itemToEntitySet(Set<ItemDTO> itemDTOs);
+    List<ItemDTO> itemToDTOSet(List<Item> items);
+    List<Item> itemToEntitySet(List<ItemDTO> itemDTOs);
 }

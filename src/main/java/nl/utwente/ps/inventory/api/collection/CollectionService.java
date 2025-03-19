@@ -52,7 +52,7 @@ public class CollectionService {
         return mapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
     }
     @Transactional
-    public Set<ItemDTO> getItemsCollection(Integer collectionId){
+    public List<ItemDTO> getItemsCollection(Integer collectionId){
         Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
         CollectionDTO dto = mapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
         return dto.getItems();
@@ -62,10 +62,10 @@ public class CollectionService {
     public CollectionDTO addItemToCollection(Integer collectionId, ItemDTO item) {
         ItemCollection collection = collectionRepository.findById(collectionId).orElseThrow(() -> new CollectionNotFoundException(collectionId));
         CollectionDTO dto = mapper.collectionToCollectionDTO(collection);
-        Set<ItemDTO> items = dto.getItems();
+        List<ItemDTO> items = dto.getItems();
         items.add(item);
         dto.setItems(items);
-        Set<Item> itemsEntity = itemMapper.itemToEntitySet(items);
+        List<Item> itemsEntity = itemMapper.itemToEntitySet(items);
         collection.setItems(itemsEntity);
         collectionRepository.save(collection);
         return dto;

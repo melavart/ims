@@ -36,7 +36,7 @@ public class CollectionController {
     }
 
     @GetMapping("/{collectionId}/item")
-    public Set<ItemDTO> getItemsCollection(@PathVariable Integer collectionId){
+    public List<ItemDTO> getItemsCollection(@PathVariable Integer collectionId){
        return collectionsService.getItemsCollection(collectionId);
     }
 

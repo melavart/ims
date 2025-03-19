@@ -32,6 +32,11 @@ public class BorrowItemController {
         return borrowItemService.getBorrowItemById(itemId);
     }
 
+    @GetMapping("/{requestId}")
+    public List<BorrowItemDTO> getAllBorrowItemsByRequestId(@PathVariable Integer requestId) {
+        return borrowItemService.getAllBorrowItemsByRequestId(requestId);
+    }
+
     /**
      * Add a new BorrowItem to a specific BorrowRequest.
      */

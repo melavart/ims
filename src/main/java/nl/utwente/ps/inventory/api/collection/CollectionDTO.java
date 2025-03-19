@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.collection;
 
+import java.util.List;
 import java.util.Objects;
 import java.util.Set;
 
@@ -24,6 +25,6 @@ public class CollectionDTO {
     private String vendor;
     private String room;
     private String position;
-    private Set<TypeVarDTO<?>> variables;
-    private Set<ItemDTO> items;
+    private List<TypeVarDTO<?>> variables;
+    private List<ItemDTO> items;
 }

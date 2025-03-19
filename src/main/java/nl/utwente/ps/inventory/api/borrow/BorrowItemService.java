@@ -24,6 +24,13 @@ public class BorrowItemService {
                 .collect(Collectors.toList());
     }
 
+    public List<BorrowItemDTO> getAllBorrowItemsByRequestId(Integer requestId) {
+        return borrowItemRepository.findAllByRequestId(requestId)
+                .stream()
+                .map(borrowItemMapper::borrowItemToBorrowItemDTO)
+                .collect(Collectors.toList());
+    }
+
     public BorrowItemDTO getBorrowItemById(Integer id) {
         BorrowItem borrowItem = borrowItemRepository.findById(id)
                 .orElseThrow(() -> new BorrowItemNotFoundException(id));
