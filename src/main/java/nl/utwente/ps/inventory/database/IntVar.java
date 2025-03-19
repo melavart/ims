@@ -12,7 +12,7 @@ import lombok.Setter;
 @Entity
 public class IntVar extends TypeVar<Integer> {
 
-    @Column(name = "value", nullable = false)
+    @Column(name = "`value`", nullable = false)
     private Integer value;
 
     public IntVar() {

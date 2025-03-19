@@ -1,16 +1,12 @@
 package nl.utwente.ps.inventory.database;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
-import com.fasterxml.jackson.annotation.JsonManagedReference;
 import jakarta.persistence.*;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 import lombok.ToString;
 import org.hibernate.annotations.ColumnDefault;
-
-import java.util.List;
-import java.util.Set;
 
 @Setter
 @Getter
@@ -56,19 +52,10 @@ public class ItemCollection {
     @Column(name = "position")
     private String position;
 
-    @OneToMany(mappedBy = "item", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @JsonManagedReference
-    private Set<TypeVar<?>> variables;
-
-
-    @OneToMany(mappedBy = "itemCollection", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @JsonManagedReference
-    private List<Item> items;
-
     public ItemCollection() {
     }
 
-    public ItemCollection(Integer id, String name, Category category,ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<TypeVar<?>> variables, List<Item> items) {
+    public ItemCollection(Integer id, String name, Category category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position) {
         this.id = id;
         this.category = category;
         this.name = name;
@@ -79,8 +66,19 @@ public class ItemCollection {
         this.vendor = vendor;
         this.room = room;
         this.position = position;
-        this.variables = variables;
-        this.items = items;
+    }
+
+    public ItemCollection(Integer id, Category category, String name, ItemCollectionType type, Integer totalQuantity, String description, String vendor, String room, String position) {
+        this.id = id;
+        this.category = category;
+        this.name = name;
+        this.type = type;
+        this.totalQuantity = totalQuantity;
+        this.availableQuantity = totalQuantity;
+        this.description = description;
+        this.vendor = vendor;
+        this.room = room;
+        this.position = position;
     }
 
 }

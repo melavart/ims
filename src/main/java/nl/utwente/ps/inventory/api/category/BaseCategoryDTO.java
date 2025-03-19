@@ -8,6 +8,7 @@ import lombok.*;
 @AllArgsConstructor
 @RequiredArgsConstructor
 @EqualsAndHashCode
+@ToString
 public class BaseCategoryDTO {
 
     private Integer id;
