@@ -1,10 +1,9 @@
 package nl.utwente.ps.inventory.api.collection;
 
 
-import java.util.List;
-import java.util.Set;
-import nl.utwente.ps.inventory.database.ItemCollection;
 import org.springframework.web.bind.annotation.*;
+
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/collections")
@@ -36,12 +35,12 @@ public class CollectionController {
     }
 
     @GetMapping("/{collectionId}/item")
-    public Set<ItemDTO> getItemsCollection(@PathVariable Integer collectionId){
-       return collectionsService.getItemsCollection(collectionId);
+    public List<ItemDTO> getItemsCollection(@PathVariable Integer collectionId) {
+        return collectionsService.getItemsInCollection(collectionId);
     }
 
     @PostMapping("/{collectionId}/item")
-    public CollectionDTO addItemToCollection(@RequestBody ItemDTO item, @PathVariable Integer collectionId){
+    public ItemDTO addItemToCollection(@RequestBody ItemDTO item, @PathVariable Integer collectionId){
         return collectionsService.addItemToCollection(collectionId, item);
     }
 

@@ -1,21 +1,21 @@
 package nl.utwente.ps.inventory.api.typevar;
 
-import jakarta.el.VariableMapper;
-import nl.utwente.ps.inventory.api.category.CategoryDTO;
+import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
-import nl.utwente.ps.inventory.database.*;
+import nl.utwente.ps.inventory.database.TypeVar;
+import nl.utwente.ps.inventory.database.Variable;
+import nl.utwente.ps.inventory.database.VariableType;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.*;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
-import java.util.stream.Collectors;
+import java.util.*;
 
 /**
  * Service for managing {@link BaseTypeVarRepository} repositories
@@ -25,27 +25,26 @@ import java.util.stream.Collectors;
 @Service
 public class TypeVarService {
 
-
-    private final List<BaseTypeVarRepository<? extends TypeVar<?>>> repositories;
+    private final Map<VariableType, BaseTypeVarRepository<? extends TypeVar<?>>> repositories;
 
     private final VariableRepository variableRepository;
 
-    private final TypeVarMapper mapper;
     private final CollectionMapper itemMapper;
     private final CategoryMapper categoryMapper;
+    private final TypeVarMapper typeVarMapper;
 
 
-    public TypeVarService(BoolVarRepository boolVarRepository, IntVarRepository intVarRepository, DoubleVarRepository doubleVarRepository, StringVarRepository stringVarRepository, VariableRepository variableRepository, TypeVarMapper mapper, CollectionMapper itemMapper, CategoryMapper categoryMapper) {
+    public TypeVarService(BoolVarRepository boolVarRepository, IntVarRepository intVarRepository, DoubleVarRepository doubleVarRepository, StringVarRepository stringVarRepository, VariableRepository variableRepository, CollectionMapper itemMapper, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper) {
         this.variableRepository = variableRepository;
-        this.mapper = mapper;
         this.itemMapper = itemMapper;
         this.categoryMapper = categoryMapper;
-        repositories = List.of(
-                boolVarRepository,
-                intVarRepository,
-                doubleVarRepository,
-                stringVarRepository
-        );
+        this.typeVarMapper = typeVarMapper;
+
+        repositories = new EnumMap<>(VariableType.class);
+        repositories.put(VariableType.BOOL, boolVarRepository);
+        repositories.put(VariableType.INT, intVarRepository);
+        repositories.put(VariableType.DOUBLE, doubleVarRepository);
+        repositories.put(VariableType.STRING, stringVarRepository);
     }
 
     /**
@@ -54,13 +53,15 @@ public class TypeVarService {
      * @param item the item
      * @return the item variables
      */
-    public Set<TypeVarDTO<?>> findAllByItem(CollectionDTO item) {
-        Set<TypeVarDTO<?>> variables = new HashSet<>();
+    @Transactional
+    public List<TypeVarDTO<?>> findAllByItem(CollectionDTO item) {
+        List<TypeVarDTO<?>> variables = new ArrayList<>();
 
-        for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories) {
-            Set<TypeVar<?>> typeVars = (Set<TypeVar<?>>) repository.findAllByItem(itemMapper.toEntity(item));
+        for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories.values()) {
+            @SuppressWarnings("unchecked") // stop IntelliJ from complaining about Java magic
+            List<TypeVar<?>> typeVars = (List<TypeVar<?>>) repository.findAllByItem(itemMapper.collectionToCollectionEntity(item));
 
-            variables.addAll(mapper.generalTypeVarSetToDTO(typeVars));
+            variables.addAll(typeVarMapper.generalTypeVarListToDTO(typeVars));
         }
 
         return variables;
@@ -72,12 +73,26 @@ public class TypeVarService {
      * @param variable the variable
      * @return the variable's values
      */
-    public Set<TypeVarDTO<?>> findAllByVariable(VariableDTO variable) {
-        Set<TypeVarDTO<?>> variables = new HashSet<>();
+    @Transactional
+    public List<TypeVarDTO<?>> findAllByVariable(VariableDTO variable) {
+        return findAllByVariableEntity(categoryMapper.variableDTOtoVariable(variable));
+    }
 
-        for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories) {
-            Set<TypeVar<?>> typeVars = (Set<TypeVar<?>>) repository.findAllByVariable(categoryMapper.variableDTOtoVariable(variable));
-            variables.addAll(mapper.generalTypeVarSetToDTO(typeVars));
+    /**
+     * Non-transactional method to get all type var dto's related to the given variable entity.
+     * <p>
+     * This method is non-transactional so that it can be used in other functions
+     * @param variable the variable entity
+     * @return list of all type var DTO's of the variable
+     */
+    private List<TypeVarDTO<?>> findAllByVariableEntity(Variable variable) {
+        List<TypeVarDTO<?>> variables = new ArrayList<>();
+
+        for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories.values()) {
+            @SuppressWarnings("unchecked") // stop IntelliJ from complaining about Java magic
+            List<TypeVar<?>> typeVars = (List<TypeVar<?>>) repository.findAllByVariable(variable);
+
+            variables.addAll(typeVarMapper.generalTypeVarListToDTO(typeVars));
         }
 
         return variables;
@@ -89,35 +104,34 @@ public class TypeVarService {
      * @param category the category
      * @return all variable values of the respective category variables
      */
-    public Set<TypeVarDTO<?>> findAllByCategory(CategoryDTO category) {
-        Set<TypeVarDTO<?>> variableValues = new HashSet<>();
+    @Transactional
+    public List<TypeVarDTO<?>> findAllByCategory(BaseCategoryDTO category) {
+        List<TypeVarDTO<?>> variableValues = new ArrayList<>();
 
         // get all variables in the category
-        List<VariableDTO> variables = variableRepository.getByCategory(categoryMapper.categoryDTOtoCategory(category))
-                .stream().map(categoryMapper::variableToVariableDTO).toList();
+        List<Variable> variables = variableRepository.getByCategory(categoryMapper.categoryDTOtoCategory(category));
 
-        for (VariableDTO variable : variables) {
-            variableValues.addAll(findAllByVariable(variable));
+        for (Variable variable : variables) {
+            variableValues.addAll(findAllByVariableEntity(variable));
         }
 
         return variableValues;
     }
 
-    public TypeVarDTO<?> createTypeVar(VariableType type) {
-        return switch (type) {
-            case VariableType.BOOL -> new BoolVarDTO();
-            case VariableType.INT -> new IntVarDTO();
-            case VariableType.DOUBLE -> new DoubleVarDTO();
-            case VariableType.STRING -> new StringVarDTO();
-        };
+    @Transactional
+    public TypeVarDTO<?> createTypeVar(CollectionDTO collection, VariableDTO variable, TypeVarDTO<?> typeVar) {
+        typeVar.setId(new TypeVarIdDTO(collection.getId(), variable.getId()));
+
+        BaseTypeVarRepository<?> repository = repositories.get(variable.getType());
+        TypeVar<?> result = repository.save(typeVarMapper.generalTypeVarToEntity(typeVar));
+        return typeVarMapper.generalTypeVarToDTO(result);
     }
 
-    /**
-     * Create a TypeVar using an Integer variable type
-     */
-    public TypeVarDTO<?> createTypeVar(Integer typeValue) {
-        VariableType type = VariableType.fromValue(typeValue);
-        return createTypeVar(type);
+    @Transactional
+    public void deleteAll(){
+        for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories.values()) {
+            repository.deleteAll();
+        }
     }
 
 }
