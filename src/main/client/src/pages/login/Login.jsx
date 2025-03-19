@@ -1,0 +1,40 @@
+import { Link } from "react-router-dom";
+
+const Login = () => {
+    return (
+        <div className="d-flex flex-column justify-content-center align-items-center mt-4">
+
+            <div className="card p-4 shadow-lg">
+                <div className="text-center mb-3">
+                    <img className="img-fluid" src="/logo_text.png" style={{ maxWidth: "300px"}} alt="logo"/>
+                    <h4 className="fw-bold ">Inventory System</h4>
+                    <h5 className="fw-semibold">Please log in</h5>
+                </div>
+                <form >
+                    <div className="mb-2">
+                        <input type="email" className="form-control" id="inputEmail2" aria-describedby="emailHelp" 
+                        placeholder="Email address"/>
+                    </div>
+                    <div className="mb-3">
+                        <input type="password" className="form-control" id="inputPassword2" 
+                        placeholder="Password"/>
+                    </div>
+                    <div className="mb-3 form-check">
+                        <input type="checkbox" className="form-check-input" id="chec2" />
+                        <label className="form-check-label" htmlFor="check2">Remember me</label>
+                    </div>
+                    <div className="d-flex justify-content-center">
+                        <Link type="submit" to="/home" className="btn btn-primary px-5">Log in</Link>
+                    </div>
+                </form>
+                <div className="text-center mt-3">
+                        Forgot your <Link href="#" to="/forgotpassword" className="text-decoration-underline">password</Link>?
+                        <br/>
+                        Or, create a <Link href="#" to="/signup" className="text-decoration-underline">new account</Link>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default Login;
