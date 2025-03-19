@@ -19,6 +19,7 @@ import org.springframework.test.web.servlet.MvcResult;
 import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.web.context.WebApplicationContext;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.UUID;
 
@@ -64,6 +65,9 @@ class CategoryControllerTest {
 
     @Test
     void testCategoryService() {
+        // it is possible that the database is NOT empty, so get everything that's in there
+        List<BaseCategoryDTO> categories = categoryService.getAllCategories();
+
         BaseCategoryDTO dto = new BaseCategoryDTO(null, "test");
         CategoryDTO res = categoryService.createCategory(dto);
 
@@ -72,11 +76,13 @@ class CategoryControllerTest {
 
         assertEquals(res, categoryService.getCategoryById(res.getId()));
 
-        List<BaseCategoryDTO> categories = categoryService.getAllCategories();
-        assertIterableEquals(List.of((BaseCategoryDTO) res), categories);
+        List<BaseCategoryDTO> newCategories = new ArrayList<>(categories);
+        newCategories.add(res);
+
+        assertIterableEquals(newCategories, categoryService.getAllCategories());
 
         categoryService.deleteCategory(res);
-        assertIterableEquals(List.of(), categoryService.getAllCategories());
+        assertIterableEquals(categories, categoryService.getAllCategories());
     }
 
 

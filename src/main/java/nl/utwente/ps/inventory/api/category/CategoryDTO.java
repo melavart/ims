@@ -1,9 +1,6 @@
 package nl.utwente.ps.inventory.api.category;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.NonNull;
-import lombok.Setter;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -12,6 +9,7 @@ import java.util.List;
 @Setter
 @Getter
 @NoArgsConstructor
+@ToString(callSuper = true)
 public class CategoryDTO extends BaseCategoryDTO {
 
     @NonNull
