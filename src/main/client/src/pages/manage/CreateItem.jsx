@@ -25,7 +25,7 @@ function createFormRow(variable) {
     if (variable.type === 2) {
         return (<div className="mb-3">
             <label className="form-label">{variable.name} (Decimal number)</label>
-            <input type="number" className="form-control" name={name}/>
+            <input type="number" step="any" className="form-control" name={name}/>
         </div>);
     }
 
