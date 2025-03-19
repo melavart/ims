@@ -1,4 +1,4 @@
-# Rename this file to application.properties to make a connection to de dev db
+# Rename this file to application-default.properties for development
 
 # Use a MariaDB database
 spring.datasource.url=jdbc:mariadb://185.240.242.187:3306/s12084_inventory_system
