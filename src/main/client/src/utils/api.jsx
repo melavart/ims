@@ -116,6 +116,10 @@ class ApiRequestData {
         return this.data.requested;
     }
 
+    status() {
+        return this.data.status;
+    }
+
     response() {
         if (this.hasData()) {
             return this.data.response;

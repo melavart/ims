@@ -3,7 +3,7 @@ import ApiRequestData from "../../../utils/api.jsx";
 import {setAlert} from "../../../components/Alert.jsx";
 import {getVariableTypeText} from "../../../utils/enums.jsx";
 import FormSubmitButton from "../../../components/FormSubmitButton.jsx";
-import NoPage from "../../NoPage.jsx";
+import ErrorPage from "../../ErrorPage.jsx";
 import ConfirmationModal from "../../../components/modals/ConfirmationModal.jsx";
 
 function Variables({categoryId, apiData, retrieve}) {
@@ -68,9 +68,19 @@ function Variables({categoryId, apiData, retrieve}) {
 function ViewCategory() {
     const params = useParams();
     const navigate = useNavigate();
-    const apiData = new ApiRequestData("/api/category/" + params.id, "GET", false, false);
-    const createVarRequest = new ApiRequestData("/api/category/" + +params.id, "POST", true);
-    const deleteCategoryRequest = new ApiRequestData("/api/category/" + params.id, "DELETE", true);
+
+    if (params.id == null) {
+        return <ErrorPage status={400} returnUrl="/manage/categories"/>
+    }
+
+    const id = parseInt(params.id);
+    if (isNaN(id)) {
+        return <ErrorPage status={400} returnUrl="/manage/categories"/>
+    }
+
+    const apiData = new ApiRequestData("/api/category/" + id, "GET", false, false);
+    const createVarRequest = new ApiRequestData("/api/category/" + id, "POST", true);
+    const deleteCategoryRequest = new ApiRequestData("/api/category/" + id, "DELETE", true);
 
     function retrieveData(force = false) {
         apiData.request(null, null, true, force).then(response => {
@@ -130,7 +140,7 @@ function ViewCategory() {
     }
 
     if (apiData.hasFailed()) {
-        return <NoPage/>
+        return <ErrorPage status={apiData.status()} returnUrl="/manage/categories"/>
     }
 
     return (<div className="contents">

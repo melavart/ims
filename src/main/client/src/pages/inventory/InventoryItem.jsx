@@ -1,5 +1,5 @@
 import {Link, useParams} from "react-router-dom";
-import NoPage from "../NoPage.jsx";
+import ErrorPage from "../ErrorPage.jsx";
 import BorrowModal from "../../components/modals/BorrowModal.jsx";
 import ReturnModal from "../../components/modals/ReturnModal.jsx";
 import IndividualTable from "../../components/inventory/IndividualItemTable.jsx";
@@ -117,12 +117,12 @@ function InventoryItem() {
     const apiData = new ApiRequestData("/api/collections/", "GET", false, false);
 
     if (params.id == null) {
-        return <NoPage/>
+        return <ErrorPage status={400} returnUrl="/inventory"/>
     }
 
     const id = parseInt(params.id);
     if (isNaN(id)) {
-        return <NoPage/>
+        return <ErrorPage status={400} returnUrl="/inventory"/>
     }
 
     function makeRequest(force = false) {
@@ -139,7 +139,7 @@ function InventoryItem() {
     makeRequest();
 
     if (apiData.hasFailed()) {
-        return <NoPage/>;
+        return <ErrorPage status={apiData.status()} returnUrl="/inventory"/>;
     }
 
     return (
