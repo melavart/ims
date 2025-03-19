@@ -34,3 +34,6 @@ build/
 
 ### Remove generated folder ###
 /src/main/resources/static
+
+### Remove non-dev config files ###
+**/config/*.properties

@@ -65,7 +65,7 @@ paths:
           in: path
           name: userId
           required: true
-          schema: {}
+          schema: { }
           style: simple
           example: 1
       responses:
@@ -92,7 +92,7 @@ paths:
           in: path
           name: userId
           required: true
-          schema: {}
+          schema: { }
           style: simple
           example: 1
       responses:
@@ -521,7 +521,7 @@ paths:
     post:
       description: Returns a borrowed item. The item is made available for borrowing again
       operationId: returnItem
-      parameters: []
+      parameters: [ ]
       requestBody:
         description: The hardware item that is returned
         content:
@@ -547,7 +547,7 @@ paths:
       description: |
         Gets the list of active requests
       operationId: getActiveRequests
-      parameters: []
+      parameters: [ ]
       responses:
         '200':
           content:
@@ -852,7 +852,7 @@ components:
         - totalQuantity
       example:
         id: 1
-        categoryId: []
+        categoryId: [ ]
         name: Wires
         type: BULK
         totalQuantity: 50
@@ -1006,7 +1006,7 @@ components:
           password: somePass
         collectionId:
           id: 1
-          categoryId: []
+          categoryId: [ ]
           name: Wires
           type: BULK
           totalQuantity: 50
