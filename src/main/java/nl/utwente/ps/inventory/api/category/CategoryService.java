@@ -37,7 +37,13 @@ public class CategoryService {
     public CategoryDTO getCategoryById(Integer id) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new CategoryNotFoundException(id));
-        return mapper.categoryToCategoryDTO(category);
+
+        CategoryDTO dto = mapper.categoryToCategoryDTO(category);
+
+        List<Variable> variables = variableRepository.getByCategory(category);
+        dto.setVariables(variables.stream().map(mapper::variableToVariableDTO).toList());
+
+        return dto;
     }
 
     @Transactional
