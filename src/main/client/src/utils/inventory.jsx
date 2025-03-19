@@ -1,21 +1,16 @@
-function countStock(type, stock) {
-    if (type === "Infinite") {
+function countStock(itemGroup) {
+    if (itemGroup.type === 2) {
         return (<i className="bi bi-infinity"></i>);
     }
 
-    if (type === "Grouped") {
-        let count = 0;
-        for (const item of stock) {
-            count += item.available;
-        }
-
-        return count;
+    if (itemGroup.type === 1) {
+        return itemGroup.availableQuantity;
     }
 
-    if (type === "Individual") {
+    if (itemGroup.type === 0) {
         let count = 0;
-        for (const item of stock) {
-            if (item.borrowed === "Available" && item.state !== "Broken") {
+        for (const item of itemGroup.items) {
+            if (item.status === 0 && item.condition !== 2) {
                 count += 1;
             }
         }

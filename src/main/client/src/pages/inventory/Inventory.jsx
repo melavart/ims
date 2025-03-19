@@ -1,6 +1,8 @@
-import {inventory} from "../../data/dummy_inventory.jsx";
 import {Link} from "react-router-dom";
 import countStock from "../../utils/inventory.jsx";
+import ApiRequestData from "../../utils/api.jsx";
+import {setAlert} from "../../components/Alert.jsx";
+import {useState} from "react";
 
 function showItem(itemGroup) {
     const targetUrl = "/inventory/" + itemGroup.id;
@@ -8,7 +10,7 @@ function showItem(itemGroup) {
         <tr key={itemGroup.id}>
             <th scope="row">{itemGroup.name}</th>
             <td>{itemGroup.location}</td>
-            <td>{countStock(itemGroup.stock_type, itemGroup.stock)}</td>
+            <td>{countStock(itemGroup)}</td>
             <td>
                 <Link className="btn btn-outline-primary" to={targetUrl}>
                     View
@@ -18,7 +20,79 @@ function showItem(itemGroup) {
     )
 }
 
+function Collections({apiData, search}) {
+    if (apiData.isRequesting() && !apiData.hasData()) {
+        return (<tr>
+            <td><span className="placeholder col-4"></span></td>
+            <td><span className="placeholder col-4"></span></td>
+            <td><span className="placeholder col-4"></span></td>
+            <td><span className="placeholder col-4"></span></td>
+        </tr>);
+    }
+
+    if (apiData.hasData()) {
+        let data = apiData.response();
+
+        if (search !== "") {
+            let filtered = [];
+            for (const item of data) {
+                if (item.name.toLowerCase().includes(search)) {
+                    filtered.push(item);
+                }
+            }
+
+            data = filtered;
+        }
+
+        if (data.length === 0) {
+            return (<div className="text-center">
+                <h3>No items found</h3>
+                <p>
+                    {/*//TODO: Permission check for the create link*/}
+                    Try checking your search query or <Link to="/manage/create-item">create a new item</Link>.
+                </p>
+            </div>);
+        }
+
+        return data.map(showItem);
+    }
+
+    return (<div className="text-center">
+        <h3>Failed to load</h3>
+        <p>
+            Failed to load the page information, refresh the page to try again.
+        </p>
+    </div>);
+}
+
+
 function Inventory() {
+    const apiData = new ApiRequestData("/api/collections/", "GET", false, false);
+    const [search, setSearch] = useState("");
+
+    function makeRequest(force = false) {
+        apiData.request(null, null, true, force).then(
+            response => {
+                if (!response.success && response.status >= -1) {
+                    setAlert("error", `Failed to load the page information (${response.status}). 
+                Refresh the page to try again.`);
+                }
+            }
+        );
+    }
+
+    function submitSearch(data) {
+        const newSearch = data.get("search");
+
+        if (newSearch == null || newSearch === "") {
+            setSearch("");
+        } else {
+            setSearch(newSearch.toLowerCase());
+        }
+    }
+
+    makeRequest()
+
     return (
         <div className="contents">
             <div className="offcanvas offcanvas-end" tabIndex="-1" id="filterCanvas"
@@ -68,9 +142,9 @@ function Inventory() {
                     </button>
                 </div>
             </div>
-            <form>
+            <form action={submitSearch}>
                 <div className="input-group mb-3">
-                    <input type="text" className="form-control" placeholder="Search" id="searchInput"/>
+                    <input type="text" className="form-control" placeholder="Search" name="search"/>
                     <button className="btn btn-outline-primary px-4" type="button">
                         <i className="bi bi-search me-2"></i>
                         Search
@@ -93,7 +167,7 @@ function Inventory() {
                 </tr>
                 </thead>
                 <tbody>
-                {inventory.map(showItem)}
+                {<Collections apiData={apiData} search={search}/>}
                 </tbody>
             </table>
         </div>
