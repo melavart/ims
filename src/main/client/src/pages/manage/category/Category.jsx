@@ -48,9 +48,7 @@ function Categories({apiData, search}) {
             return (<div className="text-center">
                 <h3>No categories found</h3>
                 <p>
-                    Try checking your search query or <a href="#" onClick={() => {
-                }}>create a new
-                    category</a>.
+                    Try checking your search query or create a new category.
                 </p>
             </div>);
         }
