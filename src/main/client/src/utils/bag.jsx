@@ -37,8 +37,8 @@ class Bag {
         return count;
     }
 
-    getCount(itemId) {
-        let item = this.bag.contents.find(x => x.itemId === itemId);
+    getCount(type, itemId) {
+        let item = this.bag.contents.find(x => x.type === type && x.itemId === itemId);
 
         if (item == null) {
             return 0;
@@ -51,22 +51,32 @@ class Bag {
         return this.bag.contents;
     }
 
-    addItems(itemName, items) {
-        for (const item of items) {
-            let itemIndex = this.bag.contents.findIndex(x => x.itemId === item.itemId);
-
-            if (itemIndex === -1) {
-                this.bag.contents.push({itemId: item.itemId, itemName: itemName, count: item.itemCount});
-            } else {
-                this.bag.contents[itemIndex].count += item.itemCount;
+    addItems(collection, itemsOrCount) {
+        if (collection.type === 0) {
+            for (const item of itemsOrCount) {
+                this.bag.contents.push({
+                    itemId: item.id,
+                    collectionId: collection.id,
+                    itemName: collection.name,
+                    type: collection.type,
+                    count: 1
+                });
             }
+        } else {
+            this.bag.contents.push({
+                itemId: collection.id,
+                collectionId: collection.id,
+                itemName: collection.name,
+                type: collection.type,
+                count: itemsOrCount
+            });
         }
 
         this.updateBag(this.bag.contents);
     }
 
-    removeItem(itemId) {
-        let itemIndex = this.bag.contents.findIndex(x => x.itemId === itemId);
+    removeItem(type, itemId) {
+        let itemIndex = this.bag.contents.findIndex(x => x.itemType === type && x.itemId === itemId);
 
         if (itemIndex === -1) {
             console.log("Could not remove element, not in array");

@@ -3,45 +3,32 @@ import {useContext} from "react";
 import {GlobalContext} from "../../pages/Layout.jsx";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 
-function IndividualTable({items}) {
+function IndividualTable({collection}) {
     const modalContextProvider = useContext(GlobalModalContext);
     const {bag} = useContext(GlobalContext);
 
-    function IndividualButton({item, itemName}) {
-        if (bag.getCount(item.id) !== 0) {
+    function IndividualButton({item}) {
+        if (bag.getCount(0, item.id) !== 0) {
             return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
         }
 
-        if (item.borrowed === "Available") {
+        if (item.status === 0) {
             return (<button className="btn btn-outline-primary" type="button"
                             onClick={() => {
                                 modalContextProvider.getContext("Borrow.Modal").show({
-                                    itemName: itemName,
-                                    items: [{itemId: item.id, itemState: item.state, itemCount: 1}]
+                                    collection: {
+                                        id: collection.id,
+                                        name: collection.name,
+                                        type: collection.type
+                                    },
+                                    itemsOrCount: [{id: item.id, status: collection.condition}]
                                 });
                             }}>
                 Add to bag
             </button>);
         }
 
-        if (item.borrowed === "Borrowed") {
-            return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
-        }
-
-        if (item.borrowed === "SelfBorrowed") {
-            return <button className="btn btn-outline-primary" type="button"
-                           onClick={() => {
-                               modalContextProvider.getContext("Return.Modal").show({
-                                   itemName: itemName,
-                                   itemId: item.id,
-                                   itemCount: 1
-                               });
-                           }}>
-                Return
-            </button>;
-        }
-
-        return (<></>);
+        return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
     }
 
 
@@ -55,12 +42,12 @@ function IndividualTable({items}) {
         </tr>
         </thead>
         <tbody>
-        {items.stock.map(item => {
+        {collection.items.map(item => {
             return (
                 <tr key={item.id}>
                     <th scope="row">{item.id}</th>
-                    <td>{getHtmlState(item.state)}</td>
-                    <td>{getHtmlBorrowed(item.borrowed)}</td>
+                    <td>{getHtmlState(item.condition)}</td>
+                    <td>{getHtmlBorrowed(item.status)}</td>
                     <td>
                         <IndividualButton item={item} itemName={items.name}/>
                     </td>

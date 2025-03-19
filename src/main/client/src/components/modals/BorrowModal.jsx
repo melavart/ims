@@ -3,20 +3,25 @@ import {GlobalContext} from "../../pages/Layout.jsx";
 import {getHtmlState} from "../../utils/enums.jsx";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 
-function createBorrowRow(item) {
-    return (<tr key={item.itemId}>
-        <th scope="row">{item.itemId}</th>
-        <td>{getHtmlState(item.itemState)}</td>
-        <td>{item.itemCount}</td>
-    </tr>);
-}
-
 function BorrowModal() {
     const modalContextProvider = useContext(GlobalModalContext);
-    const borrowModalContext = modalContextProvider.createContext("Borrow.Modal", {itemName: null, items: []});
+    const borrowModalContext = modalContextProvider.createContext("Borrow.Modal", {
+        collection: {
+            id: null,
+            name: null,
+            type: null
+        },
+        itemsOrCount: []
+    });
     const {bag} = useContext(GlobalContext);
 
-    console.log(borrowModalContext.data);
+    function createBorrowRow(item) {
+        return (<tr key={item.id}>
+            <th scope="row">{item.id}</th>
+            <td>{getHtmlState(item.status)}</td>
+            <td>1</td>
+        </tr>);
+    }
 
     return (<div className="modal fade" id="borrowModal" tabIndex="-1" aria-labelledby="BorrowModal" aria-hidden="true"
                  ref={borrowModalContext.modalRef}>
@@ -36,7 +41,15 @@ function BorrowModal() {
                             </tr>
                             </thead>
                             <tbody>
-                            {borrowModalContext.data.items.map(createBorrowRow)}
+                            {
+                                borrowModalContext.data.collection.type === 0 ?
+                                    borrowModalContext.data.itemsOrCount.map(createBorrowRow) :
+                                    <tr>
+                                        <th scope="row">{borrowModalContext.data.collection.id}</th>
+                                        <td>{getHtmlState(-1)}</td>
+                                        <td>{borrowModalContext.data.itemsOrCount}</td>
+                                    </tr>
+                            }
                             </tbody>
                         </table>
                     </div>
@@ -44,7 +57,7 @@ function BorrowModal() {
                         <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">Close
                         </button>
                         <button type="button" className="btn btn-outline-primary" data-bs-dismiss="modal"
-                                onClick={() => bag.addItems(borrowModalContext.data.itemName, borrowModalContext.data.items)}>
+                                onClick={() => bag.addItems(borrowModalContext.data.collection, borrowModalContext.data.itemsOrCount)}>
                             Add to bag
                         </button>
                     </div>

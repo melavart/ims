@@ -13,21 +13,21 @@ function getVariableTypeText(variableType) {
 }
 
 function getHtmlState(state) {
-    if (state === "Perfect") {
+    if (state === 0) {
         return <span className="text-success">
             <i className="bi bi-check-circle-fill me-2"></i>
-            Perfect
+            Good
         </span>;
     }
 
-    if (state === "Damaged") {
+    if (state === 1) {
         return <span className="text-warning">
             <i className="bi bi-wrench-adjustable-circle-fill me-2"></i>
             Damaged
         </span>;
     }
 
-    if (state === "Broken") {
+    if (state === 2) {
         return <span className="text-danger">
             <i className="bi bi-x-circle-fill me-2"></i>
             Broken
@@ -41,24 +41,24 @@ function getHtmlState(state) {
 }
 
 function getHtmlBorrowed(borrowed) {
-    if (borrowed === "Available") {
+    if (borrowed === 0) {
         return <span className="text-success">
             <i className="bi bi-check-circle-fill me-2"></i>
             Available
         </span>;
     }
 
-    if (borrowed === "Borrowed") {
+    if (borrowed === 1) {
         return <span className="text-warning">
             <i className="bi bi-slash-circle-fill me-2"></i>
             Borrowed
         </span>;
     }
 
-    if (borrowed === "SelfBorrowed") {
-        return <span className="text-info">
+    if (borrowed === 2) {
+        return <span className="text-warning">
             <i className="bi bi-check-circle-fill me-2"></i>
-            Borrowed by you
+            Unavailable
         </span>;
     }
 
