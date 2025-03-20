@@ -1,6 +1,6 @@
 export const pages = [
     {
-        url: '/home',
+        url: '/',
         text: 'Home',
         additional: [],
         subPages: null
