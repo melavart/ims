@@ -56,7 +56,7 @@ public class UserService {
                 .orElseThrow(() -> new UserNotFoundException(id));
     }
 
-    public UserDTO findUserByCredentials(UserLoginDTO userLoginDTO) {
+    public UserDTO validateUserByCredentials(UserLoginDTO userLoginDTO) {
         //TODO implement securely
         String email = userLoginDTO.getEmail();
         String password = userLoginDTO.getPassword();
