@@ -5,6 +5,8 @@ import {getVariableTypeText} from "../../../utils/enums.jsx";
 import FormSubmitButton from "../../../components/FormSubmitButton.jsx";
 import ErrorPage from "../../ErrorPage.jsx";
 import ConfirmationModal from "../../../components/modals/ConfirmationModal.jsx";
+import {useContext} from "react";
+import {GlobalContext} from "../../Layout.jsx";
 
 function Variables({categoryId, apiData, retrieve}) {
     const deleteVarRequest = new ApiRequestData("/api/category/" + categoryId, "DELETE", true);
@@ -66,8 +68,13 @@ function Variables({categoryId, apiData, retrieve}) {
 
 
 function ViewCategory() {
+    const session = useContext(GlobalContext).session;
     const params = useParams();
     const navigate = useNavigate();
+
+    if (!session.isAdmin()) {
+        return <ErrorPage status={403}/>
+    }
 
     if (params.id == null) {
         return <ErrorPage status={400} returnUrl="/manage/categories"/>

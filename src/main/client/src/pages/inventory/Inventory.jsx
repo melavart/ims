@@ -2,7 +2,8 @@ import {Link} from "react-router-dom";
 import countStock from "../../utils/inventory.jsx";
 import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../../components/Alert.jsx";
-import {useState} from "react";
+import {useContext, useState} from "react";
+import {GlobalContext} from "../Layout.jsx";
 
 function showItem(itemGroup) {
     const targetUrl = "/inventory/" + itemGroup.id;
@@ -21,6 +22,8 @@ function showItem(itemGroup) {
 }
 
 function Collections({apiData, search}) {
+    const session = useContext(GlobalContext).session;
+
     if (apiData.isRequesting() && !apiData.hasData()) {
         return (<tr>
             <td><span className="placeholder col-4"></span></td>
@@ -48,8 +51,12 @@ function Collections({apiData, search}) {
             return (<div className="text-center">
                 <h3>No items found</h3>
                 <p>
-                    {/*//TODO: Permission check for the create link*/}
-                    Try checking your search query or <Link to="/manage/create-item">create a new item</Link>.
+                    {
+                        session.isAdmin() ?
+                            <>Try checking your search query or <Link to="/manage/create-item">create a new
+                                item</Link>.</> :
+                            <>Try checking your search query.</>
+                    }
                 </p>
             </div>);
         }

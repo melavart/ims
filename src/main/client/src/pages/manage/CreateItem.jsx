@@ -1,6 +1,8 @@
-import {useState} from "react";
+import {useContext, useState} from "react";
 import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../../components/Alert.jsx";
+import {GlobalContext} from "../Layout.jsx";
+import ErrorPage from "../ErrorPage.jsx";
 
 function createFormRow(variable) {
     const name = "var-" + variable.id;
@@ -40,11 +42,16 @@ function createFormRow(variable) {
 }
 
 function CreateItem() {
+    const session = useContext(GlobalContext).session;
     const categoryData = new ApiRequestData("/api/category/", "GET", false, false);
     const variableData = new ApiRequestData("/api/category/", "GET", true);
     const createData = new ApiRequestData("/api/collections/", "POST", true);
     const [collectionType, setCollectionType] = useState("1");
     const [categorySelected, setCategorySelected] = useState("null");
+
+    if (!session.isAdmin()) {
+        return <ErrorPage status={403}/>
+    }
 
     function createItemCollection(data) {
         const collectionName = data.get("collectionName");

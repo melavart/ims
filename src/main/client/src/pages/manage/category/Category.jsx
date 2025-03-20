@@ -1,10 +1,12 @@
 import {Link} from "react-router-dom";
 import ApiRequestData from "../../../utils/api.jsx";
-import {useState} from "react";
+import {useContext, useState} from "react";
 import {setAlert} from "../../../components/Alert.jsx";
 import {GlobalModalContext, ModalContextProvider} from "../../../utils/modal.jsx";
 import CreateCategoryModal from "../../../components/modals/CreateCategoryModal.jsx";
 import ShowModal from "../../../components/modals/ShowModal.jsx";
+import {GlobalContext} from "../../Layout.jsx";
+import ErrorPage from "../../ErrorPage.jsx";
 
 function showCategory(category) {
     const targetUrl = "/manage/categories/" + category.id;
@@ -65,8 +67,13 @@ function Categories({apiData, search}) {
 }
 
 function Category() {
+    const session = useContext(GlobalContext).session;
     const apiData = new ApiRequestData("/api/category/", "GET", false, false);
     const [search, setSearch] = useState("");
+
+    if (!session.isAdmin()) {
+        return <ErrorPage status={403}/>
+    }
 
     function makeRequest(force = false) {
         apiData.request(null, null, true, force).then(
