@@ -9,6 +9,7 @@ import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
+import nl.utwente.ps.inventory.api.collection.ItemService;
 import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
 import nl.utwente.ps.inventory.api.typevar.BoolVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
@@ -60,6 +61,8 @@ class CollectionControllerTest {
     private ApiUtils apiUtils;
 
     private static final String API = "/api/collection/";
+    @Autowired
+    private ItemService itemService;
 
     @BeforeEach
     void init() {
@@ -141,6 +144,41 @@ class CollectionControllerTest {
         );
 
         assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
+    }
+    @Test
+    void testCollectionItemRemove(){
+        BaseCategoryDTO category = apiUtils.createCategory();
+        CollectionDTO collection = apiUtils.createItemCollection(category);
+
+        ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
+        ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
+        ItemDTO item3 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
+
+        ItemDTO createdItem1 = collectionService.addItemToCollection(collection.getId(), item1);
+        ItemDTO createdItem2 = collectionService.addItemToCollection(collection.getId(), item2);
+        ItemDTO createdItem3 = collectionService.addItemToCollection(collection.getId(), item3);
+
+        itemService.deleteItem(createdItem1.getId());
+        List<ItemDTO> items = List.of(createdItem2, createdItem3);
+        assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
+
+    }
+    @Test
+    void testCollectionItemUpdate(){
+        BaseCategoryDTO category = apiUtils.createCategory();
+        CollectionDTO collection = apiUtils.createItemCollection(category);
+
+        ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
+        ItemDTO createdItem1 = collectionService.addItemToCollection(collection.getId(), item1);
+        List<ItemDTO> items = List.of(createdItem1);
+        assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
+
+        ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.BROKEN,ItemStatus.UNAVAILABLE);
+        itemService.updateItem(createdItem1.getId(), item2);
+        item2.setId(createdItem1.getId());
+        List<ItemDTO> updated = List.of(item2);
+        assertNotEquals(items, collectionService.getItemsInCollection(collection.getId()));
+        assertEquals(updated, collectionService.getItemsInCollection(collection.getId()));
     }
 }
 

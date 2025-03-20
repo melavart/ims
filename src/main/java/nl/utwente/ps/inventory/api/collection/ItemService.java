@@ -1,8 +1,14 @@
 package nl.utwente.ps.inventory.api.collection;
 
+import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
+import nl.utwente.ps.inventory.api.exception.ItemNotFoundException;
 import nl.utwente.ps.inventory.database.Item;
+import nl.utwente.ps.inventory.database.ItemCollection;
+import nl.utwente.ps.inventory.mappers.CollectionMapper;
+import nl.utwente.ps.inventory.mappers.ItemMapper;
 import nl.utwente.ps.inventory.repository.ItemRepository;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -11,34 +17,45 @@ import java.util.Optional;
 public class ItemService {
 
     private final ItemRepository itemRepository;
+    private final ItemMapper itemMapper;
+    private final CollectionMapper collectionMapper;
 
-    public ItemService(ItemRepository itemRepository) {
+    public ItemService(ItemRepository itemRepository, ItemMapper itemMapper, CollectionMapper collectionMapper) {
         this.itemRepository = itemRepository;
+        this.itemMapper = itemMapper;
+        this.collectionMapper = collectionMapper;
     }
 
-    public List<Item> getAllItems() {
-        return itemRepository.findAll();
+    @Transactional
+    public List<ItemDTO> getAllItems() {
+        return itemMapper.listToItemDTO(itemRepository.findAll());
     }
 
-    public Optional<Item> findById(Integer id) {
-        return itemRepository.findById(id);
+    @Transactional
+    public ItemDTO getItemById(Integer itemId){
+        Optional<Item> item = itemRepository.findById(itemId);
+        return itemMapper.itemToItemDTO(item.orElseThrow(() -> new ItemNotFoundException(itemId)));
     }
 
-    public Item createItem(Item item) {
-        return itemRepository.save(item);
+    @Transactional
+    public ItemDTO createItem(ItemDTO item) {
+        Item newItem = itemMapper.itemToItemEntity(item);
+        return itemMapper.itemToItemDTO(itemRepository.save(newItem));
     }
 
-    public Item updateItem(Integer id, Item updatedItem) {
-        return itemRepository.findById(id)
+    @Transactional
+    public ItemDTO updateItem(Integer id, ItemDTO updatedItem) {
+        return itemMapper.itemToItemDTO(itemRepository.findById(id)
                 .map(existingItem -> {
-                    existingItem.setItemCollection(updatedItem.getItemCollection());
+                    existingItem.setItemCollection(collectionMapper.collectionToCollectionEntity(updatedItem.getItemCollection()));
                     existingItem.setCondition(updatedItem.getCondition());
                     existingItem.setStatus(updatedItem.getStatus());
                     return itemRepository.save(existingItem);
                 })
-                .orElseThrow(() -> new IllegalArgumentException("Item with ID " + id + " not found"));
+                .orElseThrow(() -> new IllegalArgumentException("Item with ID " + id + " not found")));
     }
 
+    @Transactional
     public void deleteItem(Integer id) {
         itemRepository.deleteById(id);
     }
