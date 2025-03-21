@@ -4,8 +4,6 @@ import lombok.*;
 import nl.utwente.ps.inventory.database.ItemCondition;
 import nl.utwente.ps.inventory.database.ItemStatus;
 
-import java.util.Objects;
-
 @Getter
 @Setter
 @ToString

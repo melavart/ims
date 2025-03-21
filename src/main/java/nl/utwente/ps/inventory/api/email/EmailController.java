@@ -1,7 +1,5 @@
 package nl.utwente.ps.inventory.api.email;
 
-import jakarta.servlet.ServletResponse;
-import jakarta.servlet.http.HttpServletResponse;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -28,7 +26,7 @@ public class EmailController {
 
 
     @GetMapping("/{template}")
-    public ResponseEntity<String> showPreview(@PathVariable String template, @RequestParam Map<String,Object> variables) {
+    public ResponseEntity<String> showPreview(@PathVariable String template, @RequestParam Map<String, Object> variables) {
 
         String content = emailService.getTemplate(template, variables);
         return ResponseEntity.of(Optional.of(content));

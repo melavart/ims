@@ -1,7 +1,8 @@
 package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
-import nl.utwente.ps.inventory.api.exception.*;
+import nl.utwente.ps.inventory.api.exception.BorrowRequestNotFoundException;
+import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.springframework.transaction.annotation.Transactional;

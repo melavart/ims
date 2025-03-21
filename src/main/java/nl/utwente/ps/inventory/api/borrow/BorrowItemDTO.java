@@ -1,11 +1,6 @@
 package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.*;
-import nl.utwente.ps.inventory.database.BorrowItem;
-import nl.utwente.ps.inventory.database.User;
-import nl.utwente.ps.inventory.database.ItemCollection;
-import nl.utwente.ps.inventory.database.Item;
-import nl.utwente.ps.inventory.database.BorrowRequest;
 
 import java.time.LocalDate;
 

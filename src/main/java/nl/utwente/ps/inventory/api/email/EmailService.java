@@ -35,7 +35,6 @@ public class EmailService {
     private final TemplateEngine templateEngine;
 
 
-
     public EmailService(JavaMailSender emailSender, TemplateEngine templateEngine) {
         this.emailSender = emailSender;
         this.templateEngine = templateEngine;
@@ -86,6 +85,7 @@ public class EmailService {
 
     /**
      * Send the welcome message to the given user
+     *
      * @param userDTO the user to receive the welcome message
      */
     public void sendWelcomeMessage(UserDTO userDTO) {

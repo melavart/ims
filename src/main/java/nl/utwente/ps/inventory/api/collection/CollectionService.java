@@ -9,7 +9,6 @@ import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.ItemCollection;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
-import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
 import nl.utwente.ps.inventory.repository.ItemRepository;
 import org.springframework.stereotype.Service;
@@ -36,29 +35,31 @@ public class CollectionService {
         this.typeVarService = typeVarService;
         this.categoryService = categoryService;
     }
+
     @Transactional
     public List<CollectionDTO> getAll() {
         return collectionMapper.collectionToDTOList(collectionRepository.findAll());
     }
 
-    public CollectionDTO getCollectionById(Integer collectionId){
-         Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
-         return collectionMapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
+    public CollectionDTO getCollectionById(Integer collectionId) {
+        Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
+        return collectionMapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
     }
 
     @Transactional
-    public void deleteCollection(Integer collectionId){
+    public void deleteCollection(Integer collectionId) {
         collectionRepository.deleteById(collectionId);
     }
 
     @Transactional
-    public CollectionDTO createCollection(CollectionDTO collection){
+    public CollectionDTO createCollection(CollectionDTO collection) {
         ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
         if (collection.getId() != null && collectionRepository.existsByName(collection.getName())) {
             throw new IllegalStateException("Collection with ID " + collection.getId() + " already exists.");
         }
         return collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
     }
+
     @Transactional
     public List<ItemDTO> getItemsInCollection(Integer collectionId) {
         ItemCollection collection = collectionRepository.findById(collectionId).orElseThrow(() -> new CollectionNotFoundException(collectionId));
@@ -81,7 +82,7 @@ public class CollectionService {
     }
 
     @Transactional
-    public void deleteAll(){
+    public void deleteAll() {
         itemRepository.deleteAll();
         collectionRepository.deleteAll();
     }

@@ -91,7 +91,7 @@ public class CategoryService {
     }
 
     @Transactional
-    public void deleteAll(){
+    public void deleteAll() {
         variableRepository.deleteAll();
         categoryRepository.deleteAll();
     }
