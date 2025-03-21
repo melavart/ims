@@ -1,7 +1,7 @@
 package nl.utwente.ps.inventory.api.user;
 
 import nl.utwente.ps.inventory.api.role.RoleDTO;
-import nl.utwente.ps.inventory.email.EmailService;
+import nl.utwente.ps.inventory.api.email.EmailService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
