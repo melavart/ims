@@ -9,5 +9,7 @@ public class RoleNotFoundException extends RuntimeException {
         super(message);
     }
 
-    public RoleNotFoundException(Integer id) {super("Role '" + id + "' does not exist");}
+    public RoleNotFoundException(Integer id) {
+        super("Role '" + id + "' does not exist");
+    }
 }
