@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.api.collection;
 
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
+import nl.utwente.ps.inventory.api.exception.CollectionAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarIdDTO;
@@ -55,7 +56,7 @@ public class CollectionService {
     public CollectionDTO createCollection(CollectionDTO collection){
         ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
         if (collection.getId() != null && collectionRepository.existsByName(collection.getName())) {
-            throw new IllegalStateException("Collection with ID " + collection.getId() + " already exists.");
+            throw new CollectionAlreadyExistsException("Collection with ID " + collection.getId() + " already exists.");
         }
         return collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
     }
