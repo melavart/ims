@@ -19,9 +19,15 @@ public class SecurityConfiguration {
 
     @Bean
     public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
-        httpSecurity.authorizeHttpRequests(auth -> auth
-                .requestMatchers("/api/user/login", "/api/user/signup", "/api").permitAll() // no authentication
-                .anyRequest().authenticated()   // for all other requests, authentication required
+        httpSecurity.csrf(csrf -> csrf.disable()
+                )
+                .authorizeHttpRequests(auth -> auth
+                        .requestMatchers("/api/user/login", "/api/user/signup", "/api", "/api/error").permitAll() // no authentication
+                        .requestMatchers("/api/**").authenticated()   // for all other requests, authentication required
+                        .anyRequest().permitAll()                       // allow any non-api requests
+                )
+                .exceptionHandling(exceptionHandling -> exceptionHandling
+                        .accessDeniedPage("/")
                 )
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService), UsernamePasswordAuthenticationFilter.class);
         return httpSecurity.build();
