@@ -11,7 +11,9 @@ public class CollectionController {
 
     private final CollectionService collectionsService;
 
-    public CollectionController(CollectionService collectionsService) { this.collectionsService = collectionsService; }
+    public CollectionController(CollectionService collectionsService) {
+        this.collectionsService = collectionsService;
+    }
 
 
     @GetMapping("/")
@@ -25,7 +27,7 @@ public class CollectionController {
     }
 
     @GetMapping("/{collectionId}")
-    public CollectionDTO getCollection(@PathVariable Integer collectionId){
+    public CollectionDTO getCollection(@PathVariable Integer collectionId) {
         return collectionsService.getCollectionById(collectionId);
     }
 
@@ -40,7 +42,7 @@ public class CollectionController {
     }
 
     @PostMapping("/{collectionId}/item")
-    public ItemDTO addItemToCollection(@RequestBody ItemDTO item, @PathVariable Integer collectionId){
+    public ItemDTO addItemToCollection(@RequestBody ItemDTO item, @PathVariable Integer collectionId) {
         return collectionsService.addItemToCollection(collectionId, item);
     }
 

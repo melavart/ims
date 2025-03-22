@@ -75,8 +75,16 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ObjectNode responseBody = objectMapper.createObjectNode();
         responseBody.put("title", status.getReasonPhrase());
         responseBody.put("status", status.value());
-        responseBody.put("detail", ex.getMessage());
         responseBody.put("instance", instance);
+
+        // do not show server errors in the HTTP response
+        if (status.is5xxServerError()) {
+            responseBody.put("detail", "Something went wrong. See the server logs for more information.");
+            logger.error(ex.getMessage(), ex);
+        } else {
+            responseBody.put("detail", ex.getMessage());
+        }
+
 
         return ResponseEntity.status(status).body(responseBody);
     }

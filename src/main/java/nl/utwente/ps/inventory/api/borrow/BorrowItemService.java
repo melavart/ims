@@ -1,11 +1,11 @@
 package nl.utwente.ps.inventory.api.borrow;
 
+import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.exception.BorrowItemNotFoundException;
 import nl.utwente.ps.inventory.database.BorrowItem;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.repository.BorrowItemRepository;
 import org.springframework.stereotype.Service;
-import lombok.RequiredArgsConstructor;
 
 import java.util.List;
 import java.util.stream.Collectors;

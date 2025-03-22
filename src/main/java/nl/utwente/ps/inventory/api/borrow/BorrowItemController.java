@@ -2,16 +2,8 @@ package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.collection.ItemService;
-import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
-import nl.utwente.ps.inventory.database.BorrowItem;
-import nl.utwente.ps.inventory.database.BorrowRequest;
-import nl.utwente.ps.inventory.database.Item;
-import nl.utwente.ps.inventory.database.ItemCollection;
-import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
 
 @RestController
 @RequiredArgsConstructor

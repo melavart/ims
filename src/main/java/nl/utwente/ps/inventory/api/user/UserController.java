@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.user;
 
+import nl.utwente.ps.inventory.api.email.EmailService;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -14,8 +15,11 @@ public class UserController {
 
     private final UserService userService;
 
-    public UserController(UserService userService) {
+    private final EmailService emailService;
+
+    public UserController(UserService userService, EmailService emailService) {
         this.userService = userService;
+        this.emailService = emailService;
     }
 
 
@@ -44,13 +48,17 @@ public class UserController {
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
     UserDTO newUser(@RequestBody UserSignupDTO userBody) {
-        return userService.createNewUser(userBody);
+        UserDTO user = userService.createNewUser(userBody);
+
+        emailService.sendWelcomeMessage(user);
+
+        return user;
     }
 
     @PostMapping("/login")
     ResponseEntity<LoginResponse> validateCredentials(@RequestBody UserLoginDTO userBody) {
         //TODO implement securely
-        UserDTO user = userService.findUserByCredentials(userBody);
+        UserDTO user = userService.validateUserByCredentials(userBody);
 
         UUID uuid = UUID.randomUUID();
         long expireTime = System.currentTimeMillis() + 1000 * 3600;
@@ -59,7 +67,8 @@ public class UserController {
         return ResponseEntity.ok(loginResponse);
     }
 
-    private record LoginResponse(UserDTO user, String token, long expireTime) { }
+    private record LoginResponse(UserDTO user, String token, long expireTime) {
+    }
 
 }
 

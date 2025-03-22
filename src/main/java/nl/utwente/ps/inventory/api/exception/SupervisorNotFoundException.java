@@ -9,5 +9,7 @@ public class SupervisorNotFoundException extends RuntimeException {
         super(message);
     }
 
-    public SupervisorNotFoundException(Integer id) {super("Supervisor '" + id + "' does not exist");}
+    public SupervisorNotFoundException(Integer id) {
+        super("Supervisor '" + id + "' does not exist");
+    }
 }
