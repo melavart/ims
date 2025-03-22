@@ -1,12 +1,12 @@
 package nl.utwente.ps.inventory.api.user;
 
 import nl.utwente.ps.inventory.api.role.RoleDTO;
+import nl.utwente.ps.inventory.middleware.JwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/user")
@@ -14,8 +14,11 @@ public class UserController {
 
     private final UserService userService;
 
-    public UserController(UserService userService) {
+    private final JwtService jwtService;
+
+    public UserController(UserService userService, JwtService jwtService) {
         this.userService = userService;
+        this.jwtService = jwtService;
     }
 
 
@@ -49,17 +52,14 @@ public class UserController {
 
     @PostMapping("/login")
     ResponseEntity<LoginResponse> validateCredentials(@RequestBody UserLoginDTO userBody) {
-        //TODO implement securely
         UserDTO user = userService.validateUserByCredentials(userBody);
+        String token = jwtService.generateToken(user.getId());
 
-        UUID uuid = UUID.randomUUID();
-        long expireTime = System.currentTimeMillis() + 1000 * 3600;
-
-        LoginResponse loginResponse = new LoginResponse(user, uuid.toString(), expireTime);
+        LoginResponse loginResponse = new LoginResponse(user, token);
         return ResponseEntity.ok(loginResponse);
     }
 
-    private record LoginResponse(UserDTO user, String token, long expireTime) { }
+    private record LoginResponse(UserDTO user, String token) { }
 
 }
 

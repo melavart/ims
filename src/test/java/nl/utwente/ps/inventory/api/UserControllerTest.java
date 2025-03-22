@@ -125,11 +125,11 @@ class UserControllerTest {
         assertEquals(employee, loggedInEmployee);
 
         // test login exception
-        UserLoginDTO nonExistingUser = new UserLoginDTO("s.tudent@utwente.nl", "wrongPassword");
+        UserLoginDTO nonExistingUser = new UserLoginDTO("s.tudent@student.utwente.nl", "wrongPassword");
         UserNotFoundException notFoundException = assertThrows(UserNotFoundException.class, () -> {
             userService.validateUserByCredentials(nonExistingUser);
         });
-        assertEquals("Invalid email address or password", notFoundException.getMessage());
+        assertEquals("Invalid password", notFoundException.getMessage());
 
         // test signup exception
         UserSignupDTO existingUser = new UserSignupDTO("s.tudent@student.utwente.nl", "someId",

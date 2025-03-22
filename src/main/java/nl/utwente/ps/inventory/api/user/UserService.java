@@ -10,6 +10,7 @@ import nl.utwente.ps.inventory.mappers.RoleMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.repository.RoleRepository;
 import nl.utwente.ps.inventory.repository.UserRepository;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -21,12 +22,14 @@ public class UserService {
     private final RoleRepository roleRepository;
     private final UserMapper userMapper;
     private final RoleMapper roleMapper;
+    private final PasswordEncoder passwordEncoder;
 
-    public UserService(UserRepository userRepository, RoleRepository roleRepository, UserMapper userMapper, RoleMapper roleMapper) {
+    public UserService(UserRepository userRepository, RoleRepository roleRepository, UserMapper userMapper, RoleMapper roleMapper, PasswordEncoder passwordEncoder) {
         this.userRepository = userRepository;
         this.roleRepository = roleRepository;
         this.userMapper = userMapper;
         this.roleMapper = roleMapper;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public List<UserDTO> findAllUsers() {
@@ -57,21 +60,30 @@ public class UserService {
     }
 
     public UserDTO validateUserByCredentials(UserLoginDTO userLoginDTO) {
-        //TODO implement securely
-        String email = userLoginDTO.getEmail();
-        String password = userLoginDTO.getPassword();
-        return userMapper.toDTO(userRepository.findByEmailAndPassword(email, password)
-                .orElseThrow(() -> new UserNotFoundException("Invalid email address or password")));
+        User user = userRepository.findByEmail(userLoginDTO.getEmail())
+                .orElseThrow(() -> new UserNotFoundException("Invalid email address"));
+        if (!validatePassword(userLoginDTO.getPassword(), user.getPassword())) {
+            throw new UserNotFoundException("Invalid password");
+        }
+        return userMapper.toDTO(user);
+
     }
 
     public UserDTO createNewUser(UserSignupDTO userSignupDTO) {
-        User user = userMapper.toEntity(userSignupDTO);
-
         // Check if there already exists a user with that email
-        if (userRepository.existsByEmail(user.getEmail())) {
-            throw new UserAlreadyExistsException(user.getEmail());
+        if (userRepository.existsByEmail(userSignupDTO.getEmail())) {
+            throw new UserAlreadyExistsException(userSignupDTO.getEmail());
         }
-        return userMapper.toDTO(userRepository.save(user));
+        userSignupDTO.setPassword(hashPassword(userSignupDTO.getPassword()));
+        return userMapper.toDTO(userRepository.save(userMapper.toEntity(userSignupDTO)));
+    }
+
+    private String hashPassword(String password) {
+        return passwordEncoder.encode(password);
+    }
+
+    private boolean validatePassword(String givenPassword, String correctPassword) {
+        return passwordEncoder.matches(givenPassword, correctPassword);
     }
 
 }
