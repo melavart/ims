@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.user;
 
+import nl.utwente.ps.inventory.api.email.EmailService;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.middleware.JwtService;
 import org.springframework.http.HttpStatus;
@@ -16,9 +17,12 @@ public class UserController {
 
     private final JwtService jwtService;
 
-    public UserController(UserService userService, JwtService jwtService) {
+    private final EmailService emailService;
+
+    public UserController(UserService userService, JwtService jwtService, EmailService emailService) {
         this.userService = userService;
         this.jwtService = jwtService;
+        this.emailService = emailService;
     }
 
 
@@ -47,7 +51,11 @@ public class UserController {
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
     UserDTO newUser(@RequestBody UserSignupDTO userBody) {
-        return userService.createNewUser(userBody);
+        UserDTO user = userService.createNewUser(userBody);
+
+        emailService.sendWelcomeMessage(user);
+
+        return user;
     }
 
     @PostMapping("/login")

@@ -23,7 +23,7 @@ public class SupervisorService {
     private final SupervisorMapper supervisorMapper;
     private final UserRepository userRepository;
 
-    public SupervisorService(SupervisorRepository supervisorRepository, SupervisorMapper supervisorMapper,  UserRepository userRepository) {
+    public SupervisorService(SupervisorRepository supervisorRepository, SupervisorMapper supervisorMapper, UserRepository userRepository) {
         this.supervisorRepository = supervisorRepository;
         this.supervisorMapper = supervisorMapper;
         this.userRepository = userRepository;
@@ -59,7 +59,7 @@ public class SupervisorService {
             throw new SupervisorAlreadyExistsException("The supervision already exists");
         }
 
-        ResponseStatus status = byEmployee? ResponseStatus.APPROVED: ResponseStatus.PENDING;
+        ResponseStatus status = byEmployee ? ResponseStatus.APPROVED : ResponseStatus.PENDING;
 
         Supervisor supervisor = new Supervisor(null, guest, employee, status, getDateAsInteger());
         return supervisorMapper.toDTO(supervisorRepository.save(supervisor));
@@ -78,7 +78,7 @@ public class SupervisorService {
     @Transactional
     public SupervisorDTO updateSupervisorStatus(SupervisorDTO supervisorDTO, boolean isApproved) {
         Supervisor supervisor = supervisorMapper.toEntity(supervisorDTO);
-        ResponseStatus status = isApproved? ResponseStatus.APPROVED: ResponseStatus.REJECTED;
+        ResponseStatus status = isApproved ? ResponseStatus.APPROVED : ResponseStatus.REJECTED;
 
         supervisor.setStatus(status);
         supervisor.setResponseDate(getDateAsInteger());

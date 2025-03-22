@@ -8,7 +8,7 @@ import org.mapstruct.Mapping;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", uses = { TypeVarMapper.class, ItemMapper.class, CategoryMapper.class })
+@Mapper(componentModel = "spring", uses = {TypeVarMapper.class, ItemMapper.class, CategoryMapper.class})
 
 public interface CollectionMapper {
 
