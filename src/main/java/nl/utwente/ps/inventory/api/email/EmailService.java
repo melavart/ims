@@ -4,12 +4,15 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
+import org.springframework.core.io.ClassPathResource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import java.io.IOException;
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -35,6 +38,24 @@ public class EmailService {
     private final TemplateEngine templateEngine;
 
 
+    /**
+     * Map containing all the available email assets
+     * TODO change the URL's to those of our site
+     *
+     * <p>
+     * To add drive links:
+     * <ul>
+     *      <li>Copy a public share url (e.g. https://drive.google.com/file/d/1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ/view?usp=drive_link)</li>
+     *      <li>Get the id (the part in between /d/.../view)</li>
+     *      <li>Put the ID in the following URL: https://drive.google.com/uc?export=view&id=...</li>
+     * </ul>
+     */
+    private final Map<String, EmailAsset> emailAssets = Map.of(
+            "logo", new EmailAsset("logo", "https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "image/png"),
+            "logo_text", new EmailAsset("logo_text", "https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "image/png")
+    );
+
+
     public EmailService(JavaMailSender emailSender, TemplateEngine templateEngine) {
         this.emailSender = emailSender;
         this.templateEngine = templateEngine;
@@ -42,12 +63,18 @@ public class EmailService {
     }
 
     private void sendHtmlMessage(String to, String subject, String htmlBody) {
+        sendHtmlMessage(to, subject, htmlBody, List.of());
+    }
+
+
+    private void sendHtmlMessage(String to, String subject, String htmlBody, List<EmailAsset> assets) {
         try {
             MimeMessage message = emailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
             helper.setTo(to);
             helper.setSubject(subject);
             helper.setText(htmlBody, true);
+
             emailSender.send(message);
         } catch (MessagingException e) {
             throw new EmailException(e.getMessage());
@@ -61,17 +88,20 @@ public class EmailService {
 
     public void sendTemplateEmail(TemplateEmailDTO email) {
 
-        String content = getTemplate(email.getTemplate(), email.getVariables());
-        sendHtmlMessage(email.getTo(), email.getSubject(), content);
+        String content = getTemplate(email.getTemplate(), email.getVariables(), true);
+        sendHtmlMessage(email.getTo(), email.getSubject(), content, getAssets("logo_text"));
 
     }
 
-    public String getTemplate(String template, Map<String, Object> variables) {
+    public String getTemplate(String template, Map<String, Object> variables, boolean isEmail) {
 
         Context context = new Context();
         for (Map.Entry<String, Object> entry : variables.entrySet()) {
             context.setVariable(entry.getKey(), entry.getValue());
         }
+        context.setVariable("isEmail", isEmail);
+        context.setVariable("assets", emailAssets);
+
 
         return templateEngine.process(template, context);
     }
@@ -104,4 +134,15 @@ public class EmailService {
         );
     }
 
+    private List<EmailAsset> getAssets(String... assetNames) {
+        List<EmailAsset> assets = new ArrayList<>();
+
+        for(String assetName : assetNames) {
+            assets.add(emailAssets.get(assetName));
+        }
+
+        return assets;
+    }
+
+    record EmailAsset(String cid, String url, String contentType) {}
 }

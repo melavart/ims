@@ -5,7 +5,7 @@
     <title>Welcome</title>
 </head>
 <body>
-<p>Welcome to the PS Inventory System <span th:text="${recipientName} ?: _">{recipientName}</span></p>
+<p>Welcome to the PS Inventory System <span th:text="${recipientName} ?: '{recipientName}'">Test User</span></p>
 <p>You can now borrow items using our Inventory System</p>
 </body>
 </html>
