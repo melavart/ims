@@ -4,6 +4,9 @@ import lombok.*;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
 
+/**
+ * The Data Transfer Object for the collection of hardware items.
+ */
 @Getter
 @Setter
 @ToString
@@ -22,6 +25,18 @@ public class CollectionDTO {
     private String room;
     private String position;
 
+    /**
+     * Constructor with required parameters
+     * @param name name of the collection
+     * @param category category of the collection
+     * @param type type of collection (BULK or UNIQUE)
+     * @param totalQuantity total number of items in the collection
+     * @param availableQuantity number of available items in the collection
+     * @param description the description for the collection
+     * @param vendor the vendor of the collection
+     * @param room the room where the collection is located
+     * @param position the exact position of the collection in the room
+     */
     public CollectionDTO(String name, BaseCategoryDTO category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position) {
         this.name = name;
         this.category = category;
