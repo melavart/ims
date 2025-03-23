@@ -10,6 +10,7 @@ import nl.utwente.ps.inventory.mappers.RoleMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.repository.RoleRepository;
 import nl.utwente.ps.inventory.repository.UserRepository;
+import org.apache.commons.lang3.StringUtils;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -60,7 +61,7 @@ public class UserService {
     }
 
     public UserDTO validateUserByCredentials(UserLoginDTO userLoginDTO) {
-        User user = userRepository.findByEmail(userLoginDTO.getEmail())
+        User user = userRepository.findByEmail(userLoginDTO.getEmail().toLowerCase())
                 .orElseThrow(() -> new UserNotFoundException("Invalid email address"));
         if (!validatePassword(userLoginDTO.getPassword(), user.getPassword())) {
             throw new UserNotFoundException("Invalid password");
@@ -70,11 +71,31 @@ public class UserService {
     }
 
     public UserDTO createNewUser(UserSignupDTO userSignupDTO) {
-        // Check if there already exists a user with that email
-        if (userRepository.existsByEmail(userSignupDTO.getEmail())) {
-            throw new UserAlreadyExistsException(userSignupDTO.getEmail());
+        String email = userSignupDTO.getEmail().toLowerCase();
+        // check if email is a UT email address
+        if (!email.endsWith("@student.utwente.nl") && !email.endsWith("@utwente.nl")) {
+            throw new UserNotFoundException("Invalid email address, should be an existing UT email");
         }
+        // check if there already exists a user with that email
+        if (userRepository.existsByEmail(email)) {
+            throw new UserAlreadyExistsException(email);
+        }
+
+        String universityId = userSignupDTO.getUniversityId().toLowerCase();
+        // check if the universityId start with s or m
+        if (!universityId.startsWith("s") && !universityId.startsWith("m")) {
+            universityId = email.endsWith("@student.utwente.nl")? 's'+universityId : 'm'+universityId;
+        }
+        // check if after the s or m, the universityId is followed by a number
+        if (!StringUtils.isNumeric(universityId.substring(1))) {
+            throw new UserNotFoundException("Invalid university ID, should be 's' or 'm' followed by a number");
+        }
+
+        // set lowercased email and possibly altered universityId and hashed password in the user DTO
+        userSignupDTO.setEmail(email);
+        userSignupDTO.setUniversityId(universityId);
         userSignupDTO.setPassword(hashPassword(userSignupDTO.getPassword()));
+
         return userMapper.toDTO(userRepository.save(userMapper.toEntity(userSignupDTO)));
     }
 
