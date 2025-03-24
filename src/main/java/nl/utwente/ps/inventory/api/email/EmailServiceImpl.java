@@ -106,9 +106,10 @@ public class EmailServiceImpl implements EmailService {
 
     /**
      * Internal processing of a template unique to this implementation
-     * @param template the template name
+     *
+     * @param template  the template name
      * @param variables the variables to set
-     * @param isEmail if the template should be rendered for email or for a web browser
+     * @param isEmail   if the template should be rendered for email or for a web browser
      * @return the processed template
      */
     private String getProcessedTemplateInternal(String template, Map<String, Object> variables, boolean isEmail) {
@@ -158,7 +159,8 @@ public class EmailServiceImpl implements EmailService {
 
     /**
      * Record containing some information about an email assets
-     * @param emailUrl the URL of the asset
+     *
+     * @param emailUrl    the URL of the asset
      * @param contentType the content type of the asset
      */
     record EmailAsset(String emailUrl, String webUrl, String contentType) {

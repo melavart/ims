@@ -10,7 +10,6 @@ import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.ItemCollection;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
-import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
 import nl.utwente.ps.inventory.repository.ItemRepository;
 import org.springframework.stereotype.Service;
@@ -38,12 +37,13 @@ public class CollectionService {
 
     /**
      * Constructor of a service for handling operations with a service
+     *
      * @param collectionRepository the local repository of the collections
-     * @param itemMapper mapper to handle the transformations between data transfer object and entity for the item
-     * @param collectionMapper mapper to handle the transformations between data transfer object and entity for the collection
-     * @param itemRepository the local repository of the items
-     * @param typeVarService service that handles CRUD operations of the variables
-     * @param categoryService service that handles CRUD operations of the categories
+     * @param itemMapper           mapper to handle the transformations between data transfer object and entity for the item
+     * @param collectionMapper     mapper to handle the transformations between data transfer object and entity for the collection
+     * @param itemRepository       the local repository of the items
+     * @param typeVarService       service that handles CRUD operations of the variables
+     * @param categoryService      service that handles CRUD operations of the categories
      */
     public CollectionService(CollectionRepository collectionRepository, ItemMapper itemMapper, CollectionMapper collectionMapper, ItemRepository itemRepository, TypeVarService typeVarService, CategoryService categoryService) {
         this.collectionRepository = collectionRepository;
@@ -56,6 +56,7 @@ public class CollectionService {
 
     /**
      * Gets all the collections in the database
+     *
      * @return a list of collections in the database
      */
     @Transactional
@@ -63,27 +64,29 @@ public class CollectionService {
         return collectionMapper.collectionToDTOList(collectionRepository.findAll());
     }
 
-    public CollectionDTO getCollectionById(Integer collectionId){
-         Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
-         return collectionMapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
+    public CollectionDTO getCollectionById(Integer collectionId) {
+        Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
+        return collectionMapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
     }
 
     /**
      * Delete a collection by identifier
+     *
      * @param collectionId the identifier of the collection
      */
     @Transactional
-    public void deleteCollection(Integer collectionId){
+    public void deleteCollection(Integer collectionId) {
         collectionRepository.deleteById(collectionId);
     }
 
     /**
      * Creates a new collection into the database
+     *
      * @param collection the collection to be added to the database
      * @return created collection
      */
     @Transactional
-    public CollectionDTO createCollection(CollectionDTO collection){
+    public CollectionDTO createCollection(CollectionDTO collection) {
         ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
         if (collection.getId() != null && collectionRepository.existsByName(collection.getName())) {
             throw new CollectionAlreadyExistsException("Collection with ID " + collection.getId() + " already exists.");
@@ -93,6 +96,7 @@ public class CollectionService {
 
     /**
      * Gets all items of a collection
+     *
      * @param collectionId identifier of the collection
      * @return a list of items of a collection
      */
@@ -105,8 +109,9 @@ public class CollectionService {
 
     /**
      * Adds a new item to a collection
+     *
      * @param collectionId the identifier of the collection
-     * @param item the item to be added to the collection
+     * @param item         the item to be added to the collection
      * @return the item added
      */
     @Transactional
@@ -127,16 +132,17 @@ public class CollectionService {
      * Deletes all items in the repository
      */
     @Transactional
-    public void deleteAll(){
+    public void deleteAll() {
         itemRepository.deleteAll();
         collectionRepository.deleteAll();
     }
 
     /**
      * Adds a variable to a collection
+     *
      * @param collectionId the identifier of the collection
-     * @param variableId the identifier of the variable to be added
-     * @param typeVar the type of the variable to be added
+     * @param variableId   the identifier of the variable to be added
+     * @param typeVar      the type of the variable to be added
      * @return a type variable added to a collection
      */
     @Transactional

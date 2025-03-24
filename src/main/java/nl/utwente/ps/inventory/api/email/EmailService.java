@@ -12,19 +12,22 @@ public interface EmailService {
 
     /**
      * Send a normal email
+     *
      * @param email the email information
      */
     void sendEmail(EmailDTO email);
 
     /**
      * Send an email using a template
+     *
      * @param email the email information
      */
     void sendTemplateEmail(TemplateEmailDTO email);
 
     /**
      * Get a processed email template
-     * @param template the name of the template
+     *
+     * @param template  the name of the template
      * @param variables the variable values to use in the template
      * @return the processed template
      */

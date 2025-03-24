@@ -4,7 +4,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.NonNull;
 import lombok.Setter;
-import nl.utwente.ps.inventory.api.user.UserDTO;
 
 import java.util.HashMap;
 import java.util.Map;
