@@ -14,7 +14,9 @@ public class CollectionController {
 
     private final CollectionService collectionsService;
 
-    public CollectionController(CollectionService collectionsService) { this.collectionsService = collectionsService; }
+    public CollectionController(CollectionService collectionsService) {
+        this.collectionsService = collectionsService;
+    }
 
     /**
      * Gets the list of all collections.
@@ -41,7 +43,7 @@ public class CollectionController {
      * @return the collection associated with the identifier
      */
     @GetMapping("/{collectionId}")
-    public CollectionDTO getCollection(@PathVariable Integer collectionId){
+    public CollectionDTO getCollection(@PathVariable Integer collectionId) {
         return collectionsService.getCollectionById(collectionId);
     }
 
@@ -71,7 +73,7 @@ public class CollectionController {
      * @return the item that was added to the collection
      */
     @PostMapping("/{collectionId}/item")
-    public ItemDTO addItemToCollection(@RequestBody ItemDTO item, @PathVariable Integer collectionId){
+    public ItemDTO addItemToCollection(@RequestBody ItemDTO item, @PathVariable Integer collectionId) {
         return collectionsService.addItemToCollection(collectionId, item);
     }
 

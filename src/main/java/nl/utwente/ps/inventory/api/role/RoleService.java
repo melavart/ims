@@ -13,17 +13,26 @@ public class RoleService {
     private final RoleRepository roleRepository;
     private final RoleMapper roleMapper;
 
-    RoleService(RoleRepository roleRepository, RoleMapper roleMapper) {
+    public RoleService(RoleRepository roleRepository, RoleMapper roleMapper) {
         this.roleRepository = roleRepository;
         this.roleMapper = roleMapper;
     }
 
-    List<RoleDTO> findAllRoles() {
+    public List<RoleDTO> findAllRoles() {
         return roleMapper.toDTOList(roleRepository.findAll());
     }
 
-    RoleDTO findRoleById(Integer id) {
+    public RoleDTO findRoleById(Integer id) {
         return roleMapper.toDTO(roleRepository.findById(id)
                 .orElseThrow(() -> new RoleNotFoundException(id)));
+    }
+
+    public RoleDTO findRoleByPermissionLevel(Integer permissionLevel) {
+        return roleMapper.toDTO(roleRepository.findByPermissions(permissionLevel).
+                orElseThrow(() -> new RoleNotFoundException(permissionLevel)));
+    }
+
+    public RoleDTO createRole(RoleDTO roleDTO) {
+        return roleMapper.toDTO(roleRepository.save(roleMapper.toEntity(roleDTO)));
     }
 }

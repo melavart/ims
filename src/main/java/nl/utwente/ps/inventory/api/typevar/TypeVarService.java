@@ -10,12 +10,13 @@ import nl.utwente.ps.inventory.database.VariableType;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.*;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.transaction.support.TransactionTemplate;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.EnumMap;
+import java.util.List;
+import java.util.Map;
 
 /**
  * Service for managing {@link BaseTypeVarRepository} repositories
@@ -82,6 +83,7 @@ public class TypeVarService {
      * Non-transactional method to get all type var dto's related to the given variable entity.
      * <p>
      * This method is non-transactional so that it can be used in other functions
+     *
      * @param variable the variable entity
      * @return list of all type var DTO's of the variable
      */
@@ -128,7 +130,7 @@ public class TypeVarService {
     }
 
     @Transactional
-    public void deleteAll(){
+    public void deleteAll() {
         for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories.values()) {
             repository.deleteAll();
         }

@@ -1,9 +1,7 @@
 package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.*;
-import nl.utwente.ps.inventory.database.BorrowRequest;
 import nl.utwente.ps.inventory.database.ResponseStatus;
-import nl.utwente.ps.inventory.database.User;
 
 @Getter
 @Setter

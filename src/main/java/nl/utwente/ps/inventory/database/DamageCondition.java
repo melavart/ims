@@ -9,7 +9,6 @@ public enum DamageCondition implements BaseValueEnum {
     MODERATE(1),
     SEVERE(2),
     IRREPARABLE(3);
-    ;
 
     private final Integer value;
 
