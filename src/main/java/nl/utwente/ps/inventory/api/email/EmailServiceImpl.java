@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -47,14 +48,14 @@ public class EmailServiceImpl implements EmailService {
      * <p>
      * To add drive links:
      * <ul>
-     *      <li>Copy a public share url (e.g. https://drive.google.com/file/d/1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ/view?usp=drive_link)</li>
+     *      <li>Copy a public share emailUrl (e.g. https://drive.google.com/file/d/1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ/view?usp=drive_link)</li>
      *      <li>Get the id (the part in between /d/.../view)</li>
      *      <li>Put the ID in the following URL: https://drive.google.com/uc?export=view&id=...</li>
      * </ul>
      */
     private final Map<String, EmailAsset> emailAssets = Map.of(
-            "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "image/png"),
-            "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "image/png")
+            "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "/logo.png", "image/png"),
+            "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "/logo_text.png", "image/png")
     );
 
 
@@ -117,7 +118,15 @@ public class EmailServiceImpl implements EmailService {
             context.setVariable(entry.getKey(), entry.getValue());
         }
         context.setVariable("isEmail", isEmail);
-        context.setVariable("assets", emailAssets);
+
+        //
+        Map<String, String> assets = new HashMap<>();
+        for (Map.Entry<String, EmailAsset> entry : emailAssets.entrySet()) {
+            if (isEmail) assets.put(entry.getKey(), entry.getValue().emailUrl);
+            else assets.put(entry.getKey(), entry.getValue().webUrl);
+        }
+
+        context.setVariable("assets", assets);
 
 
         return templateEngine.process(template, context);
@@ -149,8 +158,12 @@ public class EmailServiceImpl implements EmailService {
 
     /**
      * Record containing some information about an email assets
-     * @param url the URL of the asset
+     * @param emailUrl the URL of the asset
      * @param contentType the content type of the asset
      */
-    record EmailAsset(String url, String contentType) {}
+    record EmailAsset(String emailUrl, String webUrl, String contentType) {
+        public EmailAsset(String emailUrl, String contentType) {
+            this(emailUrl, emailUrl, contentType);
+        }
+    }
 }

@@ -14,7 +14,7 @@
     so to fix that, the /logo_text.png is rendered, which is hosted by the front-end.
     In the end, this can all be simplified by something like src="our_domain.utwente.nl/logo_text.png"
     -->
-<img src="../static/logo_text.png" th:src="${isEmail} ? ${assets.get('logo_text').url()} : '/logo_text.png'" height="80" alt="Pervasive Systems"/>
+<img src="../static/logo_text.png" th:src="${assets.get('logo_text')}" height="80" alt="Pervasive Systems"/>
 
 <p th:text="${message} ?: '{message}'">This is a test message</p>
 
