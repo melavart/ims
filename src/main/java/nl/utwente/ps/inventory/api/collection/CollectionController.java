@@ -9,7 +9,7 @@ import java.util.List;
  * API endpoint that deals with CRUD operations on collections
  */
 @RestController
-@RequestMapping("/api/collections")
+@RequestMapping("/collections")
 public class CollectionController {
 
     private final CollectionService collectionsService;
