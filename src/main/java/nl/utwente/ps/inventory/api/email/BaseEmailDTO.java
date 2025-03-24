@@ -4,15 +4,12 @@ import lombok.*;
 
 @Getter
 @Setter
-@RequiredArgsConstructor
+@AllArgsConstructor
 @NoArgsConstructor
 public abstract class BaseEmailDTO {
 
+    private Integer userId;
 
-    @NonNull
-    private String to;
-
-    @NonNull
     private String subject;
 
 }

@@ -4,6 +4,7 @@ import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserService;
 import org.springframework.context.annotation.Profile;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -11,7 +12,6 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
 
@@ -37,6 +37,8 @@ public class EmailServiceImpl implements EmailService {
     private final JavaMailSender emailSender;
     private final TemplateEngine templateEngine;
 
+    private final UserService userService;
+
 
     /**
      * Map containing all the available email assets
@@ -51,27 +53,23 @@ public class EmailServiceImpl implements EmailService {
      * </ul>
      */
     private final Map<String, EmailAsset> emailAssets = Map.of(
-            "logo", new EmailAsset("logo", "https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "image/png"),
-            "logo_text", new EmailAsset("logo_text", "https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "image/png")
+            "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "image/png"),
+            "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "image/png")
     );
 
 
-    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine) {
+    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService) {
         this.emailSender = emailSender;
         this.templateEngine = templateEngine;
 
+        this.userService = userService;
     }
 
-    private void sendHtmlMessage(String to, String subject, String htmlBody) {
-        sendHtmlMessage(to, subject, htmlBody, List.of());
-    }
-
-
-    private void sendHtmlMessage(String to, String subject, String htmlBody, List<EmailAsset> assets) {
+    private void sendHtmlMessage(UserDTO to, String subject, String htmlBody) {
         try {
             MimeMessage message = emailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setTo(to);
+            helper.setTo(to.getEmail());
             helper.setSubject(subject);
             helper.setText(htmlBody, true);
 
@@ -81,19 +79,38 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
+    @Override
     public void sendEmail(EmailDTO email) {
+        UserDTO user = userService.findUserById(email.getUserId());
 
-        sendHtmlMessage(email.getTo(), email.getSubject(), email.getMessage());
+        sendHtmlMessage(user, email.getSubject(), email.getMessage());
     }
 
+    @Override
     public void sendTemplateEmail(TemplateEmailDTO email) {
 
-        String content = getTemplate(email.getTemplate(), email.getVariables(), true);
-        sendHtmlMessage(email.getTo(), email.getSubject(), content, getAssets("logo_text"));
+        UserDTO user = userService.findUserById(email.getUserId());
+
+        // an email should be created, so process for email
+        String content = getProcessedTemplateInternal(email.getTemplate(), email.getVariables(), true);
+        sendHtmlMessage(user, email.getSubject(), content);
 
     }
 
-    public String getTemplate(String template, Map<String, Object> variables, boolean isEmail) {
+    @Override
+    public String getProcessedTemplate(String template, Map<String, Object> variables) {
+        // this call can only be made by the API controller, so process the template for a web browser
+        return getProcessedTemplateInternal(template, variables, false);
+    }
+
+    /**
+     * Internal processing of a template unique to this implementation
+     * @param template the template name
+     * @param variables the variables to set
+     * @param isEmail if the template should be rendered for email or for a web browser
+     * @return the processed template
+     */
+    private String getProcessedTemplateInternal(String template, Map<String, Object> variables, boolean isEmail) {
 
         Context context = new Context();
         for (Map.Entry<String, Object> entry : variables.entrySet()) {
@@ -113,36 +130,27 @@ public class EmailServiceImpl implements EmailService {
         return validEmails.contains(user.getEmail().toLowerCase());
     }
 
-    /**
-     * Send the welcome message to the given user
-     *
-     * @param userDTO the user to receive the welcome message
-     */
+    @Override
     public void sendWelcomeMessage(UserDTO userDTO) {
         if (!hasValidEmail(userDTO)) return;
 
-
-        Context context = new Context();
-        context.setVariable("recipientName", userDTO.getFirstName());
-        String htmlContent = templateEngine.process("welcome", context);
-
-
-        sendHtmlMessage(
-                userDTO.getEmail(),
-                "Welcome to the PS Inventory System",
-                htmlContent
+        // create the welcome template email
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Welcome to the Inventory System",
+                "welcome",
+                Map.of("recipientName", userDTO.getFirstName())
         );
+
+        // send the template
+        sendTemplateEmail(email);
     }
 
-    private List<EmailAsset> getAssets(String... assetNames) {
-        List<EmailAsset> assets = new ArrayList<>();
 
-        for(String assetName : assetNames) {
-            assets.add(emailAssets.get(assetName));
-        }
-
-        return assets;
-    }
-
-    record EmailAsset(String cid, String url, String contentType) {}
+    /**
+     * Record containing some information about an email assets
+     * @param url the URL of the asset
+     * @param contentType the content type of the asset
+     */
+    record EmailAsset(String url, String contentType) {}
 }
