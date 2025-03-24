@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.api.collection;
 
 
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -9,7 +10,7 @@ import java.util.List;
  * API endpoint that deals with CRUD operations on collections
  */
 @RestController
-@RequestMapping("/collections")
+@RequestMapping("/api/collections")
 public class CollectionController {
 
     private final CollectionService collectionsService;
@@ -32,6 +33,7 @@ public class CollectionController {
      * @param collection the collection to be added to the database
      * @return the collection that is created
      */
+    @Transactional
     @PostMapping("/")
     public CollectionDTO createCollection(@RequestBody CollectionDTO collection) {
         return collectionsService.createCollection(collection);
@@ -51,6 +53,7 @@ public class CollectionController {
      * Deletes a collection by its identifier
      * @param collectionId the identifier of the collection
      */
+    @Transactional
     @DeleteMapping("/{collectionId}")
     public void deleteCollection(@PathVariable Integer collectionId) {
         collectionsService.deleteCollection(collectionId);
@@ -72,6 +75,7 @@ public class CollectionController {
      * @param collectionId identifier of the collection
      * @return the item that was added to the collection
      */
+    @Transactional
     @PostMapping("/{collectionId}/item")
     public ItemDTO addItemToCollection(@RequestBody ItemDTO item, @PathVariable Integer collectionId) {
         return collectionsService.addItemToCollection(collectionId, item);

@@ -1,6 +1,4 @@
 openapi: 3.1.1
-x-stoplight:
-  id: ky6jx9gwgcwsv
 info:
   description: |
     This yaml file describes the Representational State Transfer (REST)
@@ -20,7 +18,7 @@ info:
     email: johndoe@example.com
     url: 'https://www.johndoe.com'
 servers:
-  - url: 'https://127.0.0.1:8080/v1'
+  - url: 'https://127.0.0.1:8080'
 tags:
   - description: Operations related to borrowing process
     name: borrow
@@ -53,15 +51,13 @@ paths:
       summary: Retrieve a list of all users in the system
       tags:
         - users
-      x-stoplight:
-        id: 4a03igtuge30y
+
   '/users/{userId}':
     get:
       description: Fetches the information of a user whose id is received via a path parameter.
       operationId: getUserById
       parameters:
         - description: Id of the user
-          explode: false
           in: path
           name: userId
           required: true
@@ -81,8 +77,7 @@ paths:
       summary: Returns the details of the user registered under a specific identifier
       tags:
         - users
-      x-stoplight:
-        id: yu1j2l8x69jd7
+
     delete:
       description: Deletes a user by identifier
       operationId: deleteUser
@@ -105,8 +100,7 @@ paths:
       summary: Delete a user by its identifier
       tags:
         - users
-      x-stoplight:
-        id: 4f2vpdsgtcpr1
+
     description: Alters the state of a user by its identifier
     summary: Accesses a particular user
   /collections:
@@ -131,8 +125,7 @@ paths:
       summary: Returns the list of all collections of hardware items in the inventory
       tags:
         - hardware
-      x-stoplight:
-        id: ur58ezo07wnw9
+
     post:
       description: Creates a new item collection object and adds it to the database
       operationId: createCollection
@@ -147,8 +140,7 @@ paths:
       summary: Adds a collection of items to the database
       tags:
         - hardware
-      x-stoplight:
-        id: yqkatti9en5yk
+
     summary: Handles operations on collections of items
   '/collections/{collectionId}':
     description: Manages information about a collection with the identifier 'collectionId'
@@ -179,8 +171,7 @@ paths:
       summary: Returns information about the item collection
       tags:
         - hardware
-      x-stoplight:
-        id: ojrd6msg1d127
+
     delete:
       description: Deletes an item collection with identifier 'collectionId' from the database
       operationId: deleteCollection
@@ -207,8 +198,7 @@ paths:
       summary: Deletes a specific item collection
       tags:
         - hardware
-      x-stoplight:
-        id: d2yerw6d7qnl6
+
     summary: Operations on a collection with a specific identifier
   '/collections/{collectionId}/item':
     description: Handles operations on items within a collection with identifier 'collectionId'
@@ -239,8 +229,7 @@ paths:
       summary: Gets information about the items in collection
       tags:
         - hardware
-      x-stoplight:
-        id: 3c422kb2ji2ei
+
     post:
       description: Add a hardware item from the request content into a collection with identifier 'collectionId'
       operationId: addItem
@@ -272,8 +261,7 @@ paths:
       summary: Add a hardware item to a collection
       tags:
         - hardware
-      x-stoplight:
-        id: uojbj0cr8s1cz
+
     summary: Manages information about items within a collection of hardware
   /category:
     description: Handles the operations on the list of categories with their variables
@@ -294,8 +282,7 @@ paths:
       summary: Gets information about a categories in bulk
       tags:
         - category
-      x-stoplight:
-        id: g396s5s3pml2x
+
     post:
       description: Add a category from the request content to the database
       operationId: addCategory
@@ -315,8 +302,7 @@ paths:
       summary: Adds a new category allowing for the variables to be immediately filled in
       tags:
         - category
-      x-stoplight:
-        id: frahapyy2ghsw
+
     summary: Manages operations on list of all categories
   '/category/{categoryId}':
     description: Manages a category with identifier 'categoryId'
@@ -346,8 +332,7 @@ paths:
       summary: Gets a category by identifier
       tags:
         - category
-      x-stoplight:
-        id: eqc3q6iu88cdv
+
     post:
       description: Adds a new variable to a category
       operationId: addVariable
@@ -381,8 +366,7 @@ paths:
       summary: Adds a variable to the category
       tags:
         - category
-      x-stoplight:
-        id: 2zfbfm89g8mar
+
     delete:
       description: Deletes a category with identifier 'categoryId' and all its variables
       operationId: deleteCategory
@@ -409,8 +393,7 @@ paths:
       summary: Deletes a specific category with all its variables
       tags:
         - category
-      x-stoplight:
-        id: vgnpj03mch3xp
+
     summary: Manages operations on a category
   /borrow:
     description: Operations to be done on the list of borrowings
@@ -430,8 +413,7 @@ paths:
           description: No outstanding borrows to show
       tags:
         - borrow
-      x-stoplight:
-        id: bw37o0p5zjtdo
+
     post:
       description: When a user borrows a hardware item a new borrowing is created linking the account of the user with the item
       operationId: createBorrow
@@ -452,8 +434,7 @@ paths:
       summary: Creates a new borrowing
       tags:
         - borrow
-      x-stoplight:
-        id: j4s5tlfbogcru
+
     summary: Manages the borrowings of hardware items
   '/borrow/user/{userId}':
     description: Manages the borrowings of a specific user with identifier 'userId'
@@ -514,8 +495,7 @@ paths:
       summary: Gets the details about a borrow
       tags:
         - borrow
-      x-stoplight:
-        id: 9qxjxbslp4bn7
+
     summary: Manages the operations on a specific borrowing
   /borrow/return:
     post:
@@ -538,8 +518,7 @@ paths:
       summary: Returns a hardware item
       tags:
         - borrow
-      x-stoplight:
-        id: kdmtfzvzky3ds
+
     description: Manages information on returns of items
   /borrow/request:
     description: Manages the bulk of requests for borrowing hardware items
@@ -563,8 +542,7 @@ paths:
       tags:
         - borrow
         - request
-      x-stoplight:
-        id: t9kbmt5d14k18
+
     post:
       description: Creates a new request and adds it to the list of active requests to be denied  or approved
       operationId: addRequest
@@ -579,8 +557,7 @@ paths:
       tags:
         - borrow
         - request
-      x-stoplight:
-        id: hgirlpq4z7x03
+
     summary: Manages status of requests for borrowing hardware
   '/borrow/request/{requestId}':
     description: Manages a request identified by 'requestId'
@@ -613,8 +590,7 @@ paths:
       tags:
         - borrow
         - request
-      x-stoplight:
-        id: o2jl61gabi76m
+
   '/borrow/request/{requestId}/approve':
     post:
       description: Approves a request identified by the 'requestId'
@@ -643,8 +619,7 @@ paths:
       tags:
         - borrow
         - request
-      x-stoplight:
-        id: zbgpn2x7ifswy
+
   '/borrow/request/{requestId}/deny':
     post:
       description: Denies a request identified by the 'requestId'
@@ -673,8 +648,7 @@ paths:
       tags:
         - borrow
         - request
-      x-stoplight:
-        id: 9votrffmt6j9u
+
 components:
   responses:
     OK:
