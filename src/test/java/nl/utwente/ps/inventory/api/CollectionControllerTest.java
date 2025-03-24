@@ -2,10 +2,7 @@ package nl.utwente.ps.inventory.api;
 
 
 import com.fasterxml.jackson.databind.ObjectMapper;
-import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
-import nl.utwente.ps.inventory.api.category.CategoryDTO;
-import nl.utwente.ps.inventory.api.category.CategoryMapper;
-import nl.utwente.ps.inventory.api.category.CategoryService;
+import nl.utwente.ps.inventory.api.category.*;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
@@ -179,6 +176,20 @@ class CollectionControllerTest {
         List<ItemDTO> updated = List.of(item2);
         assertNotEquals(items, collectionService.getItemsInCollection(collection.getId()));
         assertEquals(updated, collectionService.getItemsInCollection(collection.getId()));
+    }
+    @Test
+    void testAddRemoveVariable(){
+        BaseCategoryDTO category = apiUtils.createCategory();
+        CollectionDTO collection = apiUtils.createItemCollection(category);
+
+        VariableDTO variable = apiUtils.createVariable(category, VariableType.BOOL);
+
+        TypeVarIdDTO valueId = new TypeVarIdDTO(collection.getId(), variable.getId());
+        TypeVarDTO<?> typeVar = new BoolVarDTO(true);
+
+        TypeVarDTO<?> result = typeVarService.createTypeVar(collection, variable, typeVar);
+
+        assertEquals(List.of(result), typeVarService.findAllByItem(collection));
     }
 }
 
