@@ -22,7 +22,6 @@ function useAccountInfo() {
     }
     const jsonAccountInfo = apiData.response();
 
-    console.log(jsonAccountInfo)
     return { jsonAccountInfo }
 
 }

@@ -14,7 +14,6 @@ const Account = () => {
                 setIsDataLoading(true);
             } else {
                 setIsDataLoading(false);
-                console.log('here,' , jsonAccountInfo.universityId)
             }
         }, [jsonAccountInfo]);
 
