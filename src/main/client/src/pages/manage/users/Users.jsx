@@ -2,49 +2,8 @@
 import PropTypes from "prop-types";
 import UserModal from "../.././../components/UserModal";
 import { useState, useEffect } from "react";
+import useUser from "../../../hooks/queries/useUser";
 
-const users = [
-    {
-        name: "Maria Terzi",
-        id: "m1234567",
-        mail: "researcher1@utwente.nl"
-    },
-    {
-        name: "George Walker",
-        id: "s7869817",
-        mail: "student@utwente.nl"
-    },
-    {
-        name: "Elen Taylor",
-        id: "m8291820",
-        mail: "researcher2@utwente.nl"
-    },
-    {
-        name: "Yiyang Wang",
-        id: "s9891827",
-        mail: "student2@utwente.nl"
-    },
-    {
-        name: "William Smith",
-        id: "m1928192",
-        mail: "employee@utwente.nl"
-    },  
-    {
-        name: "George Reader",
-        id: "m8298086",
-        mail: "researcher3@utwente.nl"
-    },
-    {
-        name: "Lisa Bakker",
-        id: "s9899810",
-        mail: "student3@utwente.nl"
-    },
-    {
-        name: "Eloise May",
-        id: "m9273927",
-        mail: "employee1@utwente.nl"
-    }
-]
 
 
 function UserInfo({id, index, name, mail, setModalUserInfo}) {
@@ -85,20 +44,35 @@ UserInfo.propTypes = {
 };
 
 function Users() {
+    const {jsonUsers} = useUser();
     const [modalUserInfo, setModalUserInfo] = useState({ name: "", userID: "", mail: "" });
     const [searchName, setSearchName] = useState("");
-    const [searchedUsers, setSearchedUsers] = useState(users);
+    const [searchedUsers, setSearchedUsers] = useState();
     const [showOnlyBorrowed, setShowOnlyBorrowed] = useState(false);
+    const [loadingUsers, setLoadingUsers] = useState(true);
 
-    //temporary list, to be raplaced
-    //hardcoded the expected behaviour
-    const borrowedUsers = ["s9899810", "m1928192", "m8291820", "s9891827"];
+
+    useEffect(() => 
+        {
+            if (!jsonUsers) {
+                setLoadingUsers(true);
+            } else {
+                setLoadingUsers(false);
+                setSearchedUsers(jsonUsers);
+
+            }
+        }, [jsonUsers]);
+
+    
+
+
 
     useEffect(() => {
-        setSearchedUsers(users.filter(user =>
-        user.name.toLowerCase().includes(searchName.toLocaleLowerCase()) &&
-        (!showOnlyBorrowed || borrowedUsers.includes(user.id))
-    ));}, [searchName, showOnlyBorrowed]);
+            if (jsonUsers) {
+                setSearchedUsers(jsonUsers.filter(user =>
+                `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchName.toLocaleLowerCase())
+        ));}
+    }, [searchName, jsonUsers])
 
 
 
@@ -143,19 +117,26 @@ function Users() {
                 </tr>
                 </thead>
                 <tbody>
-                {searchedUsers.length > 0 ? (
-                    searchedUsers.map((user, index) => (
-                    <UserInfo key={user.id} index={index} name={user.name}
-                        id={user.id} mail={user.mail} setModalUserInfo={setModalUserInfo}
-                    />
-                    ))
-                ) : (
-                    <tr>
-                    <td colSpan="6" className="text-center">
-                        No results were found by the given name
-                    </td>
-                    </tr>
-                )}
+                { !loadingUsers && jsonUsers ? (
+                    searchedUsers.length > 0 ? (
+                            searchedUsers.map((user, index) => (
+                            <UserInfo key={user.id} index={index} name={user.firstName + " " + user.lastName}
+                                id={user.universityId} mail={user.email} setModalUserInfo={setModalUserInfo}
+                            />
+                            ))
+                        ) : (
+                            <tr>
+                            <td colSpan="6" className="text-center">
+                                No results were found by the given name
+                            </td>
+                            </tr>
+                        )) : 
+                        <tr>
+                        <td colSpan="6" className="text-center">
+                            No users were found
+                        </td>
+                        </tr>
+                        }
                 </tbody>
             </table>
             <UserModal name={modalUserInfo.name} userID={modalUserInfo.userID} mail={modalUserInfo.mail}/>
