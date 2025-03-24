@@ -2,6 +2,9 @@ package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.*;
 import nl.utwente.ps.inventory.database.ResponseStatus;
+import org.springframework.cglib.core.Local;
+
+import java.time.LocalDate;
 
 @Getter
 @Setter
@@ -15,8 +18,8 @@ public class BorrowRequestDTO {
     private Integer userId;
     private Integer supervisorId;
     private ResponseStatus status;
-    private Integer requestDate;
-    private Integer responseDate;
+    private LocalDate requestDate;
+    private LocalDate responseDate;
 
 //    public BorrowRequestDTO(Integer id, User user, User supervisor, ResponseStatus status, Integer requestDate, Integer responseDate) {
 //    }

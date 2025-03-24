@@ -21,7 +21,7 @@ public class BorrowItemController {
      * Get all BorrowItems for a specific BorrowRequest.
      */
 
-    @GetMapping
+    @GetMapping("/")
     public List<BorrowItemDTO> getAllBorrowedItems() {
         return borrowItemService.getAllBorrowItems();
     }
