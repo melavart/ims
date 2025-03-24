@@ -20,8 +20,6 @@ function useUser() {
         console.log("no data found");
     }
     const jsonUsers = apiData.response();
-    console.log(jsonUsers)
-
 
     return { jsonUsers }
 
