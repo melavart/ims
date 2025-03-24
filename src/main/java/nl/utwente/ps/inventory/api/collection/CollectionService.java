@@ -8,6 +8,7 @@ import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarIdDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.ItemCollection;
+import nl.utwente.ps.inventory.database.ItemCollectionType;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
@@ -84,6 +85,13 @@ public class CollectionService {
      */
     @Transactional
     public CollectionDTO createCollection(CollectionDTO collection){
+        if (collection.getType() == ItemCollectionType.UNIQUE) {
+            collection.setTotalQuantity(1);
+            collection.setAvailableQuantity(1);
+        }
+        else {
+            collection.setAvailableQuantity(collection.getTotalQuantity());
+        }
         ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
         if (collection.getId() != null && collectionRepository.existsByName(collection.getName())) {
             throw new CollectionAlreadyExistsException("Collection with ID " + collection.getId() + " already exists.");
@@ -119,7 +127,6 @@ public class CollectionService {
 
         // store the new item
         item = itemMapper.itemToItemDTO(itemRepository.save(itemMapper.itemToItemEntity(item)));
-
         return item;
     }
 
