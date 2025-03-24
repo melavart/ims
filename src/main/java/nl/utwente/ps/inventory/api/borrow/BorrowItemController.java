@@ -5,9 +5,11 @@ import nl.utwente.ps.inventory.api.collection.ItemService;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
+
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/borrowItems")
+@RequestMapping("/api/borrowedItems")
 public class BorrowItemController {
 
     private final BorrowItemService borrowItemService;
@@ -18,6 +20,12 @@ public class BorrowItemController {
     /**
      * Get all BorrowItems for a specific BorrowRequest.
      */
+
+    @GetMapping
+    public List<BorrowItemDTO> getAllBorrowedItems() {
+        return borrowItemService.getAllBorrowItems();
+    }
+
     @GetMapping("/{itemId}")
     public BorrowItemDTO getBorrowItems(@PathVariable Integer itemId) {
         BorrowRequestDTO request = borrowRequestService.getBorrowRequestById(itemId);
@@ -59,8 +67,8 @@ public class BorrowItemController {
     /**
      * Delete a BorrowItem by its ID.
      */
-    @DeleteMapping("/{requestId}/{itemId}")
-    public void deleteBorrowItem(@PathVariable Integer requestId, @PathVariable Integer borrowitemId) {
-        borrowItemService.deleteBorrowItem(borrowitemId);
+    @DeleteMapping("/{requestId}/{borrowedItemId}")
+    public void deleteBorrowItem(@PathVariable Integer requestId, @PathVariable Integer borrowedItemId) {
+        borrowItemService.deleteBorrowItem(borrowedItemId);
     }
 }

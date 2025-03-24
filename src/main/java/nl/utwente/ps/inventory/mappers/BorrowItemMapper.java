@@ -14,7 +14,7 @@ public interface BorrowItemMapper {
 
     BorrowItem borrowItemDTOToBorrowItem(BorrowItemDTO borrowItemDTO);
 
-    List<BorrowItemDTO> borrowItemToDTOSet(List<BorrowItem> borrowItems);
+    List<BorrowItemDTO> borrowItemToDTOList(List<BorrowItem> borrowItems);
 
-    List<BorrowItem> borrowItemToEntitySet(List<BorrowItemDTO> borrowItemDTOs);
+    List<BorrowItem> borrowItemToEntityList(List<BorrowItemDTO> borrowItemDTOs);
 }
