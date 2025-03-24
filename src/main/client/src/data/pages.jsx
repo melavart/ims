@@ -14,6 +14,13 @@ export const pages = [
         required: null
     },
     {
+        url: '/supervision',
+        text: 'Supervision',
+        additional: [],
+        subPages: null,
+        required: null
+    },
+    {
         url: '/orders',
         text: 'Orders',
         additional: [],

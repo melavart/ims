@@ -11,6 +11,7 @@ import Users from "./pages/manage/users/Users.jsx";
 import Category from "./pages/manage/category/Category.jsx";
 import ViewCategory from "./pages/manage/category/ViewCategory.jsx";
 import CreateItem from "./pages/manage/CreateItem.jsx";
+import SupervisionPage from "./pages/supervision/SupervisionPage.jsx";
 
 function App() {
     return (
@@ -23,6 +24,7 @@ function App() {
                     <Route path="/inventory/:id" element={<InventoryItem/>}/>
                     <Route path="/signup" element={<Signup/>}/>
                     <Route path="/forgotpassword" element={<ResetPassword/>}/>
+                    <Route path="/supervision" element={<SupervisionPage/>}/>
                     <Route path="/manage/create-item" element={<CreateItem/>}/>
                     <Route path="/manage/categories" element={<Category/>}/>
                     <Route path="/manage/categories/:id" element={<ViewCategory/>}/>
