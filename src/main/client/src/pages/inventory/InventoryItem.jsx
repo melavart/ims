@@ -26,7 +26,7 @@ function createItemTable(collection) {
 function maxBorrowCount(bag, collection) {
     let stock = countStock(collection);
 
-    if (typeof (stock) !== "number") {
+    if (!Number.isInteger(stock)) {
         return 100; // Default value, limiting the infinite and unknown counts to 100
     }
 
