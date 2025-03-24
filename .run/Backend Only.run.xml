@@ -1,9 +1,0 @@
-<component name="ProjectRunConfigurationManager">
-  <configuration default="false" name="Backend Only" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
-    <module name="inventory" />
-    <option name="SPRING_BOOT_MAIN_CLASS" value="nl.utwente.ps.inventory.InventoryApplication" />
-    <method v="2">
-      <option name="Make" enabled="true" />
-    </method>
-  </configuration>
-</component>
