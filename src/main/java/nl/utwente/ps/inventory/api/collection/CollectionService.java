@@ -9,16 +9,16 @@ import nl.utwente.ps.inventory.api.typevar.TypeVarIdDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.ItemCollection;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
+import nl.utwente.ps.inventory.database.ItemCondition;
+import nl.utwente.ps.inventory.database.ItemStatus;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
-import nl.utwente.ps.inventory.mappers.ItemMapper;
-import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
-import nl.utwente.ps.inventory.repository.ItemRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.IntStream;
 
 /**
  * Service that handles CRUD operations (creating, retrieving, updating and deleting) for collections.
@@ -31,26 +31,23 @@ import java.util.Optional;
 public class CollectionService {
 
     private final CollectionRepository collectionRepository;
-    private final ItemMapper itemMapper;
     private final CollectionMapper collectionMapper;
-    private final ItemRepository itemRepository;
+    private final ItemService itemService;
     private final TypeVarService typeVarService;
     private final CategoryService categoryService;
 
     /**
      * Constructor of a service for handling operations with a service
      * @param collectionRepository the local repository of the collections
-     * @param itemMapper mapper to handle the transformations between data transfer object and entity for the item
      * @param collectionMapper mapper to handle the transformations between data transfer object and entity for the collection
-     * @param itemRepository the local repository of the items
+     * @param itemService the local repository of the items
      * @param typeVarService service that handles CRUD operations of the variables
      * @param categoryService service that handles CRUD operations of the categories
      */
-    public CollectionService(CollectionRepository collectionRepository, ItemMapper itemMapper, CollectionMapper collectionMapper, ItemRepository itemRepository, TypeVarService typeVarService, CategoryService categoryService) {
+    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService) {
         this.collectionRepository = collectionRepository;
-        this.itemMapper = itemMapper;
         this.collectionMapper = collectionMapper;
-        this.itemRepository = itemRepository;
+        this.itemService = itemService;
         this.typeVarService = typeVarService;
         this.categoryService = categoryService;
     }
@@ -85,18 +82,25 @@ public class CollectionService {
      */
     @Transactional
     public CollectionDTO createCollection(CollectionDTO collection){
-        if (collection.getType() == ItemCollectionType.UNIQUE) {
-            collection.setTotalQuantity(1);
-            collection.setAvailableQuantity(1);
+        Integer itemCount = 0;
+        // if the item is bulk, the request will have the total number of items, we set the available items
+        if (collection.getType() == ItemCollectionType.BULK) {
+            itemCount = collection.getTotalQuantity();
         }
-        else {
-            collection.setAvailableQuantity(collection.getTotalQuantity());
-        }
+        collection.setTotalQuantity(0);
+        collection.setAvailableQuantity(0);
+
         ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
         if (collection.getId() != null && collectionRepository.existsByName(collection.getName())) {
             throw new CollectionAlreadyExistsException("Collection with ID " + collection.getId() + " already exists.");
         }
-        return collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
+        CollectionDTO saved = collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
+
+        ItemDTO item = new ItemDTO(null, saved, ItemCondition.GOOD, ItemStatus.AVAILABLE);
+        IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
+        itemService.createItem(item);
+
+        return saved;
     }
 
     /**
@@ -107,8 +111,8 @@ public class CollectionService {
     @Transactional
     public List<ItemDTO> getItemsInCollection(Integer collectionId) {
         ItemCollection collection = collectionRepository.findById(collectionId).orElseThrow(() -> new CollectionNotFoundException(collectionId));
-
-        return itemRepository.getAllByItemCollection(collection).stream().map(itemMapper::itemToItemDTO).toList();
+        CollectionDTO dto = collectionMapper.collectionToCollectionDTO(collection);
+        return itemService.getItemsByCollection(dto);
     }
 
     /**
@@ -120,14 +124,14 @@ public class CollectionService {
     @Transactional
     public ItemDTO addItemToCollection(Integer collectionId, ItemDTO item) {
         CollectionDTO collection = getCollectionById(collectionId);
+        collection.setTotalQuantity(collection.getTotalQuantity() + 1);
+        collection.setAvailableQuantity(collection.getAvailableQuantity() + 1);
 
         // set ID to null, and set the collection
         item.setId(null);
         item.setItemCollection(collection);
 
-        // store the new item
-        item = itemMapper.itemToItemDTO(itemRepository.save(itemMapper.itemToItemEntity(item)));
-        return item;
+        return itemService.createItem(item);
     }
 
     /**
@@ -135,7 +139,7 @@ public class CollectionService {
      */
     @Transactional
     public void deleteAll(){
-        itemRepository.deleteAll();
+        itemService.deleteAll();
         collectionRepository.deleteAll();
     }
 
