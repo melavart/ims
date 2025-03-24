@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.borrow;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import lombok.*;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
@@ -17,13 +18,29 @@ import java.time.LocalDate;
 public class BorrowItemDTO {
 
     private Integer id;
-    private UserDTO userId;
-    private CollectionDTO itemCollectionId;
-    private ItemDTO itemId;
-    private BorrowRequestDTO requestId;
+
+//    private UserDTO user;
+//
+//    private CollectionDTO itemCollection;
+//
+//    private ItemDTO item;
+//
+//    private BorrowRequestDTO request;
+
+    private Integer userId;
+
+    private Integer itemCollectionId;
+
+    private Integer itemId;
+
+    private Integer requestId;
+
     private Integer quantity;
+
     private LocalDate borrowDate;
+
     private Integer borrowDuration;
+
     private LocalDate returnDate;
 
 //    public BorrowItemDTO(BorrowItem borrowItem) {
