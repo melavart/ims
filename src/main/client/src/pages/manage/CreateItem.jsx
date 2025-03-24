@@ -3,6 +3,7 @@ import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../../components/Alert.jsx";
 import {GlobalContext} from "../Layout.jsx";
 import ErrorPage from "../ErrorPage.jsx";
+import FormSubmitButton from "../../components/FormSubmitButton.jsx";
 
 function createFormRow(variable) {
     const name = "var-" + variable.id;
@@ -61,23 +62,22 @@ function CreateItem() {
             return;
         }
 
-        if (data.get("vendor") == null || data.get("vendor") === "") {
-            setAlert("warning", "Item collections require a vendor.");
+        const categoryId = parseInt(categorySelected);
+        if (Number.isNaN(categoryId)) {
+            setAlert("warning", "Item collections require a category.");
             return;
         }
 
-        if (data.get("room") == null || data.get("room") === "") {
-            setAlert("warning", "Item collections require a room.");
-            return;
-        }
-
-        // TODO: Add quantity and mode
         let requestBody = {
             name: data.get("collectionName"),
             description: data.get("description"),
             vendor: data.get("vendor"),
             room: data.get("room"),
             position: data.get("position"),
+            category: {
+                id: categoryId,
+                name: ""
+            }
         }
 
         try {
@@ -99,12 +99,7 @@ function CreateItem() {
                 return;
             }
 
-            if (collectionType === "0") {
-                requestBody.items = Array(count).fill({condition: 0});
-            } else if (collectionType === "1") {
-                requestBody.totalQuantity = count;
-                requestBody.availableQuantity = count;
-            }
+            requestBody.totalQuantity = count;
         }
 
         const variables = [];
@@ -163,9 +158,9 @@ function CreateItem() {
     function showVariables() {
         if (categorySelected === "null") {
             return <>
-                <h3>No additional variables</h3>
+                <h3>Please select a category</h3>
                 <p>
-                    You don't have a category selected. So no additional variables are needed.
+                    Please select a category in order to view the variables here.
                 </p>
             </>;
         }
@@ -263,15 +258,15 @@ function CreateItem() {
                 <textarea className="form-control" name="description" rows="3"></textarea>
             </div>
             <div className="mb-3">
-                <label className="form-label">Vendor*</label>
-                <input type="text" className="form-control" name="vendor" required/>
+                <label className="form-label">Vendor</label>
+                <input type="text" className="form-control" name="vendor"/>
             </div>
             <div className="mb-3">
-                <label className="form-label">Room*</label>
-                <input type="text" className="form-control" name="room" required/>
+                <label className="form-label">Room</label>
+                <input type="text" className="form-control" name="room"/>
             </div>
             <div className="mb-3">
-                <label className="form-label">Position of item within room (for example, shelf label)</label>
+                <label className="form-label">Position of item within room (for example a shelf label)</label>
                 <input type="text" className="form-control" name="position"/>
             </div>
             <div className="mb-3">
@@ -303,7 +298,7 @@ function CreateItem() {
             <hr/>
             {showVariables()}
             <hr/>
-            <button type="submit" className="btn btn-primary w-100">Create item collection</button>
+            <FormSubmitButton text="Create item collection" apiRequest={createData} classes="w-100"/>
         </form>
     </div>);
 }
