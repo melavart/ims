@@ -1,8 +1,6 @@
 package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -115,13 +113,5 @@ public class BorrowItemController {
 //        }
 
         borrowItemService.deleteBorrowItem(borrowedItemId);
-    }
-
-    /**
-     * Helper method to get the authenticated user's ID.
-     */
-    private Integer getAuthenticatedUserId() {
-        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-        return Integer.parseInt(authentication.getName()); // Assuming the userId is stored as the username
     }
 }
