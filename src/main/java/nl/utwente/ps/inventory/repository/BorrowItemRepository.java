@@ -9,4 +9,5 @@ import java.util.List;
 @Repository
 public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer> {
     List<BorrowItem> findAllByRequestId(Integer request_id);
+    List<BorrowItem> findAllByUserId(Integer user_id);
 }

@@ -17,8 +17,8 @@ public class BorrowItemService {
     private final BorrowItemRepository borrowItemRepository;
     private final BorrowItemMapper borrowItemMapper;
 
-    public List<BorrowItemDTO> getAllBorrowItems() {
-        return borrowItemRepository.findAll()
+    public List<BorrowItemDTO> getAllBorrowItemsByUserId(Integer userId) {
+        return borrowItemRepository.findAllByUserId(userId)
                 .stream()
                 .map(borrowItemMapper::borrowItemToBorrowItemDTO)
                 .collect(Collectors.toList());
@@ -43,9 +43,9 @@ public class BorrowItemService {
         return borrowItemMapper.borrowItemToBorrowItemDTO(savedBorrowItem);
     }
 
-    public BorrowItemDTO updateBorrowItem(Integer id, BorrowItemDTO updatedBorrowItemDTO) {
-        BorrowItem existingBorrowItem = borrowItemRepository.findById(id)
-                .orElseThrow(() -> new BorrowItemNotFoundException(id));
+    public BorrowItemDTO updateBorrowItem(Integer borrowedItemId, BorrowItemDTO updatedBorrowItemDTO) {
+        BorrowItem existingBorrowItem = borrowItemRepository.findById(borrowedItemId)
+                .orElseThrow(() -> new BorrowItemNotFoundException(borrowedItemId));
 
         BorrowItem updatedBorrowItem = borrowItemMapper.borrowItemDTOToBorrowItem(updatedBorrowItemDTO);
         existingBorrowItem.setUser(updatedBorrowItem.getUser());
