@@ -1,0 +1,17 @@
+# Change the following values with your own credentials
+# Use the values in config/application-default.properties.example for development
+
+# Use a MariaDB database
+spring.datasource.url=jdbc:mariadb://localhost:3306/your-database
+spring.datasource.username=username
+spring.datasource.password=password
+
+# Email provider settings
+spring.mail.host=email.example.com
+spring.mail.username=username
+spring.mail.password=password
+spring.mail.properties.mail.transport.protocol=smtp
+spring.mail.properties.mail.smtp.port=25
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+spring.mail.properties.mail.smtp.starttls.required=true

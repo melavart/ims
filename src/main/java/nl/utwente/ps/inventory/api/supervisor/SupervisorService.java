@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.supervisor;
 
+import nl.utwente.ps.inventory.api.exception.SupervisorAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.SupervisorNotFoundException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.database.ResponseStatus;
@@ -22,7 +23,7 @@ public class SupervisorService {
     private final SupervisorMapper supervisorMapper;
     private final UserRepository userRepository;
 
-    public SupervisorService(SupervisorRepository supervisorRepository, SupervisorMapper supervisorMapper,  UserRepository userRepository) {
+    public SupervisorService(SupervisorRepository supervisorRepository, SupervisorMapper supervisorMapper, UserRepository userRepository) {
         this.supervisorRepository = supervisorRepository;
         this.supervisorMapper = supervisorMapper;
         this.userRepository = userRepository;
@@ -49,11 +50,18 @@ public class SupervisorService {
     }
 
     @Transactional
-    public SupervisorDTO createSupervisor(Integer guestId, Integer employeeId) {
+    public SupervisorDTO createSupervisor(Integer guestId, Integer employeeId, boolean byEmployee) {
         User guest = userRepository.findById(guestId).orElseThrow(() -> new UserNotFoundException(guestId));
         User employee = userRepository.findById(employeeId).orElseThrow(() -> new UserNotFoundException(employeeId));
 
-        Supervisor supervisor = new Supervisor(null, guest, employee, ResponseStatus.PENDING, getDateAsInteger());
+        // Check if there already exists a user with that email
+        if (supervisorRepository.existsByUserAndSupervisor(guest, employee)) {
+            throw new SupervisorAlreadyExistsException("The supervision already exists");
+        }
+
+        ResponseStatus status = byEmployee ? ResponseStatus.APPROVED : ResponseStatus.PENDING;
+
+        Supervisor supervisor = new Supervisor(null, guest, employee, status, getDateAsInteger());
         return supervisorMapper.toDTO(supervisorRepository.save(supervisor));
     }
 
@@ -68,10 +76,11 @@ public class SupervisorService {
     }
 
     @Transactional
-    public SupervisorDTO updateSupervisorStatus(SupervisorDTO supervisorDTO, ResponseStatus newStatus) {
+    public SupervisorDTO updateSupervisorStatus(SupervisorDTO supervisorDTO, boolean isApproved) {
         Supervisor supervisor = supervisorMapper.toEntity(supervisorDTO);
+        ResponseStatus status = isApproved ? ResponseStatus.APPROVED : ResponseStatus.REJECTED;
 
-        supervisor.setStatus(newStatus);
+        supervisor.setStatus(status);
         supervisor.setResponseDate(getDateAsInteger());
 
         return supervisorMapper.toDTO(supervisorRepository.save(supervisor));

@@ -1,0 +1,16 @@
+# Rename this file to application-default.properties for development
+
+# Use a MariaDB database
+spring.datasource.url=jdbc:mariadb://185.240.242.187:3306/s12084_inventory_system
+spring.datasource.username=u12084_gIlfDuI91O
+spring.datasource.password=q=IbRo53593+th6TKztD2.3m
+
+# Email provider settings
+spring.mail.host=mail.hebbinkpro.nl
+spring.mail.username=ps-inventory-system
+spring.mail.password=n&9i8bVq)M+&Pmy
+spring.mail.properties.mail.transport.protocol=smtp
+spring.mail.properties.mail.smtp.port=25
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=false
+spring.mail.properties.mail.smtp.starttls.required=false
