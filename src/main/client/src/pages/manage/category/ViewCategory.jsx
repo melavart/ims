@@ -184,9 +184,8 @@ function ViewCategory() {
                     <FormSubmitButton apiRequest={createVarRequest} text="Create variable" classes="w-100"/>
                 </form>
                 <hr/>
-                <ConfirmationModal buttonText="Delete category" confirm={() => console.log("Deleting")}
-                                   buttonClasses="btn btn-outline-danger w-100" apiHelper={deleteCategoryRequest}
-                                   onCompleted={finishedDeleting}>
+                <ConfirmationModal buttonText="Delete category" buttonClasses="btn btn-outline-danger w-100"
+                                   apiHelper={deleteCategoryRequest} onCompleted={finishedDeleting}>
                     Are you sure you want to <b>permanently</b> delete this category.
                     This will unlink <i>all</i> item groups from this category.
                 </ConfirmationModal>
