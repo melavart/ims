@@ -1,46 +1,124 @@
 package nl.utwente.ps.inventory.middleware;
 
 import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.security.Keys;
+import jakarta.annotation.PostConstruct;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
-import java.util.Date;
+import java.security.SecureRandom;
+import java.util.*;
+import java.util.concurrent.ConcurrentLinkedQueue;
 
 @Service
 public class JwtService {
-    private final SecretKey key = Jwts.SIG.HS256.key().build();
+    @Value("${security.jwt.expiration-time}")
+    private long jwtExpiration;
 
-    public String generateToken(Integer id) {
-        long expirationTime = 7200000;  // 2 hours
+    @Value("${security.jwt.key-rotation-interval}")
+    private long keyRotationInterval;
+
+    private volatile SecretKey currentKey;
+    private final Queue<SecretKey> oldKeys = new ConcurrentLinkedQueue<>();
+    private final SecureRandom random = new SecureRandom();
+
+    public long getExpirationTime() {
+        return jwtExpiration;
+    }
+
+    @PostConstruct
+    public void initKey() {
+        rotateKey();
+        scheduleKeyRotation();
+    }
+
+    private void rotateKey() {
+        SecretKey newKey = generateKey();
+        if (currentKey != null) {
+            oldKeys.add(currentKey); // Save previous key
+        }
+        currentKey = newKey;
+
+        // Limit old keys storage to avoid memory issues
+        while (oldKeys.size() > 5) { // Keep last 5 keys
+            oldKeys.poll();
+        }
+    }
+    private void scheduleKeyRotation() {
+        Timer timer = new Timer(true);
+        timer.scheduleAtFixedRate(new TimerTask() {
+            @Override
+            public void run() {
+                rotateKey();
+            }
+        }, keyRotationInterval, keyRotationInterval);}
+
+    private SecretKey generateKey() {
+        byte[] keyBytes = new byte[32];
+        random.nextBytes(keyBytes);
+        return Keys.hmacShaKeyFor(keyBytes);
+    }
+
+    private SecretKey getCurrentKey() {
+        return currentKey;
+    }
+
+    public String generateToken(Integer id){
+        Date currentDate = new Date();
+        Date expireDate = new Date(currentDate.getTime() + getExpirationTime());
+
+        SecretKey key = getCurrentKey();
         return Jwts.builder()
                 .subject(id.toString())
-                .issuedAt(new Date(System.currentTimeMillis()))
-                .expiration(new Date(System.currentTimeMillis() + expirationTime))
+                .issuedAt(new Date())
+                .expiration(expireDate)
                 .signWith(key)
                 .compact();
     }
 
-    public boolean validateToken(String token) {
-        try {   // Verify token integrity
-            Jwts.parser()
-                    .verifyWith(key)
-                    .build()
-                    .parseSignedClaims(token)
-                    .getPayload();
-            return true;
-        } catch (Exception e) {
-            return false;
-        }
+    public String getEmailFromJWT(String token) {
+        Claims claims = Jwts.parser()
+                .verifyWith(getCurrentKey())
+                .build()
+                .parseSignedClaims(token)
+                .getPayload();
+        return claims.getSubject();
     }
 
     public Integer extractId(String token) {
         Claims claims = Jwts.parser()
-                .verifyWith(key)
+                .verifyWith(getCurrentKey())
                 .build()
                 .parseSignedClaims(token)
                 .getPayload();
         return Integer.parseInt(claims.getSubject());
+    }
+
+    public boolean validateToken(String token) {
+        try {
+            parseToken(token);
+            return true;
+        } catch (JwtException e) {
+            throw new AuthenticationCredentialsNotFoundException("Invalid or expired JWT.");
+        }
+    }
+    private void parseToken(String token) {
+        try {
+            Jwts.parser().verifyWith(currentKey).build().parseSignedClaims(token).getPayload();
+        } catch (JwtException e) {
+            // Try old keys if the current key fails
+            for (SecretKey oldKey : oldKeys) {
+                try {
+                    Jwts.parser().verifyWith(oldKey).build().parseSignedClaims(token).getPayload();
+                } catch (JwtException ignored) {
+                }
+            }
+            throw e;
+        }
     }
 
 }
