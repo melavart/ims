@@ -160,6 +160,11 @@ public class CollectionService {
 
         return typeVar;
     }
+
+    public List<VariableDTO> getAllVariables(Integer collectionId) {
+        CollectionDTO collection = getCollectionById(collectionId);
+        return categoryService.getVariables(collection.getCategory());
+    }
 }
 
 
