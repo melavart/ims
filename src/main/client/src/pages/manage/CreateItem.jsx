@@ -275,7 +275,7 @@ function CreateItem() {
                         onChange={ev => setCollectionType(ev.target.value)}>
                     <option value="0">Unique (individual items)</option>
                     <option value="1">Bulk</option>
-                    {/*<option value="2">Infinite (not counted)</option>*/}
+                    <option value="2">Infinite</option>
                 </select>
             </div>
             <div className="mb-3">
