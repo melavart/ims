@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.collection;
 
+import nl.utwente.ps.inventory.api.category.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.exception.CollectionAlreadyExistsException;
@@ -15,6 +16,7 @@ import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import org.springframework.web.bind.annotation.PutMapping;
 
 import java.util.List;
 import java.util.Optional;
@@ -35,6 +37,7 @@ public class CollectionService {
     private final ItemService itemService;
     private final TypeVarService typeVarService;
     private final CategoryService categoryService;
+    private final CategoryMapper categoryMapper;
 
     /**
      * Constructor of a service for handling operations with a service
@@ -43,13 +46,15 @@ public class CollectionService {
      * @param itemService the local repository of the items
      * @param typeVarService service that handles CRUD operations of the variables
      * @param categoryService service that handles CRUD operations of the categories
+     * @param categoryMapper mapper to handle the transformations between data transfer object and entity for the category
      */
-    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService) {
+    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService, CategoryMapper categoryMapper) {
         this.collectionRepository = collectionRepository;
         this.collectionMapper = collectionMapper;
         this.itemService = itemService;
         this.typeVarService = typeVarService;
         this.categoryService = categoryService;
+        this.categoryMapper = categoryMapper;
     }
 
     /**
@@ -82,11 +87,7 @@ public class CollectionService {
      */
     @Transactional
     public CollectionDTO createCollection(CollectionDTO collection){
-        Integer itemCount = 0;
-        // if the item is bulk, the request will have the total number of items, we set the available items
-        if (collection.getType() == ItemCollectionType.BULK) {
-            itemCount = collection.getTotalQuantity();
-        }
+        Integer itemCount = collection.getTotalQuantity();
         collection.setTotalQuantity(0);
         collection.setAvailableQuantity(0);
 
@@ -96,9 +97,13 @@ public class CollectionService {
         }
         CollectionDTO saved = collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
 
-        ItemDTO item = new ItemDTO(null, saved, ItemCondition.GOOD, ItemStatus.AVAILABLE);
-        IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
-        itemService.createItem(item);
+        if (collection.getType() == ItemCollectionType.UNIQUE ) {
+            ItemDTO item = new ItemDTO(null, saved, ItemCondition.GOOD, ItemStatus.AVAILABLE);
+            IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
+        }
+        else if (collection.getType() == ItemCollectionType.BULK) {
+            collection.setTotalQuantity(itemCount);
+        }
 
         return saved;
     }
@@ -162,6 +167,35 @@ public class CollectionService {
         typeVar = typeVarService.createTypeVar(collection, variable, typeVar);
 
         return typeVar;
+    }
+
+    public List<VariableDTO> getAllVariables(Integer collectionId) {
+        CollectionDTO collection = getCollectionById(collectionId);
+        return categoryService.getVariables(collection.getCategory());
+    }
+
+
+    /**
+     * Updates and saves an existing hardware item.
+     * @param id the identifier of the item
+     * @param updatedCollection the updated item that should be saved
+     */
+    @Transactional
+    public void updateCollection(Integer id, CollectionDTO updatedCollection) {
+        collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
+                .map(existingItem -> {
+                    existingItem.setCategory(collectionMapper.collectionToCollectionEntity(updatedCollection..getCategory()));
+                    existingItem.setName(updatedCollection.getName());
+                    existingItem.setPosition(updatedCollection.getPosition());
+                    existingItem.setRoom(updatedCollection.getRoom());
+                    existingItem.setVendor(updatedCollection.getVendor());
+                    existingItem.setTotalQuantity(updatedCollection.getTotalQuantity());
+                    existingItem.setAvailableQuantity(updatedCollection.getAvailableQuantity());
+                    existingItem.setDescription(updatedCollection.getDescription());
+
+                    return collectionRepository.save(existingItem);
+                })
+                .orElseThrow(() -> new IllegalArgumentException("Item with ID " + id + " not found")));
     }
 }
 

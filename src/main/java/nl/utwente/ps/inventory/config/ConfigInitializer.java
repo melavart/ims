@@ -3,6 +3,7 @@ package nl.utwente.ps.inventory.config;
 import nl.utwente.ps.inventory.InventoryApplication;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.lang.NonNull;
@@ -17,7 +18,6 @@ import java.nio.file.StandardCopyOption;
 import java.util.Objects;
 
 public class ConfigInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
-
 
     private static final Logger logger = LoggerFactory.getLogger(ConfigInitializer.class);
 
@@ -78,7 +78,6 @@ public class ConfigInitializer implements ApplicationContextInitializer<Configur
 
     @Override
     public void initialize(@NonNull ConfigurableApplicationContext applicationContext) {
-
         Path configPath = Paths.get(CONFIG_PATH);
 
         // check if the config directory exists, otherwise create it
