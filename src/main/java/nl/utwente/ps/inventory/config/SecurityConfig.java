@@ -1,4 +1,4 @@
-package nl.utwente.ps.inventory.config;
+/*package nl.utwente.ps.inventory.config;
 
 import nl.utwente.ps.inventory.auth.JwtAuthenticationFilter;
 import org.springframework.beans.factory.annotation.Value;
@@ -43,4 +43,4 @@ public class SecurityConfig {
             return http.build();
         }
     }
-}
+}*/
