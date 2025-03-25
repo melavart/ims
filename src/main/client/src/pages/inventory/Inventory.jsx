@@ -5,6 +5,9 @@ import {setAlert} from "../../components/Alert.jsx";
 import {useContext, useState} from "react";
 import {GlobalContext} from "../Layout.jsx";
 import CategorySelector from "../../utils/category.jsx";
+import FormInput from "../../components/form/FormInput.jsx";
+import {StateForm} from "../../components/form/StateForm.jsx";
+import CheckFormInput from "../../components/form/CheckFormInput.jsx";
 
 function showFilter(variable) {
     // TODO: add all constraints
@@ -13,20 +16,22 @@ function showFilter(variable) {
         return (<div className="mb-3">
             <label htmlFor="category-select" className="form-label h5"><b>{variable.name}</b></label>
             <div className="form-check form-switch">
-                <input className="form-check-input" type="checkbox" role="switch" id={variable.name + "-indeterminate"}
-                       defaultChecked/>
+                <CheckFormInput className="form-check-input" type="checkbox" role="switch"
+                           id={variable.name + "-indeterminate"} defaultValue={true}/>
                 <label className="form-check-label" htmlFor={variable.name + "-indeterminate"}>
                     Include empty values (indeterminate)
                 </label>
             </div>
             <div className="form-check">
-                <input className="form-check-input" type="checkbox" id={variable.name + "-true"}/>
+                <CheckFormInput className="form-check-input" type="checkbox" id={variable.name + "-true"}
+                           defaultValue={false}/>
                 <label className="form-check-label" htmlFor={variable.name + "-true"}>
                     True
                 </label>
             </div>
             <div className="form-check">
-                <input className="form-check-input" type="checkbox" id={variable.name + "-false"}/>
+                <CheckFormInput className="form-check-input" type="checkbox" id={variable.name + "-false"}
+                           defaultValue={false}/>
                 <label className="form-check-label" htmlFor={variable.name + "-false"}>
                     False
                 </label>
@@ -38,16 +43,18 @@ function showFilter(variable) {
         return (<div className="mb-3">
             <label htmlFor="category-select" className="form-label h5"><b>{variable.name}</b></label>
             <div className="form-check form-switch">
-                <input className="form-check-input" type="checkbox" role="switch" id={variable.name + "-indeterminate"}
-                       defaultChecked/>
+                <CheckFormInput className="form-check-input" type="checkbox" role="switch"
+                           id={variable.name + "-indeterminate"} defaultValue={true}/>
                 <label className="form-check-label" htmlFor={variable.name + "-indeterminate"}>
                     Include empty values (indeterminate)
                 </label>
             </div>
-            <label htmlFor="customRange1" className="form-label mt-1">Minimum</label>
+            <label className="form-label mt-1">Minimum</label>
             <div className="d-flex">
-                <input type="range" className="form-range my-auto" id="customRange1"/>
-                <input type="number" className="form-control w-25 ms-2" id="customRange1"/>
+                <FormInput type="range" className="form-range my-auto" name={variable.name + "-min"}
+                           defaultValue={0}/>
+                <FormInput type="number" className="form-control w-25 ms-2" name={variable.name + "-min"}
+                           defaultValue={0}/>
             </div>
         </div>);
     }
@@ -219,27 +226,29 @@ function Inventory() {
 
     return (
         <div className="contents">
-            <div className="offcanvas offcanvas-end" tabIndex="-1" id="filterCanvas"
-                 aria-labelledby="filterCanvasLabel">
-                <div className="offcanvas-header">
-                    <h5 className="offcanvas-title" id="filterCanvasLabel">
-                        <i className="bi bi-funnel me-2"></i>Filter
-                    </h5>
-                    <button type="button" className="btn-close" data-bs-dismiss="offcanvas"
-                            aria-label="Close"></button>
-                </div>
-                <div className="offcanvas-body d-flex flex-column">
-                    <div className="mb-3">
-                        <label htmlFor="category-select" className="form-label">Category</label>
-                        {categorySelector.selectorDropdown()}
+            <StateForm>
+                <div className="offcanvas offcanvas-end" tabIndex="-1" id="filterCanvas"
+                     aria-labelledby="filterCanvasLabel">
+                    <div className="offcanvas-header">
+                        <h5 className="offcanvas-title" id="filterCanvasLabel">
+                            <i className="bi bi-funnel me-2"></i>Filter
+                        </h5>
+                        <button type="button" className="btn-close" data-bs-dismiss="offcanvas"
+                                aria-label="Close"></button>
                     </div>
-                    {showVariables()}
-                    <button className="btn btn-primary w-75 mt-auto mx-auto" type="button"
-                            data-bs-dismiss="offcanvas">
-                        Apply filters
-                    </button>
+                    <div className="offcanvas-body d-flex flex-column">
+                        <div className="mb-3">
+                            <label htmlFor="category-select" className="form-label">Category</label>
+                            {categorySelector.selectorDropdown()}
+                        </div>
+                        {showVariables()}
+                        <button className="btn btn-primary w-75 mt-auto mx-auto" type="button"
+                                data-bs-dismiss="offcanvas">
+                            Apply filters
+                        </button>
+                    </div>
                 </div>
-            </div>
+            </StateForm>
             <form action={submitSearch}>
                 <div className="input-group mb-3">
                     <input type="text" className="form-control" placeholder="Search" name="search"/>
