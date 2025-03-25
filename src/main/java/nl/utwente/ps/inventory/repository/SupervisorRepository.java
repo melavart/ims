@@ -16,4 +16,6 @@ public interface SupervisorRepository extends JpaRepository<Supervisor, Integer>
     List<Supervisor> findBySupervisorAndStatus(User supervisor, ResponseStatus responseStatus);
 
     Optional<Supervisor> findByUserAndSupervisor(User guest, User employee);
+
+    boolean existsByUserAndSupervisor(User guest, User employee);
 }
