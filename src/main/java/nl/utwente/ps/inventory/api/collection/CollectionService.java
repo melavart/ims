@@ -3,22 +3,18 @@ package nl.utwente.ps.inventory.api.collection;
 import nl.utwente.ps.inventory.api.category.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
+import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
 import nl.utwente.ps.inventory.api.exception.CollectionAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarIdDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
-import nl.utwente.ps.inventory.database.ItemCollection;
-import nl.utwente.ps.inventory.database.ItemCollectionType;
-import nl.utwente.ps.inventory.database.ItemCondition;
-import nl.utwente.ps.inventory.database.ItemStatus;
+import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.springframework.web.bind.annotation.PutMapping;
 
-import javax.sound.midi.spi.SoundbankReader;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -91,24 +87,37 @@ public class CollectionService {
         Integer itemCount = collection.getTotalQuantity();
         collection.setTotalQuantity(0);
         collection.setAvailableQuantity(0);
+        checkCollection(collection);
         ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
+        CollectionDTO saved = collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
+        if (collection.getType() == ItemCollectionType.UNIQUE ) {
+            addItems(saved, itemCount);
+        }
+        if (itemCount == null) {
+            collection.setAvailableQuantity(Integer.MAX_VALUE);
+            collection.setTotalQuantity(Integer.MAX_VALUE);
+        }
+        else {
+            collection.setTotalQuantity(itemCount);
+            collection.setAvailableQuantity(itemCount);
+        }
+        collection.setId(saved.getId());
+        updateCollection(saved.getId(), collection);
+
+        return collection;
+    }
+    public void addItems(CollectionDTO collection, Integer itemCount){
+        ItemDTO item = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
+        IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
+    }
+
+    public void checkCollection(CollectionDTO collection){
         if (collectionRepository.existsByName(collection.getName())) {
             throw new CollectionAlreadyExistsException("Collection with name " + collection.getName() + " already exists.");
         }
-        CollectionDTO saved = collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
-        if (collection.getType() == ItemCollectionType.UNIQUE ) {
-            ItemDTO item = new ItemDTO(null, saved, ItemCondition.GOOD, ItemStatus.AVAILABLE);
-            IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
-            saved.setTotalQuantity(itemCount);
-            saved.setAvailableQuantity(itemCount);
-            updateCollection(saved.getId(), collection);
+        else if (!categoryService.categoryExists(collection.getCategory().getId())) {
+            throw new CategoryNotFoundException(collection.getCategory().getId());
         }
-        else if (collection.getType() == ItemCollectionType.BULK) {
-            saved.setTotalQuantity(itemCount);
-            saved.setAvailableQuantity(itemCount);
-            updateCollection(saved.getId(), saved);
-        }
-        return saved;
     }
 
     /**

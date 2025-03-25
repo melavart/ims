@@ -96,5 +96,10 @@ public class CategoryService {
         categoryRepository.deleteAll();
     }
 
+    @Transactional
+    public boolean categoryExists(Integer id) {
+        return categoryRepository.existsById(id);
+    }
+
 
 }
