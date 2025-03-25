@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.api.collection;
 
 
+import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -37,6 +38,7 @@ public class CollectionController {
      */
     @Transactional
     @PostMapping("/")
+    @ResponseStatus(HttpStatus.CREATED)
     public CollectionDTO createCollection(@RequestBody CollectionDTO collection) {
         return collectionsService.createCollection(collection);
     }
