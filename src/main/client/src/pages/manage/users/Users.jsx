@@ -3,12 +3,20 @@ import PropTypes from "prop-types";
 import UserModal from "../.././../components/UserModal";
 import { useState, useEffect } from "react";
 import useUser from "../../../hooks/queries/useUser";
+import useChangeRole from "../../../hooks/queries/useChangeRole";
 
 
 
-function UserInfo({id, index, name, mail, setModalUserInfo}) {
+function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInfo}) {
+
+    const changeRole = useChangeRole();
+
+    const handleRoleChange = () => {
+        changeRole.mutate({ userId, currentRoleId})
+    }
+
     return(
-        <tr key={id}>
+        <tr key={userId}>
             <th scope="row">{index}</th>
             <td>{name}</td>
             <td>{id}</td>
@@ -27,7 +35,8 @@ function UserInfo({id, index, name, mail, setModalUserInfo}) {
                             <option value="2">Guest</option>
                             <option value="3">Employee</option>
                         </select>
-                        <button className="btn btn-primary" type="button">Confirm new role</button>
+                        <button className="btn btn-primary" type="button" onClick={() => handleRoleChange()}>
+                            Confirm new role</button>
                     </div>
                 </form>
             </td>
@@ -36,12 +45,16 @@ function UserInfo({id, index, name, mail, setModalUserInfo}) {
 }
 
 UserInfo.propTypes = {
+    userId: PropTypes.number.isRequired,
     index: PropTypes.number.isRequired,
     name: PropTypes.string.isRequired,
     id: PropTypes.string.isRequired,
     mail: PropTypes.string.isRequired,
+    currentRoleId: PropTypes.number.isRequired,
     setModalUserInfo: PropTypes.func.isRequired
 };
+
+
 
 function Users() {
     const {jsonUsers} = useUser();
@@ -120,19 +133,21 @@ function Users() {
                 { !loadingUsers && jsonUsers ? (
                     searchedUsers.length > 0 ? (
                             searchedUsers.map((user, index) => (
-                            <UserInfo key={user.id} index={index} name={user.firstName + " " + user.lastName}
-                                id={user.universityId} mail={user.email} setModalUserInfo={setModalUserInfo}
+                            console.log(`id is ${user.role.id}`),
+                            <UserInfo userId={user.id} index={index} name={user.firstName + " " + user.lastName}
+                                id={user.universityId} mail={user.email} 
+                                currentRoleId={user.role.id} setModalUserInfo={setModalUserInfo}
                             />
                             ))
                         ) : (
                             <tr>
-                            <td colSpan="6" className="text-center">
-                                No results were found by the given name
+                            <td colSpan="7" className="text-center">
+                                No users were found by the given name
                             </td>
                             </tr>
                         )) : 
                         <tr>
-                        <td colSpan="6" className="text-center">
+                        <td colSpan="7" className="text-center">
                             No users were found
                         </td>
                         </tr>

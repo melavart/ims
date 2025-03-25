@@ -1,6 +1,27 @@
 import { Link } from "react-router-dom";
+// import ApiRequestData from "../../utils/api";
 
 const Login = () => {
+
+    // const loginRequest = new ApiRequestData("/api/user/login", "POST", true);
+
+    // const handleSubmit = async (event) => {
+    //     event.preventDefault();
+
+    //     const loginData = new FormData(event.target);
+    //     const loginValues = Object.fromEntries(loginData);
+    //     console.log(loginValues);
+
+    //     loginRequest.request(loginValues, true).then(response =>
+    //         console.log(response)
+    //     );
+     
+ 
+
+
+
+    // }
+
     return (
         <div className="d-flex flex-column justify-content-center align-items-center mt-4">
 
@@ -10,21 +31,22 @@ const Login = () => {
                     <h4 className="fw-bold ">Inventory System</h4>
                     <h5 className="fw-semibold">Please log in</h5>
                 </div>
-                <form >
+                {/* <form onSubmit={handleSubmit}> */}
+                <form>
                     <div className="mb-2">
-                        <input type="email" className="form-control" id="inputEmail2" aria-describedby="emailHelp" 
-                        placeholder="Email address"/>
+                        <input type="email" className="form-control" id="email" name="email" 
+                        aria-describedby="emailHelp" placeholder="Email address" required/>
                     </div>
                     <div className="mb-3">
-                        <input type="password" className="form-control" id="inputPassword2" 
-                        placeholder="Password"/>
+                        <input type="password" className="form-control" id="password" name="password"
+                        placeholder="Password" required/>
                     </div>
                     <div className="mb-3 form-check">
                         <input type="checkbox" className="form-check-input" id="chec2" />
                         <label className="form-check-label" htmlFor="check2">Remember me</label>
                     </div>
                     <div className="d-flex justify-content-center">
-                        <Link type="submit" to="/home" className="btn btn-primary px-5">Log in</Link>
+                        <button type="submit" className="btn btn-primary px-5">Log in</button>
                     </div>
                 </form>
                 <div className="text-center mt-3">
