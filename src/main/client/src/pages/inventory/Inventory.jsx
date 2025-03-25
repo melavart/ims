@@ -10,7 +10,7 @@ function showItem(itemGroup) {
     return (
         <tr key={itemGroup.id}>
             <th scope="row">{itemGroup.name}</th>
-            <td>{itemGroup.location}</td>
+            <td>{itemGroup.room == null ? "Unknown room" : itemGroup.room}</td>
             <td>{countStock(itemGroup)}</td>
             <td>
                 <Link className="btn btn-outline-primary" to={targetUrl}>
@@ -169,7 +169,7 @@ function Inventory() {
                 <tr>
                     <th scope="col">Item name</th>
                     <th scope="col">Location</th>
-                    <th scope="col">Stock</th>
+                    <th scope="col">Available</th>
                     <th scope="col"></th>
                 </tr>
                 </thead>
