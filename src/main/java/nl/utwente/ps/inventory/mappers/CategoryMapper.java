@@ -1,5 +1,8 @@
-package nl.utwente.ps.inventory.api.category;
+package nl.utwente.ps.inventory.mappers;
 
+import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
+import nl.utwente.ps.inventory.api.category.CategoryDTO;
+import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.Variable;
 import org.mapstruct.Mapper;

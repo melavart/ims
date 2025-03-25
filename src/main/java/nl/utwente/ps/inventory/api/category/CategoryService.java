@@ -4,6 +4,7 @@ import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
 import nl.utwente.ps.inventory.api.exception.VariableNotFoundException;
 import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.Variable;
+import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.repository.CategoryRepository;
 import nl.utwente.ps.inventory.repository.VariableRepository;
 import org.springframework.stereotype.Service;
