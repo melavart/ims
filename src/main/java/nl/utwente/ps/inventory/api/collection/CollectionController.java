@@ -1,6 +1,8 @@
 package nl.utwente.ps.inventory.api.collection;
 
 
+import org.springframework.http.HttpStatus;
+import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -18,7 +20,9 @@ public class CollectionController {
      * Constructor for collection controller
      * @param collectionsService service that does the CRUD operations
      */
-    public CollectionController(CollectionService collectionsService) { this.collectionsService = collectionsService; }
+    public CollectionController(CollectionService collectionsService) {
+        this.collectionsService = collectionsService;
+    }
 
     /**
      * Gets the list of all collections.
@@ -34,7 +38,9 @@ public class CollectionController {
      * @param collection the collection to be added to the database
      * @return the collection that is created
      */
+    @Transactional
     @PostMapping("/")
+    @ResponseStatus(HttpStatus.CREATED)
     public CollectionDTO createCollection(@RequestBody CollectionDTO collection) {
         return collectionsService.createCollection(collection);
     }
@@ -45,7 +51,7 @@ public class CollectionController {
      * @return the collection associated with the identifier
      */
     @GetMapping("/{collectionId}")
-    public CollectionDTO getCollection(@PathVariable Integer collectionId){
+    public CollectionDTO getCollection(@PathVariable Integer collectionId) {
         return collectionsService.getCollectionById(collectionId);
     }
 
@@ -53,6 +59,7 @@ public class CollectionController {
      * Deletes a collection by its identifier
      * @param collectionId the identifier of the collection
      */
+    @Transactional
     @DeleteMapping("/{collectionId}")
     public void deleteCollection(@PathVariable Integer collectionId) {
         collectionsService.deleteCollection(collectionId);
@@ -74,10 +81,10 @@ public class CollectionController {
      * @param collectionId identifier of the collection
      * @return the item that was added to the collection
      */
+    @Transactional
     @PostMapping("/{collectionId}/item")
-    public ItemDTO addItemToCollection(@RequestBody ItemDTO item, @PathVariable Integer collectionId){
+    public ItemDTO addItemToCollection(@RequestBody ItemDTO item, @PathVariable Integer collectionId) {
         return collectionsService.addItemToCollection(collectionId, item);
     }
-
 
 }

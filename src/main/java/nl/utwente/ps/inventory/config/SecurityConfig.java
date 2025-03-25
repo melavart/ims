@@ -33,7 +33,7 @@ public class SecurityConfig {
                     .csrf(AbstractHttpConfigurer::disable)
                     .sessionManagement(session -> session.sessionCreationPolicy(SessionCreationPolicy.STATELESS)) // No session
                     .authorizeHttpRequests(auth -> auth
-                            .requestMatchers("/api/auth/**").permitAll() // Allow public endpoints
+                            .requestMatchers("/api/user/login", "/api/user/signup", "/api/error").permitAll() // Allow public endpoints
                             .anyRequest().authenticated() // Secure all other endpoints
                     )
                     .addFilterBefore(jwtAuthenticationFilter, UsernamePasswordAuthenticationFilter.class) // Add JWT filter
