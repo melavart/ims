@@ -18,6 +18,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.PutMapping;
 
+import javax.sound.midi.spi.SoundbankReader;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -96,16 +97,18 @@ public class CollectionService {
             throw new CollectionAlreadyExistsException("Collection with ID " + collection.getId() + " already exists.");
         }
         CollectionDTO saved = collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
-
         if (collection.getType() == ItemCollectionType.UNIQUE ) {
             ItemDTO item = new ItemDTO(null, saved, ItemCondition.GOOD, ItemStatus.AVAILABLE);
             IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
-        }
-        else if (collection.getType() == ItemCollectionType.BULK) {
-            collection.setTotalQuantity(itemCount);
+            saved.setTotalQuantity(itemCount);
+            saved.setAvailableQuantity(itemCount);
             updateCollection(saved.getId(), collection);
         }
-
+        else if (collection.getType() == ItemCollectionType.BULK) {
+            saved.setTotalQuantity(itemCount);
+            saved.setAvailableQuantity(itemCount);
+            updateCollection(saved.getId(), saved);
+        }
         return saved;
     }
 
