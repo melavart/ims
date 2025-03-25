@@ -91,10 +91,9 @@ public class CollectionService {
         Integer itemCount = collection.getTotalQuantity();
         collection.setTotalQuantity(0);
         collection.setAvailableQuantity(0);
-
         ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
-        if (collection.getId() != null && collectionRepository.existsByName(collection.getName())) {
-            throw new CollectionAlreadyExistsException("Collection with ID " + collection.getId() + " already exists.");
+        if (collectionRepository.existsByName(collection.getName())) {
+            throw new CollectionAlreadyExistsException("Collection with name " + collection.getName() + " already exists.");
         }
         CollectionDTO saved = collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
         if (collection.getType() == ItemCollectionType.UNIQUE ) {
