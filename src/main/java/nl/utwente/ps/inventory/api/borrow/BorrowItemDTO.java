@@ -18,9 +18,9 @@ public class BorrowItemDTO {
     private Integer itemId;
     private Integer requestId;
     private Integer quantity;
-    private LocalDate borrowDate;
+    private Integer borrowDate;
     private Integer borrowDuration;
-    private LocalDate returnDate;
+    private Integer returnDate;
 
 //    public BorrowItemDTO() {}
 //
