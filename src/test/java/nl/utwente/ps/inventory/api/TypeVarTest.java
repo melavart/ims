@@ -4,17 +4,12 @@ import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import net.bytebuddy.utility.RandomString;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
-import nl.utwente.ps.inventory.api.category.CategoryDTO;
-import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
-import nl.utwente.ps.inventory.api.collection.CollectionService;
 import nl.utwente.ps.inventory.api.typevar.*;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
-import nl.utwente.ps.inventory.repository.CategoryRepository;
-import nl.utwente.ps.inventory.repository.CollectionRepository;
-import nl.utwente.ps.inventory.repository.VariableRepository;
+import nl.utwente.ps.inventory.utils.ApiUtils;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -22,8 +17,6 @@ import org.springframework.test.context.ActiveProfiles;
 
 import java.util.List;
 import java.util.Random;
-import java.util.Set;
-import java.util.UUID;
 
 import static java.lang.Math.abs;
 import static org.junit.jupiter.api.Assertions.assertEquals;

@@ -1,9 +1,7 @@
 package nl.utwente.ps.inventory.api.collection;
 
-import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
 import nl.utwente.ps.inventory.api.exception.ItemNotFoundException;
 import nl.utwente.ps.inventory.database.Item;
-import nl.utwente.ps.inventory.database.ItemCollection;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
 import nl.utwente.ps.inventory.repository.ItemRepository;
@@ -13,6 +11,10 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.List;
 import java.util.Optional;
 
+/**
+ * The service that deals with operations on each hardware item. It handles creating, deleting and updating
+ * an item in the database.
+ */
 @Service
 public class ItemService {
 
@@ -20,32 +22,59 @@ public class ItemService {
     private final ItemMapper itemMapper;
     private final CollectionMapper collectionMapper;
 
+    /**
+     * Constructor for the item service
+     * @param itemRepository repository of the item, connection to the database
+     * @param itemMapper mapper for the item, maps item data transfer object to entity
+     * @param collectionMapper mapper for the collection, maps collection data transfer object to entity
+     */
     public ItemService(ItemRepository itemRepository, ItemMapper itemMapper, CollectionMapper collectionMapper) {
         this.itemRepository = itemRepository;
         this.itemMapper = itemMapper;
         this.collectionMapper = collectionMapper;
     }
 
+    /**
+     * Gets all hardware items into the repository.
+     *
+     * @return a list of the hardware items in the database
+     */
     @Transactional
     public List<ItemDTO> getAllItems() {
         return itemMapper.listToItemDTO(itemRepository.findAll());
     }
 
+    /**
+     * Gets a hardware item by its identifier in the database.
+     *
+     * @param itemId the identifier of hardware item
+     * @return an item data transfer object
+     */
     @Transactional
-    public ItemDTO getItemById(Integer itemId){
+    public ItemDTO getItemById(Integer itemId) {
         Optional<Item> item = itemRepository.findById(itemId);
         return itemMapper.itemToItemDTO(item.orElseThrow(() -> new ItemNotFoundException(itemId)));
     }
 
+    /**
+     * Creates a new hardware item into the database.
+     * @param item the hardware item to be created
+     * @return the item created
+     */
     @Transactional
     public ItemDTO createItem(ItemDTO item) {
         Item newItem = itemMapper.itemToItemEntity(item);
         return itemMapper.itemToItemDTO(itemRepository.save(newItem));
     }
 
+    /**
+     * Updates and saves an existing hardware item.
+     * @param id the identifier of the item
+     * @param updatedItem the updated item that should be saved
+     */
     @Transactional
-    public ItemDTO updateItem(Integer id, ItemDTO updatedItem) {
-        return itemMapper.itemToItemDTO(itemRepository.findById(id)
+    public void updateItem(Integer id, ItemDTO updatedItem) {
+        itemMapper.itemToItemDTO(itemRepository.findById(id)
                 .map(existingItem -> {
                     existingItem.setItemCollection(collectionMapper.collectionToCollectionEntity(updatedItem.getItemCollection()));
                     existingItem.setCondition(updatedItem.getCondition());
@@ -55,6 +84,10 @@ public class ItemService {
                 .orElseThrow(() -> new IllegalArgumentException("Item with ID " + id + " not found")));
     }
 
+    /**
+     * Deletes an item saved in the database under identifier
+     * @param id identifier of the item
+     */
     @Transactional
     public void deleteItem(Integer id) {
         itemRepository.deleteById(id);
