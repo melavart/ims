@@ -1,7 +1,7 @@
 package nl.utwente.ps.inventory.api.typevar;
 
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
-import nl.utwente.ps.inventory.api.category.CategoryMapper;
+import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.database.TypeVar;
