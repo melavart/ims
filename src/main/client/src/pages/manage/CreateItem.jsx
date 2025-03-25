@@ -4,6 +4,7 @@ import {setAlert} from "../../components/Alert.jsx";
 import {GlobalContext} from "../Layout.jsx";
 import ErrorPage from "../ErrorPage.jsx";
 import FormSubmitButton from "../../components/FormSubmitButton.jsx";
+import CategorySelector from "../../utils/category.jsx";
 
 function createFormRow(variable) {
     const name = "var-" + variable.id;
@@ -44,11 +45,9 @@ function createFormRow(variable) {
 
 function CreateItem() {
     const session = useContext(GlobalContext).session;
-    const categoryData = new ApiRequestData("/api/category/", "GET", false, false);
-    const variableData = new ApiRequestData("/api/category/", "GET", true);
+    const categorySelector = new CategorySelector();
     const createData = new ApiRequestData("/api/collections/", "POST", true);
     const [collectionType, setCollectionType] = useState("1");
-    const [categorySelected, setCategorySelected] = useState("null");
 
     if (!session.isAdmin()) {
         return <ErrorPage status={403}/>
@@ -62,7 +61,7 @@ function CreateItem() {
             return;
         }
 
-        const categoryId = parseInt(categorySelected);
+        const categoryId = parseInt(categorySelector.categorySelected);
         if (Number.isNaN(categoryId)) {
             setAlert("warning", "Item collections require a category.");
             return;
@@ -103,8 +102,8 @@ function CreateItem() {
         }
 
         const variables = [];
-        if (variableData.hasData()) {
-            for (const variable of variableData.response().variables) {
+        if (categorySelector.variableData.hasData()) {
+            for (const variable of categorySelector.variableData.response().variables) {
                 const value = data.get("var-" + variable.id);
                 if (value == null || value === "" || value === "null") {
                     console.log(variable.name + " has no value!"); // TODO: remove this after testing
@@ -156,7 +155,7 @@ function CreateItem() {
     }
 
     function showVariables() {
-        if (categorySelected === "null") {
+        if (categorySelector.categorySelected === "null") {
             return <>
                 <h3>Please select a category</h3>
                 <p>
@@ -165,8 +164,8 @@ function CreateItem() {
             </>;
         }
 
-        if (variableData.hasData()) {
-            if (variableData.response().variables.length === 0) {
+        if (categorySelector.variableData.hasData()) {
+            if (categorySelector.variableData.response().variables.length === 0) {
                 return <>
                     <h3>No additional variables</h3>
                     <p>
@@ -175,10 +174,10 @@ function CreateItem() {
                 </>;
             }
 
-            return variableData.response().variables.map(createFormRow);
+            return categorySelector.variableData.response().variables.map(createFormRow);
         }
 
-        if (variableData.hasFailed()) {
+        if (categorySelector.variableData.hasFailed()) {
             return <>
                 <h3>No additional variables</h3>
                 <p className="text-danger-emphasis">
@@ -195,32 +194,6 @@ function CreateItem() {
         </>;
     }
 
-    function selectCategory(ev) {
-        if (ev.target.value === "null") { // When deselecting, just remove the data
-            setCategorySelected("null");
-            variableData.clear();
-            return;
-        }
-
-        // Request the data for this category
-        variableData.request(null, ev.target.value, true).then(response => {
-            if (!response.success && response.status > 0) {
-                if (!categoryData.hasData()) {
-                    setAlert("error", `Failed to load information for the category (${response.status})`)
-                } else {
-                    const selected = categoryData.response().find(x => x.id.toString() === ev.target.value);
-
-                    if (selected == null) {
-                        setAlert("error", `Failed to load information for unknown category (${response.status})`)
-                    } else {
-                        setAlert("error", `Failed to load information for category ${selected.name} (${response.status})`)
-                    }
-                }
-            }
-        });
-        setCategorySelected(ev.target.value)
-    }
-
     function typeInfo() {
         if (collectionType === "2") {
             return <>
@@ -233,18 +206,9 @@ function CreateItem() {
 
         return (<div className="mb-3">
             <label className="form-label">Initial item count*</label>
-            <input type="number" className="form-control" name="initialCount"/>
+            <input type="number" className="form-control" name="initialCount" required/>
         </div>);
     }
-
-    categoryData.request(null, null, true).then(
-        response => {
-            if (!response.success && response.status >= -1) {
-                setAlert("error", `Failed to load the page information (${response.status}). 
-                Refresh the page to try again.`);
-            }
-        }
-    );
 
     return (<div className="contents">
         <h1 className="modal-title fs-5" id="CreateItemModal">Create new item collection</h1>
@@ -280,18 +244,7 @@ function CreateItem() {
             </div>
             <div className="mb-3">
                 <label className="form-label">Category*</label>
-                <select className="form-select" value={categorySelected}
-                        onChange={selectCategory} required>
-                    {
-                        categoryData.hasData() ?
-                            <>
-                                <option value="null">No category</option>
-                                {categoryData.response().map(x => <option value={x.id}
-                                                                          key={x.id}>{x.name}</option>)}
-                            </> :
-                            <option value="null">Not loaded yet</option>
-                    }
-                </select>
+                {categorySelector.selectorDropdown()}
             </div>
             <hr/>
             {typeInfo()}

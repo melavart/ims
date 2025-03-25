@@ -4,6 +4,79 @@ import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../../components/Alert.jsx";
 import {useContext, useState} from "react";
 import {GlobalContext} from "../Layout.jsx";
+import CategorySelector from "../../utils/category.jsx";
+
+function showFilter(variable) {
+    // TODO: add all constraints
+
+    if (variable.type === 0) {
+        return (<div className="mb-3">
+            <label htmlFor="category-select" className="form-label h5"><b>{variable.name}</b></label>
+            <div className="form-check form-switch">
+                <input className="form-check-input" type="checkbox" role="switch" id={variable.name + "-indeterminate"}
+                       defaultChecked/>
+                <label className="form-check-label" htmlFor={variable.name + "-indeterminate"}>
+                    Include empty values (indeterminate)
+                </label>
+            </div>
+            <div className="form-check">
+                <input className="form-check-input" type="checkbox" id={variable.name + "-true"}/>
+                <label className="form-check-label" htmlFor={variable.name + "-true"}>
+                    True
+                </label>
+            </div>
+            <div className="form-check">
+                <input className="form-check-input" type="checkbox" id={variable.name + "-false"}/>
+                <label className="form-check-label" htmlFor={variable.name + "-false"}>
+                    False
+                </label>
+            </div>
+        </div>);
+    }
+
+    if (variable.type === 1) {
+        return (<div className="mb-3">
+            <label htmlFor="category-select" className="form-label h5"><b>{variable.name}</b></label>
+            <div className="form-check form-switch">
+                <input className="form-check-input" type="checkbox" role="switch" id={variable.name + "-indeterminate"}
+                       defaultChecked/>
+                <label className="form-check-label" htmlFor={variable.name + "-indeterminate"}>
+                    Include empty values (indeterminate)
+                </label>
+            </div>
+            <label htmlFor="customRange1" className="form-label mt-1">Minimum</label>
+            <div className="d-flex">
+                <input type="range" className="form-range my-auto" id="customRange1"/>
+                <input type="number" className="form-control w-25 ms-2" id="customRange1"/>
+            </div>
+        </div>);
+    }
+
+    // <label htmlFor="category-select" className="form-label">Voltage (V)</label>
+    // <div className="form-check form-switch">
+    //     <input className="form-check-input" type="checkbox" role="switch" id="Voltage (V) | 5"
+    //            defaultChecked/>
+    //     <label className="form-check-label" htmlFor="Voltage (V) | 5">
+    //         5
+    //     </label>
+    // </div>
+    // <div className="form-check form-switch">
+    //     <input className="form-check-input" type="checkbox" role="switch" id="Voltage (V) | 6"
+    //            defaultChecked/>
+    //     <label className="form-check-label" htmlFor="Voltage (V) | 6">
+    //         6
+    //     </label>
+    // </div>
+    // <div className="form-check form-switch">
+    //     <input className="form-check-input" type="checkbox" role="switch"
+    //            id="Voltage (V) | 12" defaultChecked/>
+    //     <label className="form-check-label" htmlFor="Voltage (V) | 12">
+    //         12
+    //     </label>
+    // </div>
+
+}
+
 
 function showItem(itemGroup) {
     const targetUrl = "/inventory/" + itemGroup.id;
@@ -23,6 +96,7 @@ function showItem(itemGroup) {
 
 function Collections({apiData, search}) {
     const session = useContext(GlobalContext).session;
+    const [sortValues, setSortValues] = useState({});
 
     if (apiData.isRequesting() && !apiData.hasData()) {
         return (<tr>
@@ -75,6 +149,7 @@ function Collections({apiData, search}) {
 
 function Inventory() {
     const apiData = new ApiRequestData("/api/collections/", "GET", false, false);
+    const categorySelector = new CategorySelector();
     const [search, setSearch] = useState("");
 
     function makeRequest(force = false) {
@@ -98,6 +173,48 @@ function Inventory() {
         }
     }
 
+    function showVariables() {
+        if (categorySelector.categorySelected === "null") {
+            return <>
+                <h3>No category selected</h3>
+                <p>
+                    You are currently not filtering on a category.
+                    Filtering on variables requires you to also filter on a category.
+                </p>
+            </>;
+        }
+
+        if (categorySelector.variableData.hasData()) {
+            if (categorySelector.variableData.response().variables.length === 0) {
+                return <>
+                    <h3>No additional variables</h3>
+                    <p>
+                        This category does not have any additional variables you can filter on.
+                    </p>
+                </>;
+            }
+
+            return categorySelector.variableData.response().variables.map(showFilter);
+        }
+
+        if (categorySelector.variableData.hasFailed()) {
+            return <>
+                <h3>No additional variables</h3>
+                <p className="text-danger-emphasis">
+                    Failed to load the variables. Refresh the page and try again.
+                </p>
+            </>;
+        }
+
+        return <>
+            <h3>Loading variables</h3>
+            <p>
+                The variables are still loading. This may take a minute.
+            </p>
+        </>;
+    }
+
+
     makeRequest()
 
     return (
@@ -114,35 +231,9 @@ function Inventory() {
                 <div className="offcanvas-body d-flex flex-column">
                     <div className="mb-3">
                         <label htmlFor="category-select" className="form-label">Category</label>
-                        <select className="form-select" id="category-select" defaultValue="null">
-                            <option value="null">No category selected</option>
-                            <option value="Batteries">Batteries</option>
-                        </select>
+                        {categorySelector.selectorDropdown()}
                     </div>
-                    <div className="mb-3">
-                        <label htmlFor="category-select" className="form-label">Voltage (V)</label>
-                        <div className="form-check form-switch">
-                            <input className="form-check-input" type="checkbox" role="switch" id="Voltage (V) | 5"
-                                   defaultChecked/>
-                            <label className="form-check-label" htmlFor="Voltage (V) | 5">
-                                5
-                            </label>
-                        </div>
-                        <div className="form-check form-switch">
-                            <input className="form-check-input" type="checkbox" role="switch" id="Voltage (V) | 6"
-                                   defaultChecked/>
-                            <label className="form-check-label" htmlFor="Voltage (V) | 6">
-                                6
-                            </label>
-                        </div>
-                        <div className="form-check form-switch">
-                            <input className="form-check-input" type="checkbox" role="switch"
-                                   id="Voltage (V) | 12" defaultChecked/>
-                            <label className="form-check-label" htmlFor="Voltage (V) | 12">
-                                12
-                            </label>
-                        </div>
-                    </div>
+                    {showVariables()}
                     <button className="btn btn-primary w-75 mt-auto mx-auto" type="button"
                             data-bs-dismiss="offcanvas">
                         Apply filters
