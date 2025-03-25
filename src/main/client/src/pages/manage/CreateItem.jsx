@@ -57,18 +57,18 @@ function CreateItem() {
         return <ErrorPage status={403}/>
     }
 
-    function createItemCollection({data}) {
+    async function createItemCollection({data}) {
         const collectionName = data.get("collectionName");
 
         if (collectionName == null || collectionName === "") {
             setAlert("warning", "Item collections require a name.");
-            return;
+            return false;
         }
 
         const categoryId = parseInt(categorySelector.categorySelected);
         if (Number.isNaN(categoryId)) {
             setAlert("warning", "Item collections require a category.");
-            return;
+            return false;
         }
 
         let requestBody = {
@@ -87,6 +87,7 @@ function CreateItem() {
             requestBody.type = Number(collectionType);
         } catch {
             setAlert("error", "An unexpected error occurred.");
+            return false;
         }
 
         if (collectionType === "0" || collectionType === "1") {
@@ -95,11 +96,11 @@ function CreateItem() {
                 count = Number(data.get("initialCount"));
                 if (!Number.isInteger(count)) {
                     setAlert("warning", "Only whole numbers are allowed for the initial count.");
-                    return;
+                    return false;
                 }
             } catch {
                 setAlert("warning", "The initial count is not a number.");
-                return;
+                return false;
             }
 
             requestBody.totalQuantity = count;
@@ -110,7 +111,6 @@ function CreateItem() {
             for (const variable of categorySelector.variableData.response().variables) {
                 const value = data.get("var-" + variable.id);
                 if (value == null || value === "" || value === "null") {
-                    console.log(variable.name + " has no value!"); // TODO: remove this after testing
                     continue;
                 }
 
@@ -126,19 +126,19 @@ function CreateItem() {
                         const number = Number(value);
                         if (!Number.isInteger(number)) {
                             setAlert("warning", `The input for variable ${variable.name} is not an integer.`);
-                            return;
+                            return false;
                         }
                         varInfo.value = number;
                     } catch {
                         setAlert("warning", `The input for variable ${variable.name} is not an integer.`);
-                        return;
+                        return false;
                     }
                 } else if (variable.type === 2) {
                     try {
                         varInfo.value = Number(value);
                     } catch {
                         setAlert("warning", `The input for variable ${variable.name} is not an integer.`);
-                        return;
+                        return false;
                     }
                 } else if (variable.type === 3) {
                     varInfo.value = value;
@@ -149,13 +149,16 @@ function CreateItem() {
         }
 
         requestBody.variables = variables;
-        createData.request(requestBody).then(response => {
-            if (response.success) {
-                setAlert("success", `Created the new item collection: ${collectionName}`);
-            } else if (response.status >= 0) {
-                setAlert("error", `Could not create the new item collection (${response.status})`);
-            }
-        });
+        const response = await createData.request(requestBody);
+
+        if (response.success) {
+            setAlert("success", `Created the new item collection: ${collectionName}`);
+            return true;
+        } else if (response.status >= 0) {
+            setAlert("error", `Could not create the new item collection (${response.status})`);
+        }
+
+        return false;
     }
 
     function showVariables() {
@@ -216,7 +219,7 @@ function CreateItem() {
 
     return (<div className="contents">
         <h1 className="modal-title fs-5" id="CreateItemModal">Create new item collection</h1>
-        <StateForm action={createItemCollection}>
+        <StateForm asyncAction={createItemCollection}>
             <div className="mb-3">
                 <label className="form-label">Item collection name*</label>
                 <FormInput type="text" className="form-control" name="collectionName" required/>

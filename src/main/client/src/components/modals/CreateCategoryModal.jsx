@@ -29,11 +29,11 @@ function CreateCategoryModal({created}) {
         </tr>);
     }
 
-    function createCategory({data}) {
+    async function createCategory({data}) {
         const name = data.get("categoryName");
         if (name === "" || name == null) {
             setAlert("warning", "You need to enter a name for the category!");
-            return;
+            return false;
         }
 
         let requestData
@@ -49,24 +49,26 @@ function CreateCategoryModal({created}) {
             }
         } catch {
             setAlert("error", "Failed to collect your variables. Refresh the page and try again.");
-            return;
+            return false;
         }
 
-        createCategoryData.request(requestData).then(response => {
-            if (response.success) {
-                setVars([]);
-                created();
-                context.hide();
-                setAlert("success", `Create the new category: ${name}`);
-            } else {
-                if (response.status < 0) {
-                    return;
-                }
+        const response = await createCategoryData.request(requestData);
 
-                // TODO: Add better response checks based on the API
-                setAlert("error", "Something unexpected went wrong during the request");
+        if (response.success) {
+            setVars([]);
+            created();
+            context.hide();
+            setAlert("success", `Create the new category: ${name}`);
+            return true;
+        } else {
+            if (response.status < 0) {
+                return false;
             }
-        })
+
+            // TODO: Add better response checks based on the API
+            setAlert("error", "Something unexpected went wrong during the request");
+            return false;
+        }
     }
 
     function removeVariable(name) {
@@ -112,7 +114,7 @@ function CreateCategoryModal({created}) {
         setVars(newVars);
     }
 
-    return (<StateForm action={createCategory}>
+    return (<StateForm asyncAction={createCategory}>
             <div className="modal fade" id="borrowModal" tabIndex="-1" aria-labelledby="BorrowModal" aria-hidden="true"
                  ref={context.modalRef}>
                 <div className="modal-dialog modal-dialog-scrollable">

@@ -9,7 +9,7 @@ function FormInput({
                        step = null,
                        min = null,
                        max = null,
-                       defaultValue = null,
+                       defaultValue = "",
                        required = null
                    }) {
     const context = useContext(StateFormContext);
