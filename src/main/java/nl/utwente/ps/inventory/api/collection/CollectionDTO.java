@@ -3,6 +3,7 @@ package nl.utwente.ps.inventory.api.collection;
 import lombok.*;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
+import org.hibernate.annotations.processing.Pattern;
 
 /**
  * The Data Transfer Object for the collection of hardware items.

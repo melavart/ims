@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.collection;
 
+import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.exception.CollectionAlreadyExistsException;
@@ -8,9 +9,9 @@ import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarIdDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.ItemCollection;
+import nl.utwente.ps.inventory.database.ItemCollectionType;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
-import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
 import nl.utwente.ps.inventory.repository.ItemRepository;
 import org.springframework.stereotype.Service;
@@ -84,6 +85,10 @@ public class CollectionService {
      */
     @Transactional
     public CollectionDTO createCollection(CollectionDTO collection){
+        if(collection.getType().getValue() == 1) {
+          collection.setTotalQuantity(1);
+          collection.setAvailableQuantity(1);
+        }
         ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
         if (collection.getId() != null && collectionRepository.existsByName(collection.getName())) {
             throw new CollectionAlreadyExistsException("Collection with ID " + collection.getId() + " already exists.");
