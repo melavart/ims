@@ -173,7 +173,7 @@ function SupervisionPage() {
 
     function loadData(force = false) {
         supervisorsRequest.request(null, null, true).then(response => {
-            if (!response.success) {
+            if (!response.success && response.status >= 0) {
                 setAlert("danger", `Failed to load supervisors list (${response.status})`);
             }
         });
