@@ -2,6 +2,8 @@ package nl.utwente.ps.inventory.api.collection;
 
 import nl.utwente.ps.inventory.api.exception.ItemNotFoundException;
 import nl.utwente.ps.inventory.database.Item;
+import nl.utwente.ps.inventory.database.ItemCollection;
+import nl.utwente.ps.inventory.database.ItemCollectionType;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
 import nl.utwente.ps.inventory.repository.ItemRepository;
@@ -70,6 +72,15 @@ public class ItemService {
     }
 
     /**
+     * Gets a list of items by the collection they are linked to
+     * @param collection collection of the items
+     * @return list of items in a collection
+     */
+    public List<ItemDTO> getItemsByCollection(CollectionDTO collection) {
+        return itemMapper.listToItemDTO(itemRepository.getAllByItemCollection(collectionMapper.collectionToCollectionEntity(collection)));
+    }
+
+    /**
      * Updates and saves an existing hardware item.
      *
      * @param id          the identifier of the item
@@ -95,5 +106,14 @@ public class ItemService {
     @Transactional
     public void deleteItem(Integer id) {
         itemRepository.deleteById(id);
+    }
+
+
+    /**
+     * Deletes all items in the database.
+     */
+    @Transactional
+    public void deleteAll(){
+        itemRepository.deleteAll();
     }
 }
