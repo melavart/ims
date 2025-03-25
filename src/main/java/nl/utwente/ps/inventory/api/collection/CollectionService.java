@@ -103,6 +103,7 @@ public class CollectionService {
         }
         else if (collection.getType() == ItemCollectionType.BULK) {
             collection.setTotalQuantity(itemCount);
+            updateCollection(saved.getId(), collection);
         }
 
         return saved;
@@ -183,19 +184,20 @@ public class CollectionService {
     @Transactional
     public void updateCollection(Integer id, CollectionDTO updatedCollection) {
         collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
-                .map(existingItem -> {
-                    existingItem.setCategory(collectionMapper.collectionToCollectionEntity(updatedCollection..getCategory()));
-                    existingItem.setName(updatedCollection.getName());
-                    existingItem.setPosition(updatedCollection.getPosition());
-                    existingItem.setRoom(updatedCollection.getRoom());
-                    existingItem.setVendor(updatedCollection.getVendor());
-                    existingItem.setTotalQuantity(updatedCollection.getTotalQuantity());
-                    existingItem.setAvailableQuantity(updatedCollection.getAvailableQuantity());
-                    existingItem.setDescription(updatedCollection.getDescription());
-
-                    return collectionRepository.save(existingItem);
+                .map(existingCollection -> {
+                    existingCollection.setCategory(categoryMapper.categoryDTOtoCategory(updatedCollection.getCategory()));
+                    existingCollection.setType(updatedCollection.getType());
+                    existingCollection.setName(updatedCollection.getName());
+                    existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
+                    existingCollection.setPosition(updatedCollection.getPosition());
+                    existingCollection.setRoom(updatedCollection.getRoom());
+                    existingCollection.setVendor(updatedCollection.getVendor());
+                    existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
+                    existingCollection.setAvailableQuantity(updatedCollection.getAvailableQuantity());
+                    existingCollection.setDescription(updatedCollection.getDescription());
+                    return collectionRepository.save(existingCollection);
                 })
-                .orElseThrow(() -> new IllegalArgumentException("Item with ID " + id + " not found")));
+                .orElseThrow(() -> new CollectionNotFoundException("Collection with ID " + id + " not found")));
     }
 }
 
