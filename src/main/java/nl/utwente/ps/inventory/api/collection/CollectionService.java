@@ -93,9 +93,10 @@ public class CollectionService {
         }
         CollectionDTO saved = collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
 
-        ItemDTO item = new ItemDTO(null, saved, ItemCondition.GOOD, ItemStatus.AVAILABLE);
-        IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
-        itemService.createItem(item);
+        if (collection.getType() != ItemCollectionType.INFINITE) {
+            ItemDTO item = new ItemDTO(null, saved, ItemCondition.GOOD, ItemStatus.AVAILABLE);
+            IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
+        }
 
         return saved;
     }
