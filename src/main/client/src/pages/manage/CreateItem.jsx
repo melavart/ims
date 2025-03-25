@@ -5,38 +5,42 @@ import {GlobalContext} from "../Layout.jsx";
 import ErrorPage from "../ErrorPage.jsx";
 import FormSubmitButton from "../../components/FormSubmitButton.jsx";
 import CategorySelector from "../../utils/category.jsx";
+import {StateForm} from "../../components/form/StateForm.jsx";
+import FormInput from "../../components/form/FormInput.jsx";
+import FormTextArea from "../../components/form/FormTextArea.jsx";
+import FormSelect from "../../components/form/FormSelect.jsx";
 
 function createFormRow(variable) {
     const name = "var-" + variable.id;
     if (variable.type === 0) {
         return (<div className="mb-3">
             <label className="form-label">{variable.name} (Boolean)</label>
-            <select className="form-select" name={name}>
+            <FormSelect className="form-select" name={name}>
                 <option value="null">No value (indeterminate)</option>
                 <option value="true">True</option>
                 <option value="false">False</option>
-            </select>
+            </FormSelect>
         </div>);
     }
 
     if (variable.type === 1) {
         return (<div className="mb-3">
             <label className="form-label">{variable.name} (Integer)</label>
-            <input type="number" className="form-control" name={name}/>
+            <FormInput type="number" className="form-control" name={name}/>
         </div>);
     }
 
     if (variable.type === 2) {
         return (<div className="mb-3">
             <label className="form-label">{variable.name} (Decimal number)</label>
-            <input type="number" step="any" className="form-control" name={name}/>
+            <FormInput type="number" step="any" className="form-control" name={name}/>
         </div>);
     }
 
     if (variable.type === 3) {
         return (<div className="mb-3">
             <label className="form-label">{variable.name} (Text)</label>
-            <input type="text" className="form-control" name={name}/>
+            <FormInput type="text" className="form-control" name={name}/>
         </div>);
     }
 
@@ -53,7 +57,7 @@ function CreateItem() {
         return <ErrorPage status={403}/>
     }
 
-    function createItemCollection(data) {
+    function createItemCollection({data}) {
         const collectionName = data.get("collectionName");
 
         if (collectionName == null || collectionName === "") {
@@ -206,32 +210,32 @@ function CreateItem() {
 
         return (<div className="mb-3">
             <label className="form-label">Initial item count*</label>
-            <input type="number" className="form-control" name="initialCount" required/>
+            <FormInput type="number" className="form-control" name="initialCount" required/>
         </div>);
     }
 
     return (<div className="contents">
         <h1 className="modal-title fs-5" id="CreateItemModal">Create new item collection</h1>
-        <form action={createItemCollection}>
+        <StateForm action={createItemCollection}>
             <div className="mb-3">
                 <label className="form-label">Item collection name*</label>
-                <input type="text" className="form-control" name="collectionName" required/>
+                <FormInput type="text" className="form-control" name="collectionName" required/>
             </div>
             <div className="mb-3">
                 <label className="form-label">Description</label>
-                <textarea className="form-control" name="description" rows="3"></textarea>
+                <FormTextArea className="form-control" name="description" rows="3"></FormTextArea>
             </div>
             <div className="mb-3">
                 <label className="form-label">Vendor</label>
-                <input type="text" className="form-control" name="vendor"/>
+                <FormInput type="text" className="form-control" name="vendor"/>
             </div>
             <div className="mb-3">
                 <label className="form-label">Room</label>
-                <input type="text" className="form-control" name="room"/>
+                <FormInput type="text" className="form-control" name="room"/>
             </div>
             <div className="mb-3">
                 <label className="form-label">Position of item within room (for example a shelf label)</label>
-                <input type="text" className="form-control" name="position"/>
+                <FormInput type="text" className="form-control" name="position"/>
             </div>
             <div className="mb-3">
                 <label className="form-label">Collection type*</label>
@@ -252,7 +256,7 @@ function CreateItem() {
             {showVariables()}
             <hr/>
             <FormSubmitButton text="Create item collection" apiRequest={createData} classes="w-100"/>
-        </form>
+        </StateForm>
     </div>);
 }
 

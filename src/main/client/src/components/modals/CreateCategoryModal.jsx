@@ -4,6 +4,8 @@ import FormSubmitButton from "../FormSubmitButton.jsx";
 import {setAlert} from "../Alert.jsx";
 import {getVariableTypeText} from "../../utils/enums.jsx";
 import {GlobalModalContext} from "../../utils/modal.jsx";
+import {StateForm} from "../form/StateForm.jsx";
+import FormInput from "../form/FormInput.jsx";
 
 function CreateCategoryModal({created}) {
     const [vars, setVars] = useState([]);
@@ -27,7 +29,7 @@ function CreateCategoryModal({created}) {
         </tr>);
     }
 
-    function createCategory(data) {
+    function createCategory({data}) {
         const name = data.get("categoryName");
         if (name === "" || name == null) {
             setAlert("warning", "You need to enter a name for the category!");
@@ -110,7 +112,7 @@ function CreateCategoryModal({created}) {
         setVars(newVars);
     }
 
-    return (<form action={createCategory}>
+    return (<StateForm action={createCategory}>
             <div className="modal fade" id="borrowModal" tabIndex="-1" aria-labelledby="BorrowModal" aria-hidden="true"
                  ref={context.modalRef}>
                 <div className="modal-dialog modal-dialog-scrollable">
@@ -123,7 +125,7 @@ function CreateCategoryModal({created}) {
                         <div className="modal-body">
                             <div className="mb-3">
                                 <label htmlFor="categoryName" className="form-label">Category name</label>
-                                <input type="text" className="form-control" id="categoryName" name="categoryName"/>
+                                <FormInput type="text" className="form-control" id="categoryName" name="categoryName"/>
                             </div>
                             <hr/>
                             <div className="mb-3">
@@ -166,7 +168,7 @@ function CreateCategoryModal({created}) {
                     </div>
                 </div>
             </div>
-        </form>
+        </StateForm>
     );
 }
 
