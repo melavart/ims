@@ -6,6 +6,7 @@ import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
+import nl.utwente.ps.inventory.api.collection.ItemService;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
 import nl.utwente.ps.inventory.database.VariableType;
@@ -31,6 +32,8 @@ public class ApiUtils {
 
     @Autowired
     private BorrowItemService borrowItemService;
+    @Autowired
+    private ItemService itemService;
 
 
     /**
@@ -73,6 +76,7 @@ public class ApiUtils {
         typeVarService.deleteAll();
         borrowItemService.deleteAll();
         collectionService.deleteAll();
+        itemService.deleteAll();
         categoryService.deleteAll();
     }
 }
