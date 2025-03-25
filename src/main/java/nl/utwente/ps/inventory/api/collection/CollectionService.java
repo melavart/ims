@@ -82,11 +82,8 @@ public class CollectionService {
      */
     @Transactional
     public CollectionDTO createCollection(CollectionDTO collection){
-        Integer itemCount = 0;
         // if the item is bulk, the request will have the total number of items, we set the available items
-        if (collection.getType() == ItemCollectionType.BULK) {
-            itemCount = collection.getTotalQuantity();
-        }
+        Integer itemCount = collection.getTotalQuantity();
         collection.setTotalQuantity(0);
         collection.setAvailableQuantity(0);
 

@@ -1,4 +1,4 @@
-package nl.utwente.ps.inventory.api;
+package nl.utwente.ps.inventory.utils;
 
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
