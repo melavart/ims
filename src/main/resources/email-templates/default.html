@@ -7,14 +7,7 @@
 <body>
 
 <!-- Insert PS logo here -->
-<!--
-    the normal 'src' is replaced by th:src when using thymeleaf.
-    For the email, a drive link is used, since we don't have our own webserver (yet)
-    For some reason, this drive link does not work when viewing this in /api/email/default,
-    so to fix that, the /logo_text.png is rendered, which is hosted by the front-end.
-    In the end, this can all be simplified by something like src="our_domain.utwente.nl/logo_text.png"
-    -->
-<img src="../static/logo_text.png" th:src="${isEmail} ? ${assets.get('logo_text').url()} : '/logo_text.png'" height="80" alt="Pervasive Systems"/>
+<img src="../static/logo_text.png" th:src="${assets.get('logo_text')}" height="80" alt="Pervasive Systems"/>
 
 <p th:text="${message} ?: '{message}'">This is a test message</p>
 

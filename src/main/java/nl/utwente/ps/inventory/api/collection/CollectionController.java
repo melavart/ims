@@ -26,6 +26,7 @@ public class CollectionController {
 
     /**
      * Gets the list of all collections.
+     *
      * @return list of all collections
      */
     @GetMapping("/")
@@ -35,6 +36,7 @@ public class CollectionController {
 
     /**
      * Creates a new collection
+     *
      * @param collection the collection to be added to the database
      * @return the collection that is created
      */
@@ -47,6 +49,7 @@ public class CollectionController {
 
     /**
      * Gets a collection by its identifier
+     *
      * @param collectionId the identifier of the collection
      * @return the collection associated with the identifier
      */
@@ -57,6 +60,7 @@ public class CollectionController {
 
     /**
      * Deletes a collection by its identifier
+     *
      * @param collectionId the identifier of the collection
      */
     @Transactional
@@ -67,6 +71,7 @@ public class CollectionController {
 
     /**
      * Gets items of a collection by identifier
+     *
      * @param collectionId identifier of the collection
      * @return the list of items of the collection
      */
@@ -77,7 +82,8 @@ public class CollectionController {
 
     /**
      * Adds an item to the collection
-     * @param item item to be added to the collection
+     *
+     * @param item         item to be added to the collection
      * @param collectionId identifier of the collection
      * @return the item that was added to the collection
      */

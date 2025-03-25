@@ -24,6 +24,13 @@ public class BorrowRequestService {
                 .collect(Collectors.toList());
     }
 
+    public List<BorrowRequestDTO> getAllBorrowRequestsByUserId(Integer userId) {
+        return repository.findAllByUserId(userId)
+                .stream()
+                .map(borrowRequestMapper::borrowRequestToBorrowRequestDTO)
+                .collect(Collectors.toList());
+    }
+
     public BorrowRequestDTO getBorrowRequestById(Integer id) {
         BorrowRequest borrowRequest = repository.findById(id)
                 .orElseThrow(() -> new BorrowRequestNotFoundException(id));

@@ -1,16 +1,14 @@
 package nl.utwente.ps.inventory.api;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import nl.utwente.ps.inventory.api.exception.UserAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
-import nl.utwente.ps.inventory.api.role.RoleDTO;
-import nl.utwente.ps.inventory.api.role.RoleService;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserLoginDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.api.user.UserSignupDTO;
+import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import org.junit.jupiter.api.BeforeEach;
@@ -46,8 +44,6 @@ class UserControllerTest {
 
     @Autowired
     private UserService userService;
-    @Autowired
-    private RoleService roleService;
 
     @Autowired
     private UserMapper userMapper;
@@ -57,13 +53,6 @@ class UserControllerTest {
     @BeforeEach
     void init() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-
-        // Create the roles, so we can create users with a role
-        if (roleService.findAllRoles().isEmpty()) {
-        roleService.createRole(new RoleDTO(null, "admin", 2));
-        roleService.createRole(new RoleDTO(null, "employee", 1));
-        roleService.createRole(new RoleDTO(null, "guest", 0));
-        }
     }
 
     @Test
@@ -94,7 +83,6 @@ class UserControllerTest {
 
         assertNotNull(newUser.getId());
         assertNotNull(newUser.getRole());
-        assertEquals(0, newUser.getRole().getPermissions());
         assertEquals("e.mployee@utwente.nl", newUser.getEmail());
         assertEquals("m9876543", newUser.getUniversityId());
         assertEquals(1, list1.size());
@@ -114,7 +102,7 @@ class UserControllerTest {
         assertIterableEquals(list2, list3);
 
         // test updateUserRole
-        UserDTO employee = userService.updateUserRole(roleService.findRoleByPermissionLevel(1), newUser.getId());
+        UserDTO employee = userService.updateUserRole(Role.EMPLOYEE, newUser.getId());
         assertNotEquals(newUser.getRole(), employee.getRole());
         assertEquals(1, userService.findUsersByRoleId(guest.getRole().getId()).size());
         assertEquals(1, userService.findUsersByRoleId(employee.getRole().getId()).size());

@@ -7,7 +7,7 @@ import lombok.Setter;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
-import java.time.LocalDate;
+import java.lang.Integer;
 
 
 @Setter
@@ -42,18 +42,18 @@ public class BorrowItem {
     private Integer quantity;
 
     @Column(name = "borrow_date")
-    private LocalDate borrowDate;
+    private Integer borrowDate;
 
     @Column(name = "borrow_duration")
     private Integer borrowDuration;
 
     @Column(name = "return_date")
-    private LocalDate returnDate;
+    private Integer returnDate;
 
     public BorrowItem() {
     }
 
-    public BorrowItem(Integer id, User user, ItemCollection itemCollection, Item item, BorrowRequest request, Integer quantity, LocalDate borrowDate, Integer borrowDuration, LocalDate returnDate) {
+    public BorrowItem(Integer id, User user, ItemCollection itemCollection, Item item, BorrowRequest request, Integer quantity, Integer borrowDate, Integer borrowDuration, Integer returnDate) {
         this.id = id;
         this.user = user;
         this.itemCollection = itemCollection;

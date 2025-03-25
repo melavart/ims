@@ -28,7 +28,7 @@ public class EmailController {
     @GetMapping("/{template}")
     public ResponseEntity<String> showPreview(@PathVariable String template, @RequestParam Map<String, Object> variables) {
 
-        String content = emailService.getTemplate(template, variables, false);
+        String content = emailService.getProcessedTemplate(template, variables);
         return ResponseEntity.of(Optional.of(content));
     }
 

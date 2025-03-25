@@ -62,4 +62,9 @@ public enum VariableType implements BaseValueEnum {
     public boolean isValidValue(Object obj) {
         return valueClass.isInstance(obj);
     }
+
+    @Override
+    public String toString() {
+        return name() + "(" + value + ")";
+    }
 }

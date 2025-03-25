@@ -20,7 +20,7 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
-    public String getTemplate(String template, Map<String, Object> variables, boolean isEmail) {
+    public String getProcessedTemplate(String template, Map<String, Object> variables) {
         return "";
     }
 
