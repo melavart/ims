@@ -3,8 +3,9 @@ import {useContext} from "react";
 import {GlobalContext} from "./Layout.jsx";
 
 function checkoutRow(bag, item) {
-    return (<tr>
-        <th scope="row">{item.itemId}</th>
+    return (<tr key={item.collectionId + "|" + item.itemId}>
+        <th scope="row">{item.collectionId}</th>
+        <th scope="row">{item.type === 0 ? item.itemId : <></>}</th>
         <td>{item.itemName}</td>
         <td>{item.count}</td>
         <td>
@@ -29,6 +30,7 @@ function showCheckoutTable(bag) {
     return (<table className="table table-hover text-start table-transparent table-body">
         <thead>
         <tr>
+            <th scope="col">Collection ID</th>
             <th scope="col">Item ID</th>
             <th scope="col">Name</th>
             <th scope="col">Count</th>
