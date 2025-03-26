@@ -6,7 +6,7 @@ function useAccountInfo() {
 
 
     //to be replaced to use the id of the logged in user
-    const apiData = new ApiRequestData("/api/user/9", "GET", false, false);
+    const apiData = new ApiRequestData("/api/user/4", "GET", false, false);
     useEffect(() => {
         const fetchData = async () => {
             const response = await apiData.request(null, true);

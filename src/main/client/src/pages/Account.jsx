@@ -39,25 +39,25 @@ const Account = () => {
                                 (<>
                                 <div className="mb-4">
                                     <label htmlFor="disabledName" className="form-label">Name Surname</label>
-                                    <input type="text" id="disabledName" className="form-control" 
+                                    <input type="text" id="disabledName" className="form-control text-light" 
                                     value={jsonAccountInfo ? `${jsonAccountInfo.firstName} ${jsonAccountInfo.lastName}` : "Loading..."} disabled />
                                 </div>
 
                                 <div className="mb-4">
                                     <label htmlFor="disabledMail" className="form-label">Email Address</label>
-                                    <input type="text" id="disabledMail" className="form-control" 
+                                    <input type="text" id="disabledMail" className="form-control text-light" 
                                     value={jsonAccountInfo ? jsonAccountInfo.email : "Loading..."} disabled />
                                 </div>
 
                                 <div className="mb-4">
                                     <label htmlFor="disabledRole" className="form-label">Role</label>
-                                    <input type="text" id="disabledRole" className="form-control" 
-                                    value={jsonAccountInfo ? jsonAccountInfo.role.name : "Loading..."} disabled />
+                                    <input type="text" id="disabledRole" className="form-control text-light" 
+                                    value={jsonAccountInfo ? (jsonAccountInfo.role == 0 ? "Guest" : "Employee" )  : "Loading..."} disabled />
                                 </div>
 
                                 <div className="mb-4">
                                     <label htmlFor="disabledID" className="form-label">User ID</label>
-                                    <input type="text" id="disabledID" className="form-control" 
+                                    <input type="text" id="disabledID" className="form-control text-light" 
                                     value={jsonAccountInfo ? jsonAccountInfo.universityId : "Loading..."} disabled />
                                 </div>
                             </>

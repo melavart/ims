@@ -133,7 +133,7 @@ function Users() {
                 { !loadingUsers && jsonUsers ? (
                     searchedUsers.length > 0 ? (
                             searchedUsers.map((user, index) => (
-                            console.log(`id is ${user.role.id}`),
+                            console.log(`id is ${user.role}`),
                             <UserInfo userId={user.id} index={index} name={user.firstName + " " + user.lastName}
                                 id={user.universityId} mail={user.email} 
                                 currentRoleId={user.role.id} setModalUserInfo={setModalUserInfo}
