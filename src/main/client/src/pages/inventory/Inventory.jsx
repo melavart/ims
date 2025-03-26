@@ -8,6 +8,7 @@ import CategorySelector from "../../utils/category.jsx";
 import FormInput from "../../components/form/FormInput.jsx";
 import {StateForm} from "../../components/form/StateForm.jsx";
 import CheckFormInput from "../../components/form/CheckFormInput.jsx";
+import getApiUrl from "../../utils/dev.jsx";
 
 function showFilter(variable) {
     // TODO: add all constraints
@@ -17,21 +18,21 @@ function showFilter(variable) {
             <label htmlFor="category-select" className="form-label h5"><b>{variable.name}</b></label>
             <div className="form-check form-switch">
                 <CheckFormInput className="form-check-input" type="checkbox" role="switch"
-                           id={variable.name + "-indeterminate"} defaultValue={true}/>
+                                id={variable.name + "-indeterminate"} defaultValue={true}/>
                 <label className="form-check-label" htmlFor={variable.name + "-indeterminate"}>
                     Include empty values (indeterminate)
                 </label>
             </div>
             <div className="form-check">
                 <CheckFormInput className="form-check-input" type="checkbox" id={variable.name + "-true"}
-                           defaultValue={false}/>
+                                defaultValue={false}/>
                 <label className="form-check-label" htmlFor={variable.name + "-true"}>
                     True
                 </label>
             </div>
             <div className="form-check">
                 <CheckFormInput className="form-check-input" type="checkbox" id={variable.name + "-false"}
-                           defaultValue={false}/>
+                                defaultValue={false}/>
                 <label className="form-check-label" htmlFor={variable.name + "-false"}>
                     False
                 </label>
@@ -44,7 +45,7 @@ function showFilter(variable) {
             <label htmlFor="category-select" className="form-label h5"><b>{variable.name}</b></label>
             <div className="form-check form-switch">
                 <CheckFormInput className="form-check-input" type="checkbox" role="switch"
-                           id={variable.name + "-indeterminate"} defaultValue={true}/>
+                                id={variable.name + "-indeterminate"} defaultValue={true}/>
                 <label className="form-check-label" htmlFor={variable.name + "-indeterminate"}>
                     Include empty values (indeterminate)
                 </label>
@@ -85,13 +86,13 @@ function showFilter(variable) {
 }
 
 
-function showItem(itemGroup) {
+function showItem(itemGroup, stock) {
     const targetUrl = "/inventory/" + itemGroup.id;
     return (
         <tr key={itemGroup.id}>
             <th scope="row">{itemGroup.name}</th>
             <td>{itemGroup.room == null ? "Unknown room" : itemGroup.room}</td>
-            <td>{countStock(itemGroup)}</td>
+            <td>{countStock(itemGroup, stock)}</td>
             <td>
                 <Link className="btn btn-outline-primary" to={targetUrl}>
                     View
@@ -101,9 +102,8 @@ function showItem(itemGroup) {
     )
 }
 
-function Collections({apiData, search}) {
+function Collections({apiData, search, stocks}) {
     const session = useContext(GlobalContext).session;
-    const [sortValues, setSortValues] = useState({});
 
     if (apiData.isRequesting() && !apiData.hasData()) {
         return (<tr>
@@ -142,7 +142,7 @@ function Collections({apiData, search}) {
             </div>);
         }
 
-        return data.map(showItem);
+        return data.map(x => showItem(x, stocks[x.id]));
     }
 
     return (<div className="text-center">
@@ -157,12 +157,36 @@ function Collections({apiData, search}) {
 function Inventory() {
     const apiData = new ApiRequestData("/api/collections/", "GET", false, false);
     const categorySelector = new CategorySelector();
+    const [loadedStock, setLoadedStock] = useState({update: 0, data: {}});
     const [search, setSearch] = useState("");
+
+    function requestStock(item) {
+        if (item.type !== 0) {
+            return;
+        }
+
+        fetch(getApiUrl("/api/collections/" + item.id + "/item")).then(result => {
+            if (result.ok) {
+                result.json().then(json => { // Update the loaded info, causing a refresh
+                    let data = loadedStock.data;
+                    data[item.id] = json;
+                    setLoadedStock({
+                        update: loadedStock.update + 1,
+                        data: data
+                    })
+                })
+            }
+        })
+    }
 
     function makeRequest(force = false) {
         apiData.request(null, null, true, force).then(
             response => {
-                if (!response.success && response.status >= -1) {
+                if (response.success) {
+                    for (const item of response.data) {
+                        requestStock(item);
+                    }
+                } else if (response.status >= -1) {
                     setAlert("error", `Failed to load the page information (${response.status}). 
                 Refresh the page to try again.`);
                 }
@@ -274,7 +298,7 @@ function Inventory() {
                 </tr>
                 </thead>
                 <tbody>
-                {<Collections apiData={apiData} search={search}/>}
+                {<Collections apiData={apiData} search={search} stocks={loadedStock.data}/>}
                 </tbody>
             </table>
         </div>

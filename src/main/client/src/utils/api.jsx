@@ -1,5 +1,6 @@
 import {useState} from "react";
 import {setAlert} from "../components/Alert.jsx";
+import getApiUrl from "./dev.jsx";
 
 class ApiRequestData {
     constructor(url, method, allowMultiple = false, showDefaultErrors = true) {
@@ -18,11 +19,7 @@ class ApiRequestData {
             url = "/" + url;
         }
 
-        if (import.meta.env.DEV) {
-            this.url = `http://localhost:8080${url}`;
-        } else {
-            this.url = url;
-        }
+        this.url = getApiUrl(url);
 
         this.method = method;
         this.allowMultiple = allowMultiple;
@@ -85,8 +82,9 @@ class ApiRequestData {
             }
 
             try {
-                this.setLoaded(await response.json());
-                return {success: true, status: response.status};
+                let json = await response.json()
+                this.setLoaded(json);
+                return {success: true, status: response.status, data: json};
             } catch {
                 this.setFailed(response.status, null);
                 return {success: false, status: response.status}; // Failed to read the expected data
@@ -101,7 +99,7 @@ class ApiRequestData {
         }
 
         this.setFailed(response.status, json);
-        return {success: false, status: response.status}; // Did not get an ok response
+        return {success: false, status: response.status, data: json}; // Did not get an ok response
     }
 
     hasData() {
