@@ -1,33 +1,32 @@
 package nl.utwente.ps.inventory.api.category;
 
-import nl.utwente.ps.inventory.database.Category;
+import lombok.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class CategoryDTO {
 
-    private String name;
+@Setter
+@Getter
+@NoArgsConstructor
+@ToString(callSuper = true)
+public class CategoryDTO extends BaseCategoryDTO {
 
-    private List<CategoryVariableDTO> variables = new ArrayList<>();
+    @NonNull
+    private List<VariableDTO> variables = new ArrayList<>();
 
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public List<CategoryVariableDTO> getVariables() {
-        return variables;
-    }
-
-    public void setVariables(List<CategoryVariableDTO> variables) {
+    public CategoryDTO(Integer id, @NonNull String name, @NonNull List<VariableDTO> variables) {
+        super(id, name);
         this.variables = variables;
     }
 
-    public Category createCategory() {
-        return new Category(null, name, null, null);
+    @Override
+    public boolean equals(Object o) {
+        return super.equals(o);
+    }
+
+    @Override
+    public int hashCode() {
+        return super.hashCode();
     }
 }

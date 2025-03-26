@@ -10,62 +10,68 @@ info:
     lending process to ensure accountability.
   license:
     name: Apache 2.0
-    url: https://www.apache.org/licenses/LICENSE-2.0.html
+    url: 'https://www.apache.org/licenses/LICENSE-2.0.html'
   title: Inventory Management System for Pervasive Systems
-  version: "1.0"
+  version: '1.0'
+  contact:
+    name: John Doe
+    email: johndoe@example.com
+    url: 'https://www.johndoe.com'
 servers:
-  - url: https://127.0.0.1:8080/v1
+  - url: 'https://127.0.0.1:8080'
 tags:
-  - description: Operations related to users management
-    name: users
   - description: Operations related to borrowing process
     name: borrow
+  - description: Operations related to categories of items
+    name: category
   - description: Operations related to handle damage on hardware
     name: damage
   - description: Operations related to the storage and management of hardware
     name: hardware
+  - description: Operations related to requesting borrowing of hardware
+    name: request
+  - description: Operations related to users management
+    name: users
 paths:
   /users:
     get:
       description: Returns a response containing a status code and a list of all users
       operationId: getAllUsers
       responses:
-        "200":
+        '200':
           content:
             application/json:
               schema:
                 items:
                   $ref: '#/components/schemas/User'
           description: OK
-        "204":
+        '204':
           $ref: '#/components/responses/NoContent'
           description: No users
       summary: Retrieve a list of all users in the system
       tags:
         - users
 
-  /users/{userId}:
+  '/users/{userId}':
     get:
-      description: Fetches the information of a user whose id is received via a path
-        parameter.
+      description: Fetches the information of a user whose id is received via a path parameter.
       operationId: getUserById
       parameters:
         - description: Id of the user
-          explode: false
           in: path
           name: userId
           required: true
-          schema: {}
+          schema: { }
           style: simple
           example: 1
       responses:
-        "200":
+        '200':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/UserDetails'
           description: OK
-        "404":
+        '404':
           $ref: '#/components/responses/UserNotFound'
           description: User not found
       summary: Returns the details of the user registered under a specific identifier
@@ -81,43 +87,45 @@ paths:
           in: path
           name: userId
           required: true
-          schema: {}
+          schema: { }
           style: simple
           example: 1
       responses:
-        "200":
+        '200':
           $ref: '#/components/responses/OK'
           description: OK
-        "404":
+        '404':
           $ref: '#/components/responses/UserNotFound'
           description: User id not found
       summary: Delete a user by its identifier
       tags:
         - users
+
     description: Alters the state of a user by its identifier
     summary: Accesses a particular user
-
   /collections:
     description: Manages operations of a certain collection of multiple hardware items
     get:
       description: Gets a list of all collections of items
       operationId: getItemCollections
       responses:
-        "200":
+        '200':
           content:
+            application\json:
               schema:
                 items:
                   $ref: '#/components/schemas/Collection'
           description: OK
-        "404":
-          $ref: '#/components/responses/CollectionNotFound'
-          description: Item collection not found
-        "400":
+        '400':
           $ref: '#/components/responses/NoContent'
           description: Nothing to show
+        '404':
+          $ref: '#/components/responses/CollectionNotFound'
+          description: Item collection not found
       summary: Returns the list of all collections of hardware items in the inventory
       tags:
         - hardware
+
     post:
       description: Creates a new item collection object and adds it to the database
       operationId: createCollection
@@ -132,10 +140,9 @@ paths:
       summary: Adds a collection of items to the database
       tags:
         - hardware
+
     summary: Handles operations on collections of items
-
-
-  /collections/{collectionId}:
+  '/collections/{collectionId}':
     description: Manages information about a collection with the identifier 'collectionId'
     get:
       description: |
@@ -152,18 +159,19 @@ paths:
             format: int64
           example: 435723
       responses:
-        "200":
+        '200':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Collection'
           description: OK
-        "404":
+        '404':
           $ref: '#/components/responses/CollectionNotFound'
           description: Item collection identifier not found
       summary: Returns information about the item collection
       tags:
         - hardware
+
     delete:
       description: Deletes an item collection with identifier 'collectionId' from the database
       operationId: deleteCollection
@@ -178,21 +186,21 @@ paths:
             format: int64
           example: 435723
       responses:
-        "200":
+        '200':
           $ref: '#/components/responses/OK'
           description: OK
-        "404":
+        '404':
           $ref: '#/components/responses/CollectionNotFound'
           description: Not found
-        "500":
+        '500':
           $ref: '#/components/responses/ErrorDeletingCollection'
           description: Error while deleting
       summary: Deletes a specific item collection
       tags:
         - hardware
-    summary: Operations on a collection with a specific identifier
 
-  /collections/{collectionId}/item:
+    summary: Operations on a collection with a specific identifier
+  '/collections/{collectionId}/item':
     description: Handles operations on items within a collection with identifier 'collectionId'
     get:
       description: Returns a list of the items of a collection with identifier 'collectionId'
@@ -208,22 +216,22 @@ paths:
             format: int64
           example: 435723
       responses:
-        "200":
+        '200':
           content:
             application/json:
-                schema:
-                  items:
-                    $ref: '#/components/schemas/HardwareItem'
+              schema:
+                items:
+                  $ref: '#/components/schemas/HardwareItem'
           description: OK
-        "204":
+        '204':
           $ref: '#/components/responses/NoContent'
           description: List of items in collection is empty
       summary: Gets information about the items in collection
       tags:
         - hardware
+
     post:
-      description: Add a hardware item from the request content into a collection with identifier
-        'collectionId'
+      description: Add a hardware item from the request content into a collection with identifier 'collectionId'
       operationId: addItem
       parameters:
         - name: collectionId
@@ -236,72 +244,67 @@ paths:
             format: int64
           example: 435723
       requestBody:
-          description: The hardware item to be added to the collection
-          content:
-            application/json:
-              schema:
-                $ref: '#/components/schemas/HardwareItem'
-          required: true
+        description: The hardware item to be added to the collection
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/HardwareItem'
+        required: true
       responses:
-        "200":
+        '200':
           $ref: '#/components/responses/OK'
           description: OK
-        "404":
+        '404':
           $ref: '#/components/responses/CollectionNotFound'
-        "500":
+        '500':
           $ref: '#/components/responses/ErrorAddingItem'
       summary: Add a hardware item to a collection
       tags:
         - hardware
+
     summary: Manages information about items within a collection of hardware
-
-
-#----------------------------------------------------------------------------------
-#                                     CATEGORY
-#----------------------------------------------------------------------------------
-
   /category:
     description: Handles the operations on the list of categories with their variables
     get:
       description: Retrieves a list with all categories and their variables
       operationId: getCategories
       responses:
-        "200":
+        '200':
           content:
             application/json:
               schema:
                 items:
                   $ref: '#/components/schemas/Category'
           description: OK
-        "204":
+        '204':
           $ref: '#/components/responses/NoContent'
           description: List of categories is empty
       summary: Gets information about a categories in bulk
       tags:
         - category
+
     post:
       description: Add a category from the request content to the database
       operationId: addCategory
       requestBody:
         description: Category to be added to the database
         content:
-          schema:
-            $ref: '#/components/schemas/Category'
+          application\json:
+            schema:
+              $ref: '#/components/schemas/Category'
         required: true
       responses:
-        "200":
+        '200':
           $ref: '#/components/responses/OK'
           description: OK
-        "500":
+        '500':
           $ref: '#/components/responses/ErrorAddingCategory'
       summary: Adds a new category allowing for the variables to be immediately filled in
       tags:
         - category
+
     summary: Manages operations on list of all categories
-
-
-
-  /category/{categoryId}:
+  '/category/{categoryId}':
     description: Manages a category with identifier 'categoryId'
     get:
       description: Retrieves the category with identifier 'categoryId' with all its variables
@@ -317,18 +320,19 @@ paths:
           style: simple
           example: Battery
       responses:
-        "200":
+        '200':
           content:
             application/json:
               schema:
                 $ref: '#/components/schemas/Category'
           description: Ok
-        "404":
+        '404':
           $ref: '#/components/responses/CategoryNotFound'
           description: Not Found
       summary: Gets a category by identifier
       tags:
         - category
+
     post:
       description: Adds a new variable to a category
       operationId: addVariable
@@ -345,27 +349,29 @@ paths:
       requestBody:
         description: Variable to be added to the category
         content:
-          schema:
-            $ref: '#/components/schemas/Variable'
+          application\json:
+            schema:
+              $ref: '#/components/schemas/Variable'
         required: true
       responses:
-        "200":
+        '200':
           $ref: '#/components/responses/OK'
           description: Ok
-        "404":
+        '404':
           $ref: '#/components/responses/CategoryNotFound'
           description: Not Found
-        "500":
+        '500':
           $ref: '#/components/responses/ErrorAddingVariable'
           description: Error with adding the variable to the category
       summary: Adds a variable to the category
       tags:
         - category
+
     delete:
       description: Deletes a category with identifier 'categoryId' and all its variables
-      operationId: deleteCollection
+      operationId: deleteCategory
       parameters:
-        - name: collectionId
+        - name: categoryId
           in: path
           description: The identifier of the hardware item collection
           required: true
@@ -375,45 +381,41 @@ paths:
             format: int64
           example: 435723
       responses:
-        "200":
+        '200':
           $ref: '#/components/responses/OK'
           description: OK
-        "404":
+        '404':
           $ref: '#/components/responses/CollectionNotFound'
           description: Not found
-        "500":
+        '500':
           $ref: '#/components/responses/ErrorDeletingCategory'
           description: Error while deleting a category
       summary: Deletes a specific category with all its variables
       tags:
         - category
+
     summary: Manages operations on a category
-
-#--------------------------------------------------------------------------------------------------
-#                                        BORROW
-#--------------------------------------------------------------------------------------------------
-
   /borrow:
     description: Operations to be done on the list of borrowings
     get:
       description: Retrieves a list of borrows with overdue deadlines
       operationId: getBorrows
       responses:
-        "200":
+        '200':
           content:
             application/json:
               schema:
                 items:
                   $ref: '#/components/schemas/BorrowItem'
           description: OK
-        "204":
+        '204':
           $ref: '#/components/responses/NoContent'
           description: No outstanding borrows to show
       tags:
         - borrow
+
     post:
-      description: "When a user borrows a hardware item a new borrowing is created linking the account
-      of the user with the item"
+      description: When a user borrows a hardware item a new borrowing is created linking the account of the user with the item
       operationId: createBorrow
       requestBody:
         description: Borrow to be added to the database linking the user and item
@@ -423,18 +425,18 @@ paths:
               $ref: '#/components/schemas/BorrowItem'
         required: true
       responses:
-        "200":
+        '200':
           $ref: '#/components/responses/OK'
           description: Ok
-        "500":
+        '500':
           $ref: '#/components/responses/ErrorAddingBorrow'
           description: Error with adding the borrowing
       summary: Creates a new borrowing
       tags:
         - borrow
-    summary: Manages the borrowings of hardware items
 
-  /borrow/user/{userId}:
+    summary: Manages the borrowings of hardware items
+  '/borrow/user/{userId}':
     description: Manages the borrowings of a specific user with identifier 'userId'
     get:
       description: Retrieves a list of borrows of a user identified by 'userId'
@@ -449,26 +451,25 @@ paths:
             format: int64
             example: 1376
       responses:
-        "200":
+        '200':
           content:
             application/json:
               schema:
+                type: array # Indicating that the response is an array
                 items:
-                  $ref: '#/components/schemas/BorrowItem'
+                  $ref: '#/components/schemas/BorrowItem' # Array items are of type BorrowItem
           description: OK
-        "204":
+        '204':
           $ref: '#/components/responses/NoContent'
           description: No borrows to show for this user
       tags:
         - borrow
-    summary: Operations on the borrowings of a user
-    tags:
-      - borrow
+    summary: Manages the borrowings of a user
 
-  /borrow/{borrowId}:
+  '/borrow/{borrowId}':
     description: Manages the data about a borrow identified by the 'borrowId' parameter
     get:
-      description: Retrieves the user, date and duration of a borrowing identified by 'borrowId'
+      description: 'Retrieves the user, date and duration of a borrowing identified by ''borrowId'''
       operationId: getBorrowInfo
       parameters:
         - name: borrowId
@@ -480,26 +481,27 @@ paths:
             format: int64
           example: 2337478484
       responses:
-        "200":
+        '200':
           content:
             application/json:
               schema:
+                type: array
                 items:
                   $ref: '#/components/schemas/BorrowItem'
           description: OK
-        "404":
+        '404':
           $ref: '#/components/responses/BorrowNotFound'
           description: Borrowing not found
       summary: Gets the details about a borrow
       tags:
         - borrow
-    summary: Manages the operations on a specific borrowing
 
+    summary: Manages the operations on a specific borrowing
   /borrow/return:
     post:
       description: Returns a borrowed item. The item is made available for borrowing again
       operationId: returnItem
-      parameters: []
+      parameters: [ ]
       requestBody:
         description: The hardware item that is returned
         content:
@@ -507,43 +509,42 @@ paths:
             schema:
               $ref: '#/components/schemas/HardwareItem'
       responses:
-        "200":
+        '200':
           $ref: '#/components/responses/OK'
           description: OK
-        "500":
+        '500':
           $ref: '#/components/responses/ErrorAddingReturn'
           description: An error occurred while returning the item
       summary: Returns a hardware item
       tags:
         - borrow
+
     description: Manages information on returns of items
-
-
   /borrow/request:
     description: Manages the bulk of requests for borrowing hardware items
     get:
       description: |
         Gets the list of active requests
       operationId: getActiveRequests
-      parameters: []
+      parameters: [ ]
       responses:
-        "200":
+        '200':
           content:
             application/json:
               schema:
                 items:
                   $ref: '#/components/schemas/BorrowRequest'
           description: OK
-        "204":
+        '204':
           $ref: '#/components/responses/NoContent'
           description: There are no active requests
       summary: Gets the list of requests that have not been answered yet
       tags:
         - borrow
         - request
+
     post:
-      description: "Creates a new request and adds it to the list of active requests to be denied 
-      or approved"
+      description: Creates a new request and adds it to the list of active requests to be denied  or approved
       operationId: addRequest
       requestBody:
         description: The request to be added to the database
@@ -556,15 +557,14 @@ paths:
       tags:
         - borrow
         - request
+
     summary: Manages status of requests for borrowing hardware
-
-
-  /borrow/request/{requestId}:
+  '/borrow/request/{requestId}':
     description: Manages a request identified by 'requestId'
     get:
       description: |
         Gets the list of active requests
-      operationId: getActiveRequests
+      operationId: getRequests
       parameters:
         - name: requestId
           in: path
@@ -576,14 +576,14 @@ paths:
             format: int64
           example: 37645732
       responses:
-        "200":
+        '200':
           content:
             application/json:
               schema:
                 items:
                   $ref: '#/components/schemas/BorrowRequest'
           description: OK
-        "204":
+        '204':
           $ref: '#/components/responses/NoContent'
           description: There are no active requests
       summary: Gets the list of requests that have not been answered yet
@@ -591,7 +591,7 @@ paths:
         - borrow
         - request
 
-  /borrow/request/{requestId}/approve:
+  '/borrow/request/{requestId}/approve':
     post:
       description: Approves a request identified by the 'requestId'
       operationId: approveRequest
@@ -607,20 +607,20 @@ paths:
             format: int64
           style: simple
       responses:
-        "200":
+        '200':
           $ref: '#/components/responses/OK'
           description: OK
-        "404":
+        '404':
           $ref: '#/components/responses/RequestNotFound'
           description: Request is not found
-        "500":
+        '500':
           $ref: '#/components/responses/ErrorChangingState'
           description: An error occurred while approving the request
       tags:
         - borrow
         - request
 
-  /borrow/request/{requestId}/deny:
+  '/borrow/request/{requestId}/deny':
     post:
       description: Denies a request identified by the 'requestId'
       operationId: denyRequest
@@ -636,13 +636,13 @@ paths:
             format: int64
           style: simple
       responses:
-        "200":
+        '200':
           $ref: '#/components/responses/OK'
           description: OK
-        "404":
+        '404':
           $ref: '#/components/responses/RequestNotFound'
           description: Request is not found
-        "500":
+        '500':
           $ref: '#/components/responses/ErrorChangingState'
           description: An error occurred while denying the request
       tags:
@@ -655,8 +655,6 @@ components:
       description: OK
     NoContent:
       description: The list is empty
-    NotFound:
-      description: Not Found
     UserNotFound:
       description: User not found
     CollectionNotFound:
@@ -683,7 +681,6 @@ components:
       description: Error while deleting a collection
     ErrorDeletingCategory:
       description: Error while deleting a category
-
   schemas:
     User:
       properties:
@@ -719,7 +716,7 @@ components:
           format: password
           minLength: 8
           maxLength: 128
-          description: "User password, must be at least 8 characters long."
+          description: 'User password, must be at least 8 characters long.'
       required:
         - id
         - universityId
@@ -732,11 +729,12 @@ components:
         id: 1
         universityId: m35642720
         roleId: 3
-        email : l.kassandra@student.utwente.nl
+        email: l.kassandra@student.utwente.nl
         firstName: Kassandra
         lastName: Light
         password: password123
-
+      x-stoplight:
+        id: bhp14swgxc4nc
     UserDetails:
       description: The information that will be shown to admins about borrows
       properties:
@@ -767,10 +765,10 @@ components:
         email: l.kassandra@student.utwente.nl
         firstName: Kassandra
         lastName: Light
-
-
+      x-stoplight:
+        id: o788jd9gnyayx
     Collection:
-      description:  The information about a collection of hardware within the system
+      description: The information about a collection of hardware within the system
       properties:
         id:
           description: The unique identifier of the collection
@@ -805,8 +803,7 @@ components:
           default: 0
           example: 2
         description:
-          description: "Description of the collection, can contain additional information about 
-          the collection"
+          description: 'Description of the collection, can contain additional information about  the collection'
           type: string
           example: Set of wires from copper
         vendor:
@@ -829,11 +826,12 @@ components:
         - totalQuantity
       example:
         id: 1
-        categoryId: []
+        categoryId: [ ]
         name: Wires
         type: BULK
         totalQuantity: 50
-
+      x-stoplight:
+        id: uku5ur2fp5s24
     Category:
       description: The category of an item or collection
       properties:
@@ -850,10 +848,10 @@ components:
       example:
         name: Wires
         id: 4
-
+      x-stoplight:
+        id: ig8mcjvl1ra6q
     Variable:
-      description: "The variable, part of a category represents a specification of 
-      the hardware item"
+      description: 'The variable, part of a category represents a specification of  the hardware item'
       properties:
         id:
           description: Id of the variable
@@ -884,9 +882,10 @@ components:
           name: Battery
         name: Normal capacity
         type: 2
-
+      x-stoplight:
+        id: yg9i2e5rrgw39
     HardwareItem:
-      description: The model for a piece of hardware, it is part of a collection
+      description: 'The model for a piece of hardware, it is part of a collection'
       properties:
         id:
           description: Id of the variable
@@ -896,13 +895,13 @@ components:
           description: Collection that the item is part of
           $ref: '#/components/schemas/Collection'
         state:
-            description: State of the item
-            format: int32
-            example: 1
+          description: State of the item
+          format: int32
+          example: 1
         status:
-            description: Status of the item
-            format: int32
-            example: 1
+          description: Status of the item
+          format: int32
+          example: 1
       required:
         - id
         - collection
@@ -912,16 +911,23 @@ components:
         id: 2
         collection:
           id: 1
-          name: Arduino
+          name: Arduino Nano
+          type: UNIQUE
+          totalQuantity: 5
+          availableQuantity: 1
+          categoryId:
+            id: 1
+            name: Arduinos
         state: 3
         status: 4
-
+      x-stoplight:
+        id: f8lon0vy2uspo
     BorrowItem:
-      description: "The model of a borrow, links the item to the user that borrowed it and contains 
-      information about time and duration"
+      description: 'The model of a borrow, links the item to the user that borrowed it and contains  information about time and duration'
       properties:
         id:
           description: Id of the variable
+          type: integer
           format: int32
           example: 1
         userId:
@@ -944,7 +950,7 @@ components:
           description: The date when the item was borrowed
           type: string
           format: date
-          example: 10-04-2000
+          example: '2023-10-05'
         borrowDuration:
           description: The date when the item was borrowed
           type: integer
@@ -953,7 +959,7 @@ components:
           description: The date when the item is to be returned
           type: string
           format: date
-          example: 10-04-2000
+          example: '2023-10-05'
         supervisor:
           description: The supervisor employee of a borrow
           $ref: '#/components/schemas/User'
@@ -963,38 +969,40 @@ components:
         - collectionId
         - quantity
       example:
-        - id: 1
-        - userId: 2
-        - collectionId: 3
-        - quantity: 27
-        - itemId: 6
-        - borrowDate: 10-04-2000
-        - borrowDuration: 637173832
-        - returnDate: 10-04-2000
-
+        id: 1
+        userId:
+          id: 2
+          email: m.kaja@student.utwente.nl
+          lastName: Kaja
+          firstName: Maria
+          roleId: 1
+          universityId: s2376542
+          password: somePass
+        collectionId:
+          id: 1
+          categoryId: [ ]
+          name: Wires
+          type: BULK
+          totalQuantity: 50
+        quantity: 27
+        itemId: null
+        borrowDate: '2023-10-05'
+        borrowDuration: 10
+        returnDate: '2023-10-05'
+        supervisor: null
+      x-stoplight:
+        id: hqk678lo010na
     BorrowRequest:
       description: The model of a request for borrowing a hardware item
       properties:
-        id:
-        userId:
-        supervisorId:
-        status:
-        requestDate:
-        responseDate:
+        id: null
+        userId: null
+        supervisorId: null
+        status: null
+        requestDate: null
+        responseDate: null
       required:
         - status
         - id
         - requestDate
         - userId
-
-
-
-
-
-
-
-
-
-
-
-

@@ -1,70 +1,32 @@
 package nl.utwente.ps.inventory.database;
 
-import com.fasterxml.jackson.annotation.JsonManagedReference;
-import jakarta.persistence.*;
-import org.hibernate.annotations.ColumnDefault;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
+import lombok.Getter;
+import nl.utwente.ps.inventory.api.role.RoleDTO;
 
-import java.util.Set;
+@Getter
+public enum Role implements BaseValueEnum {
+    GUEST(0, "Guest"),
+    EMPLOYEE(1, "Employee"),
+    ADMIN(2, "Admin");
 
-@Entity
-public class Role {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false)
-    private Integer id;
+    private final Integer id;
+    private final String name;
 
-    @Column(name = "name", nullable = false)
-    private String name;
-
-    @ColumnDefault("0")
-    @Column(name = "permissions", nullable = false)
-    private Integer permissions;
-
-    @OneToMany(mappedBy = "role", cascade = CascadeType.ALL, orphanRemoval = true, fetch = FetchType.LAZY)
-    @JsonManagedReference
-    private Set<User> users;
-
-    public Role() {
-    }
-
-    public Role(Integer id, String name, Integer permissions, Set<User> users) {
-        this.id = id;
+    Role(Integer value, String name) {
+        this.id = value;
         this.name = name;
-        this.permissions = permissions;
-        this.users = users;
     }
 
-    public Integer getId() {
+    @JsonCreator
+    public static Role fromValue(Integer value) {
+        return BaseValueEnum.fromValue(Role.class, value);
+    }
+
+    @JsonValue
+    public Integer getValue() {
         return id;
     }
 
-    public void setId(Integer id) {
-        this.id = id;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public Integer getPermissions() {
-        return permissions;
-    }
-
-
-    public void setPermissions(Integer permissions) {
-        this.permissions = permissions;
-    }
-
-
-    public Set<User> getUsers() {
-        return users;
-    }
-
-    public void setUsers(Set<User> users) {
-        this.users = users;
-    }
 }

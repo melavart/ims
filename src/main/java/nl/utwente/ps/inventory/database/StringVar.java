@@ -2,24 +2,30 @@ package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import lombok.EqualsAndHashCode;
+import lombok.Getter;
+import lombok.Setter;
 
+@Getter
+@Setter
+@EqualsAndHashCode(callSuper = true)
 @Entity
 public class StringVar extends TypeVar<String> {
 
-    @Column(name = "value", nullable = false)
+    @Column(name = "`value`", nullable = false)
     private String value;
 
     public StringVar() {
         super();
     }
 
-    @Override
-    public String getValue() {
-        return value;
+    public StringVar(String value) {
+        super();
+        this.value = value;
     }
 
-    @Override
-    public void setValue(String value) {
+    public StringVar(TypeVarId id, ItemCollection item, Variable variable, String value) {
+        super(id, item, variable);
         this.value = value;
     }
 

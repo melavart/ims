@@ -1,0 +1,94 @@
+package nl.utwente.ps.inventory.api.supervisor;
+
+import nl.utwente.ps.inventory.api.exception.SupervisorAlreadyExistsException;
+import nl.utwente.ps.inventory.api.exception.SupervisorNotFoundException;
+import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
+import nl.utwente.ps.inventory.database.ResponseStatus;
+import nl.utwente.ps.inventory.database.Supervisor;
+import nl.utwente.ps.inventory.database.User;
+import nl.utwente.ps.inventory.mappers.SupervisorMapper;
+import nl.utwente.ps.inventory.repository.SupervisorRepository;
+import nl.utwente.ps.inventory.repository.UserRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDate;
+import java.time.format.DateTimeFormatter;
+import java.util.List;
+
+@Service
+public class SupervisorService {
+
+    private final SupervisorRepository supervisorRepository;
+    private final SupervisorMapper supervisorMapper;
+    private final UserRepository userRepository;
+
+    public SupervisorService(SupervisorRepository supervisorRepository, SupervisorMapper supervisorMapper, UserRepository userRepository) {
+        this.supervisorRepository = supervisorRepository;
+        this.supervisorMapper = supervisorMapper;
+        this.userRepository = userRepository;
+    }
+
+    public List<SupervisorDTO> findSupervisorsByUser(Integer userId) {
+        User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
+        return supervisorMapper.toDTOList(supervisorRepository.findByUser(user));
+    }
+
+    public List<SupervisorDTO> findSupervisorsBySupervisor(Integer supervisorId) {
+        User supervisor = userRepository.findById(supervisorId).orElseThrow(() -> new UserNotFoundException(supervisorId));
+        return supervisorMapper.toDTOList(supervisorRepository.findBySupervisor(supervisor));
+    }
+
+    public SupervisorDTO findSupervisorByUserAndSupervisor(Integer guestId, Integer employeeId) {
+        User guest = userRepository.findById(guestId).orElseThrow(() -> new UserNotFoundException(guestId));
+        User employee = userRepository.findById(employeeId).orElseThrow(() -> new UserNotFoundException(employeeId));
+
+        Supervisor supervisor = supervisorRepository.findByUserAndSupervisor(guest, employee)
+                .orElseThrow(() -> new SupervisorNotFoundException("the supervision does not exist"));
+
+        return supervisorMapper.toDTO(supervisor);
+    }
+
+    @Transactional
+    public SupervisorDTO createSupervisor(Integer guestId, Integer employeeId, boolean byEmployee) {
+        User guest = userRepository.findById(guestId).orElseThrow(() -> new UserNotFoundException(guestId));
+        User employee = userRepository.findById(employeeId).orElseThrow(() -> new UserNotFoundException(employeeId));
+
+        // Check if there already exists a user with that email
+        if (supervisorRepository.existsByUserAndSupervisor(guest, employee)) {
+            throw new SupervisorAlreadyExistsException("The supervision already exists");
+        }
+
+        ResponseStatus status = byEmployee ? ResponseStatus.APPROVED : ResponseStatus.PENDING;
+
+        Supervisor supervisor = new Supervisor(null, guest, employee, status, getDateAsInteger());
+        return supervisorMapper.toDTO(supervisorRepository.save(supervisor));
+    }
+
+    @Transactional
+    public void deleteSupervisor(SupervisorDTO supervisorDTO) {
+        supervisorRepository.delete(supervisorMapper.toEntity(supervisorDTO));
+    }
+
+    public List<SupervisorDTO> findSupervisorRequests(Integer employeeId) {
+        User supervisor = userRepository.findById(employeeId).orElseThrow(() -> new UserNotFoundException(employeeId));
+        return supervisorMapper.toDTOList(supervisorRepository.findBySupervisorAndStatus(supervisor, ResponseStatus.PENDING));
+    }
+
+    @Transactional
+    public SupervisorDTO updateSupervisorStatus(SupervisorDTO supervisorDTO, boolean isApproved) {
+        Supervisor supervisor = supervisorMapper.toEntity(supervisorDTO);
+        ResponseStatus status = isApproved ? ResponseStatus.APPROVED : ResponseStatus.REJECTED;
+
+        supervisor.setStatus(status);
+        supervisor.setResponseDate(getDateAsInteger());
+
+        return supervisorMapper.toDTO(supervisorRepository.save(supervisor));
+    }
+
+    private Integer getDateAsInteger() {
+        LocalDate today = LocalDate.now();
+        return Integer.parseInt(today.format(DateTimeFormatter.ofPattern("yyyyMMdd")));
+    }
+
+}

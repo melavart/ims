@@ -1,0 +1,168 @@
+package nl.utwente.ps.inventory.api.collection;
+
+import nl.utwente.ps.inventory.api.category.CategoryService;
+import nl.utwente.ps.inventory.api.category.VariableDTO;
+import nl.utwente.ps.inventory.api.exception.CollectionAlreadyExistsException;
+import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
+import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
+import nl.utwente.ps.inventory.api.typevar.TypeVarIdDTO;
+import nl.utwente.ps.inventory.api.typevar.TypeVarService;
+import nl.utwente.ps.inventory.database.ItemCollection;
+import nl.utwente.ps.inventory.database.ItemCollectionType;
+import nl.utwente.ps.inventory.database.ItemCondition;
+import nl.utwente.ps.inventory.database.ItemStatus;
+import nl.utwente.ps.inventory.mappers.CollectionMapper;
+import nl.utwente.ps.inventory.repository.CollectionRepository;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import java.util.List;
+import java.util.Optional;
+import java.util.stream.IntStream;
+
+/**
+ * Service that handles CRUD operations (creating, retrieving, updating and deleting) for collections.
+ * A collection can have two types: BULK and UNIQUE.
+ * A collection of type BULK has multiple items that do not need to be identified separately. Examples of this includes
+ * wires and batteries of same type
+ * A collection of type unique represents one item. This includes items that are identified separately
+ */
+@Service
+public class CollectionService {
+
+    private final CollectionRepository collectionRepository;
+    private final CollectionMapper collectionMapper;
+    private final ItemService itemService;
+    private final TypeVarService typeVarService;
+    private final CategoryService categoryService;
+
+    /**
+     * Constructor of a service for handling operations with a service
+     * @param collectionRepository the local repository of the collections
+     * @param collectionMapper mapper to handle the transformations between data transfer object and entity for the collection
+     * @param itemService the local repository of the items
+     * @param typeVarService service that handles CRUD operations of the variables
+     * @param categoryService service that handles CRUD operations of the categories
+     */
+    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService) {
+        this.collectionRepository = collectionRepository;
+        this.collectionMapper = collectionMapper;
+        this.itemService = itemService;
+        this.typeVarService = typeVarService;
+        this.categoryService = categoryService;
+    }
+
+    /**
+     * Gets all the collections in the database
+     * @return a list of collections in the database
+     */
+    @Transactional
+    public List<CollectionDTO> getAll() {
+        return collectionMapper.collectionToDTOList(collectionRepository.findAll());
+    }
+
+    public CollectionDTO getCollectionById(Integer collectionId){
+         Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
+         return collectionMapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
+    }
+
+    /**
+     * Delete a collection by identifier
+     * @param collectionId the identifier of the collection
+     */
+    @Transactional
+    public void deleteCollection(Integer collectionId){
+        collectionRepository.deleteById(collectionId);
+    }
+
+    /**
+     * Creates a new collection into the database
+     * @param collection the collection to be added to the database
+     * @return created collection
+     */
+    @Transactional
+    public CollectionDTO createCollection(CollectionDTO collection){
+        // if the item is bulk, the request will have the total number of items, we set the available items
+        Integer itemCount = collection.getTotalQuantity();
+        collection.setTotalQuantity(0);
+        collection.setAvailableQuantity(0);
+
+        ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
+        if (collection.getId() != null && collectionRepository.existsByName(collection.getName())) {
+            throw new CollectionAlreadyExistsException("Collection with ID " + collection.getId() + " already exists.");
+        }
+        CollectionDTO saved = collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
+
+        // ONLY add items if its unique, bulk collections dont have items
+        if (collection.getType() == ItemCollectionType.UNIQUE) {
+            ItemDTO item = new ItemDTO(null, saved, ItemCondition.GOOD, ItemStatus.AVAILABLE);
+            IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
+            itemService.createItem(item);
+        }
+
+        return saved;
+    }
+
+    /**
+     * Gets all items of a collection
+     * @param collectionId identifier of the collection
+     * @return a list of items of a collection
+     */
+    @Transactional
+    public List<ItemDTO> getItemsInCollection(Integer collectionId) {
+        ItemCollection collection = collectionRepository.findById(collectionId).orElseThrow(() -> new CollectionNotFoundException(collectionId));
+        CollectionDTO dto = collectionMapper.collectionToCollectionDTO(collection);
+        return itemService.getItemsByCollection(dto);
+    }
+
+    /**
+     * Adds a new item to a collection
+     * @param collectionId the identifier of the collection
+     * @param item the item to be added to the collection
+     * @return the item added
+     */
+    @Transactional
+    public ItemDTO addItemToCollection(Integer collectionId, ItemDTO item) {
+        CollectionDTO collection = getCollectionById(collectionId);
+        collection.setTotalQuantity(collection.getTotalQuantity() + 1);
+        collection.setAvailableQuantity(collection.getAvailableQuantity() + 1);
+
+        // set ID to null, and set the collection
+        item.setId(null);
+        item.setItemCollection(collection);
+
+        return itemService.createItem(item);
+    }
+
+    /**
+     * Deletes all items in the repository
+     */
+    @Transactional
+    public void deleteAll(){
+        itemService.deleteAll();
+        collectionRepository.deleteAll();
+    }
+
+    /**
+     * Adds a variable to a collection
+     * @param collectionId the identifier of the collection
+     * @param variableId the identifier of the variable to be added
+     * @param typeVar the type of the variable to be added
+     * @return a type variable added to a collection
+     */
+    @Transactional
+    public TypeVarDTO<?> addVariableToCollection(Integer collectionId, Integer variableId, TypeVarDTO<?> typeVar) {
+        // retrieve the collection and variable
+        CollectionDTO collection = getCollectionById(collectionId);
+        VariableDTO variable = categoryService.getVariableById(collection.getCategory(), variableId);
+
+        // set the type var ID
+        typeVar.setId(new TypeVarIdDTO(collectionId, variableId));
+
+        typeVar = typeVarService.createTypeVar(collection, variable, typeVar);
+
+        return typeVar;
+    }
+}
+
+

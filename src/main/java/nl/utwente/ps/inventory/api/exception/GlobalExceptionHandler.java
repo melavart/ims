@@ -40,9 +40,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         // parse the status from the request attributes
         Object status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
-        HttpStatus statusCode = status == null
-                ? HttpStatus.INTERNAL_SERVER_ERROR
-                : HttpStatus.valueOf(Integer.parseInt(status.toString()));
+        HttpStatus statusCode = status == null ? HttpStatus.INTERNAL_SERVER_ERROR :
+                HttpStatus.valueOf(Integer.parseInt(status.toString()));
 
         // retrieve the error request instance
         String instance = request.getAttribute(RequestDispatcher.ERROR_REQUEST_URI).toString();
@@ -57,15 +56,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         // handle unexpected error
         HttpStatus status;
-        if (responseStatusAnnotation == null) status = HttpStatus.INTERNAL_SERVER_ERROR;
-        else status = responseStatusAnnotation.value();
+        if (responseStatusAnnotation == null) {
+            status = HttpStatus.INTERNAL_SERVER_ERROR;
+        } else {
+            status = responseStatusAnnotation.value();
+        }
 
         String instance = request.getRequestURI();
         return handleStatusException(ex, status, instance);
     }
 
     /**
-     * Construct a status exception using the Exception, HTTPStatus and instance
+     * Construct a status exception using the Exception, HTTPStatus and instance.
      *
      * @return the resulting JSON response
      */
@@ -73,11 +75,17 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         ObjectNode responseBody = objectMapper.createObjectNode();
         responseBody.put("title", status.getReasonPhrase());
         responseBody.put("status", status.value());
-        responseBody.put("detail", ex.getMessage());
         responseBody.put("instance", instance);
 
-        return ResponseEntity
-                .status(status)
-                .body(responseBody);
+        // do not show server errors in the HTTP response
+        if (status.is5xxServerError()) {
+            responseBody.put("detail", "Something went wrong. See the server logs for more information.");
+            logger.error(ex.getMessage(), ex);
+        } else {
+            responseBody.put("detail", ex.getMessage());
+        }
+
+
+        return ResponseEntity.status(status).body(responseBody);
     }
 }

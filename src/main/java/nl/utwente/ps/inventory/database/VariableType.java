@@ -3,28 +3,28 @@ package nl.utwente.ps.inventory.database;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 
-import java.lang.reflect.InvocationTargetException;
+import java.util.function.Supplier;
 
 /**
- * Variable types used for Variables linked to categories and item collections
+ * Variable types used for categories and item collections
  */
 public enum VariableType implements BaseValueEnum {
 
-    BOOL(0, BoolVar.class, Boolean.class),
-    INT(1, IntVar.class, Integer.class),
-    DOUBLE(2, DoubleVar.class, Double.class),
-    STRING(3, StringVar.class, String.class),
-    ;
+
+    BOOL(0, BoolVar::new, Boolean.class),
+    INT(1, IntVar::new, Integer.class),
+    DOUBLE(2, DoubleVar::new, Double.class),
+    STRING(3, StringVar::new, String.class);
 
     private final Integer value;
 
-    private final Class<? extends TypeVar<?>> typeClass;
+    private final Supplier<? extends TypeVar<?>> constructor;
 
     private final Class<?> valueClass;
 
-    VariableType(Integer value, Class<? extends TypeVar<?>> typeClass, Class<?> valueClass) {
+    VariableType(Integer value, Supplier<? extends TypeVar<?>> constructor, Class<?> valueClass) {
         this.value = value;
-        this.typeClass = typeClass;
+        this.constructor = constructor;
         this.valueClass = valueClass;
     }
 
@@ -42,10 +42,6 @@ public enum VariableType implements BaseValueEnum {
         return valueClass;
     }
 
-    public Class<? extends TypeVar<?>> getTypeClass() {
-        return typeClass;
-    }
-
     /**
      * Create an instance of the type class.
      * <p>
@@ -53,7 +49,22 @@ public enum VariableType implements BaseValueEnum {
      * to set all values of the instance like a constructor.
      * </p>
      */
-    public TypeVar<?> getInstance() throws NoSuchMethodException, InvocationTargetException, InstantiationException, IllegalAccessException {
-        return typeClass.getConstructor().newInstance();
+    public TypeVar<?> getInstance() {
+        return constructor.get();
+    }
+
+    /**
+     * Validate the object with the variable type.
+     *
+     * @param obj the object to validate
+     * @return if the <code>obj</code> is an instance of <code>valueClass</code>
+     */
+    public boolean isValidValue(Object obj) {
+        return valueClass.isInstance(obj);
+    }
+
+    @Override
+    public String toString() {
+        return name() + "(" + value + ")";
     }
 }
