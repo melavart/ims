@@ -59,11 +59,11 @@ public class CollectionService {
      * @return a list of collections in the database
      */
     @Transactional
-    public List<CollectionDTO> getAll() {
+    public List<BaseCollectionDTO> getAll() {
         return collectionMapper.collectionToDTOList(collectionRepository.findAll());
     }
 
-    public CollectionDTO getCollectionById(Integer collectionId){
+    public BaseCollectionDTO getCollectionById(Integer collectionId){
          Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
          return collectionMapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
     }
@@ -83,15 +83,15 @@ public class CollectionService {
      * @return created collection
      */
     @Transactional
-    public CollectionDTO createCollection(CollectionVarDTO collectionWithVars){
+    public BaseCollectionDTO createCollection(CollectionDTO collectionWithVars){
 
-        CollectionDTO collection = collectionMapper.varToCollectionDTO(collectionWithVars);
+        BaseCollectionDTO collection = collectionMapper.varToCollectionDTO(collectionWithVars);
         Integer itemCount = collection.getTotalQuantity();
         collection.setTotalQuantity(0);
         collection.setAvailableQuantity(0);
         checkCollection(collection);
         ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
-        CollectionDTO saved = collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
+        BaseCollectionDTO saved = collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
         if (collection.getType() == ItemCollectionType.UNIQUE ) {
             addItems(saved, itemCount);
         }
@@ -108,12 +108,12 @@ public class CollectionService {
 
         return collection;
     }
-    public void addItems(CollectionDTO collection, Integer itemCount){
+    public void addItems(BaseCollectionDTO collection, Integer itemCount){
         ItemDTO item = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
         IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
     }
 
-    public void checkCollection(CollectionDTO collection){
+    public void checkCollection(BaseCollectionDTO collection){
         if (collectionRepository.existsByName(collection.getName())) {
             throw new CollectionAlreadyExistsException("Collection with name " + collection.getName() + " already exists.");
         }
@@ -130,7 +130,7 @@ public class CollectionService {
     @Transactional
     public List<ItemDTO> getItemsInCollection(Integer collectionId) {
         ItemCollection collection = collectionRepository.findById(collectionId).orElseThrow(() -> new CollectionNotFoundException(collectionId));
-        CollectionDTO dto = collectionMapper.collectionToCollectionDTO(collection);
+        BaseCollectionDTO dto = collectionMapper.collectionToCollectionDTO(collection);
         return itemService.getItemsByCollection(dto);
     }
 
@@ -142,7 +142,7 @@ public class CollectionService {
      */
     @Transactional
     public ItemDTO addItemToCollection(Integer collectionId, ItemDTO item) {
-        CollectionDTO collection = getCollectionById(collectionId);
+        BaseCollectionDTO collection = getCollectionById(collectionId);
         collection.setTotalQuantity(collection.getTotalQuantity() + 1);
         collection.setAvailableQuantity(collection.getAvailableQuantity() + 1);
 
@@ -172,7 +172,7 @@ public class CollectionService {
     @Transactional
     public TypeVarDTO<?> addVariableToCollection(Integer collectionId, Integer variableId, TypeVarDTO<?> typeVar) {
         // retrieve the collection and variable
-        CollectionDTO collection = getCollectionById(collectionId);
+        BaseCollectionDTO collection = getCollectionById(collectionId);
         VariableDTO variable = categoryService.getVariableById(collection.getCategory(), variableId);
 
         // set the type var ID
@@ -184,7 +184,7 @@ public class CollectionService {
     }
 
     public List<TypeVarDTO<?>> getAllVariables(Integer collectionId) {
-        CollectionDTO collection = getCollectionById(collectionId);
+        BaseCollectionDTO collection = getCollectionById(collectionId);
         return typeVarService.findAllByCategory(collection.getCategory());
     }
 
@@ -195,7 +195,7 @@ public class CollectionService {
      * @param updatedCollection the updated item that should be saved
      */
     @Transactional
-    public void updateCollection(Integer id, CollectionDTO updatedCollection) {
+    public void updateCollection(Integer id, BaseCollectionDTO updatedCollection) {
         collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
                 .map(existingCollection -> {
                     existingCollection.setCategory(categoryMapper.categoryDTOtoCategory(updatedCollection.getCategory()));

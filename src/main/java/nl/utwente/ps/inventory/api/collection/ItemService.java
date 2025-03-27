@@ -2,8 +2,6 @@ package nl.utwente.ps.inventory.api.collection;
 
 import nl.utwente.ps.inventory.api.exception.ItemNotFoundException;
 import nl.utwente.ps.inventory.database.Item;
-import nl.utwente.ps.inventory.database.ItemCollection;
-import nl.utwente.ps.inventory.database.ItemCollectionType;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
 import nl.utwente.ps.inventory.repository.ItemRepository;
@@ -74,7 +72,7 @@ public class ItemService {
      * @param collection collection of the items
      * @return list of items in a collection
      */
-    public List<ItemDTO> getItemsByCollection(CollectionDTO collection) {
+    public List<ItemDTO> getItemsByCollection(BaseCollectionDTO collection) {
         return itemMapper.listToItemDTO(itemRepository.getAllByItemCollection(collectionMapper.collectionToCollectionEntity(collection)));
     }
 

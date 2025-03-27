@@ -4,8 +4,6 @@ import lombok.*;
 import nl.utwente.ps.inventory.database.ItemCondition;
 import nl.utwente.ps.inventory.database.ItemStatus;
 
-import java.util.Objects;
-
 
 /**
  * Data transfer object for one piece of hardware. Contains the identifier of the item in the database,
@@ -18,7 +16,7 @@ import java.util.Objects;
 @EqualsAndHashCode
 public class ItemDTO {
     private Integer id;
-    private CollectionDTO itemCollection;
+    private BaseCollectionDTO itemCollection;
     private ItemCondition condition;
     private ItemStatus status;
 }

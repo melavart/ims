@@ -1,7 +1,6 @@
 package nl.utwente.ps.inventory.api.collection;
 
 
-import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -27,7 +26,7 @@ public class CollectionController {
      * @return list of all collections
      */
     @GetMapping("/")
-    List<CollectionDTO> collections() {
+    List<BaseCollectionDTO> collections() {
         return collectionsService.getAll();
     }
 
@@ -39,7 +38,7 @@ public class CollectionController {
     @Transactional
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
-    public CollectionDTO createCollection(@RequestBody CollectionVarDTO collection) {
+    public BaseCollectionDTO createCollection(@RequestBody CollectionDTO collection) {
         return collectionsService.createCollection(collection);
     }
 
@@ -49,7 +48,7 @@ public class CollectionController {
      * @return the collection associated with the identifier
      */
     @GetMapping("/{collectionId}")
-    public CollectionDTO getCollection(@PathVariable Integer collectionId){
+    public BaseCollectionDTO getCollection(@PathVariable Integer collectionId){
         return collectionsService.getCollectionById(collectionId);
     }
 
