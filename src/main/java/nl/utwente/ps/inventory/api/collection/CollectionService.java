@@ -79,11 +79,13 @@ public class CollectionService {
 
     /**
      * Creates a new collection into the database
-     * @param collection the collection to be added to the database
+     * @param collectionWithVars the collection to be added to the database
      * @return created collection
      */
     @Transactional
-    public CollectionDTO createCollection(CollectionDTO collection){
+    public CollectionDTO createCollection(CollectionVarDTO collectionWithVars){
+
+        CollectionDTO collection = collectionMapper.varToCollectionDTO(collectionWithVars);
         Integer itemCount = collection.getTotalQuantity();
         collection.setTotalQuantity(0);
         collection.setAvailableQuantity(0);
@@ -181,9 +183,9 @@ public class CollectionService {
         return typeVar;
     }
 
-    public List<VariableDTO> getAllVariables(Integer collectionId) {
+    public List<TypeVarDTO<?>> getAllVariables(Integer collectionId) {
         CollectionDTO collection = getCollectionById(collectionId);
-        return categoryService.getVariables(collection.getCategory());
+        return typeVarService.findAllByCategory(collection.getCategory());
     }
 
 

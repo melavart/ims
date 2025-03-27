@@ -6,12 +6,16 @@ import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
+import nl.utwente.ps.inventory.api.collection.CollectionVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
+import nl.utwente.ps.inventory.database.Category;
+import nl.utwente.ps.inventory.database.ItemCollection;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
 import nl.utwente.ps.inventory.database.VariableType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
+import java.util.HashSet;
 import java.util.UUID;
 
 /**
@@ -49,10 +53,17 @@ public class ApiUtils {
      * Create an item collection to use in tests
      * @return a new item collection
      */
-    public CollectionDTO createItemCollection(BaseCategoryDTO category) {
+    public CollectionDTO createItemCollectionDTO(BaseCategoryDTO category) {
         String name = UUID.randomUUID().toString();
-        CollectionDTO collection = new CollectionDTO(null, name, category, ItemCollectionType.BULK, 10, 10, "A Test Collection", "Tester", "Test 5", "Table 1");
+        CollectionVarDTO collection = new CollectionVarDTO(null, name, category, ItemCollectionType.BULK, 3, 3, "A Test Collection", "Tester", "Test 5", "Table 1", new HashSet<>());
         return collectionService.createCollection(collection);
+    }
+    public CollectionDTO createNewCollectionDTO(BaseCategoryDTO category) {
+        return new CollectionDTO(null, "Battery", category, ItemCollectionType.BULK, 3, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "");
+    }
+
+    public ItemCollection createNewItemCollection(Category category) {
+        return new ItemCollection(null, "Battery", category, ItemCollectionType.BULK, 3, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "");
     }
 
     /**
