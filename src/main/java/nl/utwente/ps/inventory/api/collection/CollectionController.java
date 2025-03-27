@@ -85,8 +85,8 @@ public class CollectionController {
     }
 
     @GetMapping("/{collectionId}/variables")
-    public List<TypeVarDTO<?>> getVariablesCollection(@PathVariable Integer collectionId) {
-        return collectionsService.getAllVariables(collectionId);
+    public List<CollectionVarDTO> getVariablesCollection(@PathVariable Integer collectionId) {
+        return collectionsService.getAllVariablesByCollection(collectionId);
     }
 
 

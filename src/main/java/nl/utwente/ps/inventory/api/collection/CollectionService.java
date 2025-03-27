@@ -89,6 +89,7 @@ public class CollectionService {
      */
     @Transactional
     public BaseCollectionDTO createCollection(CollectionDTO collectionWithVars){
+        //TODO deal with the variables, idk what type of variables i am getting
         BaseCollectionDTO collection = collectionMapper.varToCollectionDTO(collectionWithVars);
         Integer itemCount = collection.getTotalQuantity();
         collection.setTotalQuantity(0);
