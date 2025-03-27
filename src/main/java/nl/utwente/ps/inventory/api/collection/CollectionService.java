@@ -1,6 +1,5 @@
 package nl.utwente.ps.inventory.api.collection;
 
-import nl.utwente.ps.inventory.api.category.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
@@ -10,6 +9,7 @@ import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarIdDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.*;
+import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
 import org.springframework.stereotype.Service;
@@ -34,6 +34,7 @@ public class CollectionService {
     private final ItemService itemService;
     private final TypeVarService typeVarService;
     private final CategoryService categoryService;
+    private final CategoryMapper categoryMapper;
 
     /**
      * Constructor of a service for handling operations with a service
@@ -43,12 +44,13 @@ public class CollectionService {
      * @param typeVarService service that handles CRUD operations of the variables
      * @param categoryService service that handles CRUD operations of the categories
      */
-    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService) {
+    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService, CategoryMapper categoryMapper) {
         this.collectionRepository = collectionRepository;
         this.collectionMapper = collectionMapper;
         this.itemService = itemService;
         this.typeVarService = typeVarService;
         this.categoryService = categoryService;
+        this.categoryMapper = categoryMapper;
     }
 
     /**
