@@ -11,21 +11,12 @@ import java.util.List;
 public class BorrowItemController {
 
     private final BorrowItemService borrowItemService;
-    private final BorrowRequestService borrowRequestService;
 
     /**
      * Get all BorrowItems for a specific user.
      */
     @GetMapping("/")
     public List<BorrowItemDTO> getAllBorrowedItemsByUserId(@RequestParam("userId") Integer userId) {
-//        // Get the authenticated user's ID
-//        Integer authenticatedUserId = getAuthenticatedUserId();
-//
-//        // Check if the userId matches the authenticated user's ID
-//        if (!userId.equals(authenticatedUserId)) {
-//            throw new SecurityException("Access denied: You can only view your own borrowed items.");
-//        }
-
         return borrowItemService.getAllBorrowItemsByUserId(userId);
     }
 
@@ -34,15 +25,6 @@ public class BorrowItemController {
      */
     @GetMapping("/item")
     public BorrowItemDTO getBorrowedItem(@RequestParam("itemId") Integer itemId) {
-//        // Get the authenticated user's ID
-//        Integer authenticatedUserId = getAuthenticatedUserId();
-//
-//        // Retrieve the BorrowRequest and validate the userId
-//        BorrowRequestDTO request = borrowRequestService.getBorrowRequestById(itemId);
-//        if (!request.getUserId().equals(authenticatedUserId)) {
-//            throw new SecurityException("Access denied: You are not authorized to access this item.");
-//        }
-
         return borrowItemService.getBorrowItemById(itemId);
     }
 
@@ -51,33 +33,21 @@ public class BorrowItemController {
      */
     @GetMapping("/request")
     public List<BorrowItemDTO> getAllBorrowItemsByRequestId(@RequestParam("requestId") Integer requestId) {
-//        // Get the authenticated user's ID
-//        Integer authenticatedUserId = getAuthenticatedUserId();
-//
-//        // Retrieve the BorrowRequest and validate the userId
-//        BorrowRequestDTO request = borrowRequestService.getBorrowRequestById(requestId);
-//        if (!request.getUserId().equals(authenticatedUserId)) {
-//            throw new SecurityException("Access denied: You are not authorized to access this request.");
-//        }
-
         return borrowItemService.getAllBorrowItemsByRequestId(requestId);
     }
 
-    /**
-     * Add a new BorrowItem to a specific BorrowRequest.
-     */
-    @PostMapping
-    public BorrowItemDTO addBorrowItem(@RequestParam("requestId") Integer requestId, @RequestBody BorrowItemDTO body) {
-//        // Get the authenticated user's ID
-//        Integer authenticatedUserId = getAuthenticatedUserId();
-//
-//        // Retrieve the BorrowRequest and validate the userId
-//        BorrowRequestDTO request = borrowRequestService.getBorrowRequestById(requestId);
-//        if (!request.getUserId().equals(authenticatedUserId)) {
-//            throw new SecurityException("Access denied: You are not authorized to add items to this request.");
-//        }
+//    @PostMapping("/collection")
+//    public List<BorrowItemDTO> borrowItemsByCollection(
+//            @RequestParam("collectionId") Integer collectionId,
+//            @RequestParam("numberOfItems") Integer numberOfItems) {
+//        return borrowItemService.borrowItemsByCollection(collectionId, numberOfItems);
+//    }
 
-        return borrowItemService.createBorrowItem(body);
+    @PostMapping
+    public List<BorrowItemDTO> addBorrowItems(@RequestParam("requestId") Integer requestId, @RequestBody List<BorrowItemDTO> body) {
+        return body.stream()
+                .map(borrowItemService::createBorrowItem)
+                .toList();
     }
 
     /**
@@ -85,15 +55,6 @@ public class BorrowItemController {
      */
     @PutMapping
     public BorrowItemDTO updateBorrowItem(@RequestParam("requestId") Integer requestId, @RequestParam("borrowedItemId") Integer borrowedItemId, @RequestBody BorrowItemDTO body) {
-//        // Get the authenticated user's ID
-//        Integer authenticatedUserId = getAuthenticatedUserId();
-//
-//        // Retrieve the BorrowItem and validate the userId
-//        BorrowItemDTO existingItem = borrowItemService.getBorrowItemById(borrowedItemId);
-//        BorrowRequestDTO request = borrowRequestService.getBorrowRequestById(existingItem.getRequestId());
-//        if (!request.getUserId().equals(authenticatedUserId) || !request.getId().equals(requestId)) {
-//            throw new SecurityException("Access denied: You are not authorized to update this item.");
-//        }
 
         return borrowItemService.updateBorrowItem(borrowedItemId, body);
     }
@@ -103,15 +64,6 @@ public class BorrowItemController {
      */
     @DeleteMapping
     public void deleteBorrowItem(@RequestParam("requestId") Integer requestId, @RequestParam("borrowedItemId") Integer borrowedItemId) {
-//        // Get the authenticated user's ID
-//        Integer authenticatedUserId = getAuthenticatedUserId();
-//
-//        // Retrieve the BorrowRequest and validate the userId
-//        BorrowRequestDTO request = borrowRequestService.getBorrowRequestById(requestId);
-//        if (!request.getUserId().equals(authenticatedUserId)) {
-//            throw new SecurityException("Access denied: You are not authorized to delete items from this request.");
-//        }
-
         borrowItemService.deleteBorrowItem(borrowedItemId);
     }
 }
