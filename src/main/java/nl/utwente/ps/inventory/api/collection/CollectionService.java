@@ -11,10 +11,12 @@ import nl.utwente.ps.inventory.api.typevar.TypeVarIdDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
+import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.stream.IntStream;
@@ -35,6 +37,7 @@ public class CollectionService {
     private final TypeVarService typeVarService;
     private final CategoryService categoryService;
     private final CategoryMapper categoryMapper;
+    private final TypeVarMapper typeVarMapper;
 
     /**
      * Constructor of a service for handling operations with a service
@@ -45,13 +48,15 @@ public class CollectionService {
      * @param categoryService service that handles CRUD operations of the categories
      * @param categoryMapper mapper to handle the transformations between data transfer object and entity for the category
      */
-    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService, CategoryMapper categoryMapper) {
+    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper) {
         this.collectionRepository = collectionRepository;
         this.collectionMapper = collectionMapper;
         this.itemService = itemService;
         this.typeVarService = typeVarService;
         this.categoryService = categoryService;
         this.categoryMapper = categoryMapper;
+        this.typeVarMapper = typeVarMapper;
+
     }
 
     /**
@@ -84,7 +89,6 @@ public class CollectionService {
      */
     @Transactional
     public BaseCollectionDTO createCollection(CollectionDTO collectionWithVars){
-
         BaseCollectionDTO collection = collectionMapper.varToCollectionDTO(collectionWithVars);
         Integer itemCount = collection.getTotalQuantity();
         collection.setTotalQuantity(0);
@@ -212,6 +216,20 @@ public class CollectionService {
                 })
                 .orElseThrow(() -> new CollectionNotFoundException("Collection with ID " + id + " not found")));
     }
+
+    public List<CollectionVarDTO> getAllVariablesByCollection(Integer collectionId) {
+        BaseCollectionDTO collection = getCollectionById(collectionId);
+        List<TypeVarDTO<?>> typeVars = typeVarService.findAllByItem(collection);
+        List<CollectionVarDTO> collectionVars = new ArrayList<>();
+        for (TypeVarDTO<?> typeVar : typeVars) {
+            TypeVar<?> entity = typeVarMapper.generalTypeVarToEntity(typeVar);
+            Variable var = entity.getVariable();
+            CollectionVarDTO collectionVar = new CollectionVarDTO(var.getId(), var.getName(),var.getType(), typeVar);
+            collectionVars.add(collectionVar);
+        }
+        return collectionVars;
+    }
+
 }
 
 
