@@ -98,6 +98,11 @@ public class CategoryService {
     }
 
     @Transactional
+    public boolean categoryExists(Integer id) {
+        return categoryRepository.existsById(id);
+    }
+
+    @Transactional
     public void updateVariable(BaseCategoryDTO categoryDTO, VariableDTO variableDTO) {
         Category category = mapper.categoryDTOtoCategory(categoryDTO);
         Variable variable = varMapper.variableDTOtoVariable(variableDTO);
