@@ -1,6 +1,8 @@
 package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
+import org.springframework.http.HttpStatus;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -36,25 +38,25 @@ public class BorrowItemController {
         return borrowItemService.getAllBorrowItemsByRequestId(requestId);
     }
 
-//    @PostMapping("/collection")
-//    public List<BorrowItemDTO> borrowItemsByCollection(
-//            @RequestParam("collectionId") Integer collectionId,
-//            @RequestParam("numberOfItems") Integer numberOfItems) {
-//        return borrowItemService.borrowItemsByCollection(collectionId, numberOfItems);
-//    }
-
-    @PostMapping
-    public List<BorrowItemDTO> addBorrowItems(@RequestParam("requestId") Integer requestId, @RequestBody List<BorrowItemDTO> body) {
+    @PostMapping("/")
+    public List<BorrowItemDTO> addBorrowItems(@RequestBody List<BorrowItemDTO> body) {
         return body.stream()
                 .map(borrowItemService::createBorrowItem)
                 .toList();
     }
 
+    @PostMapping("/borrow")
+    public List<BorrowItemDTO> borrowItems(@RequestParam Integer collectionId,
+                                                           @RequestParam Integer numberOfItems,
+                                                           @RequestParam Integer userId) {
+        return borrowItemService.borrowItemsByCollectionAndQuantity(collectionId, numberOfItems, userId);
+    }
+
     /**
      * Update a BorrowItem by its ID.
      */
-    @PutMapping
-    public BorrowItemDTO updateBorrowItem(@RequestParam("requestId") Integer requestId, @RequestParam("borrowedItemId") Integer borrowedItemId, @RequestBody BorrowItemDTO body) {
+    @PutMapping("/")
+    public BorrowItemDTO updateBorrowItem(@RequestParam("borrowedItemId") Integer borrowedItemId, @RequestBody BorrowItemDTO body) {
 
         return borrowItemService.updateBorrowItem(borrowedItemId, body);
     }
@@ -62,8 +64,8 @@ public class BorrowItemController {
     /**
      * Delete a BorrowItem by its ID.
      */
-    @DeleteMapping
-    public void deleteBorrowItem(@RequestParam("requestId") Integer requestId, @RequestParam("borrowedItemId") Integer borrowedItemId) {
+    @DeleteMapping("/")
+    public void deleteBorrowItem(@RequestParam("borrowedItemId") Integer borrowedItemId) {
         borrowItemService.deleteBorrowItem(borrowedItemId);
     }
 }

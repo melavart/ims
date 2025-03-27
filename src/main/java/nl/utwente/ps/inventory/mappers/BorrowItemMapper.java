@@ -21,6 +21,12 @@ public interface BorrowItemMapper {
     })
     BorrowItemDTO borrowItemToBorrowItemDTO(BorrowItem borrowItem);
 
+    @Mappings({
+            @Mapping(target = "user", ignore = true), // Will be set in the service layer
+            @Mapping(target = "itemCollection", ignore = true),
+            @Mapping(target = "item", ignore = true),
+            @Mapping(target = "request", ignore = true)
+    })
     BorrowItem borrowItemDTOToBorrowItem(BorrowItemDTO borrowItemDTO);
 
     List<BorrowItemDTO> borrowItemToDTOList(List<BorrowItem> borrowItems);

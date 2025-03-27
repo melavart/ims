@@ -18,6 +18,6 @@ public class BorrowRequestDTO {
     private Integer userId;
     private Integer supervisorId;
     private ResponseStatus status;
-    private LocalDate requestDate;
-    private LocalDate responseDate;
+    private Integer requestDate;
+    private Integer responseDate;
 }
