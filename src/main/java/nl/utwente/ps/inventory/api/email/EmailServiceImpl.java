@@ -65,7 +65,9 @@ public class EmailServiceImpl implements EmailService {
      */
     private final Map<String, EmailTemplate> emailTemplates = Map.of(
             "default", new EmailTemplate("default", List.of("message")),
-            "welcome", new EmailTemplate("welcome", List.of("recipientName"))
+            "welcome", new EmailTemplate("welcome", List.of("recipientName")),
+            "email", new EmailTemplate("email", List.of()),
+            "email-inlined", new EmailTemplate("email-inlined", List.of())
     );
 
 
