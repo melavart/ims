@@ -3,6 +3,7 @@ package nl.utwente.ps.inventory.api.collection;
 import nl.utwente.ps.inventory.api.category.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
+import nl.utwente.ps.inventory.api.category.VariableService;
 import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
 import nl.utwente.ps.inventory.api.exception.CollectionAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
@@ -12,7 +13,9 @@ import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
+import nl.utwente.ps.inventory.mappers.VariableMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
+import nl.utwente.ps.inventory.repository.VariableRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -38,6 +41,7 @@ public class CollectionService {
     private final CategoryService categoryService;
     private final CategoryMapper categoryMapper;
     private final TypeVarMapper typeVarMapper;
+    private final VariableService variableService;
 
     /**
      * Constructor of a service for handling operations with a service
@@ -48,7 +52,7 @@ public class CollectionService {
      * @param categoryService service that handles CRUD operations of the categories
      * @param categoryMapper mapper to handle the transformations between data transfer object and entity for the category
      */
-    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper) {
+    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper, VariableService variableService) {
         this.collectionRepository = collectionRepository;
         this.collectionMapper = collectionMapper;
         this.itemService = itemService;
@@ -56,7 +60,7 @@ public class CollectionService {
         this.categoryService = categoryService;
         this.categoryMapper = categoryMapper;
         this.typeVarMapper = typeVarMapper;
-
+        this.variableService = variableService;
     }
 
     /**
@@ -188,11 +192,6 @@ public class CollectionService {
         return typeVar;
     }
 
-    public List<TypeVarDTO<?>> getAllVariables(Integer collectionId) {
-        BaseCollectionDTO collection = getCollectionById(collectionId);
-        return typeVarService.findAllByCategory(collection.getCategory());
-    }
-
 
     /**
      * Updates and saves an existing hardware item.
@@ -225,7 +224,8 @@ public class CollectionService {
         for (TypeVarDTO<?> typeVar : typeVars) {
             TypeVar<?> entity = typeVarMapper.generalTypeVarToEntity(typeVar);
             Variable var = entity.getVariable();
-            CollectionVarDTO collectionVar = new CollectionVarDTO(var.getId(), var.getName(),var.getType(), typeVar);
+            VariableDTO dto = variableService.geVariableById(var.getId());
+            CollectionVarDTO collectionVar = new CollectionVarDTO(dto.getName(), typeVar);
             collectionVars.add(collectionVar);
         }
         return collectionVars;

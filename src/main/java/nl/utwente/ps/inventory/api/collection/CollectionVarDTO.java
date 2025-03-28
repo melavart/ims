@@ -8,10 +8,11 @@ import nl.utwente.ps.inventory.database.VariableType;
 @Getter
 @Setter
 @ToString
-public class CollectionVarDTO extends VariableDTO {
+public class CollectionVarDTO {
+    private String name;
     private TypeVarDTO<?> value;
-    public CollectionVarDTO(Integer id, String name, VariableType type, TypeVarDTO<?> value) {
-        super(id, name, type);
+    public CollectionVarDTO(String name, TypeVarDTO<?> value) {
+        this.name = name;
         this.value = value;
 
     }
