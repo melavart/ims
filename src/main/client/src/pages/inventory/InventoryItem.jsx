@@ -195,8 +195,12 @@ function InventoryItem() {
                         {
                             variableData.hasData() ?
                                 variableData.response().map(variable => {
-                                    return (<Fragment key={variable.name}>
-                                        {variable.name}: {variable.value}
+                                    if (variable.value.value == null) {
+                                        return <></>;
+                                    }
+
+                                    return (<Fragment key={variable.value.id.variableId}>
+                                        {variable.name}: {variable.value.value}
                                         <br/>
                                     </Fragment>);
                                 }) :
