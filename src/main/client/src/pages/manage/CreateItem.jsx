@@ -154,6 +154,8 @@ function CreateItem() {
         if (response.success) {
             setAlert("success", `Created the new item collection: ${collectionName}`);
             return true;
+        } else if (response.status === 409) {
+            setAlert("warning", "The server encountered a conflict. This is probably because a collection with this name already exists!");
         } else if (response.status >= 0) {
             setAlert("error", `Could not create the new item collection (${response.status})`);
         }
