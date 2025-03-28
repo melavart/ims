@@ -1,14 +1,16 @@
 package nl.utwente.ps.inventory.utils;
 
+import net.bytebuddy.utility.RandomString;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
+import nl.utwente.ps.inventory.api.category.CategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
 import nl.utwente.ps.inventory.api.collection.ItemService;
 import nl.utwente.ps.inventory.api.collection.CollectionVarDTO;
-import nl.utwente.ps.inventory.api.typevar.TypeVarService;
+import nl.utwente.ps.inventory.api.typevar.*;
 import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.ItemCollection;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
@@ -16,8 +18,7 @@ import nl.utwente.ps.inventory.database.VariableType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
-import java.util.HashSet;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Service class containing functions to easily create DTO's for testing
@@ -36,9 +37,9 @@ public class ApiUtils {
 
     @Autowired
     private BorrowItemService borrowItemService;
+
     @Autowired
     private ItemService itemService;
-
 
     /**
      * Create a category to use in tests
@@ -81,13 +82,94 @@ public class ApiUtils {
     }
 
     /**
+     * Create a TypeVar for a collection and variable
+     * @param itemCollection the item collection
+     * @param variable the variable to receive a value
+     * @return a new TypeVar
+     */
+    public TypeVarDTO<?> createTypeVar(CollectionDTO itemCollection, VariableDTO variable) {
+
+        Random rn = new Random();
+
+        TypeVarDTO<?> typeVar;
+        switch (variable.getType()) {
+            case BOOL -> typeVar = new BoolVarDTO(rn.nextBoolean());
+            case INT -> typeVar = new IntVarDTO(rn.nextInt());
+            case DOUBLE -> typeVar = new DoubleVarDTO(rn.nextDouble());
+            case STRING -> typeVar = new StringVarDTO(RandomString.make());
+            default -> throw new IllegalStateException("TypeVar is not implemented for type: " + variable.getType());
+        }
+
+        return typeVarService.createTypeVar(itemCollection, variable, typeVar);
+    }
+
+    /**
+     * Create everything that relates to a BULK item collection.
+     * <p>
+     *     Can be used to simulate a item collection with initialized variables
+     * </p>
+     * @return a InitializedItemCollection record holding all the created objects
+     */
+    public InitializedItemCollection initializeItemCollection() {
+        Random rn = new Random();
+
+        BaseCategoryDTO category = createCategory();
+        CollectionDTO itemCollection = createItemCollectionDTO(category);
+
+
+        List<VariableDTO> variables = new ArrayList<>();
+        List<TypeVarDTO<?>> typeVars = new ArrayList<>();
+
+        // number of variables assigned to the category in range 5-25
+        int nVars = rn.nextInt(25) + 5;
+        for (int i = 0; i < nVars; i++) {
+            // get a random variable type
+            int typeValue = rn.nextInt(3);
+            VariableType type = VariableType.fromValue(typeValue);
+
+            // create the variable
+            VariableDTO variable = createVariable(category, type);
+            variables.add(variable);
+
+            // create a typevar value for the item collection
+            typeVars.add(createTypeVar(itemCollection, variable));
+        }
+
+        return new InitializedItemCollection(category, itemCollection, variables, typeVars);
+    }
+
+    /**
+     * Initialize all type vars for the given category and item collection
+     * @param itemCollection the item collection to assing the type vars to
+     * @param variables the list of variables to initialize
+     * @return the list of created TypeVars
+     */
+    public List<TypeVarDTO<?>> initializeTypeVars(CollectionDTO itemCollection, List<VariableDTO> variables) {
+        List<TypeVarDTO<?>> typeVars = new ArrayList<>();
+        for(VariableDTO variable : variables) {
+            typeVars.add(createTypeVar(itemCollection, variable));
+        }
+        return typeVars;
+    }
+
+
+    /**
+     * A record storing every object created by ApiUtils::initializeItemCollection()
+     * @param category the created category
+     * @param itemCollection the created item collection
+     * @param variables the created variables
+     * @param values the created values for the ItemCollection
+     */
+    public record InitializedItemCollection(BaseCategoryDTO category, CollectionDTO itemCollection, List<VariableDTO> variables, List<TypeVarDTO<?>> values) {}
+
+    /**
      * Delete all from the database
      */
     public void deleteAll() {
         typeVarService.deleteAll();
         borrowItemService.deleteAll();
-        collectionService.deleteAll();
         itemService.deleteAll();
         categoryService.deleteAll();
+        collectionService.deleteAll();
     }
 }

@@ -75,6 +75,7 @@ public class CategoryService {
 
     @Transactional
     public VariableDTO addVariable(BaseCategoryDTO categoryDTO, VariableDTO variableDTO) {
+        variableDTO.setId(null); // make sure ID is unset
         Category category = mapper.categoryDTOtoCategory(categoryDTO);
         Variable variable = varMapper.variableDTOtoVariable(variableDTO);
         variable.setCategory(category);
