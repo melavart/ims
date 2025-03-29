@@ -30,6 +30,7 @@ public class BorrowItemDTO {
     private Integer userId;
     private Integer itemCollectionId;
     private Integer itemId;
+    private String itemName;
     private Integer requestId;
     private Integer quantity;
     private Integer borrowDate;

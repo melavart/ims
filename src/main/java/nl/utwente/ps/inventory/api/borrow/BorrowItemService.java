@@ -35,7 +35,6 @@ public class BorrowItemService {
     @Transactional
     public BorrowItem convertDTOToEntity(BorrowItemDTO dto) {
         BorrowItem borrowItem = borrowItemMapper.borrowItemDTOToBorrowItem(dto);
-
         borrowItem.setUser(userRepository.findById(dto.getUserId()).orElse(null));
         borrowItem.setItemCollection(itemCollectionRepository.findById(dto.getItemCollectionId()).orElse(null));
 
