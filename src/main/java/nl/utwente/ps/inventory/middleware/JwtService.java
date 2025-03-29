@@ -67,13 +67,13 @@ public class JwtService {
         return currentKey;
     }
 
-    public String generateToken(Integer id){
+    public String generateToken(String email){
         Date currentDate = new Date();
         Date expireDate = new Date(currentDate.getTime() + getExpirationTime());
 
         SecretKey key = getCurrentKey();
         return Jwts.builder()
-                .subject(id.toString())
+                .subject(email)
                 .issuedAt(new Date())
                 .expiration(expireDate)
                 .signWith(key)
@@ -87,15 +87,6 @@ public class JwtService {
                 .parseSignedClaims(token)
                 .getPayload();
         return claims.getSubject();
-    }
-
-    public Integer extractId(String token) {
-        Claims claims = Jwts.parser()
-                .verifyWith(getCurrentKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
-        return Integer.parseInt(claims.getSubject());
     }
 
     public boolean validateToken(String token) {
