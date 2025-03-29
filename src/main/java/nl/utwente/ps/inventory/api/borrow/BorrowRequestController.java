@@ -3,6 +3,7 @@ package nl.utwente.ps.inventory.api.borrow;
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.exception.BorrowRequestNotFoundException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
+import nl.utwente.ps.inventory.database.ResponseStatus;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,79 +16,51 @@ import java.util.List;
 @RequestMapping("/api/borrowRequest")
 public class BorrowRequestController {
 
+    private final BorrowItemService borrowItemService;
     private final BorrowRequestService borrowRequestService;
     private final UserRepository userService;
 
     @GetMapping("/")
     List<BorrowRequestDTO> getAllBorrowRequest(@RequestParam("userId") Integer userId) {
-//        // Get the authenticated user's userId
-//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//        Integer authenticatedUserId = Integer.parseInt(authentication.getName()); // Assuming the username is the userId
-
         return borrowRequestService.getAllBorrowRequestsByUserId(userId);
     }
 
     @Transactional
-    @PostMapping
-    public BorrowRequestDTO newBorrowRequest(@RequestBody BorrowRequestDTO body) {
-//        // Get the authenticated user's ID from the SecurityContext
-//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//        Integer authenticatedUserId = Integer.parseInt(authentication.getName()); // Assuming the userId is stored as the username
-//
-//        // Check if the userId in the request body matches the authenticated user's ID
-//        if (!body.getUserId().equals(authenticatedUserId)) {
-//            throw new SecurityException("Access denied: You can only create requests for your own user ID.");
-//        }
-        // Retrieve the user and supervisor from the database
-        User user = userService.findById(body.getUserId())
-                .orElseThrow(() -> new UserNotFoundException(body.getUserId()));
-        User supervisor = body.getSupervisorId() != null ? userService.findById(body.getSupervisorId())
-                .orElse(null) : null;
+    @PostMapping("/")
+    public BorrowRequestDTO newBorrowRequest(@RequestBody BorrowRequestWithItemsDTO body) {
 
-        // Create the borrow request
-        BorrowRequestDTO borrowRequest = borrowRequestService.createBorrowRequest(body);
-        return borrowRequestService.createBorrowRequest(borrowRequest);
+        BorrowRequestDTO borrowRequest = body.getBorrowRequestDTO();
+        List<BorrowItemDTO> borrowItems = body.getBorrowedItems();
+
+        // Set the status of the borrow request to PENDING
+        borrowRequest.setStatus(ResponseStatus.PENDING);
+
+        // Save the borrow request
+        BorrowRequestDTO savedBorrowRequest = borrowRequestService.createBorrowRequest(borrowRequest);
+
+        // Save each borrow item
+        if (borrowItems != null && !borrowItems.isEmpty()) {
+            borrowItems.forEach(borrowItem -> {
+                borrowItem.setRequestId(savedBorrowRequest.getId()); // Associate the borrow request ID
+                borrowItemService.createBorrowItem(borrowItem);
+            });
+        }
+
+        return savedBorrowRequest;
     }
 
     @GetMapping("/request")
     BorrowRequestDTO getBorrowRequestById(@RequestParam("requestId") Integer requestId) {
-////        / Get the authenticated user's username (assumed to be the userId)
-//            Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-////            Integer authenticatedUserId = Integer.parseInt(authentication.getName());
-//
-////        // Retrieve the BorrowRequest and validate the userId
-////        BorrowRequestDTO request = borrowRequestService.getBorrowRequestById(requestId);
-////        if (!request.getUserId().equals(authenticatedUserId)) {
-////            throw new SecurityException("Access denied: You are not authorized to access this resource.");
-////        }
-//        return request;
         return borrowRequestService.getBorrowRequestById(requestId);
     }
 
-    @DeleteMapping
+    @DeleteMapping("/")
     void deleteBorrowRequest(@RequestParam("requestId") Integer requestId) {
-//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//        Integer authenticatedUserId = Integer.parseInt(authentication.getName());
-//
-//        // Retrieve the BorrowRequest and validate the userId
-//        BorrowRequestDTO request = borrowRequestService.getBorrowRequestById(requestId);
-//        if (!request.getUserId().equals(authenticatedUserId)) {
-//            throw new SecurityException("Access denied: You are not authorized to access this resource.");
-//        }
         borrowRequestService.deleteBorrowRequest(requestId);
     }
 
-    @PutMapping
+    @PutMapping("/")
     BorrowRequestDTO updateBorrowRequest(@RequestParam("requestId") Integer requestId, @RequestBody BorrowRequestDTO body) {
-//        Authentication authentication = SecurityContextHolder.getContext().getAuthentication();
-//        Integer authenticatedUserId = Integer.parseInt(authentication.getName());
-//
-//        // Retrieve the BorrowRequest and validate the userId
-//        BorrowRequestDTO request = borrowRequestService.getBorrowRequestById(requestId);
-//        if (!request.getUserId().equals(authenticatedUserId)) {
-//            throw new SecurityException("Access denied: You are not authorized to access this resource.");
-//        }
-//        BorrowRequestDTO borrowRequest = borrowRequestService.createBorrowRequest(body);
         return borrowRequestService.updateBorrowRequest(requestId, body);
     }
 }
