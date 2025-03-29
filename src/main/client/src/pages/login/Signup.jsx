@@ -1,32 +1,37 @@
 import {Link} from 'react-router-dom';
-// import ApiRequestData from '../../utils/api';
+import ApiRequestData from '../../utils/api';
 
 
 const Signup = () => {
     
-    // const newApiRequest = new ApiRequestData("/api/user/signup".trim(), "POST", true);
+    // const token = localStorage.getItem("jwt");
+    const newApiRequest = new ApiRequestData("/api/user/signup".trim(), "POST", true);
+    // const newApiRequest = new ApiRequestData("/api/user/signup".trim(), "POST", true, {
+    //     Authorization: `Bearer ${token}`
+    // });
 
-    // const handleSubmit = async (event) => {
+    const handleSubmit = async (event) => {
 
-    //     event.preventDefault();
+        event.preventDefault();
 
-    //     const formData = new FormData(event.target);
-    //     const formValues = Object.fromEntries(formData.entries());
+
+        const formData = new FormData(event.target);
+        const formValues = Object.fromEntries(formData.entries());
     
-    //     console.log(formValues);
+        console.log(formValues);
 
-    //     const {success, status} = await newApiRequest.request(formValues);
+        const {success, status} = await newApiRequest.request(formValues);
 
-    //     if (success) {
-    //         alert("Signup successful!");
-    //     } else {
-    //         if (status === 409) {
-    //             alert("User already exists.");
-    //         } else {
-    //             alert("Signup failed. Please try again.");
-    //         }
-    //     }
-    // }
+        if (success) {
+            alert("Signup successful!");
+        } else {
+            if (status === 409) {
+                alert("User already exists.");
+            } else {
+                alert("Signup failed. Please try again.");
+            }
+        }
+    }
 
 
     return (
@@ -37,8 +42,8 @@ const Signup = () => {
                     <img className="img-fluid" src="/logo_text.png" style={{ maxWidth: "300px"}} alt="logo"/>
                     <h5 className="fw-bold ">Create New Account</h5>
                 </div>
-                {/* <form onSubmit={handleSubmit}> */}
-                <form>
+                <form onSubmit={handleSubmit}>
+                {/* <form> */}
                     <div className="mb-3">
                         <input type="text" className="form-control" name="firstName"
                         placeholder="Name" required/>
