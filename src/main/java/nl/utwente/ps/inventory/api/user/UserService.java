@@ -4,10 +4,14 @@ import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
 import nl.utwente.ps.inventory.api.exception.UserAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.database.Role;
-import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.UserMapper;
+import nl.utwente.ps.inventory.middleware.JwtService;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
@@ -18,12 +22,16 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
+    private final AuthenticationManager authenticationManager;
 
-    public UserService(UserRepository userRepository, UserMapper userMapper, PasswordEncoder passwordEncoder) {
+    public UserService(UserRepository userRepository, UserMapper userMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
+        this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
+        this.authenticationManager = authenticationManager;
     }
 
     public List<UserDTO> findAllUsers() {
@@ -33,6 +41,11 @@ public class UserService {
     public UserDTO findUserById(Integer id) {
         return userMapper.toDTO(userRepository.findById(id).
                 orElseThrow(() -> new UserNotFoundException(id)));
+    }
+
+    public UserDTO findUserByEmail(String email) {
+        return userMapper.toDTO(userRepository.findByEmail(email.toLowerCase())
+                .orElseThrow(() -> new UserNotFoundException("Invalid email address")));
     }
 
     public List<UserDTO> findUsersByRoleId(Integer roleId) {
@@ -57,14 +70,12 @@ public class UserService {
                 .orElseThrow(() -> new UserNotFoundException(id));
     }
 
-    public UserDTO validateUserByCredentials(UserLoginDTO userLoginDTO) {
-        User user = userRepository.findByEmail(userLoginDTO.getEmail().toLowerCase())
-                .orElseThrow(() -> new UserNotFoundException("Invalid email address"));
-        if (!validatePassword(userLoginDTO.getPassword(), user.getPassword())) {
-            throw new UserNotFoundException("Invalid password");
-        }
-        return userMapper.toDTO(user);
+    public String validateUserByCredentials(UserLoginDTO userLoginDTO) {
+        Authentication authentication = authenticationManager.authenticate(
+                new UsernamePasswordAuthenticationToken(userLoginDTO.getEmail(), userLoginDTO.getPassword()));
+        SecurityContextHolder.getContext().setAuthentication(authentication);
 
+        return jwtService.generateToken(userLoginDTO.getEmail());
     }
 
     public UserDTO createNewUser(UserSignupDTO userSignupDTO) {
@@ -98,10 +109,6 @@ public class UserService {
 
     private String hashPassword(String password) {
         return passwordEncoder.encode(password);
-    }
-
-    private boolean validatePassword(String givenPassword, String correctPassword) {
-        return passwordEncoder.matches(givenPassword, correctPassword);
     }
 
 }

@@ -5,6 +5,10 @@ import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.middleware.JwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
+import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -15,14 +19,13 @@ public class UserController {
 
     private final UserService userService;
 
-    private final JwtService jwtService;
-
     private final EmailService emailService;
+    private final AuthenticationManager authenticationManager;
 
-    public UserController(UserService userService, JwtService jwtService, EmailService emailService) {
+    public UserController(UserService userService, EmailService emailService, AuthenticationManager authenticationManager) {
         this.userService = userService;
-        this.jwtService = jwtService;
         this.emailService = emailService;
+        this.authenticationManager = authenticationManager;
     }
 
 
@@ -60,11 +63,9 @@ public class UserController {
 
     @PostMapping("/login")
     ResponseEntity<LoginResponse> validateCredentials(@RequestBody UserLoginDTO userBody) {
-        UserDTO user = userService.validateUserByCredentials(userBody);
-        String token = jwtService.generateToken(user.getId());
-
-        LoginResponse loginResponse = new LoginResponse(user, token);
-        return ResponseEntity.ok(loginResponse);
+        UserDTO user = userService.findUserByEmail(userBody.getEmail());
+        String token = userService.validateUserByCredentials(userBody);
+        return ResponseEntity.ok(new LoginResponse(user, token));
     }
 
     private record LoginResponse(UserDTO user, String token) { }
