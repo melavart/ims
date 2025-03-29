@@ -21,7 +21,7 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
-    public String getProcessedTemplate(String template, Map<String, Object> variables) {
+    public String getProcessedTemplate(UserDTO user, String template, Map<String, Object> variables) {
         return "";
     }
 

@@ -32,7 +32,7 @@ public interface EmailService {
      * @param variables the variable values to use in the template
      * @return the processed template
      */
-    String getProcessedTemplate(String template, Map<String, Object> variables);
+    String getProcessedTemplate(UserDTO user, String template, Map<String, Object> variables);
 
 
     /**

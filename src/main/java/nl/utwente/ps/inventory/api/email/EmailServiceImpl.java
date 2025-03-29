@@ -2,7 +2,6 @@ package nl.utwente.ps.inventory.api.email;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import lombok.Getter;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.EmailTemplateNotFoundException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
@@ -36,7 +35,6 @@ public class EmailServiceImpl implements EmailService {
             "j.b.hebbink@student.utwente.nl"
     );
 
-
     private final JavaMailSender emailSender;
     private final TemplateEngine templateEngine;
 
@@ -65,16 +63,16 @@ public class EmailServiceImpl implements EmailService {
      */
     private final Map<String, EmailTemplate> emailTemplates = Map.of(
             "default", new EmailTemplate("default", List.of("message")),
-            "welcome", new EmailTemplate("welcome", List.of("recipientName")),
+            "welcome", new EmailTemplate("welcome", List.of()),
             "email", new EmailTemplate("email", List.of()),
             "email-inlined", new EmailTemplate("email-inlined", List.of())
     );
 
 
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
     public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService) {
         this.emailSender = emailSender;
         this.templateEngine = templateEngine;
-
         this.userService = userService;
     }
 
@@ -105,15 +103,15 @@ public class EmailServiceImpl implements EmailService {
         UserDTO user = userService.findUserById(email.getUserId());
 
         // an email should be created, so process for email
-        String content = getProcessedTemplateInternal(email.getTemplate(), email.getVariables(), true);
+        String content = getProcessedTemplateInternal(user, email.getTemplate(), email.getVariables(), true);
         sendHtmlMessage(user, email.getSubject(), content);
 
     }
 
     @Override
-    public String getProcessedTemplate(String template, Map<String, Object> variables) {
+    public String getProcessedTemplate(UserDTO user, String template, Map<String, Object> variables) {
         // this call can only be made by the API controller, so process the template for a web browser
-        return getProcessedTemplateInternal(template, variables, false);
+        return getProcessedTemplateInternal(user, template, variables, false);
     }
 
     /**
@@ -124,7 +122,7 @@ public class EmailServiceImpl implements EmailService {
      * @param isEmail   if the template should be rendered for email or for a web browser
      * @return the processed template
      */
-    private String getProcessedTemplateInternal(String template, Map<String, Object> variables, boolean isEmail) {
+    private String getProcessedTemplateInternal(UserDTO user, String template, Map<String, Object> variables, boolean isEmail) {
 
         if (!emailTemplates.containsKey(template)) {
             throw new EmailTemplateNotFoundException(template);
@@ -144,6 +142,7 @@ public class EmailServiceImpl implements EmailService {
         }
 
         context.setVariable("assets", assets);
+        context.setVariable("user", user);
 
 
         return templateEngine.process(template, context);
@@ -163,9 +162,9 @@ public class EmailServiceImpl implements EmailService {
         // create the welcome template email
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
-                "Welcome to the Inventory System",
+                "Welcome to the PS Inventory System",
                 "welcome",
-                Map.of("recipientName", userDTO.getFirstName())
+                Map.of()
         );
 
         // send the template
