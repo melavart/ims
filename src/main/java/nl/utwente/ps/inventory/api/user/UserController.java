@@ -1,7 +1,9 @@
 package nl.utwente.ps.inventory.api.user;
 
 import nl.utwente.ps.inventory.api.email.EmailService;
+import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
+import nl.utwente.ps.inventory.middleware.JwtService;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -15,12 +17,13 @@ public class UserController {
     private final UserService userService;
 
     private final EmailService emailService;
+    private final JwtService jwtService;
 
-    public UserController(UserService userService, EmailService emailService) {
+    public UserController(UserService userService, EmailService emailService, JwtService jwtService) {
         this.userService = userService;
         this.emailService = emailService;
+        this.jwtService = jwtService;
     }
-
 
     @GetMapping("/")
     List<UserDTO> getAllUsers() {
@@ -40,6 +43,29 @@ public class UserController {
     @PutMapping("/{id}/role")
     UserDTO changeUserRole(@RequestBody RoleDTO roleBody, @PathVariable Integer id) {
         return userService.updateUserRole(roleBody, id);
+    }
+
+    @PostMapping("/forgotPassword")
+    String forgotPassword(@RequestBody UserLoginDTO userBody) {
+        String token = userService.generateForgotPasswordToken(userBody.getEmail());
+
+        //TODO send email
+
+        return token;
+    }
+
+    @PutMapping("/resetPassword")
+    UserDTO resetPassword(@RequestHeader("Authorization") String token, @RequestBody UserLoginDTO userBody) {
+        String email = jwtService.getEmailFromJWT(token);
+        if (!email.equals(userBody.getEmail())) {
+            throw new UserNotFoundException("Invalid token for resetting your password");
+        }
+        return userService.updatePassword(email, userBody.getPassword());
+    }
+
+    @PutMapping("/update")
+    UserDTO updateUser(@RequestBody UserLoginDTO userBody) {
+        return userService.updatePassword(userBody.getEmail(), userBody.getPassword());
     }
 
     @PostMapping("/signup")

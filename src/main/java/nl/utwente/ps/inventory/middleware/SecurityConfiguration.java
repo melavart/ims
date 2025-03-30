@@ -32,7 +32,10 @@ public class SecurityConfiguration {
         httpSecurity.csrf(csrf -> csrf.disable()
                 )
                 .authorizeHttpRequests(auth -> auth
-                        .requestMatchers("/api/user/login", "/api/user/signup", "/api", "/api/error").permitAll() // no authentication
+                        .anyRequest().permitAll()       // TODO remove to activate authentication
+                        .requestMatchers("/api", "/api/error").permitAll()  // no authentication required
+                        .requestMatchers("/api/user/login", "/api/user/signup",
+                                "/api/user/forgotPassword" ,"/api/user/resetPassword").permitAll()  // endpoints before login
                         .requestMatchers("/api/user/*/role").hasAuthority(Role.ADMIN.getName())
                         .requestMatchers("/api/**").authenticated()   // for all other requests, authentication required
                         .anyRequest().permitAll()                       // allow any non-api requests

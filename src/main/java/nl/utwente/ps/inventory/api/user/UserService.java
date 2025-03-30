@@ -16,6 +16,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 
@@ -38,20 +39,27 @@ public class UserService {
         this.authenticationManager = authenticationManager;
     }
 
+    @Transactional
     public List<UserDTO> findAllUsers() {
         return userMapper.toDTOList(userRepository.findAll());
     }
 
+    @Transactional
     public UserDTO findUserById(Integer id) {
         return userMapper.toDTO(userRepository.findById(id).
                 orElseThrow(() -> new UserNotFoundException(id)));
     }
 
+    @Transactional
     public UserDTO findUserByEmail(String email) {
+        if (email == null) {
+            throw new UserNotFoundException("Email not given");
+        }
         return userMapper.toDTO(userRepository.findByEmail(email.toLowerCase())
                 .orElseThrow(() -> new UserNotFoundException("Invalid email address")));
     }
 
+    @Transactional
     public List<UserDTO> findUsersByRoleId(Integer roleId) {
         Role role;
         try {
@@ -59,11 +67,10 @@ public class UserService {
         } catch (IllegalArgumentException e) {
             throw new RoleNotFoundException(roleId);
         }
-
         return userMapper.toDTOList(userRepository.findByRole(role));
-
     }
 
+    @Transactional
     public UserDTO updateUserRole(RoleDTO roleDTO, Integer id) {
         return userRepository.findById(id)
                 .map(user -> {
@@ -73,6 +80,26 @@ public class UserService {
                 .orElseThrow(() -> new UserNotFoundException(id));
     }
 
+    @Transactional
+    public UserDTO updatePassword(String email, String newPassword) {
+        return userRepository.findByEmail(email)
+                .map(user -> {
+                    user.setPassword(hashPassword(newPassword));
+                    return userMapper.toDTO(userRepository.save(user));
+                })
+                .orElseThrow(() -> new UserNotFoundException("User with email '" + email + "' does not exist"));
+    }
+
+    @Transactional
+    public String generateForgotPasswordToken(String email) {
+        // check if user exists with the given email
+        if (!userRepository.existsByEmail(email)) {
+            throw new UserNotFoundException("User with email '" + email + "' does not exist");
+        }
+        return jwtService.generateToken(email);
+    }
+
+    @Transactional
     public String validateUserByCredentials(UserLoginDTO userLoginDTO) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(userLoginDTO.getEmail(), userLoginDTO.getPassword()));
@@ -81,6 +108,7 @@ public class UserService {
         return jwtService.generateToken(userLoginDTO.getEmail());
     }
 
+    @Transactional
     public UserDTO createNewUser(UserSignupDTO userSignupDTO) {
         String email = userSignupDTO.getEmail().toLowerCase();
         // check if email is a UT email address
