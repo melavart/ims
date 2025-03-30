@@ -159,6 +159,28 @@ public class CollectionService {
     }
 
     /**
+     * Updates a specific column (e.g., availableQuantity) of a collection in the database.
+     * @param collectionId the identifier of the collection
+     * @param availableQuantity the new value for the availableQuantity column
+     * @return the updated collection
+     */
+    @Transactional
+    public CollectionDTO updateCollectionAvailableQuantity(Integer collectionId, Integer availableQuantity) {
+        // Retrieve the collection entity
+        ItemCollection collection = collectionRepository.findById(collectionId)
+                .orElseThrow(() -> new CollectionNotFoundException(collectionId));
+
+        // Update the specific column
+        collection.setAvailableQuantity(availableQuantity);
+
+        // Save the updated entity
+        ItemCollection updatedCollection = collectionRepository.save(collection);
+
+        // Return the updated DTO
+        return collectionMapper.collectionToCollectionDTO(updatedCollection);
+    }
+
+    /**
      * Deletes all items in the repository
      */
     @Transactional
