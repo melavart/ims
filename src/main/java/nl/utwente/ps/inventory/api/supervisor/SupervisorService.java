@@ -29,16 +29,19 @@ public class SupervisorService {
         this.userRepository = userRepository;
     }
 
+    @Transactional
     public List<SupervisorDTO> findSupervisorsByUser(Integer userId) {
         User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
         return supervisorMapper.toDTOList(supervisorRepository.findByUser(user));
     }
 
+    @Transactional
     public List<SupervisorDTO> findSupervisorsBySupervisor(Integer supervisorId) {
         User supervisor = userRepository.findById(supervisorId).orElseThrow(() -> new UserNotFoundException(supervisorId));
         return supervisorMapper.toDTOList(supervisorRepository.findBySupervisor(supervisor));
     }
 
+    @Transactional
     public SupervisorDTO findSupervisorByUserAndSupervisor(Integer guestId, Integer employeeId) {
         User guest = userRepository.findById(guestId).orElseThrow(() -> new UserNotFoundException(guestId));
         User employee = userRepository.findById(employeeId).orElseThrow(() -> new UserNotFoundException(employeeId));

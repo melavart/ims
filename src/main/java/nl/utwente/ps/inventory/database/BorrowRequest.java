@@ -31,15 +31,15 @@ public class BorrowRequest {
     private ResponseStatus status;
 
     @Column(name = "request_date", nullable = false)
-    private LocalDate requestDate;
+    private Integer requestDate;
 
     @Column(name = "response_date")
-    private LocalDate responseDate;
+    private Integer responseDate;
 
     public BorrowRequest() {
     }
 
-    public BorrowRequest(Integer id, User user, User supervisor, ResponseStatus status, LocalDate requestDate, LocalDate responseDate) {
+    public BorrowRequest(Integer id, User user, User supervisor, ResponseStatus status, Integer requestDate, Integer responseDate) {
         this.id = id;
         this.user = user;
         this.supervisor = supervisor;
