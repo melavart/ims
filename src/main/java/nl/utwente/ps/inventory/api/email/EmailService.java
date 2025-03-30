@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.api.email;
 
 import nl.utwente.ps.inventory.api.user.UserDTO;
 
+import java.util.List;
 import java.util.Map;
 
 /**
@@ -41,4 +42,24 @@ public interface EmailService {
      */
     void sendWelcomeMessage(UserDTO userDTO);
 
+    /**
+     * Get all the available email templates
+     * @return the list of all email templates
+     */
+    List<EmailTemplate> getEmailTemplates();
+
+
+    /**
+     * Record containing some information about an email assets
+     *
+     * @param emailUrl    the URL of the asset
+     * @param contentType the content type of the asset
+     */
+    record EmailAsset(String emailUrl, String webUrl, String contentType) {
+        public EmailAsset(String emailUrl, String contentType) {
+            this(emailUrl, emailUrl, contentType);
+        }
+    }
+
+    record EmailTemplate(String name, List<String> variables){}
 }

@@ -19,8 +19,6 @@ import java.util.Objects;
 
 public class ConfigInitializer implements ApplicationContextInitializer<ConfigurableApplicationContext> {
 
-    @Value("${security.enabled:false}") // Reading the environment property to enable security if true
-    private boolean securityEnabled;
     private static final Logger logger = LoggerFactory.getLogger(ConfigInitializer.class);
 
     private static final String CONFIG_PATH = "config/";
@@ -80,13 +78,6 @@ public class ConfigInitializer implements ApplicationContextInitializer<Configur
 
     @Override
     public void initialize(@NonNull ConfigurableApplicationContext applicationContext) {
-        if (securityEnabled) {
-            // Set the active profile to "security"
-            applicationContext.getEnvironment().setActiveProfiles("security");
-            logger.info("Security configuration is enabled.");
-        } else {
-            logger.info("Security configuration is disabled.");
-        }
         Path configPath = Paths.get(CONFIG_PATH);
 
         // check if the config directory exists, otherwise create it

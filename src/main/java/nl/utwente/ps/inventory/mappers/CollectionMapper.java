@@ -1,7 +1,7 @@
 package nl.utwente.ps.inventory.mappers;
 
-import nl.utwente.ps.inventory.api.category.CategoryMapper;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
+import nl.utwente.ps.inventory.api.collection.CollectionVarDTO;
 import nl.utwente.ps.inventory.database.ItemCollection;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -20,4 +20,7 @@ public interface CollectionMapper {
     List<CollectionDTO> collectionToDTOList(List<ItemCollection> collection);
 
     List<ItemCollection> collectionToEntityList(List<CollectionDTO> DTOs);
+
+    CollectionVarDTO collectionToCollectionVarDTO(CollectionDTO collection);
+    CollectionDTO varToCollectionDTO(CollectionVarDTO collection);
 }

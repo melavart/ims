@@ -2,7 +2,9 @@ package nl.utwente.ps.inventory.api.email;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import lombok.Getter;
 import nl.utwente.ps.inventory.api.exception.EmailException;
+import nl.utwente.ps.inventory.api.exception.EmailTemplateNotFoundException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import org.springframework.context.annotation.Profile;
@@ -56,6 +58,14 @@ public class EmailServiceImpl implements EmailService {
     private final Map<String, EmailAsset> emailAssets = Map.of(
             "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "/logo.png", "image/png"),
             "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "/logo_text.png", "image/png")
+    );
+
+    /**
+     * Map containing all available templates and their variables
+     */
+    private final Map<String, EmailTemplate> emailTemplates = Map.of(
+            "default", new EmailTemplate("default", List.of("message")),
+            "welcome", new EmailTemplate("welcome", List.of("recipientName"))
     );
 
 
@@ -114,6 +124,10 @@ public class EmailServiceImpl implements EmailService {
      */
     private String getProcessedTemplateInternal(String template, Map<String, Object> variables, boolean isEmail) {
 
+        if (!emailTemplates.containsKey(template)) {
+            throw new EmailTemplateNotFoundException(template);
+        }
+
         Context context = new Context();
         for (Map.Entry<String, Object> entry : variables.entrySet()) {
             context.setVariable(entry.getKey(), entry.getValue());
@@ -123,8 +137,8 @@ public class EmailServiceImpl implements EmailService {
         //
         Map<String, String> assets = new HashMap<>();
         for (Map.Entry<String, EmailAsset> entry : emailAssets.entrySet()) {
-            if (isEmail) assets.put(entry.getKey(), entry.getValue().emailUrl);
-            else assets.put(entry.getKey(), entry.getValue().webUrl);
+            if (isEmail) assets.put(entry.getKey(), entry.getValue().emailUrl());
+            else assets.put(entry.getKey(), entry.getValue().webUrl());
         }
 
         context.setVariable("assets", assets);
@@ -156,16 +170,10 @@ public class EmailServiceImpl implements EmailService {
         sendTemplateEmail(email);
     }
 
-
-    /**
-     * Record containing some information about an email assets
-     *
-     * @param emailUrl    the URL of the asset
-     * @param contentType the content type of the asset
-     */
-    record EmailAsset(String emailUrl, String webUrl, String contentType) {
-        public EmailAsset(String emailUrl, String contentType) {
-            this(emailUrl, emailUrl, contentType);
-        }
+    @Override
+    public List<EmailTemplate> getEmailTemplates() {
+        return emailTemplates.values().stream().toList();
     }
+
+
 }
