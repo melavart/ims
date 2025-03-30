@@ -3,7 +3,7 @@
 <head>
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
-    <title>Simple Transactional Email</title>
+    <title th:text="${subject}">The email subject</title>
 
     <!-- Disable intern style.css link when processed by thymeleaf, since thymeleaf will inline the css -->
     <link rel="stylesheet" href="./style.css" th:disabled="true">
@@ -36,13 +36,7 @@
                             </p>
 
                             <p>
-                                <b>Next steps:</b>
-                            <ul>
-                                <li><b>Guests:</b> Request a supervisor to borrow items.</li>
-                                <li><b>Employees:</b> Contact an admin to request the Employee role.</li>
-                            </ul>
-
-                            To get started, you can log in to the system by clicking the button below:
+                                To get started, you can log in to the system by clicking the button below:
                             </p>
 
 
@@ -82,7 +76,8 @@
 
                 <!-- END FOOTER -->
 
-                <!-- END CENTERED WHITE CONTAINER --></div>
+                <!-- END CENTERED WHITE CONTAINER -->
+            </div>
         </td>
         <td>&nbsp;</td>
     </tr>

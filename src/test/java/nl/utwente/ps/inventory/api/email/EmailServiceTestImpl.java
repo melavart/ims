@@ -21,17 +21,12 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
-    public String getProcessedTemplate(UserDTO user, String template, Map<String, Object> variables) {
+    public String getProcessedTemplate(UserDTO user, TemplateEmailDTO email) {
         return "";
     }
 
     @Override
     public void sendWelcomeMessage(UserDTO userDTO) {
         // ignored
-    }
-
-    @Override
-    public List<EmailTemplate> getEmailTemplates() {
-        return List.of();
     }
 }

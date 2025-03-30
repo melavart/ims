@@ -28,12 +28,10 @@ public interface EmailService {
     /**
      * Get a processed email template
      *
-     * @param template  the name of the template
-     * @param variables the variable values to use in the template
+     * @param email  the email template
      * @return the processed template
      */
-    String getProcessedTemplate(UserDTO user, String template, Map<String, Object> variables);
-
+    String getProcessedTemplate(UserDTO user, TemplateEmailDTO email);
 
     /**
      * Send the welcome message to the given user
@@ -41,13 +39,6 @@ public interface EmailService {
      * @param userDTO the user to receive the welcome message
      */
     void sendWelcomeMessage(UserDTO userDTO);
-
-    /**
-     * Get all the available email templates
-     * @return the list of all email templates
-     */
-    List<EmailTemplate> getEmailTemplates();
-
 
     /**
      * Record containing some information about an email assets
@@ -60,6 +51,4 @@ public interface EmailService {
             this(emailUrl, emailUrl, contentType);
         }
     }
-
-    record EmailTemplate(String name, List<String> variables){}
 }
