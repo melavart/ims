@@ -1,14 +1,9 @@
 package nl.utwente.ps.inventory.api.user;
 
 import nl.utwente.ps.inventory.api.email.EmailService;
-import nl.utwente.ps.inventory.database.Role;
-import nl.utwente.ps.inventory.middleware.JwtService;
+import nl.utwente.ps.inventory.api.role.RoleDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.security.authentication.AuthenticationManager;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
-import org.springframework.security.core.Authentication;
-import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -20,12 +15,10 @@ public class UserController {
     private final UserService userService;
 
     private final EmailService emailService;
-    private final AuthenticationManager authenticationManager;
 
-    public UserController(UserService userService, EmailService emailService, AuthenticationManager authenticationManager) {
+    public UserController(UserService userService, EmailService emailService) {
         this.userService = userService;
         this.emailService = emailService;
-        this.authenticationManager = authenticationManager;
     }
 
 
@@ -45,10 +38,8 @@ public class UserController {
     }
 
     @PutMapping("/{id}/role")
-    UserDTO changeUserRole(@RequestBody Role role, @PathVariable Integer id) {
-        //TODO header info to validate permissions?
-
-        return userService.updateUserRole(role, id);
+    UserDTO changeUserRole(@RequestBody RoleDTO roleBody, @PathVariable Integer id) {
+        return userService.updateUserRole(roleBody, id);
     }
 
     @PostMapping("/signup")

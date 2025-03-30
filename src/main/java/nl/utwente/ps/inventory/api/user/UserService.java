@@ -3,7 +3,9 @@ package nl.utwente.ps.inventory.api.user;
 import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
 import nl.utwente.ps.inventory.api.exception.UserAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
+import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.database.Role;
+import nl.utwente.ps.inventory.mappers.RoleMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.middleware.JwtService;
 import nl.utwente.ps.inventory.repository.UserRepository;
@@ -22,13 +24,15 @@ public class UserService {
 
     private final UserRepository userRepository;
     private final UserMapper userMapper;
+    private final RoleMapper roleMapper;
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
 
-    public UserService(UserRepository userRepository, UserMapper userMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
+    public UserService(UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
+        this.roleMapper = roleMapper;
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
@@ -60,11 +64,10 @@ public class UserService {
 
     }
 
-    public UserDTO updateUserRole(Role role, Integer id) {
-
+    public UserDTO updateUserRole(RoleDTO roleDTO, Integer id) {
         return userRepository.findById(id)
                 .map(user -> {
-                    user.setRole(role);
+                    user.setRole(roleMapper.toEntity(roleDTO));
                     return userMapper.toDTO(userRepository.save(user));
                 })
                 .orElseThrow(() -> new UserNotFoundException(id));

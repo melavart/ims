@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.middleware;
 
 import nl.utwente.ps.inventory.api.user.CustomUserDetailsService;
+import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -32,6 +33,7 @@ public class SecurityConfiguration {
                 )
                 .authorizeHttpRequests(auth -> auth
                         .requestMatchers("/api/user/login", "/api/user/signup", "/api", "/api/error").permitAll() // no authentication
+                        .requestMatchers("/api/user/*/role").hasAuthority(Role.ADMIN.getName())
                         .requestMatchers("/api/**").authenticated()   // for all other requests, authentication required
                         .anyRequest().permitAll()                       // allow any non-api requests
                 )
