@@ -15,30 +15,33 @@ import { fileURLToPath } from "url";
  * @return {void}
  */
 function buildTemplates(srcDir, dstDir, stylePath) {
-    console.log(`Hello World: ${srcDir}, ${dstDir}`);
 
+    // check if the dst dir exists
+    if (!fs.existsSync(dstDir)) {
+        fs.mkdirSync(dstDir);
+    }
 
-    fs.readdir(srcDir, (err, files) => {
-        if (err !== null) {
-            console.error(err)
+    // get the css and files in the src folder
+    let css = fs.readFileSync(stylePath).toString();
+    let files = fs.readdirSync(srcDir);
+
+    // build all HTML files with the provided css
+    files.forEach(file => {
+        // only build html files
+        if (!file.endsWith(".html")) return;
+        console.info(`Building '${file}'...`);
+
+        try {
+            let html = fs.readFileSync(templateDir + file).toString();
+            let inlineContent = juice.inlineContent(html, css);
+            fs.writeFileSync(dstDir + file, inlineContent);
+        } catch (e) {
+            console.error(`Something went wrong while building '${file}'`, e)
             return;
         }
 
-        let css = fs.readFileSync(stylePath).toString();
-
-        files.forEach(file => {
-            // only build html files
-            if (!file.endsWith(".html")) return;
-            console.info(`Building '${file}'...`)
-
-            let html = fs.readFileSync(templateDir + file).toString();
-            let inlineContent = juice.inlineContent(html, css)
-
-            fs.writeFileSync(dstDir + file, inlineContent)
-        })
-    })
-
-
+        console.info(`Successfully build '${file}'.`)
+    });
 }
 
 
