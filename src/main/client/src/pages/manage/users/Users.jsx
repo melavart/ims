@@ -56,7 +56,7 @@ function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInf
             <td>
                 <button type="button" className="btn btn-outline-primary" 
                 data-bs-toggle="modal" data-bs-target="#userModal"
-                        onClick={() => setModalUserInfo({name,userID: id,mail})}>
+                        onClick={() => setModalUserInfo({name,userID: id,mail, id: userId})}>
                             Borrower Information
                 </button>
             </td>
@@ -193,7 +193,7 @@ function Users() {
                         }
                 </tbody>
             </table>
-            <UserModal name={modalUserInfo.name} userID={modalUserInfo.userID} mail={modalUserInfo.mail}/>
+            <UserModal name={modalUserInfo.name} userID={modalUserInfo.userID} mail={modalUserInfo.mail} id={modalUserInfo.id}/>
             {/* <ChangeRoleModal name={modalChangeRole.name} userId={modalChangeRole.userId} 
             currentRoleId={modalChangeRole.currentRoleId}/> */}
         </div>

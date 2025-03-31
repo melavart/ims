@@ -1,16 +1,53 @@
 
 import PropTypes from "prop-types";
+import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems";
+import { useState, useEffect } from "react";
+
+
+function BorrowInfo({index, itemId, itemName, quantity, borrowDate, returnDate}) {
+
+    return(
+        <tr key={index}>
+            <td>{itemId}</td>
+            <td>{itemName}</td>
+            <td>{quantity}</td>
+            <td>{borrowDate}</td>
+            <td>{returnDate}</td>
+        </tr>
+    );
+}
+
+BorrowInfo.propTypes = {
+    index: PropTypes.number.isRequired,
+    itemId: PropTypes.number.isRequired,
+    itemName: PropTypes.string.isRequired,
+    quantity: PropTypes.number.isRequired
+}
+
+
 
 UserModal.propTypes = {
     name: PropTypes.string.isRequired,
     userID: PropTypes.string.isRequired,
-    mail: PropTypes.string.isRequired
+    mail: PropTypes.string.isRequired,
+    id: PropTypes.number.isRequired
 };
 
-function UserModal({name="", userID="", mail=""}) {
+function UserModal({name="", userID="", mail="", id}) {
 
+    const {jsonBorrows} = useGetBorrowedItems(id);
+    const [loadingBorrows, setLoadingBorrows] = useState(false);
 
-    //fetch the borrower data 
+    useEffect(() =>
+        {
+            if (!jsonBorrows) {
+                setLoadingBorrows(true);
+            } else {
+                setLoadingBorrows(false);
+            }
+            
+        }, [jsonBorrows]
+    )
 
 
     return(
@@ -32,78 +69,35 @@ function UserModal({name="", userID="", mail=""}) {
                             <tr>
                                 <th scope="col">Item ID</th>
                                 <th scope="col">Name</th>
-                                <th scope="col">Borrowed</th>
-                                <th scope="col">Until</th>
+                                <th scope="col">Quantity</th>
+                                <th scope="col">Borrow Date</th>
+                                <th scope="col">Return Date</th>
                                 <th></th>
                             </tr>
                         </thead>
                         <tbody className="small">
-                            <tr>
-                                <td>0623254147</td>
-                                <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                                <td>4</td>
-                                <td>28/02/2025 (2 days)</td>     
-                            </tr>
-                            <tr>
-                                <td>0623254147</td>
-                                <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                                <td>4</td>
-                                <td>28/02/2025 (2 days)</td>
-                            </tr>
-                            <tr>
-                                <td>0623254147</td>
-                                <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                                <td>4</td>
-                                <td>28/02/2025 (2 days)</td>
-                            </tr>                            
-                            <tr>
-                                <td>0623254147</td>
-                                <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                                <td>4</td>
-                                <td>28/02/2025 (2 days)</td>
-                            </tr>                            
-                            <tr>
-                                <td>0623254147</td>
-                                <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                                <td>4</td>
-                                <td>28/02/2025 (2 days)</td>
-                            </tr>                            
-                            <tr>
-                                <td>0623254147</td>
-                                <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                                <td>4</td>
-                                <td>28/02/2025 (2 days)</td>
-                            </tr>                            
-                            <tr>
-                                <td>0623254147</td>
-                                <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                                <td>4</td>
-                                <td>28/02/2025 (2 days)</td>
-                            </tr>                            
-                            <tr>
-                                <td>0623254147</td>
-                                <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                                <td>4</td>
-                                <td>28/02/2025 (2 days)</td>
-                            </tr>                            
-                            <tr>
-                                <td>0623254147</td>
-                                <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                                <td>4</td>
-                                <td>28/02/2025 (2 days)</td>
-                            </tr>                            
-                            <tr>
-                                <td>0623254147</td>
-                                <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                                <td>4</td>
-                                <td>28/02/2025 (2 days)</td>
-                            </tr>                            
-                            <tr>
-                                <td>0623254147</td>
-                                <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                                <td>4</td>
-                                <td>28/02/2025 (2 days)</td>
-                            </tr>
+                        
+                            {loadingBorrows ? (
+                                <tr>
+                                <td colSpan="7" className="text-center">
+                                    Loading borrowed items...
+                                </td>
+                                </tr>
+                            ) :
+                             jsonBorrows && jsonBorrows.length > 0 ? (
+                                    jsonBorrows.map((item, index) => (
+                                        <BorrowInfo key={index} itemId={item.itemId} 
+                                        itemName={item.itemName} quantity={item.quantity} 
+                                        borrowDate={item.borrowDate} returnDate={item.returnDate}/>
+                                    ))
+                                ) : 
+                                (
+                                <tr>
+                                <td colSpan="7" className="text-center">
+                                    No borrowed items were found for this user.
+                                </td>
+                                </tr>
+                                )}
                         </tbody>
                 </table>
 
