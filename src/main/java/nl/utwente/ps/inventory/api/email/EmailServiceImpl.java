@@ -6,6 +6,7 @@ import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.EmailTemplateNotFoundException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -39,6 +40,9 @@ public class EmailServiceImpl implements EmailService {
     private final TemplateEngine templateEngine;
 
     private final UserService userService;
+
+    @Value("${security.jwt.reset-password.expiration-time}")
+    private long resetPasswordExpiration;
 
 
     /**
@@ -163,6 +167,25 @@ public class EmailServiceImpl implements EmailService {
         );
 
         // send the template
+        sendTemplateEmail(email);
+    }
+
+    @Override
+    public void sendForgotPassword(UserDTO userDTO, String token) {
+        if (!hasValidEmail(userDTO)) return;
+
+        long minutes = resetPasswordExpiration / 60000;
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Reset your password",
+                "reset-password",
+                Map.of(
+                        "token", token,
+                        "expirationTime", minutes
+                )
+        );
+
         sendTemplateEmail(email);
     }
 

@@ -49,13 +49,15 @@ public class UserController {
     String forgotPassword(@RequestBody UserLoginDTO userBody) {
         String token = userService.generateForgotPasswordToken(userBody.getEmail());
 
-        //TODO send email
+        UserDTO user = userService.findUserByEmail(userBody.getEmail());
+
+        emailService.sendForgotPassword(user, token);
 
         return token;
     }
 
     @PutMapping("/resetPassword")
-    UserDTO resetPassword(@RequestHeader("Authorization") String token, @RequestBody UserLoginDTO userBody) {
+    UserDTO resetPassword(@RequestParam String token, @RequestBody UserLoginDTO userBody) {
         String email = jwtService.getEmailFromJWT(token);
         if (!email.equals(userBody.getEmail())) {
             throw new UserNotFoundException("Invalid token for resetting your password");

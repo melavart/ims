@@ -41,6 +41,13 @@ public interface EmailService {
     void sendWelcomeMessage(UserDTO userDTO);
 
     /**
+     * Send the forgot password email
+     * @param userDTO the user to receive the welcome message
+     * @param token the password reset token
+     */
+    void sendForgotPassword(UserDTO userDTO, String token);
+
+    /**
      * Record containing some information about an email assets
      *
      * @param emailUrl    the URL of the asset

@@ -29,4 +29,11 @@ public class EmailServiceTestImpl implements EmailService {
     public void sendWelcomeMessage(UserDTO userDTO) {
         // ignored
     }
+
+    @Override
+    public void sendForgotPassword(UserDTO userDTO, String token) {
+        // ignored
+    }
+
+
 }
