@@ -79,13 +79,9 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    ResponseEntity<LoginResponse> validateCredentials(@RequestBody UserLoginDTO userBody) {
-        UserDTO user = userService.findUserByEmail(userBody.getEmail());
-        String token = userService.validateUserByCredentials(userBody);
-        return ResponseEntity.ok(new LoginResponse(user, token));
+    ResponseEntity<UserService.LoginResponse> validateCredentials(@RequestBody UserLoginDTO userBody) {
+        return userService.validateUserByCredentials(userBody);
     }
-
-    private record LoginResponse(UserDTO user, String token) { }
 
 }
 

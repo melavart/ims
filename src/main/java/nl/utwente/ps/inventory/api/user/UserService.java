@@ -10,6 +10,7 @@ import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.middleware.JwtService;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -39,6 +40,8 @@ public class UserService {
         this.authenticationManager = authenticationManager;
     }
 
+    public record LoginResponse(UserDTO user, String token) { }
+
     @Transactional
     public List<UserDTO> findAllUsers() {
         return userMapper.toDTOList(userRepository.findAll());
@@ -50,8 +53,7 @@ public class UserService {
                 orElseThrow(() -> new UserNotFoundException(id)));
     }
 
-    @Transactional
-    public UserDTO findUserByEmail(String email) {
+    private UserDTO findUserByEmail(String email) {
         if (email == null) {
             throw new UserNotFoundException("Email not given");
         }
@@ -100,7 +102,13 @@ public class UserService {
     }
 
     @Transactional
-    public String validateUserByCredentials(UserLoginDTO userLoginDTO) {
+    public ResponseEntity<LoginResponse> validateUserByCredentials(UserLoginDTO userLoginDTO) {
+        UserDTO user = this.findUserByEmail(userLoginDTO.getEmail());
+        String token = this.generateLoginToken(userLoginDTO);
+        return ResponseEntity.ok(new LoginResponse(user, token));
+    }
+
+    private String generateLoginToken(UserLoginDTO userLoginDTO) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(userLoginDTO.getEmail(), userLoginDTO.getPassword()));
         SecurityContextHolder.getContext().setAuthentication(authentication);
@@ -140,6 +148,12 @@ public class UserService {
 
     private String hashPassword(String password) {
         return passwordEncoder.encode(password);
+    }
+
+    @Transactional
+    public Integer getUserIdFromToken(String token) {
+        String email = jwtService.getEmailFromJWT(token);
+        return this.findUserByEmail(email).getId();
     }
 
 }
