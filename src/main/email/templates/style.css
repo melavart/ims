@@ -1,3 +1,11 @@
+:root {
+    --color-black: #000000;
+    --color-white: #ffffff;
+    --color-ps-primary: #46a18e;
+    --color-ps-dark: #2b6055;
+    --color-ps-light: #cff1eb;
+}
+
 /* -------------------------------------
 GLOBAL RESETS
 ------------------------------------- */
@@ -58,7 +66,7 @@ HEADER, FOOTER, MAIN
 ------------------------------------- */
 
 .main {
-    background: #ffffff;
+    background: var(--color-white);
     border: 1px solid #eaebed;
     border-radius: 16px;
     width: 100%;
@@ -84,6 +92,14 @@ HEADER, FOOTER, MAIN
     font-size: 16px;
     text-align: center;
 }
+
+.footer img {
+    border:0;
+    outline:none;
+    text-decoration:none;
+    display:block;
+    margin: auto;
+}
 /* -------------------------------------
 TYPOGRAPHY
 ------------------------------------- */
@@ -97,8 +113,12 @@ p {
 }
 
 a {
-    color: #0867ec;
+    color: var(--color-ps-primary);
     text-decoration: underline;
+}
+
+a:hover {
+    color: var(--color-ps-dark);
 }
 /* -------------------------------------
 BUTTONS
@@ -119,17 +139,17 @@ BUTTONS
 }
 
 .btn table td {
-    background-color: #ffffff;
+    background-color: var(--color-white);
     border-radius: 4px;
     text-align: center;
 }
 
 .btn a {
-    background-color: #ffffff;
-    border: solid 2px #0867ec;
+    background-color: var(--color-white);
+    border: solid 2px var(--color-ps-primary);
     border-radius: 4px;
     box-sizing: border-box;
-    color: #0867ec;
+    color: var(--color-ps-primary);
     cursor: pointer;
     display: inline-block;
     font-size: 16px;
@@ -141,22 +161,22 @@ BUTTONS
 }
 
 .btn-primary table td {
-    background-color: #0867ec;
+    background-color: var(--color-ps-primary);
 }
 
 .btn-primary a {
-    background-color: #0867ec;
-    border-color: #0867ec;
-    color: #ffffff;
+    background-color: var(--color-ps-primary);
+    border-color: var(--color-ps-primary);
+    color: var(--color-white);
 }
 
 @media all {
     .btn-primary table td:hover {
-        background-color: #ec0867 !important;
+        background-color: var(--color-ps-dark) !important;
     }
     .btn-primary a:hover {
-        background-color: #ec0867 !important;
-        border-color: #ec0867 !important;
+        background-color: var(--color-ps-dark) !important;
+        border-color: var(--color-ps-dark) !important;
     }
 }
 
@@ -185,7 +205,7 @@ OTHER STYLES THAT MIGHT BE USEFUL
 }
 
 .text-link {
-    color: #0867ec !important;
+    color: var(--color-ps-primary) !important;
     text-decoration: underline !important;
 }
 
