@@ -16,6 +16,9 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 @Service
 public class JwtService {
+    @Value("${security.jwt.reset-password.expiration-time}")
+    private long resetPasswordExpiration;
+
     @Value("${security.jwt.expiration-time}")
     private long jwtExpiration;
 
@@ -25,10 +28,6 @@ public class JwtService {
     private volatile SecretKey currentKey;
     private final Queue<SecretKey> oldKeys = new ConcurrentLinkedQueue<>();
     private final SecureRandom random = new SecureRandom();
-
-    public long getExpirationTime() {
-        return jwtExpiration;
-    }
 
     @PostConstruct
     public void initKey() {
@@ -69,7 +68,20 @@ public class JwtService {
 
     public String generateToken(String email){
         Date currentDate = new Date();
-        Date expireDate = new Date(currentDate.getTime() + getExpirationTime());
+        Date expireDate = new Date(currentDate.getTime() + jwtExpiration);
+
+        SecretKey key = getCurrentKey();
+        return Jwts.builder()
+                .subject(email)
+                .issuedAt(new Date())
+                .expiration(expireDate)
+                .signWith(key)
+                .compact();
+    }
+
+    public String generateResetPasswordToken(String email){
+        Date currentDate = new Date();
+        Date expireDate = new Date(currentDate.getTime() + resetPasswordExpiration);
 
         SecretKey key = getCurrentKey();
         return Jwts.builder()

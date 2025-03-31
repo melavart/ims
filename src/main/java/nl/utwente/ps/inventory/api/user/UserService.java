@@ -96,7 +96,7 @@ public class UserService {
         if (!userRepository.existsByEmail(email)) {
             throw new UserNotFoundException("User with email '" + email + "' does not exist");
         }
-        return jwtService.generateToken(email);
+        return jwtService.generateResetPasswordToken(email);
     }
 
     @Transactional
