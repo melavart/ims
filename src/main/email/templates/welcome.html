@@ -27,7 +27,7 @@
 
                             <p>
                                 As a Guest, you can browse through the inventory, but you’ll need a supervisor to borrow items.
-                                You can request a supervisor directly by clicking <a href="http://localhost:8080/supervisors">here</a>.
+                                You can request a supervisor directly by clicking <a th:href="${address} + '/supervisors'">here</a>.
                             </p>
 
                             <p>
@@ -47,7 +47,7 @@
                                         <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                                             <tbody>
                                             <tr>
-                                                <td> <a href="http://localhost:8080/" target="_blank">To Login</a> </td>
+                                                <td> <a th:href="${address} + '/'" target="_blank">To Login</a> </td>
                                             </tr>
                                             </tbody>
                                         </table>
