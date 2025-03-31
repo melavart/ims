@@ -79,8 +79,14 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    ResponseEntity<UserService.LoginResponse> validateCredentials(@RequestBody UserLoginDTO userBody) {
+    ResponseEntity<UserService.LoginResponse> loginUser(@RequestBody UserLoginDTO userBody) {
         return userService.validateUserByCredentials(userBody);
+    }
+
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void logoutUser() {
+        userService.clearUserContext();
     }
 
 }

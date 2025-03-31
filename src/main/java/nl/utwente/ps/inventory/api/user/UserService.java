@@ -116,6 +116,10 @@ public class UserService {
         return jwtService.generateToken(userLoginDTO.getEmail());
     }
 
+    public void clearUserContext() {
+        SecurityContextHolder.clearContext();
+    }
+
     @Transactional
     public UserDTO createNewUser(UserSignupDTO userSignupDTO) {
         String email = userSignupDTO.getEmail().toLowerCase();
