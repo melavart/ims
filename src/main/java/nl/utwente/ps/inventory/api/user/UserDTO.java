@@ -24,5 +24,13 @@ public class UserDTO {
 
     private String universityId;
 
+    /**
+     * Get the full name of the user
+     * @return {firstName} {lastName}
+     */
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
+
 
 }

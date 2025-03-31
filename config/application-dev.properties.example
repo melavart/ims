@@ -1,0 +1,4 @@
+# Copy the contents of this file to application-dev.properties such that they are used when the dev profile is active.
+
+# Enable the HTTP security
+security.enabled = true

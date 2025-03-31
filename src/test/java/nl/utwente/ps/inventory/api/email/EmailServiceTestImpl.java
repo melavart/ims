@@ -21,7 +21,7 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
-    public String getProcessedTemplate(String template, Map<String, Object> variables) {
+    public String getProcessedTemplate(UserDTO user, TemplateEmailDTO email) {
         return "";
     }
 
@@ -31,7 +31,14 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
-    public List<EmailTemplate> getEmailTemplates() {
-        return List.of();
+    public void sendForgotPassword(UserDTO userDTO, String token) {
+        // ignored
     }
+
+    @Override
+    public void sendPasswordChanged(UserDTO userDTO) {
+        // ignored
+    }
+
+
 }
