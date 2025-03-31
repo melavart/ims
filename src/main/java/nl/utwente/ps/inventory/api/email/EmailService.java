@@ -48,6 +48,12 @@ public interface EmailService {
     void sendForgotPassword(UserDTO userDTO, String token);
 
     /**
+     * Send email that the users password has been changed.
+     * @param userDTO the user whose password has been changed
+     */
+    void sendPasswordChanged(UserDTO userDTO);
+
+    /**
      * Record containing some information about an email assets
      *
      * @param emailUrl    the URL of the asset

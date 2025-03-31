@@ -35,5 +35,10 @@ public class EmailServiceTestImpl implements EmailService {
         // ignored
     }
 
+    @Override
+    public void sendPasswordChanged(UserDTO userDTO) {
+        // ignored
+    }
+
 
 }

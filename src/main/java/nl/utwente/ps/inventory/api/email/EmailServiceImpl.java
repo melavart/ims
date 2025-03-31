@@ -179,7 +179,7 @@ public class EmailServiceImpl implements EmailService {
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
                 "Reset your password",
-                "reset-password",
+                "password-reset",
                 Map.of(
                         "token", token,
                         "expirationTime", minutes
@@ -189,5 +189,15 @@ public class EmailServiceImpl implements EmailService {
         sendTemplateEmail(email);
     }
 
+    @Override
+    public void sendPasswordChanged(UserDTO userDTO) {
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Your password has been changed",
+                "password-changed",
+                Map.of()
+        );
 
+        sendTemplateEmail(email);
+    }
 }
