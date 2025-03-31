@@ -5,9 +5,11 @@ import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.core.env.Environment;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.core.userdetails.UserDetailsService;
 import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
@@ -28,18 +30,21 @@ public class SecurityConfiguration {
     }
 
     @Bean
-    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity) throws Exception {
-        httpSecurity.csrf(csrf -> csrf.disable()
-                )
-                .authorizeHttpRequests(auth -> auth
-//                        .anyRequest().permitAll()       // TODO remove to prevent the code from crashing
-                        .requestMatchers("/api", "/api/error").permitAll()  // no authentication required
-                        .requestMatchers("/api/user/login", "/api/user/signup",
-                                "/api/user/forgotPassword" ,"/api/user/resetPassword").permitAll()  // endpoints before login
-                        .requestMatchers("/api/user/*/role").hasAuthority(Role.ADMIN.getName())
-                        .requestMatchers("/api/**").authenticated()   // for all other requests, authentication required
-                        .anyRequest().permitAll()                       // allow any non-api requests
-                )
+    public SecurityFilterChain securityFilterChain(HttpSecurity httpSecurity, Environment environment) throws Exception {
+        httpSecurity.csrf(AbstractHttpConfigurer::disable)
+                .authorizeHttpRequests(auth -> {
+                    // for all api requests, auth is required, except when the dev profile is activated.
+                    if (environment.matchesProfiles("dev")) {
+                        auth.anyRequest().permitAll(); // allow any non-api requests
+                    } else {
+                        auth.requestMatchers("/api", "/api/error").permitAll() // no authentication required
+                                .requestMatchers("/api/user/login", "/api/user/signup",
+                                        "/api/user/forgotPassword" ,"/api/user/resetPassword").permitAll()  // endpoints before login
+                                .requestMatchers("/api/user/*/role").hasAuthority(Role.ADMIN.getName())
+                                .requestMatchers("/api/user/**").authenticated()
+                                .anyRequest().permitAll();
+                    }
+                })
                 .exceptionHandling(exceptionHandling -> exceptionHandling
                         .accessDeniedPage("/")
                 )
