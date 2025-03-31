@@ -93,12 +93,34 @@ public class JwtService {
     }
 
     public String getEmailFromJWT(String token) {
-        Claims claims = Jwts.parser()
-                .verifyWith(getCurrentKey())
-                .build()
-                .parseSignedClaims(token)
-                .getPayload();
-        return claims.getSubject();
+        try {
+            Claims claims = getClaimsFromJWT(token);
+            return claims.getSubject();
+        } catch (JwtException e) {
+            throw new AuthenticationCredentialsNotFoundException("Invalid or expired JWT");
+        }
+    }
+
+    private Claims getClaimsFromJWT (String token) {
+        try {
+            return Jwts.parser()
+                    .verifyWith(getCurrentKey())
+                    .build()
+                    .parseSignedClaims(token)
+                    .getPayload();
+        } catch (JwtException e) {
+            for (SecretKey oldKey : oldKeys) {
+                try {
+                    return Jwts.parser()
+                            .verifyWith(oldKey)
+                            .build()
+                            .parseSignedClaims(token)
+                            .getPayload();
+                } catch (JwtException ignored) {
+                }
+            }
+            throw e;
+        }
     }
 
     public boolean validateToken(String token) {
@@ -106,7 +128,7 @@ public class JwtService {
             parseToken(token);
             return true;
         } catch (JwtException e) {
-            throw new AuthenticationCredentialsNotFoundException("Invalid or expired JWT.");
+            throw new AuthenticationCredentialsNotFoundException("Invalid or expired JWT");
         }
     }
     private void parseToken(String token) {
