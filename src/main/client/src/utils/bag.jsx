@@ -31,7 +31,7 @@ class Bag {
     bagCount() {
         let count = 0;
         for (const item of this.bag.contents) {
-            count += item.count;
+            count += Number.parseInt(item.count);
         }
 
         return count;
@@ -63,20 +63,37 @@ class Bag {
                 });
             }
         } else {
-            this.bag.contents.push({
-                itemId: collection.id,
-                collectionId: collection.id,
-                itemName: collection.name,
-                type: collection.type,
-                count: itemsOrCount
-            });
+            const itemIndex = this.bag.contents.findIndex(x => x.type === collection.type && x.itemId === collection.id);
+
+            if (itemIndex === -1) {
+                this.bag.contents.push({
+                    itemId: collection.id,
+                    collectionId: collection.id,
+                    itemName: collection.name,
+                    type: collection.type,
+                    count: itemsOrCount
+                });
+            } else {
+                this.bag.contents[itemIndex].count += itemsOrCount;
+            }
         }
 
         this.updateBag(this.bag.contents);
     }
 
+    setItems(type, collectionId, newCount) {
+        if (type === 0) {
+            console.error("Cannot change count of individual items!");
+            return;
+        }
+
+        const itemIndex = this.bag.contents.findIndex(x => x.type === type && x.itemId === collectionId);
+        this.bag.contents[itemIndex].count = newCount;
+        this.updateBag(this.bag.contents);
+    }
+
     removeItem(type, itemId) {
-        let itemIndex = this.bag.contents.findIndex(x => x.itemType === type && x.itemId === itemId);
+        let itemIndex = this.bag.contents.findIndex(x => x.type === type && x.itemId === itemId);
 
         if (itemIndex === -1) {
             console.log("Could not remove element, not in array");
