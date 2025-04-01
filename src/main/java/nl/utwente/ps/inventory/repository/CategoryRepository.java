@@ -7,4 +7,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
  * Repository for managing {@link Category} entities.
  */
 public interface CategoryRepository extends JpaRepository<Category, Integer> {
+    Category getByName(String name);
 }
