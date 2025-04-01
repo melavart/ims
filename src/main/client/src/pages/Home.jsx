@@ -1,12 +1,11 @@
 import CustomButton from "../components/CustomButton";
-import ModalHelper from "../utils/modal.jsx";
-import ReturnModal from "../components/ReturnModal.jsx";
+import {ModalContextProvider, GlobalModalContext} from "../utils/modal.jsx";
+import ReturnModal from "../components/modals/ReturnModal.jsx";
 import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems.jsx";
-import { useEffect } from "react";
-import { restructureDates } from "../utils/date.jsx";
+import {useContext, useEffect} from "react";
+import {restructureDates} from "../utils/date.jsx";
 
 const Home = () => {
-    let returnModal = new ModalHelper();
     const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetBorrowedItems();
 
     //to be replaced by the id of the logged in user after authentication
@@ -14,9 +13,65 @@ const Home = () => {
         fetchBorrowedItems(4);
     }, []);
 
+    function GeneratedTable() {
+        const modalContextProvider = useContext(GlobalModalContext);
+        const context = modalContextProvider.getContext("Return.Modal");
+
+        return (<table className="table table-hover table-transparent table-body-secondary mx-auto"
+                       style={{width: "90%"}}>
+            <thead>
+            <tr>
+                <th scope="col">Item ID</th>
+                <th scope="col">Name</th>
+                <th scope="col">Quantity</th>
+                <th scope="col">Until</th>
+                <th></th>
+            </tr>
+            </thead>
+            <tbody>
+            {loadingBorrows ? (
+                    <tr>
+                        <td colSpan="7" className="text-center">
+                            Loading borrowed items...
+                        </td>
+                    </tr>
+                ) :
+                jsonBorrows && jsonBorrows.length > 0 ? (
+                        jsonBorrows.map((item, index) => (
+                            <tr key={index}>
+                                <td>{item.itemId}</td>
+                                <td>{item.itemName}</td>
+                                <td>{item.quantity}</td>
+                                <td>{restructureDates(item.returnDate)}</td>
+                                <td>
+                                    <button className="btn btn-outline-primary" type="button"
+                                            onClick={() => {
+                                                context.show({
+                                                    itemName: item.itemName,
+                                                    itemId: item.itemId,
+                                                    itemCount: item.quantity
+                                                });
+                                            }}>
+                                        Return
+                                    </button>
+                                </td>
+                            </tr>
+                        ))
+                    ) :
+                    (
+                        <tr>
+                            <td colSpan="7" className="text-center">
+                                No borrowed items were found.
+                            </td>
+                        </tr>
+                    )}
+            </tbody>
+        </table>);
+    }
+
     return (
-        <div>
-            <ReturnModal.ReturnModal modal={returnModal}/>
+        <GlobalModalContext.Provider value={new ModalContextProvider()}>
+            <ReturnModal/>
 
             {/*first half of page with navigation */}
             <div className="d-flex flex-column justify-content-center align-items-center body-primary"
@@ -41,56 +96,10 @@ const Home = () => {
             <div className="d-flex flex-column justify-content-center body-secondary"
                  style={{minHeight: "60vh"}}>
                 <h2 className="mt-0 fw-bold text-center" id="borrowed-items">Borrowed Items</h2>
-                <table className="table table-hover table-transparent table-body-secondary mx-auto"
-                       style={{width: "90%"}}>
-                    <thead>
-                    <tr>
-                        <th scope="col">Item ID</th>
-                        <th scope="col">Name</th>
-                        <th scope="col">Quantity</th>
-                        <th scope="col">Until</th>
-                        <th></th>
-                    </tr>
-                    </thead>
-                    <tbody>
-                        {loadingBorrows ? (
-                                <tr>
-                                <td colSpan="7" className="text-center">
-                                    Loading borrowed items...
-                                </td>
-                                </tr>
-                            ) :
-                            jsonBorrows && jsonBorrows.length > 0 ? (
-                                    jsonBorrows.map((item, index) => (
-                                        <tr key={index}>
-                                            <td>{item.itemId}</td>
-                                            <td>{item.itemName}</td>
-                                            <td>{item.quantity}</td>
-                                            <td>{restructureDates(item.returnDate)}</td>
-                                            <td>
-                                                <button className="btn btn-outline-primary" type="button"
-                                                        onClick={() => ReturnModal.showReturnModal(returnModal, item.itemName, item.itemId, item.quantity)}>
-                                                    Return
-                                                </button>
-                                            </td>
-                                        </tr>
-                                    ))
-                            ) :
-                            (
-                                <tr>
-                                <td colSpan="7" className="text-center">
-                                    No borrowed items were found.
-                                </td>
-                                </tr>
-                            )}
-                    </tbody>
-                </table>
-
+                <GeneratedTable/>
             </div>
-        </div>
+        </GlobalModalContext.Provider>
     );
-
-
-};
+}
 
 export default Home;
