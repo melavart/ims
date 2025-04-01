@@ -3,12 +3,9 @@ package nl.utwente.ps.inventory.api.user;
 import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
 import nl.utwente.ps.inventory.api.exception.UserAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
-import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.database.User;
-import nl.utwente.ps.inventory.mappers.RoleMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
-import nl.utwente.ps.inventory.repository.RoleRepository;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.springframework.stereotype.Service;
 
@@ -18,15 +15,11 @@ import java.util.List;
 public class UserService {
 
     private final UserRepository userRepository;
-    private final RoleRepository roleRepository;
     private final UserMapper userMapper;
-    private final RoleMapper roleMapper;
 
-    public UserService(UserRepository userRepository, RoleRepository roleRepository, UserMapper userMapper, RoleMapper roleMapper) {
+    public UserService(UserRepository userRepository, UserMapper userMapper) {
         this.userRepository = userRepository;
-        this.roleRepository = roleRepository;
         this.userMapper = userMapper;
-        this.roleMapper = roleMapper;
     }
 
     public List<UserDTO> findAllUsers() {
@@ -39,18 +32,22 @@ public class UserService {
     }
 
     public List<UserDTO> findUsersByRoleId(Integer roleId) {
-        Role role = roleRepository.findById(roleId).
-                orElseThrow(() -> new RoleNotFoundException(roleId));
+        Role role;
+        try {
+            role = Role.fromValue(roleId);
+        } catch (IllegalArgumentException e) {
+            throw new RoleNotFoundException(roleId);
+        }
 
         return userMapper.toDTOList(userRepository.findByRole(role));
 
     }
 
-    public UserDTO updateUserRole(RoleDTO roleDTO, Integer id) {
+    public UserDTO updateUserRole(Role role, Integer id) {
 
         return userRepository.findById(id)
                 .map(user -> {
-                    user.setRole(roleMapper.toEntity(roleDTO));
+                    user.setRole(role);
                     return userMapper.toDTO(userRepository.save(user));
                 })
                 .orElseThrow(() -> new UserNotFoundException(id));

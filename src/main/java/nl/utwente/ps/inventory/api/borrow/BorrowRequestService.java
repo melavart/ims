@@ -14,11 +14,19 @@ import java.util.stream.Collectors;
 @RequiredArgsConstructor
 public class BorrowRequestService {
 
+    private final BorrowItemService borrowItemService;
     private final BorrowRequestRepository repository;
     private final BorrowRequestMapper borrowRequestMapper;
 
     public List<BorrowRequestDTO> getAllBorrowRequests() {
         return repository.findAll()
+                .stream()
+                .map(borrowRequestMapper::borrowRequestToBorrowRequestDTO)
+                .collect(Collectors.toList());
+    }
+
+    public List<BorrowRequestDTO> getAllBorrowRequestsByUserId(Integer userId) {
+        return repository.findAllByUserId(userId)
                 .stream()
                 .map(borrowRequestMapper::borrowRequestToBorrowRequestDTO)
                 .collect(Collectors.toList());
@@ -52,6 +60,10 @@ public class BorrowRequestService {
     }
 
     public void deleteBorrowRequest(Integer id) {
+        // Delete all BorrowItems associated with the given request ID
+        borrowItemService.deleteAllByRequestId(id);
+
+        // Delete the BorrowRequest itself
         repository.deleteById(id);
     }
 }

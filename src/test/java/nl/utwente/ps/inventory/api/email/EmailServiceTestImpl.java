@@ -4,6 +4,7 @@ import nl.utwente.ps.inventory.api.user.UserDTO;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
+import java.util.List;
 import java.util.Map;
 
 @Service
@@ -20,12 +21,17 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
-    public String getTemplate(String template, Map<String, Object> variables, boolean isEmail) {
+    public String getProcessedTemplate(String template, Map<String, Object> variables) {
         return "";
     }
 
     @Override
     public void sendWelcomeMessage(UserDTO userDTO) {
         // ignored
+    }
+
+    @Override
+    public List<EmailTemplate> getEmailTemplates() {
+        return List.of();
     }
 }

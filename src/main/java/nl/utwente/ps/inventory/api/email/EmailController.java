@@ -4,6 +4,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.util.List;
 import java.util.Map;
 import java.util.Optional;
 
@@ -17,6 +18,10 @@ public class EmailController {
         this.emailService = emailService;
     }
 
+    @GetMapping("/")
+    public List<EmailService.EmailTemplate> getEmailTemplates() {
+        return emailService.getEmailTemplates();
+    }
 
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
@@ -28,7 +33,7 @@ public class EmailController {
     @GetMapping("/{template}")
     public ResponseEntity<String> showPreview(@PathVariable String template, @RequestParam Map<String, Object> variables) {
 
-        String content = emailService.getTemplate(template, variables, false);
+        String content = emailService.getProcessedTemplate(template, variables);
         return ResponseEntity.of(Optional.of(content));
     }
 

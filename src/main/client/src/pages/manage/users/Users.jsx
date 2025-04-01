@@ -1,56 +1,54 @@
 import PropTypes from "prop-types";
 import UserModal from "../.././../components/UserModal";
 import {useState, useEffect, useContext} from "react";
+import useUser from "../../../hooks/queries/useUser";
+import ChangeRoleModal from "../../../components/ChangeRoleModal";
+import ApiRequestData from "../../../utils/api";
+
+import { setAlert } from "../.././../components/Alert.jsx";
 import {GlobalContext} from "../../Layout.jsx";
-import ErrorPage from "../../ErrorPage.jsx";
 
-const users = [
-    {
-        name: "Maria Terzi",
-        id: "m1234567",
-        mail: "researcher1@utwente.nl"
-    },
-    {
-        name: "George Walker",
-        id: "s7869817",
-        mail: "student@utwente.nl"
-    },
-    {
-        name: "Elen Taylor",
-        id: "m8291820",
-        mail: "researcher2@utwente.nl"
-    },
-    {
-        name: "Yiyang Wang",
-        id: "s9891827",
-        mail: "student2@utwente.nl"
-    },
-    {
-        name: "William Smith",
-        id: "m1928192",
-        mail: "employee@utwente.nl"
-    },
-    {
-        name: "George Reader",
-        id: "m8298086",
-        mail: "researcher3@utwente.nl"
-    },
-    {
-        name: "Lisa Bakker",
-        id: "s9899810",
-        mail: "student3@utwente.nl"
-    },
-    {
-        name: "Eloise May",
-        id: "m9273927",
-        mail: "employee1@utwente.nl"
+const changeRole = async (userId) => {
+    const newRole = {
+        id: 1,
+        name: "Employee",
+    };
+
+    try {
+        console.log(`Attempting to change role for user ID: ${userId}`);
+
+        const response = await fetch(`http://localhost:8080/api/user/${userId}/role`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(newRole),
+        });
+
+        if (response.ok) {
+            setAlert("success", "Role change successful!");
+        } else if (response.status === 409) {
+            setAlert("warning", "User already has this role.");
+        } else {
+            setAlert("error", "Role change failed. Please try again.");
+        }
+    } catch (error) {
+        console.error("Error changing role:", error);
+        setAlert("error", "Failed to connect to the server. Please try again.");
     }
-]
+};
 
 
-function UserInfo({id, index, name, mail, setModalUserInfo}) {
-    return (
-        <tr key={id}>
+
+
+
+function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInfo, setModalChangeRole}) {
+    console.log(`user id is ${userId}`)
+    const opt1 = currentRoleId == 0 ? "Guest" : "Employee";
+    const opt2 = currentRoleId == 0 ? "Employee" : "Guest";
+
+    return(
+        <tr key={userId}>
             <th scope="row">{index}</th>
             <td>{name}</td>
             <td>{id}</td>
@@ -66,10 +64,15 @@ function UserInfo({id, index, name, mail, setModalUserInfo}) {
                 <form>
                     <div className="input-group mb-2">
                         <select className="form-select" id="inputGroupSelect03" aria-label="change role">
-                            <option value="2">Guest</option>
-                            <option value="3">Employee</option>
+                            <option value="2">{opt1}</option>
+                            <option value="3">{opt2}</option>
                         </select>
-                        <button className="btn btn-primary" type="button">Confirm new role</button>
+                        <button className="btn btn-primary" type="button"
+                            // data-bs-toggle="modal" data-bs-target="#changeRoleModal"
+                        onClick={() =>
+                            // setModalChangeRole({name, userId: userId, currentRoleId: currentRoleId})}}>
+                            changeRole(userId)}>
+                            Edit</button>
                     </div>
                 </form>
             </td>
@@ -78,34 +81,53 @@ function UserInfo({id, index, name, mail, setModalUserInfo}) {
 }
 
 UserInfo.propTypes = {
+    userId: PropTypes.number.isRequired,
     index: PropTypes.number.isRequired,
     name: PropTypes.string.isRequired,
     id: PropTypes.string.isRequired,
     mail: PropTypes.string.isRequired,
-    setModalUserInfo: PropTypes.func.isRequired
+    currentRoleId: PropTypes.number.isRequired,
+    setModalUserInfo: PropTypes.func.isRequired,
+    setModalChangeRole: PropTypes.func.isRequired
 };
 
 function Users() {
     const session = useContext(GlobalContext).session;
-    const [modalUserInfo, setModalUserInfo] = useState({name: "", userID: "", mail: ""});
+    const {jsonUsers} = useUser();
+    const [modalUserInfo, setModalUserInfo] = useState({ name: "", userID: "", mail: "" });
+    const [modalChangeRole, setModalChangeRole] = useState({name: "", userId: "", currentRoleId: ""})
     const [searchName, setSearchName] = useState("");
-    const [searchedUsers, setSearchedUsers] = useState(users);
+    const [searchedUsers, setSearchedUsers] = useState([]);
     const [showOnlyBorrowed, setShowOnlyBorrowed] = useState(false);
+    const [loadingUsers, setLoadingUsers] = useState(true);
 
     if (!session.isAdmin()) {
         return <ErrorPage status={403}/>
     }
 
-    //temporary list, to be raplaced
-    //hardcoded the expected behaviour
-    const borrowedUsers = ["s9899810", "m1928192", "m8291820", "s9891827"];
+    useEffect(() =>
+        {
+            if (!jsonUsers) {
+                setLoadingUsers(true);
+            } else {
+                setLoadingUsers(false);
+                setSearchedUsers(jsonUsers);
+
+            }
+        }, [jsonUsers]);
+
+
+
+
 
     useEffect(() => {
-        setSearchedUsers(users.filter(user =>
-            user.name.toLowerCase().includes(searchName.toLocaleLowerCase()) &&
-            (!showOnlyBorrowed || borrowedUsers.includes(user.id))
-        ));
-    }, [searchName, showOnlyBorrowed]);
+        if (!jsonUsers) return;
+            setSearchedUsers(searchName ? jsonUsers.filter(user =>
+                `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchName.toLowerCase())
+        ) : jsonUsers);
+    }, [searchName, jsonUsers])
+
+
 
     return (
         <div>
@@ -148,22 +170,34 @@ function Users() {
                 </tr>
                 </thead>
                 <tbody>
-                {searchedUsers.length > 0 ? (
-                    searchedUsers.map((user, index) => (
-                        <UserInfo key={user.id} index={index} name={user.name}
-                                  id={user.id} mail={user.mail} setModalUserInfo={setModalUserInfo}
-                        />
-                    ))
-                ) : (
-                    <tr>
-                        <td colSpan="6" className="text-center">
-                            No results were found by the given name
+                { !loadingUsers && jsonUsers ? (
+                    searchedUsers.length > 0 ? (
+                            searchedUsers.map((user, index) => (
+                            <UserInfo key={user.id} userId={user.id} index={index}
+                            name={user.firstName + " " + user.lastName}
+                                id={user.universityId} mail={user.email}
+                                currentRoleId={user.role} setModalUserInfo={setModalUserInfo}
+                                setModalChangeRole={setModalChangeRole}
+                            />
+                            ))
+                        ) : (
+                            <tr>
+                            <td colSpan="7" className="text-center">
+                                No users were found by the given name
+                            </td>
+                            </tr>
+                        )) :
+                        <tr>
+                        <td colSpan="7" className="text-center">
+                            No users were found
                         </td>
-                    </tr>
-                )}
+                        </tr>
+                        }
                 </tbody>
             </table>
             <UserModal name={modalUserInfo.name} userID={modalUserInfo.userID} mail={modalUserInfo.mail}/>
+            {/* <ChangeRoleModal name={modalChangeRole.name} userId={modalChangeRole.userId}
+            currentRoleId={modalChangeRole.currentRoleId}/> */}
         </div>
     );
 }

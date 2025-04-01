@@ -4,6 +4,7 @@ import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
 import nl.utwente.ps.inventory.api.exception.VariableNotFoundException;
 import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.Variable;
+import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.repository.CategoryRepository;
 import nl.utwente.ps.inventory.repository.VariableRepository;
 import org.springframework.stereotype.Service;
@@ -34,16 +35,11 @@ public class CategoryService {
     }
 
     @Transactional
-    public CategoryDTO getCategoryById(Integer id) {
+    public BaseCategoryDTO getCategoryById(Integer id) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new CategoryNotFoundException(id));
 
-        CategoryDTO dto = mapper.categoryToCategoryDTO(category);
-
-        List<Variable> variables = variableRepository.getByCategory(category);
-        dto.setVariables(variables.stream().map(mapper::variableToVariableDTO).toList());
-
-        return dto;
+        return mapper.categoryToBaseCategoryDTO(category);
     }
 
     @Transactional
@@ -70,7 +66,7 @@ public class CategoryService {
     public VariableDTO getVariableById(BaseCategoryDTO categoryDTO, Integer id) {
         Category category = mapper.categoryDTOtoCategory(categoryDTO);
         Variable variable = variableRepository.findByIdAndCategory(id, category)
-                .orElseThrow(() -> new VariableNotFoundException("Variable " + id + " does not exist in category " + id));
+                .orElseThrow(() -> new VariableNotFoundException("Variable '" + id + "' does not exist in category '" + category.getId() + "'"));
         return mapper.variableToVariableDTO(variable);
     }
 
@@ -84,10 +80,12 @@ public class CategoryService {
     }
 
     @Transactional
-    public void deleteVariable(CategoryDTO categoryDTO, VariableDTO variableDTO) {
+    public void deleteVariable(BaseCategoryDTO categoryDTO, VariableDTO variableDTO) {
         Category category = mapper.categoryDTOtoCategory(categoryDTO);
         Variable variable = mapper.variableDTOtoVariable(variableDTO);
         variable.setCategory(category);
+
+        variableRepository.delete(variable);
     }
 
     @Transactional
@@ -96,5 +94,13 @@ public class CategoryService {
         categoryRepository.deleteAll();
     }
 
+    @Transactional
+    public void updateVariable(BaseCategoryDTO categoryDTO, VariableDTO variableDTO) {
+        Category category = mapper.categoryDTOtoCategory(categoryDTO);
+        Variable variable = mapper.variableDTOtoVariable(variableDTO);
+        variable.setCategory(category);
+
+        variableRepository.save(variable);
+    }
 
 }

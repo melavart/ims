@@ -1,20 +1,23 @@
+import ApiRequestData from "../../utils/api";
 import {useContext} from "react";
 import {GlobalContext} from "../Layout.jsx";
 
 const Login = ({change}) => {
     const context = useContext(GlobalContext);
+    const loginRequest = new ApiRequestData("/api/user/login", "POST", true);
 
-    function login(data) {
-        // TODO: Use actual login...
-        const email = data.get("email");
+    const handleSubmit = async (event) => {
+        event.preventDefault();
 
-        if (email === "guest@ps") {
-            context.session.createSession({}, "TOKEN", Date.now() + 60 * 60 * 1000, "guest");
-        } else if (email === "employee@ps") {
-            context.session.createSession({}, "TOKEN", Date.now() + 60 * 60 * 1000, "employee");
-        } else if (email === "admin@ps") {
-            context.session.createSession({}, "TOKEN", Date.now() + 60 * 60 * 1000, "admin");
-        }
+        const loginData = new FormData(event.target);
+        const loginValues = Object.fromEntries(loginData);
+        console.log(loginValues);
+
+        loginRequest.request(loginValues, true).then(response =>
+            console.log(response)
+        );
+
+        // Example set session: context.session.createSession({}, "TOKEN", Date.now() + 60 * 60 * 1000, "guest");
     }
 
     return (
@@ -26,14 +29,15 @@ const Login = ({change}) => {
                     <h4 className="fw-bold ">Inventory System</h4>
                     <h5 className="fw-semibold">Please log in</h5>
                 </div>
-                <form action={login}>
+                <form onSubmit={handleSubmit}>
+                {/* <form> */}
                     <div className="mb-2">
-                        <input type="email" className="form-control" id="inputEmail2" aria-describedby="emailHelp"
-                               placeholder="Email address" name="email"/>
+                        <input type="email" className="form-control" id="email" name="email"
+                        aria-describedby="emailHelp" placeholder="Email address" required/>
                     </div>
                     <div className="mb-3">
-                        <input type="password" className="form-control" id="inputPassword2"
-                               placeholder="Password" name="password"/>
+                        <input type="password" className="form-control" id="password" name="password"
+                        placeholder="Password" required/>
                     </div>
                     <div className="mb-3 form-check">
                         <input type="checkbox" className="form-check-input" id="check" name="remember"/>

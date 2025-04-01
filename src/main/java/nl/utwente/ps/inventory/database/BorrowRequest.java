@@ -5,10 +5,13 @@ import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
 
+import java.time.LocalDate;
+
 @Setter
 @Getter
 @Entity
 @EqualsAndHashCode
+@Table(name = "BorrowRequest")
 public class BorrowRequest {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -44,5 +47,4 @@ public class BorrowRequest {
         this.requestDate = requestDate;
         this.responseDate = responseDate;
     }
-
 }

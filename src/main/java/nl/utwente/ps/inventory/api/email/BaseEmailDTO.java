@@ -1,18 +1,18 @@
 package nl.utwente.ps.inventory.api.email;
 
-import lombok.*;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+import lombok.NoArgsConstructor;
+import lombok.Setter;
 
 @Getter
 @Setter
-@RequiredArgsConstructor
+@AllArgsConstructor
 @NoArgsConstructor
 public abstract class BaseEmailDTO {
 
+    private Integer userId;
 
-    @NonNull
-    private String to;
-
-    @NonNull
     private String subject;
 
 }

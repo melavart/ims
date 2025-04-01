@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.api.category;
 
 
+import nl.utwente.ps.inventory.api.exception.VariableUpdateException;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -14,12 +15,8 @@ public class CategoryController {
 
     private final CategoryService categoryService;
 
-
-    private final CategoryMapper mapper;
-
-    CategoryController(CategoryService categoryService, CategoryMapper mapper) {
+    CategoryController(CategoryService categoryService) {
         this.categoryService = categoryService;
-        this.mapper = mapper;
     }
 
     @GetMapping("/")
@@ -52,12 +49,16 @@ public class CategoryController {
 
     @GetMapping("/{id}")
     CategoryDTO getById(@PathVariable Integer id) {
-        return categoryService.getCategoryById(id);
+        BaseCategoryDTO dto = categoryService.getCategoryById(id);
+        List<VariableDTO> variables = categoryService.getVariables(dto);
+
+        return new CategoryDTO(dto.getId(), dto.getName(), variables);
+
     }
 
     @DeleteMapping("/{id}")
     void deleteCategory(@PathVariable Integer id) {
-        CategoryDTO category = categoryService.getCategoryById(id);
+        BaseCategoryDTO category = categoryService.getCategoryById(id);
         categoryService.deleteCategory(category);
     }
 
@@ -65,26 +66,45 @@ public class CategoryController {
     @ResponseStatus(HttpStatus.CREATED)
     VariableDTO newVariable(@PathVariable Integer id, @RequestBody VariableDTO body) {
 
-        CategoryDTO category = categoryService.getCategoryById(id);
+        BaseCategoryDTO category = categoryService.getCategoryById(id);
 
         return categoryService.addVariable(category, body);
     }
 
     @GetMapping("/{id}/{variableId}")
     VariableDTO getVariable(@PathVariable Integer id, @PathVariable Integer variableId) {
-        CategoryDTO category = categoryService.getCategoryById(id);
+        BaseCategoryDTO category = categoryService.getCategoryById(id);
 
         return categoryService.getVariableById(category, variableId);
     }
 
     @DeleteMapping("/{id}/{variableId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     void deleteVariable(@PathVariable Integer id, @PathVariable Integer variableId) {
 
-        CategoryDTO category = categoryService.getCategoryById(id);
+        BaseCategoryDTO category = categoryService.getCategoryById(id);
         VariableDTO variable = categoryService.getVariableById(category, variableId);
 
-        category.getVariables().remove(variable);
         categoryService.deleteVariable(category, variable);
+    }
+
+    @PutMapping("/{id}/{variableId}")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void updateVariable(@PathVariable Integer id, @PathVariable Integer variableId, @RequestBody VariableDTO body) {
+        BaseCategoryDTO category = categoryService.getCategoryById(id);
+        VariableDTO variable = categoryService.getVariableById(category, variableId);
+
+        // variable types cannot change
+        if (body.getType() != variable.getType()) {
+            throw new VariableUpdateException(variableId,
+                    String.format("Types cannot be updated. Got: %s, Expected: %s",
+                            body.getType(), variable.getType()
+                    ));
+        }
+
+        // update the variable name
+        variable.setName(body.getName());
+        categoryService.updateVariable(category, variable);
     }
 
 }
