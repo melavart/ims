@@ -14,7 +14,7 @@ import nl.utwente.ps.inventory.database.User;
 @NoArgsConstructor
 public class SupervisorDTO {
 
-    private Integer user;
+    private Integer userId;
 
     private Integer supervisorId;
 

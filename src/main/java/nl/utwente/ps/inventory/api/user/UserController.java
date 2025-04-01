@@ -4,7 +4,6 @@ import nl.utwente.ps.inventory.api.email.EmailService;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
-import nl.utwente.ps.inventory.config.ConfigInitializer;
 import nl.utwente.ps.inventory.middleware.JwtService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -48,7 +47,15 @@ public class UserController {
 
     @PutMapping("/{id}/role")
     UserDTO changeUserRole(@RequestBody RoleDTO roleBody, @PathVariable Integer id) {
-        return userService.updateUserRole(roleBody, id);
+        UserDTO user = userService.updateUserRole(roleBody, id);
+
+        try {
+            emailService.sendRoleChanged(user);
+        } catch (EmailException e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return user;
     }
 
     @PostMapping("/forgotPassword")
@@ -91,7 +98,7 @@ public class UserController {
         UserDTO user = userService.createNewUser(userBody);
 
         try {
-            emailService.sendWelcomeMessage(user);
+            emailService.sendWelcome(user);
         } catch (EmailException e) {
             // it's possible that the email service does not work properly, but the user is still created
             // so it's better to just ignore this error for the frontend and only log it to the console
