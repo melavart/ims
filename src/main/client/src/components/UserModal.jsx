@@ -2,17 +2,8 @@
 import PropTypes from "prop-types";
 import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems";
 import { useEffect } from "react";
+import { restructureDates } from "../utils/date";
 
-
-function restructureDates(date) {
-    date = String(date);
-    if (date.length == 8) {
-        const year = date.slice(0,4);
-        const month = date.slice(4,6);
-        const day = date.slice(6,8);
-        return `${day}/${month}/${year}`;
-    } return date;
-}
 
 function BorrowInfo({index, itemId, itemName, quantity, borrowDate, returnDate}) {
 

@@ -1,9 +1,18 @@
 import CustomButton from "../components/CustomButton";
 import ModalHelper from "../utils/modal.jsx";
 import ReturnModal from "../components/ReturnModal.jsx";
+import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems.jsx";
+import { useEffect } from "react";
+import { restructureDates } from "../utils/date.jsx";
 
 const Home = () => {
     let returnModal = new ModalHelper();
+    const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetBorrowedItems();
+    
+    //to be replaced by the id of the logged in user after authentication
+    useEffect(() => {
+        fetchBorrowedItems(4);
+    }, []);
 
     return (
         <div>
@@ -29,7 +38,6 @@ const Home = () => {
             </div>
 
             {/*borrowed items */}
-            {/**the current background color of the table is terrible, until we can manage to customize the color it was the most bearable option */}
             <div className="d-flex flex-column justify-content-center body-secondary"
                  style={{minHeight: "60vh"}}>
                 <h2 className="mt-0 fw-bold text-center" id="borrowed-items">Borrowed Items</h2>
@@ -39,48 +47,42 @@ const Home = () => {
                     <tr>
                         <th scope="col">Item ID</th>
                         <th scope="col">Name</th>
-                        <th scope="col">Borrowed</th>
+                        <th scope="col">Quantity</th>
                         <th scope="col">Until</th>
                         <th></th>
                     </tr>
                     </thead>
                     <tbody>
-                    <tr>
-                        <td>0623254147</td>
-                        <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                        <td>4</td>
-                        <td>28/02/2025 (2 days)</td>
-                        <td>
-                            <button className="btn btn-outline-primary" type="button"
-                                    onClick={() => ReturnModal.showReturnModal(returnModal, "HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR", 623254147, 4)}>
-                                Return
-                            </button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>0623254147</td>
-                        <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                        <td>4</td>
-                        <td>28/02/2025 (2 days)</td>
-                        <td>
-                            <button className="btn btn-outline-primary" type="button"
-                                    onClick={() => ReturnModal.showReturnModal(returnModal, "HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR", 623254147, 4)}>
-                                Return
-                            </button>
-                        </td>
-                    </tr>
-                    <tr>
-                        <td>0623254147</td>
-                        <td>HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR</td>
-                        <td>4</td>
-                        <td>28/02/2025 (2 days)</td>
-                        <td>
-                            <button className="btn btn-outline-primary" type="button"
-                                    onClick={() => ReturnModal.showReturnModal(returnModal, "HC-SR04 ULTRASONIC SONAR DISTANCE SENSOR", 623254147, 4)}>
-                                Return
-                            </button>
-                        </td>
-                    </tr>
+                        {loadingBorrows ? (
+                                <tr>
+                                <td colSpan="7" className="text-center">
+                                    Loading borrowed items...
+                                </td>
+                                </tr>
+                            ) :
+                            jsonBorrows && jsonBorrows.length > 0 ? (
+                                    jsonBorrows.map((item, index) => (
+                                        <tr key={index}>
+                                            <td>{item.itemId}</td>
+                                            <td>{item.itemName}</td>
+                                            <td>{item.quantity}</td>
+                                            <td>{restructureDates(item.returnDate)}</td>
+                                            <td>
+                                                <button className="btn btn-outline-primary" type="button"
+                                                        onClick={() => ReturnModal.showReturnModal(returnModal, item.itemName, item.itemId, item.quantity)}>
+                                                    Return
+                                                </button>
+                                            </td>
+                                        </tr>
+                                    ))
+                            ) : 
+                            (
+                                <tr>
+                                <td colSpan="7" className="text-center">
+                                    No borrowed items were found.
+                                </td>
+                                </tr>
+                            )}
                     </tbody>
                 </table>
 
