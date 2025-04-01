@@ -13,7 +13,7 @@ const Login = ({change}) => {
         const loginValues = Object.fromEntries(loginData);
         console.log(loginValues);
 
-        loginRequest.request(loginValues, true).then(response =>
+        loginRequest.request(loginValues, null, true).then(response =>
             console.log(response)
         );
 
