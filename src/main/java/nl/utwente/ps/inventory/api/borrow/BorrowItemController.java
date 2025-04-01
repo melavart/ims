@@ -52,6 +52,14 @@ public class BorrowItemController {
         return borrowItemService.borrowItemsByCollectionAndQuantity(collectionId, numberOfItems, userId);
     }
 
+    //Get items by colllection id and specific number
+    @GetMapping("/borrow")
+    public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestParam Integer collectionId,
+                                           @RequestParam Integer numberOfItems,
+                                           @RequestParam Integer userId) {
+        return borrowItemService.getBorrowItemsByCollectionId(collectionId, numberOfItems, userId);
+    }
+
     /**
      * Update a BorrowItem by its ID.
      */

@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.user;
 
+import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
 import nl.utwente.ps.inventory.api.exception.UserAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
@@ -14,10 +15,12 @@ import java.util.List;
 @Service
 public class UserService {
 
+    private final BorrowItemService borrowItemService;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
 
-    public UserService(UserRepository userRepository, UserMapper userMapper) {
+    public UserService(BorrowItemService borrowItemService, UserRepository userRepository, UserMapper userMapper) {
+        this.borrowItemService = borrowItemService;
         this.userRepository = userRepository;
         this.userMapper = userMapper;
     }
@@ -29,6 +32,19 @@ public class UserService {
     public UserDTO findUserById(Integer id) {
         return userMapper.toDTO(userRepository.findById(id).
                 orElseThrow(() -> new UserNotFoundException(id)));
+    }
+
+    public List<UserDTO> findUsersWithBorrowItems() {
+        // Fetch all users
+        List<User> allUsers = userRepository.findAll();
+
+        // Filter users who have borrowed items using BorrowItemService
+        List<User> usersWithBorrowItems = allUsers.stream()
+                .filter(user -> !borrowItemService.getAllBorrowItemsByUserId(user.getId()).isEmpty())
+                .toList();
+
+        // Map the filtered users to DTOs
+        return userMapper.toDTOList(usersWithBorrowItems);
     }
 
     public List<UserDTO> findUsersByRoleId(Integer roleId) {

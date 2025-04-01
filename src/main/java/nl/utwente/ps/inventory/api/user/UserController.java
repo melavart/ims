@@ -28,6 +28,11 @@ public class UserController {
         return userService.findAllUsers();
     }
 
+    @GetMapping("/userWithBorrowedItems")
+    List<UserDTO> getAllUsersWithBorrowItems() {
+        return userService.findUsersWithBorrowItems();
+    }
+
     @GetMapping("/{id}")
     UserDTO getUser(@PathVariable Integer id) {
         return userService.findUserById(id);
