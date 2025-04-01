@@ -17,7 +17,7 @@ const Login = ({change}) => {
             console.log(response)
         );
 
-        // Example set session: context.session.createSession({}, "TOKEN", Date.now() + 60 * 60 * 1000, "guest");
+        context.session.createSession({}, "TOKEN", Date.now() + 60 * 60 * 1000, "admin");
     }
 
     return (
