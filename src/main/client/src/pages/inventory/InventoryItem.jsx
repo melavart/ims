@@ -26,7 +26,7 @@ function maxBorrowCount(bag, collection, stock) {
         return 100; // Default value, limiting the infinite and unknown counts to 100
     } else if (collection.type === 1) {
         return collection.availableQuantity - bag.getCount(collection.type, collection.id);
-    } else if (collection.type === 2) {
+    } else if (collection.type === 0) {
         if (stock == null) {
             return 0;
         }
@@ -64,7 +64,7 @@ function BulkBorrowForm({apiData, itemData}) {
 
         if (collection.type === 0) {
             let items = [];
-            for (const item of collection.items) {
+            for (const item of itemData.response()) {
                 if (item.status === 0 && item.condition !== 2) {
                     items.push({id: item.id, state: item.condition});
                     count--;
@@ -81,7 +81,10 @@ function BulkBorrowForm({apiData, itemData}) {
                     name: collection.name,
                     type: collection.type
                 },
-                itemsOrCount: items
+                items: items,
+                count: -1,
+                maxCount: -1,
+                opened: new Date()
             });
         } else if (collection.type === 1) {
             let borrowing = Math.min(collection.availableQuantity - bag.getCount(collection.type, collection.id), count);
@@ -92,7 +95,10 @@ function BulkBorrowForm({apiData, itemData}) {
                     name: collection.name,
                     type: collection.type
                 },
-                itemsOrCount: borrowing
+                items: [],
+                count: borrowing,
+                maxCount: collection.availableQuantity - bag.getCount(collection.type, collection.id),
+                opened: new Date()
             });
         } else if (collection.type === 2) {
             modalContextProvider.getContext("Borrow.Modal").show({
@@ -101,7 +107,10 @@ function BulkBorrowForm({apiData, itemData}) {
                     name: collection.name,
                     type: collection.type
                 },
-                itemsOrCount: count
+                items: [],
+                count: count,
+                maxCount: 100,
+                opened: new Date()
             });
         }
     }
@@ -196,14 +205,13 @@ function InventoryItem() {
                     <p>
                         {
                             apiData.hasData() ?
-                                <p>
-                                    <b>{collectionData.description}</b>
-                                </p> :
+                                <b>{collectionData.description}</b> :
                                 <>
-                                    <div className="spinner-border text-primary me-2" role="status"></div>
+                                    <span className="spinner-border text-primary me-2" role="status"></span>
                                     <span role="status">Loading information...</span>
                                 </>
                         }
+                        <br/>
                         <br/>
                         {
                             variableData.hasData() ?
@@ -218,7 +226,7 @@ function InventoryItem() {
                                     </Fragment>);
                                 }) :
                                 <>
-                                    <div className="spinner-border text-primary me-2" role="status"></div>
+                                    <span className="spinner-border text-primary me-2" role="status"></span>
                                     <span role="status">Loading information...</span>
                                 </>
                         }
