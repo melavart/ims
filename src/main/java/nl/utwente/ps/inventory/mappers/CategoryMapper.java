@@ -9,7 +9,7 @@ import org.mapstruct.Mapper;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
 
-@Mapper(componentModel = "spring", uses = {VariableMapper.class}, unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface CategoryMapper {
 
     @Named("toCategoryDTO")
@@ -19,5 +19,11 @@ public interface CategoryMapper {
     BaseCategoryDTO categoryToBaseCategoryDTO(Category category);
 
     Category categoryDTOtoCategory(BaseCategoryDTO categoryDTO);
+
+    VariableDTO variableToVariableDTO(Variable variable);
+
+    Variable variableDTOtoVariable(VariableDTO variableDTO);
+
+    Variable variableDTOToVariable(VariableDTO var);
 
 }

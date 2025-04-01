@@ -90,19 +90,19 @@
             <scope>annotationProcessor</scope>
         </dependency>
 
-		<dependency>
-			<groupId>org.mapstruct</groupId>
-			<artifactId>mapstruct</artifactId>
-			<version>1.5.5.Final</version> <!-- Replace with latest version if needed -->
-		</dependency>
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct</artifactId>
+            <version>1.5.5.Final</version> <!-- Replace with latest version if needed -->
+        </dependency>
 
-		<!-- MapStruct Processor (For Annotation Processing) -->
-		<dependency>
-			<groupId>org.mapstruct</groupId>
-			<artifactId>mapstruct-processor</artifactId>
-			<version>1.5.5.Final</version> <!-- Ensure the version matches MapStruct Core -->
-			<scope>provided</scope>
-		</dependency>
+        <!-- MapStruct Processor (For Annotation Processing) -->
+        <dependency>
+            <groupId>org.mapstruct</groupId>
+            <artifactId>mapstruct-processor</artifactId>
+            <version>1.5.5.Final</version> <!-- Ensure the version matches MapStruct Core -->
+            <scope>provided</scope>
+        </dependency>
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-mail</artifactId>

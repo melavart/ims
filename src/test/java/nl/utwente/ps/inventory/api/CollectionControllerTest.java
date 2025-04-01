@@ -70,19 +70,19 @@ class CollectionControllerTest {
         BaseCategoryDTO category = apiUtils.createCategory();
 
         ItemCollection collection = apiUtils.createNewItemCollection(categoryMapper.categoryDTOtoCategory(category));
-        CollectionDTO dto = apiUtils.createNewCollectionDTO(category);
+        BaseCollectionDTO dto = apiUtils.createNewCollectionDTO(category);
         assertEquals(collection, collectionMapper.collectionToCollectionEntity(dto));
         assertEquals(dto, collectionMapper.collectionToCollectionDTO(collection));
     }
 
     @Test
     void testCollectionSaving() {
-        CollectionDTO dto = apiUtils.createNewCollectionDTO(apiUtils.createCategory());
-        CollectionVarDTO col = collectionMapper.collectionToCollectionVarDTO(dto);
+        BaseCollectionDTO dto = apiUtils.createNewCollectionDTO(apiUtils.createCategory());
+        CollectionDTO col = collectionMapper.collectionToCollectionVarDTO(dto);
         System.out.println(dto.getAvailableQuantity());
         System.out.println(col.getAvailableQuantity());
         // save the collection
-        CollectionDTO savedCollection = collectionService.createCollection(col);
+        BaseCollectionDTO savedCollection = collectionService.createCollection(col);
 
         assertNotNull(savedCollection.getId());
         assertEquals(dto.getName(),savedCollection.getName());
@@ -103,7 +103,7 @@ class CollectionControllerTest {
     void testCollectionVariableUpdate() {
 
         BaseCategoryDTO category = apiUtils.createCategory();
-        CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
+        BaseCollectionDTO collection = apiUtils.createItemCollectionDTO(category);
 
         assertEquals(collection, collectionService.getCollectionById(collection.getId()));
         assertEquals(new ArrayList<>(), typeVarService.findAllByItem(collection));
@@ -116,7 +116,7 @@ class CollectionControllerTest {
     @Test
     void testCollectionItemAdd(){
         BaseCategoryDTO category = apiUtils.createCategory();
-        CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
+        BaseCollectionDTO collection = apiUtils.createItemCollectionDTO(category);
 
         ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
         ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
@@ -134,7 +134,7 @@ class CollectionControllerTest {
     @Test
     void testCollectionItemRemove(){
         BaseCategoryDTO category = apiUtils.createCategory();
-        CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
+        BaseCollectionDTO collection = apiUtils.createItemCollectionDTO(category);
 
         ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
         ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
@@ -152,7 +152,7 @@ class CollectionControllerTest {
     @Test
     void testCollectionItemUpdate(){
         BaseCategoryDTO category = apiUtils.createCategory();
-        CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
+        BaseCollectionDTO collection = apiUtils.createItemCollectionDTO(category);
 
         ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
         ItemDTO createdItem1 = collectionService.addItemToCollection(collection.getId(), item1);
@@ -169,7 +169,7 @@ class CollectionControllerTest {
     @Test
     void testAddRemoveVariable(){
         BaseCategoryDTO category = apiUtils.createCategory();
-        CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
+        BaseCollectionDTO collection = apiUtils.createItemCollectionDTO(category);
 
         VariableDTO variable = apiUtils.createVariable(category, VariableType.BOOL);
 

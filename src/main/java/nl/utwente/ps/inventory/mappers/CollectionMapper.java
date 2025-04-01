@@ -1,7 +1,7 @@
 package nl.utwente.ps.inventory.mappers;
 
+import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
-import nl.utwente.ps.inventory.api.collection.CollectionVarDTO;
 import nl.utwente.ps.inventory.database.ItemCollection;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
@@ -13,14 +13,14 @@ import java.util.List;
 public interface CollectionMapper {
 
     @Mapping(source = "category", target = "category", qualifiedByName = "toBaseCategoryDTO")
-    CollectionDTO collectionToCollectionDTO(ItemCollection collection);
+    BaseCollectionDTO collectionToCollectionDTO(ItemCollection collection);
 
-    ItemCollection collectionToCollectionEntity(CollectionDTO collectionDTO);
+    ItemCollection collectionToCollectionEntity(BaseCollectionDTO baseCollectionDTO);
 
-    List<CollectionDTO> collectionToDTOList(List<ItemCollection> collection);
+    List<BaseCollectionDTO> collectionToDTOList(List<ItemCollection> collection);
 
-    List<ItemCollection> collectionToEntityList(List<CollectionDTO> DTOs);
+    List<ItemCollection> collectionToEntityList(List<BaseCollectionDTO> DTOs);
 
-    CollectionVarDTO collectionToCollectionVarDTO(CollectionDTO collection);
-    CollectionDTO varToCollectionDTO(CollectionVarDTO collection);
+    CollectionDTO collectionToCollectionVarDTO(BaseCollectionDTO collection);
+    BaseCollectionDTO varToCollectionDTO(CollectionDTO collection);
 }

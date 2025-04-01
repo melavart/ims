@@ -16,7 +16,7 @@ import nl.utwente.ps.inventory.database.ItemStatus;
 @EqualsAndHashCode
 public class ItemDTO {
     private Integer id;
-    private CollectionDTO itemCollection;
+    private BaseCollectionDTO itemCollection;
     private ItemCondition condition;
     private ItemStatus status;
 }
