@@ -1,4 +1,3 @@
-
 import PropTypes from "prop-types";
 import UserModal from "../.././../components/UserModal";
 import { useState, useEffect } from "react";
@@ -62,7 +61,12 @@ function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInf
                         onClick={() => {
                             const selectedElement = document.getElementById(`role-select-${userId}`);
                             const newRoleId = selectedElement.value;
-                            changeRole(userId, newRoleId)}}>
+                            if (currentRoleId != newRoleId) {
+                                changeRole(userId, newRoleId) 
+                                currentRoleId = newRoleId} 
+                            else {
+                                setAlert("reminder", "User already has the selected role.");
+                            }}}>
                             Change</button>
                     </div>
                 </form>
