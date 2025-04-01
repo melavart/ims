@@ -21,7 +21,9 @@ BorrowInfo.propTypes = {
     index: PropTypes.number.isRequired,
     itemId: PropTypes.number.isRequired,
     itemName: PropTypes.string.isRequired,
-    quantity: PropTypes.number.isRequired
+    quantity: PropTypes.number.isRequired,
+    borrowDate: PropTypes.oneOfType([PropTypes.string, PropTypes.number]), 
+    returnDate: PropTypes.oneOfType([PropTypes.string, PropTypes.number])
 }
 
 
