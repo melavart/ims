@@ -169,7 +169,7 @@ class TypeVarTest {
     @Test
     void testService() {
         BaseCategoryDTO category = apiUtils.createCategory();
-        CollectionDTO collection = apiUtils.createItemCollection(category);
+        CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
 
         VariableDTO variable = apiUtils.createVariable(category, VariableType.BOOL);
 

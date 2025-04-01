@@ -1,32 +1,33 @@
-package nl.utwente.ps.inventory.auth;
+package nl.utwente.ps.inventory.middleware;
 
-import io.jsonwebtoken.*;
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.JwtException;
+import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
-import org.springframework.security.core.Authentication;
-import org.springframework.stereotype.Component;
+import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
+import java.security.SecureRandom;
 import java.util.*;
 import java.util.concurrent.ConcurrentLinkedQueue;
 
-@Component
+@Service
 public class JwtService {
+    @Value("${security.jwt.reset-password.expiration-time}")
+    private long resetPasswordExpiration;
+
     @Value("${security.jwt.expiration-time}")
     private long jwtExpiration;
 
     @Value("${security.jwt.key-rotation-interval}")
     private long keyRotationInterval;
 
-    public long getExpirationTime() {
-        return jwtExpiration;
-    }
-
-
     private volatile SecretKey currentKey;
     private final Queue<SecretKey> oldKeys = new ConcurrentLinkedQueue<>();
+    private final SecureRandom random = new SecureRandom();
 
     @PostConstruct
     public void initKey() {
@@ -57,13 +58,17 @@ public class JwtService {
 
     private SecretKey generateKey() {
         byte[] keyBytes = new byte[32];
-        new Random().nextBytes(keyBytes);
+        random.nextBytes(keyBytes);
         return Keys.hmacShaKeyFor(keyBytes);
     }
-    private String generateToken(Authentication authentication){
-        String email = authentication.getName();
+
+    private SecretKey getCurrentKey() {
+        return currentKey;
+    }
+
+    public String generateToken(String email){
         Date currentDate = new Date();
-        Date expireDate = new Date(currentDate.getTime() + getExpirationTime());
+        Date expireDate = new Date(currentDate.getTime() + jwtExpiration);
 
         SecretKey key = getCurrentKey();
         return Jwts.builder()
@@ -73,8 +78,18 @@ public class JwtService {
                 .signWith(key)
                 .compact();
     }
-    private SecretKey getCurrentKey() {
-        return currentKey;
+
+    public String generateResetPasswordToken(String email){
+        Date currentDate = new Date();
+        Date expireDate = new Date(currentDate.getTime() + resetPasswordExpiration);
+
+        SecretKey key = getCurrentKey();
+        return Jwts.builder()
+                .subject(email)
+                .issuedAt(new Date())
+                .expiration(expireDate)
+                .signWith(key)
+                .compact();
     }
 
     public String getEmailFromJWT(String token) {
@@ -96,7 +111,7 @@ public class JwtService {
     }
     private void parseToken(String token) {
         try {
-             Jwts.parser().verifyWith(currentKey).build().parseSignedClaims(token).getPayload();
+            Jwts.parser().verifyWith(currentKey).build().parseSignedClaims(token).getPayload();
         } catch (JwtException e) {
             // Try old keys if the current key fails
             for (SecretKey oldKey : oldKeys) {
@@ -108,4 +123,5 @@ public class JwtService {
             throw e;
         }
     }
+
 }
