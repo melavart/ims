@@ -39,9 +39,9 @@ public class UserController {
     }
 
     @PutMapping("/{id}/role")
-    UserDTO changeUserRole(@RequestBody Role role, @PathVariable Integer id) {
+    UserDTO changeUserRole(@RequestBody Integer roleId, @PathVariable Integer id) {
         //TODO header info to validate permissions?
-
+        Role role = Role.fromValue(roleId);
         return userService.updateUserRole(role, id);
     }
 

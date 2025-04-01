@@ -2,20 +2,22 @@ import {useContext, useState} from "react";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 
 function ReturnModal() {
-    const [state, setState] = useState("Perfect")
-    const modalContextProvider = useContext(GlobalModalContext);
-    const returnModalContext = modalContextProvider.createContext("Return.Modal", {
+    const context = useContext(GlobalModalContext).createContext("Return.Modal", {
         itemName: null,
         itemId: null,
         itemCount: null
     });
 
+    console.log(context);
+
+    const [state, setState] = useState("Perfect")
+
     return (<div className="modal fade" id="returnModal" tabIndex="-1" aria-labelledby="ReturnModal" aria-hidden="true"
-                 ref={returnModalContext.modalRef}>
+                 ref={context.modalRef}>
             <div className="modal-dialog">
                 <div className="modal-content">
                     <div className="modal-header">
-                        <h1 className="modal-title fs-5" id="ReturnModal">Return {returnModalContext.data.itemName}</h1>
+                        <h1 className="modal-title fs-5" id="ReturnModal">Return {context.data.itemName}</h1>
                         <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div className="modal-body">
@@ -28,8 +30,8 @@ function ReturnModal() {
                             </thead>
                             <tbody>
                             <tr>
-                                <th scope="row">{returnModalContext.data.itemId}</th>
-                                <td>{returnModalContext.data.itemCount}</td>
+                                <th scope="row">{context.data.itemId}</th>
+                                <td>{context.data.itemCount}</td>
                             </tr>
                             </tbody>
                         </table>

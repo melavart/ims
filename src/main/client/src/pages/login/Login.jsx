@@ -13,7 +13,7 @@ const Login = ({change}) => {
         const loginValues = Object.fromEntries(loginData);
         console.log(loginValues);
 
-        loginRequest.request(loginValues, true).then(response =>
+        loginRequest.request(loginValues, null, true).then(response =>
             console.log(response)
         );
 
@@ -25,12 +25,11 @@ const Login = ({change}) => {
 
             <div className="card p-4 shadow-lg">
                 <div className="text-center mb-3">
-                    <img className="img-fluid" src="/logo_text.png" style={{maxWidth: "300px"}} alt="logo"/>
+                    <img className="img-fluid" src="/logo_text.png" style={{ maxWidth: "300px"}} alt="logo"/>
                     <h4 className="fw-bold ">Inventory System</h4>
                     <h5 className="fw-semibold">Please log in</h5>
                 </div>
-                <form onSubmit={handleSubmit}>
-                {/* <form> */}
+                <form>
                     <div className="mb-2">
                         <input type="email" className="form-control" id="email" name="email"
                         aria-describedby="emailHelp" placeholder="Email address" required/>

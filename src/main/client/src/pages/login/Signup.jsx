@@ -76,7 +76,3 @@ const Signup = ({change}) => {
 };
 
 export default Signup;
-
-
-//handle layout if we still have a valid session token 
-//if so directly move into the home page, otherwise the login page

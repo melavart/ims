@@ -8,7 +8,7 @@ function useUser() {
     const apiData = new ApiRequestData("/api/user/", "GET", false, false);
     useEffect(() => {
         const fetchData = async () => {
-            const response = await apiData.request(null, true);
+            const response = await apiData.request(null, null, true);
             if (response.success) {
                 console.log('success');
             }
