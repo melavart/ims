@@ -44,6 +44,9 @@ public class EmailServiceImpl implements EmailService {
     @Value("${security.jwt.reset-password.expiration-time}")
     private long resetPasswordExpiration;
 
+    @Value("${web.address}")
+    private String webAddress;
+
 
     /**
      * Map containing all the available email assets
@@ -142,6 +145,7 @@ public class EmailServiceImpl implements EmailService {
         context.setVariable("assets", assets);
         context.setVariable("subject", email.getSubject());
         context.setVariable("user", user);
+        context.setVariable("address", webAddress);
 
 
         return templateEngine.process(email.getTemplate(), context);
