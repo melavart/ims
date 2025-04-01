@@ -1,10 +1,7 @@
 package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
-import nl.utwente.ps.inventory.api.collection.CollectionDTO;
-import nl.utwente.ps.inventory.api.collection.CollectionService;
-import nl.utwente.ps.inventory.api.collection.ItemDTO;
-import nl.utwente.ps.inventory.api.collection.ItemService;
+import nl.utwente.ps.inventory.api.collection.*;
 import nl.utwente.ps.inventory.api.exception.BorrowItemNotFoundException;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
@@ -70,7 +67,7 @@ public class BorrowItemService {
 
     @Transactional
     public BorrowItemDTO createBorrowItem(BorrowItemDTO borrowItemDTO) {
-        CollectionDTO itemCollection = itemCollectionService.getCollectionById(borrowItemDTO.getItemCollectionId());
+        BaseCollectionDTO itemCollection = itemCollectionService.getCollectionById(borrowItemDTO.getItemCollectionId());
         if (itemCollection == null) {
             throw new IllegalArgumentException("Item collection with ID " + borrowItemDTO.getItemCollectionId() + " does not exist.");
         }
@@ -151,12 +148,12 @@ public class BorrowItemService {
     @Transactional
     public List<BorrowItemDTO> borrowItemsByCollectionAndQuantity(Integer collectionId, Integer numberOfItems, Integer userId) {
         // Fetch the collection by ID
-        CollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
+        BaseCollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
         if (collection == null) {
             throw new IllegalArgumentException("Collection with ID " + collectionId + " does not exist.");
         }
-        if(collection.getAvailableQuantity() < numberOfItems) {
-            throw new IllegalArgumentException("Collection with ID" + collectionId +"does not have enough available Items");
+        if (collection.getAvailableQuantity() < numberOfItems) {
+            throw new IllegalArgumentException("Collection with ID" + collectionId + "does not have enough available Items");
         }
 
         // List to store borrowed items
@@ -181,7 +178,7 @@ public class BorrowItemService {
                     // Stop if the requested number of items is fulfilled
                     numberOfItems--;
 
-                    if(numberOfItems == 0){
+                    if (numberOfItems == 0) {
                         break;
                     }
                 }

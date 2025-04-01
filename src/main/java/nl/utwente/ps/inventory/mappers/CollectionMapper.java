@@ -1,6 +1,5 @@
 package nl.utwente.ps.inventory.mappers;
 
-import nl.utwente.ps.inventory.api.category.CategoryMapper;
 import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.database.ItemCollection;

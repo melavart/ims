@@ -24,4 +24,6 @@ public interface CategoryMapper {
 
     Variable variableDTOtoVariable(VariableDTO variableDTO);
 
+    Variable variableDTOToVariable(VariableDTO var);
+
 }
