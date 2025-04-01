@@ -1,4 +1,5 @@
 import {useState} from "react";
+import {setAlert} from "../components/Alert.jsx";
 
 class Bag {
     constructor() {
@@ -78,6 +79,7 @@ class Bag {
             }
         }
 
+        setAlert("success", "Added item(s) to your bag.");
         this.updateBag(this.bag.contents);
     }
 
@@ -88,6 +90,10 @@ class Bag {
         }
 
         const itemIndex = this.bag.contents.findIndex(x => x.type === type && x.itemId === collectionId);
+        if (itemIndex === -1) {
+            return;
+        }
+
         this.bag.contents[itemIndex].count = newCount;
         this.updateBag(this.bag.contents);
     }
@@ -97,8 +103,11 @@ class Bag {
 
         if (itemIndex === -1) {
             console.log("Could not remove element, not in array");
+            setAlert("danger", "Something went wrong while trying to change your bag.");
             return;
         }
+
+        setAlert("success", "Removed the item(s) from your bag.");
 
         this.bag.contents.splice(itemIndex, 1);
         this.updateBag(this.bag.contents);
