@@ -8,7 +8,9 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
+import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
 import org.springframework.security.config.annotation.web.builders.HttpSecurity;
+import org.springframework.security.config.annotation.web.configuration.EnableWebSecurity;
 import org.springframework.security.config.annotation.web.configurers.AbstractHttpConfigurer;
 import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
@@ -16,6 +18,8 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 
 @Configuration
+@EnableWebSecurity
+@EnableMethodSecurity
 public class SecurityConfiguration {
 
     private final JwtService jwtService;
@@ -38,12 +42,11 @@ public class SecurityConfiguration {
                         auth.anyRequest().permitAll(); // allow all requests
                     } else {
                         // default configuration
-                        auth.requestMatchers("/api", "/api/error").permitAll() // no authentication required
+                        auth.requestMatchers("/api", "/api/error").permitAll()  // no authentication required
                                 .requestMatchers("/api/user/login", "/api/user/signup",
                                         "/api/user/forgotPassword" ,"/api/user/resetPassword").permitAll()  // endpoints before login
-                                .requestMatchers("/api/user/*/role").hasAuthority(Role.ADMIN.getName())
-                                .requestMatchers("/api/user/**").authenticated()
-                                .anyRequest().permitAll();
+                                .requestMatchers("/api/**").authenticated()  // authentication required for all other api endpoints
+                                .anyRequest().permitAll();  // non-api requests (frontend pictures, etc.) are accessible by everyone
                     }
                 })
                 .exceptionHandling(exceptionHandling -> exceptionHandling
