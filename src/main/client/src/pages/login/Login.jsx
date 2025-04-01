@@ -25,18 +25,18 @@ const Login = ({change}) => {
 
             <div className="card p-4 shadow-lg">
                 <div className="text-center mb-3">
-                    <img className="img-fluid" src="/logo_text.png" style={{ maxWidth: "300px"}} alt="logo"/>
+                    <img className="img-fluid" src="/logo_text.png" style={{maxWidth: "300px"}} alt="logo"/>
                     <h4 className="fw-bold ">Inventory System</h4>
                     <h5 className="fw-semibold">Please log in</h5>
                 </div>
-                <form>
+                <form action={handleSubmit}>
                     <div className="mb-2">
                         <input type="email" className="form-control" id="email" name="email"
-                        aria-describedby="emailHelp" placeholder="Email address" required/>
+                               aria-describedby="emailHelp" placeholder="Email address" required/>
                     </div>
                     <div className="mb-3">
                         <input type="password" className="form-control" id="password" name="password"
-                        placeholder="Password" required/>
+                               placeholder="Password" required/>
                     </div>
                     <div className="mb-3 form-check">
                         <input type="checkbox" className="form-check-input" id="check" name="remember"/>
