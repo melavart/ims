@@ -1,0 +1,13 @@
+{
+  "name": "email",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Build HTML Thymeleaf templates with inlined CSS",
+  "scripts": {
+    "build": "node build.mjs"
+  },
+  "dependencies": {
+    "juice": "^11.0.1"
+  }
+}

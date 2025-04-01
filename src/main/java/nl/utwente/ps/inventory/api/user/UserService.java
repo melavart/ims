@@ -12,6 +12,7 @@ import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.middleware.JwtService;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
@@ -43,6 +44,8 @@ public class UserService {
         this.authenticationManager = authenticationManager;
     }
 
+    public record LoginResponse(UserDTO user, String token) { }
+
     @Transactional
     public List<UserDTO> findAllUsers() {
         return userMapper.toDTOList(userRepository.findAll());
@@ -55,7 +58,12 @@ public class UserService {
     }
 
     @Transactional
-    public UserDTO findUserByEmail(String email) {
+    public UserDTO findUserByEmail(String email)
+    {
+        return this.getUserByEmail(email);
+    }
+
+    private UserDTO getUserByEmail(String email) {
         if (email == null) {
             throw new UserNotFoundException("Email not given");
         }
@@ -104,12 +112,22 @@ public class UserService {
     }
 
     @Transactional
-    public String validateUserByCredentials(UserLoginDTO userLoginDTO) {
+    public ResponseEntity<LoginResponse> validateUserByCredentials(UserLoginDTO userLoginDTO) {
+        UserDTO user = this.getUserByEmail(userLoginDTO.getEmail());
+        String token = this.generateLoginToken(userLoginDTO);
+        return ResponseEntity.ok(new LoginResponse(user, token));
+    }
+
+    private String generateLoginToken(UserLoginDTO userLoginDTO) {
         Authentication authentication = authenticationManager.authenticate(
                 new UsernamePasswordAuthenticationToken(userLoginDTO.getEmail(), userLoginDTO.getPassword()));
         SecurityContextHolder.getContext().setAuthentication(authentication);
 
         return jwtService.generateToken(userLoginDTO.getEmail());
+    }
+
+    public void clearUserContext() {
+        SecurityContextHolder.clearContext();
     }
 
     @Transactional
@@ -158,6 +176,12 @@ public class UserService {
 
     private String hashPassword(String password) {
         return passwordEncoder.encode(password);
+    }
+
+    @Transactional
+    public Integer getUserIdFromToken(String token) {
+        String email = jwtService.getEmailFromJWT(token);
+        return this.getUserByEmail(email).getId();
     }
 
 }

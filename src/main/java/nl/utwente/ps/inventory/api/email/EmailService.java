@@ -28,12 +28,10 @@ public interface EmailService {
     /**
      * Get a processed email template
      *
-     * @param template  the name of the template
-     * @param variables the variable values to use in the template
+     * @param email  the email template
      * @return the processed template
      */
-    String getProcessedTemplate(String template, Map<String, Object> variables);
-
+    String getProcessedTemplate(UserDTO user, TemplateEmailDTO email);
 
     /**
      * Send the welcome message to the given user
@@ -43,11 +41,17 @@ public interface EmailService {
     void sendWelcomeMessage(UserDTO userDTO);
 
     /**
-     * Get all the available email templates
-     * @return the list of all email templates
+     * Send the forgot password email
+     * @param userDTO the user to receive the welcome message
+     * @param token the password reset token
      */
-    List<EmailTemplate> getEmailTemplates();
+    void sendForgotPassword(UserDTO userDTO, String token);
 
+    /**
+     * Send email that the users password has been changed.
+     * @param userDTO the user whose password has been changed
+     */
+    void sendPasswordChanged(UserDTO userDTO);
 
     /**
      * Record containing some information about an email assets
@@ -60,6 +64,4 @@ public interface EmailService {
             this(emailUrl, emailUrl, contentType);
         }
     }
-
-    record EmailTemplate(String name, List<String> variables){}
 }
