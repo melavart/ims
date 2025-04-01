@@ -33,7 +33,6 @@ const changeRole = async (userId, newRoleId) => {
 
 
 function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInfo}) {
-    console.log(`user id is ${userId}`)
     const opt1 = currentRoleId == 2 ? "Admin" : currentRoleId == 1 ? "Employee" : "Guest";
     const opt1Value = currentRoleId == 2 ? 2 : currentRoleId == 1 ? 1 : 0;
     const opt2 = currentRoleId == 2 ? "Admin" : currentRoleId == 1 ? "Guest" : "Employee";
@@ -64,7 +63,7 @@ function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInf
                             const selectedElement = document.getElementById(`role-select-${userId}`);
                             const newRoleId = selectedElement.value;
                             changeRole(userId, newRoleId)}}>
-                            Edit</button>
+                            Change</button>
                     </div>
                 </form>
             </td>
