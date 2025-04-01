@@ -102,5 +102,10 @@ public class CategoryService {
 
         variableRepository.save(variable);
     }
+    @Transactional
+    public boolean categoryExists(Integer id) {
+        return categoryRepository.existsById(id);
+    }
+
 
 }

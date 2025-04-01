@@ -1,9 +1,7 @@
 import {Link, useParams} from "react-router-dom";
 import ErrorPage from "../ErrorPage.jsx";
 import BorrowModal from "../../components/modals/BorrowModal.jsx";
-import ReturnModal from "../../components/modals/ReturnModal.jsx";
 import IndividualTable from "../../components/inventory/IndividualItemTable.jsx";
-import countStock from "../../utils/inventory.jsx";
 import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
 import {GlobalContext} from "../Layout.jsx";
 import {Fragment, useContext} from "react";
@@ -11,9 +9,9 @@ import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../../components/Alert.jsx";
 import GroupedTable from "../../components/inventory/GroupedItemTable.jsx";
 
-function createItemTable(collection) {
+function createItemTable(collection, items) {
     if (collection.type === 0) {
-        return <IndividualTable collection={collection}/>;
+        return <IndividualTable collection={collection} items={items}/>;
     }
 
     if (collection.type === 1) {
@@ -23,25 +21,30 @@ function createItemTable(collection) {
     return <></>;
 }
 
-function maxBorrowCount(bag, collection) {
-    let stock = countStock(collection);
-
-    if (!Number.isInteger(stock)) {
+function maxBorrowCount(bag, collection, stock) {
+    if (collection.type === 2) {
         return 100; // Default value, limiting the infinite and unknown counts to 100
+    } else if (collection.type === 1) {
+        return collection.availableQuantity - bag.getCount(collection.type, collection.id);
+    } else if (collection.type === 2) {
+        if (stock == null) {
+            return 0;
+        }
+
+        let count = 0;
+        for (const item of stock) {
+            if (item.condition !== 2 && item.status === 0 && bag.getCount(collection.type, item.id) === 0) {
+                count++;
+            }
+        }
+
+        return count;
     }
 
-    for (const item of collection.stock) {
-        stock -= bag.getCount(collection.type, item.id);
-    }
-
-    if (stock < 0) {
-        return 0;
-    }
-
-    return stock;
+    return 0;
 }
 
-function BulkBorrowForm({apiData}) {
+function BulkBorrowForm({apiData, itemData}) {
     const {bag} = useContext(GlobalContext);
     const modalContextProvider = useContext(GlobalModalContext);
 
@@ -54,7 +57,7 @@ function BulkBorrowForm({apiData}) {
         let count = Number(data.get("count"));
 
         // Type coercion is needed here to always ignore 0 values
-        if (count > maxBorrowCount(bag, collection) || count == 0 || count == null) {
+        if (count > maxBorrowCount(bag, collection, itemData.response()) || count == 0 || count == null) {
             console.log("Cannot borrow more than is available!");
             return;
         }
@@ -104,7 +107,7 @@ function BulkBorrowForm({apiData}) {
     }
 
     return (<form action={borrowMultiple}>
-        <input type="number" min="0" max={maxBorrowCount(bag, apiData.response())}
+        <input type="number" min="0" max={maxBorrowCount(bag, apiData.response(), itemData.response())}
                defaultValue="0" name="count" className="form-control"/>
         <button type="submit" className="btn btn-outline-primary w-100 mt-2">
             Add to bag
@@ -115,6 +118,8 @@ function BulkBorrowForm({apiData}) {
 function InventoryItem() {
     const params = useParams();
     const apiData = new ApiRequestData("/api/collections/", "GET", false, false);
+    const variableData = new ApiRequestData("/api/collections/", "GET", false, false);
+    const itemData = new ApiRequestData("/api/collections/", "GET", false, false);
 
     if (params.id == null) {
         return <ErrorPage status={400} returnUrl="/inventory"/>
@@ -125,11 +130,34 @@ function InventoryItem() {
         return <ErrorPage status={400} returnUrl="/inventory"/>
     }
 
+    function requestItems() {
+        itemData.request(null, id + "/item", true).then(response => {
+            if (!response.success && response.status >= -1) {
+                setAlert("error", `Failed to load the item information (${response.status}). 
+                Refresh the page to try again.`);
+            }
+        })
+    }
+
     function makeRequest(force = false) {
         apiData.request(null, id, true, force).then(
             response => {
-                if (!response.success && response.status >= -1) {
+                if (response.success) {
+                    if (response.data.type === 0) {
+                        // Request the information of the items
+                        requestItems();
+                    }
+                } else if (response.status >= -1) {
                     setAlert("error", `Failed to load the page information (${response.status}). 
+                Refresh the page to try again.`);
+                }
+            }
+        );
+
+        variableData.request(null, id + "/variables", true, force).then(
+            response => {
+                if (!response.success && response.status >= -1) {
+                    setAlert("error", `Failed to load the variable information (${response.status}). 
                 Refresh the page to try again.`);
                 }
             }
@@ -165,10 +193,14 @@ function InventoryItem() {
                 <div className="d-flex flex-row text-start justify-content-between">
                     <p>
                         {
-                            apiData.hasData() ?
-                                apiData.response().variables.map(variable => {
-                                    return (<Fragment key={variable.name}>
-                                        {variable.name}: {variable.value}
+                            variableData.hasData() ?
+                                variableData.response().map(variable => {
+                                    if (variable.value.value == null) {
+                                        return <></>;
+                                    }
+
+                                    return (<Fragment key={variable.value.id.variableId}>
+                                        {variable.name}: {variable.value.value}
                                         <br/>
                                     </Fragment>);
                                 }) :
@@ -176,10 +208,10 @@ function InventoryItem() {
                         }
                     </p>
                     <div>
-                        <BulkBorrowForm apiData={apiData}/>
+                        <BulkBorrowForm apiData={apiData} itemData={itemData}/>
                     </div>
                 </div>
-                {apiData.hasData() ? createItemTable(apiData.response()) : <></>}
+                {apiData.hasData() ? createItemTable(apiData.response(), itemData.response()) : <></>}
             </div>
         </GlobalModalContext.Provider>
     );

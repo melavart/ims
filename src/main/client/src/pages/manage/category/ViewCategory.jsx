@@ -7,6 +7,9 @@ import ErrorPage from "../../ErrorPage.jsx";
 import ConfirmationModal from "../../../components/modals/ConfirmationModal.jsx";
 import {useContext} from "react";
 import {GlobalContext} from "../../Layout.jsx";
+import {StateForm} from "../../../components/form/StateForm.jsx";
+import FormSelect from "../../../components/form/FormSelect.jsx";
+import FormInput from "../../../components/form/FormInput.jsx";
 
 function Variables({categoryId, apiData, retrieve}) {
     const deleteVarRequest = new ApiRequestData("/api/category/" + categoryId, "DELETE", true);
@@ -100,18 +103,18 @@ function ViewCategory() {
 
     retrieveData();
 
-    function createVar(data) {
+    async function createVar({data}) {
         const name = data.get("varName");
         const type = data.get("varType");
 
         if (name == null || name === "") {
             setAlert("warning", "Name is required for variables.");
-            return;
+            return false;
         }
 
         if (type === "-1") {
             setAlert("warning", "Type is required for variables.");
-            return;
+            return false;
         }
 
         let requestData;
@@ -122,21 +125,24 @@ function ViewCategory() {
             }
         } catch {
             setAlert("error", "Failed to collect your variables. Refresh the page and try again.");
+            return false;
         }
 
-        createVarRequest.request(requestData).then(response => {
-            if (response.success) {
-                retrieveData(true);
-                setAlert("success", "Created the new variable");
-            } else {
-                if (response.status < 0) {
-                    return;
-                }
+        const response = await createVarRequest.request(requestData);
 
-                // TODO: Add better response checks based on the API
-                setAlert("error", "Something unexpected went wrong during the request");
+        if (response.success) {
+            retrieveData(true);
+            setAlert("success", "Created the new variable");
+            return true;
+        } else {
+            if (response.status < 0) {
+                return false;
             }
-        })
+
+            // TODO: Add better response checks based on the API
+            setAlert("error", "Something unexpected went wrong during the request");
+            return false;
+        }
     }
 
     function finishedDeleting(success) {
@@ -166,23 +172,23 @@ function ViewCategory() {
         </div>
         <div className="d-flex justify-content-center py-4">
             <div className="col-4 mx-3 mb-3">
-                <form action={createVar}>
+                <StateForm asyncAction={createVar}>
                     <div className="mb-3">
                         <label htmlFor="categoryName" className="form-label">Variable name</label>
-                        <input type="text" className="form-control" id="categoryName" name="varName"/>
+                        <FormInput type="text" className="form-control" id="categoryName" name="varName"/>
                     </div>
                     <div className="mb-3">
-                        <label htmlFor="categoryName" className="form-label">Variable type</label>
-                        <select className="form-select" aria-label="Default select example" name="varType">
+                        <label htmlFor="varType" className="form-label">Variable type</label>
+                        <FormSelect className="form-select" id="varType">
                             <option value="-1">Select variable type</option>
                             <option value="0">Boolean (true/false)</option>
                             <option value="1">Integer (e.g. 0, 1, 2)</option>
                             <option value="2">Decimal number (e.g. 0.69, 4.20)</option>
                             <option value="3">Text</option>
-                        </select>
+                        </FormSelect>
                     </div>
                     <FormSubmitButton apiRequest={createVarRequest} text="Create variable" classes="w-100"/>
-                </form>
+                </StateForm>
                 <hr/>
                 <ConfirmationModal buttonText="Delete category" buttonClasses="btn btn-outline-danger w-100"
                                    apiHelper={deleteCategoryRequest} onCompleted={finishedDeleting}>

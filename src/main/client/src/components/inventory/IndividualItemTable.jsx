@@ -3,7 +3,7 @@ import {useContext} from "react";
 import {GlobalContext} from "../../pages/Layout.jsx";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 
-function IndividualTable({collection}) {
+function IndividualTable({collection, items}) {
     const modalContextProvider = useContext(GlobalModalContext);
     const {bag} = useContext(GlobalContext);
 
@@ -42,18 +42,31 @@ function IndividualTable({collection}) {
         </tr>
         </thead>
         <tbody>
-        {collection.items.map(item => {
-            return (
-                <tr key={item.id}>
-                    <th scope="row">{item.id}</th>
-                    <td>{getHtmlState(item.condition)}</td>
-                    <td>{getHtmlBorrowed(item.status)}</td>
-                    <td>
-                        <IndividualButton item={item} itemName={items.name}/>
-                    </td>
-                </tr>
-            );
-        })}
+        {
+            items == null ?
+                <tr>
+                    <th scope="row">
+                        <div className="spinner-border text-primary" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                        </div>
+                    </th>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr> :
+                items.map(item => {
+                    return (
+                        <tr key={item.id}>
+                            <th scope="row">{item.id}</th>
+                            <td>{getHtmlState(item.condition)}</td>
+                            <td>{getHtmlBorrowed(item.status)}</td>
+                            <td>
+                                <IndividualButton item={item} itemName={items.name}/>
+                            </td>
+                        </tr>
+                    );
+                })
+        }
         </tbody>
     </table>);
 }
