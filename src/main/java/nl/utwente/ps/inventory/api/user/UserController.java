@@ -49,7 +49,15 @@ public class UserController {
     @PutMapping("/{id}/role")
     @PreAuthorize("hasAuthority('Employee')")
     UserDTO changeUserRole(@RequestBody RoleDTO roleBody, @PathVariable Integer id) {
-        return userService.updateUserRole(roleBody, id);
+        UserDTO user = userService.updateUserRole(roleBody, id);
+
+        try {
+            emailService.sendRoleChanged(user);
+        } catch (EmailException e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return user;
     }
 
     @PostMapping("/forgotPassword")
@@ -97,7 +105,7 @@ public class UserController {
         UserDTO user = userService.createNewUser(userBody);
 
         try {
-            emailService.sendWelcomeMessage(user);
+            emailService.sendWelcome(user);
         } catch (EmailException e) {
             // it's possible that the email service does not work properly, but the user is still created
             // so it's better to just ignore this error for the frontend and only log it to the console

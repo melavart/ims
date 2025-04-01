@@ -2,8 +2,11 @@ package nl.utwente.ps.inventory.api.email;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
+import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.EmailTemplateNotFoundException;
+import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import org.springframework.beans.factory.annotation.Value;
@@ -95,7 +98,7 @@ public class EmailServiceImpl implements EmailService {
         TemplateEmailDTO template = new TemplateEmailDTO(
                 user.getId(),
                 email.getSubject(),
-                "message",
+                "user/message",
                 Map.of("message", email.getMessage())
         );
 
@@ -159,14 +162,14 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void sendWelcomeMessage(UserDTO userDTO) {
+    public void sendWelcome(UserDTO userDTO) {
         if (!hasValidEmail(userDTO)) return;
 
         // create the welcome template email
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
                 "Welcome to the PS Inventory System",
-                "welcome",
+                "user/welcome",
                 Map.of()
         );
 
@@ -183,7 +186,7 @@ public class EmailServiceImpl implements EmailService {
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
                 "Reset your password",
-                "password-reset",
+                "user/password-reset",
                 Map.of(
                         "token", token,
                         "expirationTime", minutes
@@ -198,10 +201,58 @@ public class EmailServiceImpl implements EmailService {
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
                 "Your password has been changed",
-                "password-changed",
+                "user/password-changed",
                 Map.of()
         );
 
         sendTemplateEmail(email);
     }
+
+
+    @Override
+    public void sendRoleChanged(UserDTO userDTO) {
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Your role has changed",
+                "user/role-changed",
+                Map.of()
+        );
+        sendTemplateEmail(email);
+    }
+
+    @Override
+    public void sendBorrowed(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
+
+    }
+
+    @Override
+    public void sendBorrowReturnReminder(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
+
+    }
+
+    @Override
+    public void sendBorrowRequested(BorrowRequestDTO borrowRequest, List<BorrowItemDTO> requestedItems) {
+
+    }
+
+    @Override
+    public void sendBorrowRequestStatusChange(BorrowRequestDTO borrowRequest) {
+
+    }
+
+    @Override
+    public void sendSupervisorRequested(SupervisorDTO supervisor) {
+
+    }
+
+    @Override
+    public void sendSupervisorStatusChange(SupervisorDTO supervisor) {
+
+    }
+
+    @Override
+    public void sendSupervisorRemoved(SupervisorDTO supervisor) {
+
+    }
+
 }

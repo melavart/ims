@@ -10,11 +10,10 @@ import org.mapstruct.ReportingPolicy;
 public abstract class RoleMapper {
 
     public Role toEntity(RoleDTO roleDTO) {
-        for (Role role : Role.values()) {
-            if (role.getId().equals(roleDTO.getId()) && role.getName().equals(roleDTO.getName())) {
-                return role;
-            }
+        try {
+            return Role.fromValue(roleDTO.getId());
+        } catch (IllegalArgumentException e) {
+            throw new RoleNotFoundException("No role found with id '" + roleDTO.getId() + "'");
         }
-        throw new RoleNotFoundException("No role found with id '" + roleDTO.getId() + "' and name '" + roleDTO.getName());
     }
 }
