@@ -63,7 +63,6 @@ public class UserController {
     @PostMapping("/forgotPassword")
     void forgotPassword(@RequestBody UserLoginDTO userBody) {
         String token = userService.generateForgotPasswordToken(userBody.getEmail());
-
         UserDTO user = userService.findUserByEmail(userBody.getEmail());
 
         emailService.sendForgotPassword(user, token);
@@ -75,7 +74,15 @@ public class UserController {
         if (!email.equals(userBody.getEmail())) {
             throw new UserNotFoundException("Invalid token for resetting your password");
         }
-        return userService.updatePassword(email, userBody.getPassword());
+        UserDTO user = userService.updatePassword(email, userBody.getPassword());
+
+        try {
+            emailService.sendPasswordChanged(user);
+        } catch (EmailException e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return user;
     }
 
     @PutMapping("/update")
@@ -110,13 +117,15 @@ public class UserController {
     }
 
     @PostMapping("/login")
-    ResponseEntity<LoginResponse> validateCredentials(@RequestBody UserLoginDTO userBody) {
-        UserDTO user = userService.findUserByEmail(userBody.getEmail());
-        String token = userService.validateUserByCredentials(userBody);
-        return ResponseEntity.ok(new LoginResponse(user, token));
+    ResponseEntity<UserService.LoginResponse> loginUser(@RequestBody UserLoginDTO userBody) {
+        return userService.validateUserByCredentials(userBody);
     }
 
-    private record LoginResponse(UserDTO user, String token) { }
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void logoutUser() {
+        userService.clearUserContext();
+    }
 
 }
 
