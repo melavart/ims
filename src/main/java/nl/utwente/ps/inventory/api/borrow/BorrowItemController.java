@@ -44,7 +44,7 @@ public class BorrowItemController {
                 .map(borrowItemService::createBorrowItem)
                 .toList();
     }
-
+    // http://localhost:8080/api/borrowedItems/borrow?collectionId=56&numberOfItems=1&userId=4
     @PostMapping("/borrow")
     public List<BorrowItemDTO> borrowItems(@RequestParam Integer collectionId,
                                                            @RequestParam Integer numberOfItems,

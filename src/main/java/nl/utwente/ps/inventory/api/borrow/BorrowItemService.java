@@ -246,42 +246,15 @@ public class BorrowItemService {
                 // Stop if we've borrowed enough items
             }
         }
-//        } else if (collection.getType() == ItemCollectionType.INFINITE) {
-//            // For infinite collections, there's no limit on how many items can be borrowed
-//            // No need to check available quantity or item status as items are always available
-//            List<ItemDTO> availableItems = itemService.getItemsByCollection(collection);
-//
-//            // Borrow the requested number of items from the collection
-//            for (ItemDTO item : availableItems) {
-//                if (numberOfItems > 0) {
-//                    BorrowItemDTO borrowItemDTO = new BorrowItemDTO();
-//                    borrowItemDTO.setItemCollectionId(collectionId);
-//                    borrowItemDTO.setUserId(userId);
-//                    borrowItemDTO.setItemId(item.getId());
-//                    borrowedItems.add(createBorrowItem(borrowItemDTO));
-//
-//                    // Decrease the required number of items
-//                    numberOfItems--;
-//
-//                    // Stop if we've borrowed enough items
-//                    if (numberOfItems == 0) {
-//                        break;
-//                    }
-//                }
-//            }
-//        }
-
-        // If not enough items were available in non-infinite cases, throw an exception
-//        if (numberOfItems > 0 && collection.getType() != ItemCollectionType.INFINITE) {
-//            throw new IllegalArgumentException("Not enough available items to fulfill the request. Borrowed: "
-//                    + borrowedItems.size() + ", Requested: " + (borrowedItems.size() + numberOfItems));
-//        }
         return borrowedItems;
     }
 
     @Transactional
     public void deleteAll() {
-        borrowItemRepository.deleteAll();
+        List<BorrowItem> allBorrowItems = borrowItemRepository.findAll();
+        for (BorrowItem borrowItem : allBorrowItems) {
+            deleteBorrowItem(borrowItem.getId());
+        }
     }
 
     /**
@@ -291,7 +264,9 @@ public class BorrowItemService {
      */
     @Transactional
     public void deleteAllByRequestId(Integer requestId) {
-        borrowItemRepository.deleteAllByRequestId(requestId);
+        List<BorrowItem> borrowItemsByRequestId = borrowItemRepository.findAllByRequestId(requestId);
+        for (BorrowItem borrowItem : borrowItemsByRequestId) {
+            deleteBorrowItem(borrowItem.getId());
+        }
     }
-
 }
