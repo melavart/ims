@@ -32,7 +32,7 @@ public class UserController {
 
     @GetMapping("/userWithBorrowedItems")
     List<UserDTO> getAllUsersWithBorrowItems() {
-        return userService.findUsersWithBorrowItems();
+        return userService.findUsersWithBorrowedItems();
     }
 
     @GetMapping("/{id}")
