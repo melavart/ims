@@ -121,6 +121,8 @@ function InventoryItem() {
     const variableData = new ApiRequestData("/api/collections/", "GET", false, false);
     const itemData = new ApiRequestData("/api/collections/", "GET", false, false);
 
+    const collectionData = apiData.response();
+
     if (params.id == null) {
         return <ErrorPage status={400} returnUrl="/inventory"/>
     }
@@ -174,7 +176,7 @@ function InventoryItem() {
         <GlobalModalContext.Provider value={new ModalContextProvider()}>
             <div className="d-flex flex-column text-center contents">
                 <BorrowModal/>
-                <div className="d-flex flex-row">
+                <div className="d-flex flex-row mb-3">
                     <Link className="btn btn-outline-primary align-self-center" to="/inventory">
                         <i className="bi bi-arrow-left-circle me-2"></i>
                         Return
@@ -193,6 +195,17 @@ function InventoryItem() {
                 <div className="d-flex flex-row text-start justify-content-between">
                     <p>
                         {
+                            apiData.hasData() ?
+                                <p>
+                                    <b>{collectionData.description}</b>
+                                </p> :
+                                <>
+                                    <div className="spinner-border text-primary me-2" role="status"></div>
+                                    <span role="status">Loading information...</span>
+                                </>
+                        }
+                        <br/>
+                        {
                             variableData.hasData() ?
                                 variableData.response().map(variable => {
                                     if (variable.value.value == null) {
@@ -204,10 +217,26 @@ function InventoryItem() {
                                         <br/>
                                     </Fragment>);
                                 }) :
-                                <></>
+                                <>
+                                    <div className="spinner-border text-primary me-2" role="status"></div>
+                                    <span role="status">Loading information...</span>
+                                </>
                         }
                     </p>
                     <div>
+                        {
+                            apiData.hasData() ?
+                                <p>
+                                    Vendor: {collectionData.vendor == null ? "No vendor given" : collectionData.vendor}<br/>
+                                    Room: {collectionData.room == null ? "No room given" : collectionData.room}<br/>
+                                    Position: {collectionData.position == null ? "No position given" : collectionData.position}
+                                </p> :
+                                <>
+                                    <div className="spinner-border text-primary me-2" role="status"></div>
+                                    <span role="status">Loading information...</span>
+                                </>
+                        }
+
                         <BulkBorrowForm apiData={apiData} itemData={itemData}/>
                     </div>
                 </div>
