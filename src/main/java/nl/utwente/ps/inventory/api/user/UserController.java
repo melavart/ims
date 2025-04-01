@@ -4,7 +4,6 @@ import nl.utwente.ps.inventory.api.email.EmailService;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
-import nl.utwente.ps.inventory.config.ConfigInitializer;
 import nl.utwente.ps.inventory.middleware.JwtService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -52,14 +51,11 @@ public class UserController {
     }
 
     @PostMapping("/forgotPassword")
-    String forgotPassword(@RequestBody UserLoginDTO userBody) {
+    void forgotPassword(@RequestBody UserLoginDTO userBody) {
         String token = userService.generateForgotPasswordToken(userBody.getEmail());
-
         UserDTO user = userService.findUserByEmail(userBody.getEmail());
 
         emailService.sendForgotPassword(user, token);
-
-        return token;
     }
 
     @PutMapping("/resetPassword")
@@ -68,7 +64,15 @@ public class UserController {
         if (!email.equals(userBody.getEmail())) {
             throw new UserNotFoundException("Invalid token for resetting your password");
         }
-        return userService.updatePassword(email, userBody.getPassword());
+        UserDTO user = userService.updatePassword(email, userBody.getPassword());
+
+        try {
+            emailService.sendPasswordChanged(user);
+        } catch (EmailException e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return user;
     }
 
     @PutMapping("/update")

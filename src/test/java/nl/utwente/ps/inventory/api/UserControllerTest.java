@@ -116,13 +116,13 @@ class UserControllerTest {
 
         // test validateUserByCredentials
         UserLoginDTO loginEmployee = new UserLoginDTO("e.mployee@utwente.nl", "passwordM");
-        String loggedInEmployeeToken = userService.validateUserByCredentials(loginEmployee);
+        String loggedInEmployeeToken = userService.validateUserByCredentials(loginEmployee).getBody().token();
         assertNotNull(loggedInEmployeeToken);
         assertEquals(jwtService.getEmailFromJWT(loggedInEmployeeToken), loginEmployee.getEmail());
 
         // test login exception
         UserLoginDTO nonExistingUser = new UserLoginDTO("s.tudent@student.utwente.nl", "wrongPassword");
-        BadCredentialsException badCredentialsException = assertThrows(BadCredentialsException.class, () -> {
+        assertThrows(BadCredentialsException.class, () -> {
             userService.validateUserByCredentials(nonExistingUser);
         });
 

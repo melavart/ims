@@ -53,7 +53,13 @@ public class UserService {
                 orElseThrow(() -> new UserNotFoundException(id)));
     }
 
-    private UserDTO findUserByEmail(String email) {
+    @Transactional
+    public UserDTO findUserByEmail(String email)
+    {
+        return this.getUserByEmail(email);
+    }
+
+    private UserDTO getUserByEmail(String email) {
         if (email == null) {
             throw new UserNotFoundException("Email not given");
         }
@@ -103,7 +109,7 @@ public class UserService {
 
     @Transactional
     public ResponseEntity<LoginResponse> validateUserByCredentials(UserLoginDTO userLoginDTO) {
-        UserDTO user = this.findUserByEmail(userLoginDTO.getEmail());
+        UserDTO user = this.getUserByEmail(userLoginDTO.getEmail());
         String token = this.generateLoginToken(userLoginDTO);
         return ResponseEntity.ok(new LoginResponse(user, token));
     }
@@ -157,7 +163,7 @@ public class UserService {
     @Transactional
     public Integer getUserIdFromToken(String token) {
         String email = jwtService.getEmailFromJWT(token);
-        return this.findUserByEmail(email).getId();
+        return this.getUserByEmail(email).getId();
     }
 
 }
