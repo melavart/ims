@@ -1,33 +1,41 @@
-import ApiRequestData from "../../utils/api";
-import { useEffect } from "react";
+import { useState } from "react";
+import { setAlert } from "../../components/Alert";
 
 
-function useGetBorrowedItems(id) {
+const useGetBorrowedItems = () => {
+    const [jsonBorrows, setJsonBorrows] = useState([]);
+    const [loadingBorrows, setLoadingBorrows] = useState(false);
 
-    console.log(`id is ${id}`)
+    const fetchBorrowedItems = async (id) => {
+        if (id)
+        {   
+            setLoadingBorrows(true);
+            try {
+                const response = await fetch(`http://localhost:8080/api/borrowedItems/?userId=${id}`, {
+                    method: "GET",
+                    headers: {
+                        "Content-Type": "application/json",
+                    }
+                });
 
-
-    const apiData = new ApiRequestData(`/api/borrowedItems/?userId=${id}`, `GET`, false, false);
-    useEffect(() => {
-        const fetchData = async () => {
-            const response = await apiData.request(null, true);
-            if (response.success) {
-                console.log('success haha');
+                if (!response.ok) {
+                    const errorMessage = await response.text();
+                    setAlert(`Failed to fetch borrow information. Details: ${response.status} and ${errorMessage}`);
+                    setLoadingBorrows(false);
+                    return;
+                }
+            const data = await response.json();
+            setJsonBorrows(data);
+            } catch (error) {
+                setAlert("error", `An unexpected error occurred. Details: ${error}`);
+            } finally {
+                setLoadingBorrows(false);
             }
-        };
-        if (id) {
-        fetchData();
         }
-    }, [id]);
-    
-    if (!apiData.hasData()) {
-        console.log("no data found");
     }
-    const jsonBorrows = apiData.response() || [];
-    console.log(`borrowed items for user ${id} ${jsonBorrows}`)
 
-    return { jsonBorrows }
-
+    
+    return {jsonBorrows, fetchBorrowedItems, loadingBorrows}
 }
 
 export default useGetBorrowedItems;

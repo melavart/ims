@@ -1,8 +1,18 @@
 
 import PropTypes from "prop-types";
 import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems";
-import { useState, useEffect } from "react";
+import { useEffect } from "react";
 
+
+function restructureDates(date) {
+    date = String(date);
+    if (date.length == 8) {
+        const year = date.slice(0,4);
+        const month = date.slice(4,6);
+        const day = date.slice(6,8);
+        return `${day}/${month}/${year}`;
+    } return date;
+}
 
 function BorrowInfo({index, itemId, itemName, quantity, borrowDate, returnDate}) {
 
@@ -11,8 +21,8 @@ function BorrowInfo({index, itemId, itemName, quantity, borrowDate, returnDate})
             <td>{itemId}</td>
             <td>{itemName}</td>
             <td>{quantity}</td>
-            <td>{borrowDate}</td>
-            <td>{returnDate}</td>
+            <td>{(borrowDate) ? restructureDates(borrowDate) : "N/A"}</td>
+            <td>{(returnDate) ? restructureDates(returnDate) : "N/A"}</td>
         </tr>
     );
 }
@@ -37,24 +47,16 @@ UserModal.propTypes = {
 
 function UserModal({name="", userID="", mail="", id}) {
 
-    const {jsonBorrows} = useGetBorrowedItems(id);
-    const [loadingBorrows, setLoadingBorrows] = useState(false);
+    const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetBorrowedItems();
 
-    useEffect(() =>
-        {
-            if (!jsonBorrows) {
-                setLoadingBorrows(true);
-            } else {
-                setLoadingBorrows(false);
-            }
-            
-        }, [jsonBorrows]
-    )
-
+    useEffect(() => {
+        if (id) {fetchBorrowedItems(id);}
+    }, [id]);
 
     return(
         <div>
-        <div className="modal fade" id="userModal" tabIndex="-1" aria-labelledby="exampleModalLabel" aria-hidden="true">
+        <div className="modal fade" id="userModal" tabIndex="-1" aria-labelledby="exampleModalLabel" 
+        aria-hidden="true">
             <div className="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
                 <div className="modal-content">
                 <div className="modal-header">
