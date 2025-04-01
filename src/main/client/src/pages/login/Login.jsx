@@ -6,10 +6,7 @@ const Login = ({change}) => {
     const context = useContext(GlobalContext);
     const loginRequest = new ApiRequestData("/api/user/login", "POST", true);
 
-    const handleSubmit = async (event) => {
-        event.preventDefault();
-
-        const loginData = new FormData(event.target);
+    function handleSubmit(loginData) {
         const loginValues = Object.fromEntries(loginData);
         console.log(loginValues);
 
