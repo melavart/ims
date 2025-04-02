@@ -17,6 +17,7 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -222,7 +223,46 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public void sendBorrowed(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
+        // should not be empty
+        if (borrowedItems.isEmpty()) return;
 
+        // borrow date should be the same
+        BorrowItemDTO borrowedItem = borrowedItems.getFirst();
+        Date borrowDate = new Date(borrowedItem.getBorrowDate());
+        Date returnDate = new Date((long) borrowedItem.getBorrowDate() + borrowedItem.getBorrowDuration());
+
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "You have borrowed new items",
+                "borrow/borrowed",
+                Map.of(
+                        "items", borrowedItems,
+                        "borrowDate", borrowDate,
+                        "returnDate", returnDate
+                )
+        );
+        sendTemplateEmail(email);
+    }
+
+    @Override
+    public void sendReturned(UserDTO userDTO, List<BorrowItemDTO> returnedItems) {
+        // should not be empty
+        if (returnedItems.isEmpty()) return;
+
+        BorrowItemDTO returnedItem = returnedItems.getFirst();
+        Date returnDate = new Date(returnedItem.getReturnDate());
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "You have returned borrowed items",
+                "borrow/returned",
+                Map.of(
+                        "items", returnedItem,
+                        "returnDate", returnDate
+                )
+        );
+        sendTemplateEmail(email);
     }
 
     @Override

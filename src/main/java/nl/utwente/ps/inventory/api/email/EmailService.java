@@ -63,6 +63,13 @@ public interface EmailService {
     void sendBorrowed(UserDTO userDTO, List<BorrowItemDTO> borrowedItems);
 
     /**
+     * Send the user a message that the items are returned
+     * @param userDTO the user that returned the items
+     * @param returnedItems the items that were returned
+     */
+    void sendReturned(UserDTO userDTO, List<BorrowItemDTO> returnedItems);
+
+    /**
      * Send the user a reminder email for the borrowed items
      * @param userDTO the user that borrowed the items
      * @param borrowedItems the items to remind the user about
