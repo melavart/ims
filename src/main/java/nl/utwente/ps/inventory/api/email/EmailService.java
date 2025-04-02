@@ -103,9 +103,10 @@ public interface EmailService {
 
     /**
      * Send the user and employee a message that the supervisor has been removed
+     * @param userId the user who removed the supervisor
      * @param supervisor the supervisor that was removed
      */
-    void sendSupervisorRemoved(SupervisorDTO supervisor);
+    void sendSupervisorRemoved(Integer userId, SupervisorDTO supervisor);
 
     /**
      * Send the user a message that their role has been changed

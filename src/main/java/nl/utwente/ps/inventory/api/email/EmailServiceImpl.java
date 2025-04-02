@@ -283,16 +283,73 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendSupervisorRequested(SupervisorDTO supervisor) {
 
+        UserDTO requester = userService.findUserById(supervisor.getUserId());
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                supervisor.getSupervisorId(),
+                "You have returned borrowed items",
+                "supervisor/requested",
+                Map.of(
+                        "requester", requester
+                )
+        );
+        sendTemplateEmail(email);
     }
 
     @Override
     public void sendSupervisorStatusChange(SupervisorDTO supervisor) {
 
+
+        UserDTO employee = userService.findUserById(supervisor.getSupervisorId());
+        UserDTO guest = userService.findUserById(supervisor.getUserId());
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                guest.getId(),
+                "Update on Your Supervisor Request Status",
+                "supervisor/status-changed",
+                Map.of(
+                        "employee", employee
+                )
+        );
+        sendTemplateEmail(email);
     }
 
     @Override
-    public void sendSupervisorRemoved(SupervisorDTO supervisor) {
+    public void sendSupervisorRemoved(Integer userId, SupervisorDTO supervisor) {
+        TemplateEmailDTO email;
 
+        UserDTO employee = userService.findUserById(supervisor.getSupervisorId());
+        UserDTO guest = userService.findUserById(supervisor.getUserId());
+
+        if (userId.equals(supervisor.getUserId())) {
+            // guest removed it
+
+            email = new TemplateEmailDTO(
+                    employee.getId(),
+                    "Supervisor Relationship Update",
+                    "supervisor/removed-by-guest",
+                    Map.of(
+                            "guest", guest
+                    )
+            );
+            sendTemplateEmail(email);
+
+
+        } else if (userId.equals(supervisor.getSupervisorId())) {
+            // employee removed it
+
+            email = new TemplateEmailDTO(
+                    guest.getId(),
+                    "Supervisor Relationship Update",
+                    "supervisor/removed-by-employee",
+                    Map.of(
+                            "employee", employee
+                    )
+            );
+            sendTemplateEmail(email);
+        }
+
+        // other cases are ignored, since they are (probably) not possible
     }
 
 }

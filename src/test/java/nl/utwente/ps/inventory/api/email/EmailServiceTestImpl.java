@@ -78,7 +78,7 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
-    public void sendSupervisorRemoved(SupervisorDTO supervisor) {
+    public void sendSupervisorRemoved(Integer userId, SupervisorDTO supervisor) {
         // ignored
     }
 
