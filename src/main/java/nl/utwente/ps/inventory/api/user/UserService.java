@@ -1,10 +1,12 @@
 package nl.utwente.ps.inventory.api.user;
 
+import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
 import nl.utwente.ps.inventory.api.exception.UserAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.database.Role;
+import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.RoleMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.middleware.JwtService;
@@ -24,6 +26,7 @@ import java.util.List;
 @Service
 public class UserService {
 
+    private final BorrowItemService borrowItemService;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final RoleMapper roleMapper;
@@ -31,7 +34,8 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
 
-    public UserService(UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
+    public UserService(BorrowItemService borrowItemService, UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
+        this.borrowItemService = borrowItemService;
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.roleMapper = roleMapper;
@@ -124,6 +128,20 @@ public class UserService {
 
     public void clearUserContext() {
         SecurityContextHolder.clearContext();
+    }
+
+    @Transactional
+    public List<UserDTO> findUsersWithBorrowedItems() {
+        // Retrieve all users
+        List<User> allUsers = userRepository.findAll();
+
+        // Filter users who are borrowing items
+        List<User> usersWithBorrowedItems = allUsers.stream()
+                .filter(user -> !borrowItemService.getAllBorrowItemsByUserId(user.getId()).isEmpty())
+                .toList();
+
+        // Map the filtered users to UserDTO
+        return userMapper.toDTOList(usersWithBorrowedItems);
     }
 
     @Transactional
