@@ -5,7 +5,6 @@ import jakarta.mail.internet.MimeMessage;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
 import nl.utwente.ps.inventory.api.exception.EmailException;
-import nl.utwente.ps.inventory.api.exception.EmailTemplateNotFoundException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
@@ -229,7 +228,7 @@ public class EmailServiceImpl implements EmailService {
         // borrow date should be the same
         BorrowItemDTO borrowedItem = borrowedItems.getFirst();
         Date borrowDate = new Date(borrowedItem.getBorrowDate());
-        Date returnDate = new Date((long) borrowedItem.getBorrowDate() + borrowedItem.getBorrowDuration());
+        Date returnDate = new Date((long) borrowedItem.getBorrowDate() + borrowedItem.getBorrowedUntil());
 
 
         TemplateEmailDTO email = new TemplateEmailDTO(
@@ -283,10 +282,10 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendSupervisorRequested(SupervisorDTO supervisor) {
 
-        UserDTO requester = userService.findUserById(supervisor.getUserId());
+        UserDTO requester = userService.findUserById(supervisor.getGuestId());
 
         TemplateEmailDTO email = new TemplateEmailDTO(
-                supervisor.getSupervisorId(),
+                supervisor.getEmployeeId(),
                 "You have returned borrowed items",
                 "supervisor/requested",
                 Map.of(
@@ -300,8 +299,8 @@ public class EmailServiceImpl implements EmailService {
     public void sendSupervisorStatusChange(SupervisorDTO supervisor) {
 
 
-        UserDTO employee = userService.findUserById(supervisor.getSupervisorId());
-        UserDTO guest = userService.findUserById(supervisor.getUserId());
+        UserDTO employee = userService.findUserById(supervisor.getEmployeeId());
+        UserDTO guest = userService.findUserById(supervisor.getGuestId());
 
         TemplateEmailDTO email = new TemplateEmailDTO(
                 guest.getId(),
@@ -318,10 +317,10 @@ public class EmailServiceImpl implements EmailService {
     public void sendSupervisorRemoved(Integer userId, SupervisorDTO supervisor) {
         TemplateEmailDTO email;
 
-        UserDTO employee = userService.findUserById(supervisor.getSupervisorId());
-        UserDTO guest = userService.findUserById(supervisor.getUserId());
+        UserDTO employee = userService.findUserById(supervisor.getEmployeeId());
+        UserDTO guest = userService.findUserById(supervisor.getGuestId());
 
-        if (userId.equals(supervisor.getUserId())) {
+        if (userId.equals(supervisor.getGuestId())) {
             // guest removed it
 
             email = new TemplateEmailDTO(
@@ -335,7 +334,7 @@ public class EmailServiceImpl implements EmailService {
             sendTemplateEmail(email);
 
 
-        } else if (userId.equals(supervisor.getSupervisorId())) {
+        } else if (userId.equals(supervisor.getEmployeeId())) {
             // employee removed it
 
             email = new TemplateEmailDTO(

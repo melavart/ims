@@ -2,24 +2,18 @@ package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 
 @Setter
 @Getter
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 @Entity
+@NoArgsConstructor
 public class BoolVar extends TypeVar<Boolean> {
 
-    @Column(name = "`value`", nullable = false)
+    @Column(name = "var_value", nullable = false)
     private Boolean value;
-
-    public BoolVar() {
-        super();
-    }
 
     public BoolVar(Boolean value) {
         super();

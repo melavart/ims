@@ -1,7 +1,6 @@
 package nl.utwente.ps.inventory.api.supervisor;
 
 import nl.utwente.ps.inventory.api.email.EmailService;
-import nl.utwente.ps.inventory.api.user.UserController;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import org.slf4j.Logger;
@@ -30,7 +29,7 @@ public class SupervisorController {
     @GetMapping("/user")
     List<SupervisorDTO> getAllSupervisors(@RequestHeader("Authorization") String token) {
         Integer userId = userService.getUserIdFromToken(token);
-        return supervisorService.findSupervisorsByUser(userId);
+        return supervisorService.findSupervisorsByGuest(userId);
     }
 
     @PostMapping("/user")
@@ -51,13 +50,13 @@ public class SupervisorController {
     @GetMapping("/user/{employeeId}")
     SupervisorDTO getSupervisorGuest(@RequestHeader("Authorization") String token, @PathVariable Integer employeeId) {
         Integer userId = userService.getUserIdFromToken(token);
-        return supervisorService.findSupervisorByUserAndSupervisor(userId, employeeId);
+        return supervisorService.findSupervisorByGuestAndEmployee(userId, employeeId);
     }
 
     @DeleteMapping("/user/{employeeId}")
     void deleteSupervisor(@RequestHeader("Authorization") String token, @PathVariable Integer employeeId) {
         Integer userId = userService.getUserIdFromToken(token);
-        SupervisorDTO supervisorDTO = supervisorService.findSupervisorByUserAndSupervisor(userId, employeeId);
+        SupervisorDTO supervisorDTO = supervisorService.findSupervisorByGuestAndEmployee(userId, employeeId);
         supervisorService.deleteSupervisor(supervisorDTO);
 
         try {
@@ -70,7 +69,7 @@ public class SupervisorController {
     @GetMapping("/employee")
     List<SupervisorDTO> getAllSupervised(@RequestHeader("Authorization") String token) {
         Integer userId = userService.getUserIdFromToken(token);
-        return supervisorService.findSupervisorsBySupervisor(userId);
+        return supervisorService.findSupervisorsByEmployee(userId);
     }
 
     @PostMapping("/employee")
@@ -93,13 +92,13 @@ public class SupervisorController {
     @GetMapping("/employee/{guestId}")
     SupervisorDTO getSupervisorEmployee(@RequestHeader("Authorization") String token, @PathVariable Integer guestId) {
         Integer userId = userService.getUserIdFromToken(token);
-        return supervisorService.findSupervisorByUserAndSupervisor(guestId, userId);
+        return supervisorService.findSupervisorByGuestAndEmployee(guestId, userId);
     }
 
     @DeleteMapping("/employee/{guestId}")
     void deleteSupervised(@RequestHeader("Authorization") String token, @PathVariable Integer guestId) {
         Integer userId = userService.getUserIdFromToken(token);
-        SupervisorDTO supervisorDTO = supervisorService.findSupervisorByUserAndSupervisor(guestId, userId);
+        SupervisorDTO supervisorDTO = supervisorService.findSupervisorByGuestAndEmployee(guestId, userId);
         supervisorService.deleteSupervisor(supervisorDTO);
 
         try {
@@ -118,7 +117,7 @@ public class SupervisorController {
     @PutMapping("/employee/request/{guestId}/approve")
     SupervisorDTO approveSupervisorRequest(@RequestHeader("Authorization") String token, @PathVariable Integer guestId) {
         Integer userId = userService.getUserIdFromToken(token);
-        SupervisorDTO supervisorDTO = supervisorService.findSupervisorByUserAndSupervisor(guestId, userId);
+        SupervisorDTO supervisorDTO = supervisorService.findSupervisorByGuestAndEmployee(guestId, userId);
         supervisorDTO = supervisorService.updateSupervisorStatus(supervisorDTO, true);
 
         try {
@@ -133,7 +132,7 @@ public class SupervisorController {
     @PutMapping("/employee/request/{guestId}/deny")
     SupervisorDTO denySupervisorRequest(@RequestHeader("Authorization") String token, @PathVariable Integer guestId) {
         Integer userId = userService.getUserIdFromToken(token);
-        SupervisorDTO supervisorDTO = supervisorService.findSupervisorByUserAndSupervisor(guestId, userId);
+        SupervisorDTO supervisorDTO = supervisorService.findSupervisorByGuestAndEmployee(guestId, userId);
         supervisorDTO = supervisorService.updateSupervisorStatus(supervisorDTO, false);
 
         try {

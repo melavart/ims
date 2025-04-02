@@ -2,10 +2,7 @@ package nl.utwente.ps.inventory.database;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 
 
 @Setter
@@ -14,6 +11,8 @@ import lombok.ToString;
 @ToString
 @Entity
 @Inheritance(strategy = InheritanceType.TABLE_PER_CLASS)
+@AllArgsConstructor
+@NoArgsConstructor
 public abstract class TypeVar<T> {
 
     @EmbeddedId
@@ -30,15 +29,6 @@ public abstract class TypeVar<T> {
     @JoinColumn(name = "variable_id", nullable = false)
     @JsonBackReference
     private Variable variable;
-
-    protected TypeVar() {
-    }
-
-    protected TypeVar(TypeVarId id, ItemCollection item, Variable variable) {
-        this.id = id;
-        this.item = item;
-        this.variable = variable;
-    }
 
     public abstract T getValue();
 

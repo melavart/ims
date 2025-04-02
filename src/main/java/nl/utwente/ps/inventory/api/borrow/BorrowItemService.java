@@ -8,7 +8,6 @@ import nl.utwente.ps.inventory.api.collection.ItemService;
 import nl.utwente.ps.inventory.api.exception.BorrowItemNotFoundException;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
-import nl.utwente.ps.inventory.mappers.ItemMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapperImpl;
 import nl.utwente.ps.inventory.repository.*;
 import org.springframework.stereotype.Service;
@@ -117,7 +116,7 @@ public class BorrowItemService {
         existingBorrowItem.setRequest(updatedBorrowItem.getRequest());
         existingBorrowItem.setQuantity(updatedBorrowItem.getQuantity());
         existingBorrowItem.setBorrowDate(updatedBorrowItem.getBorrowDate());
-        existingBorrowItem.setBorrowDuration(updatedBorrowItem.getBorrowDuration());
+        existingBorrowItem.setBorrowedUntil(updatedBorrowItem.getBorrowedUntil());
         existingBorrowItem.setReturnDate(updatedBorrowItem.getReturnDate());
 
         BorrowItem savedBorrowItem = borrowItemRepository.save(existingBorrowItem);

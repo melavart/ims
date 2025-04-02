@@ -4,20 +4,18 @@ import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 @Getter
 @Setter
 @EqualsAndHashCode(callSuper = true)
 @Entity
+@NoArgsConstructor
 public class StringVar extends TypeVar<String> {
 
-    @Column(name = "`value`", nullable = false)
+    @Column(name = "var_value", nullable = false)
     private String value;
-
-    public StringVar() {
-        super();
-    }
 
     public StringVar(String value) {
         super();
