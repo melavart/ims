@@ -114,7 +114,7 @@ function CreateItem() {
                     continue;
                 }
 
-                const varInfo = {id: variable.id, type: variable.type};
+                const varInfo = {id: {variableId: variable.id}, type: variable.type};
                 if (variable.type === 0) {
                     if (value === "true") {
                         varInfo.value = true;
@@ -144,7 +144,7 @@ function CreateItem() {
                     varInfo.value = value;
                 }
 
-                variables.push(varInfo);
+                variables.push({typeVar: varInfo});
             }
         }
 
