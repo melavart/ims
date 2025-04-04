@@ -2,12 +2,14 @@ package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.*;
 
 @Setter
 @Getter
 @EqualsAndHashCode(callSuper = true)
 @Entity
+@Table(name = "IntVar")
 @NoArgsConstructor
 public class IntVar extends TypeVar<Integer> {
 

@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.*;
 
 @Setter
@@ -9,6 +10,7 @@ import lombok.*;
 @EqualsAndHashCode(callSuper = true)
 @ToString(callSuper = true)
 @Entity
+@Table(name = "BoolVar")
 @NoArgsConstructor
 public class BoolVar extends TypeVar<Boolean> {
 

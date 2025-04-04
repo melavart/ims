@@ -10,6 +10,7 @@ import org.hibernate.annotations.OnDeleteAction;
 @Getter
 @EqualsAndHashCode
 @Entity
+@Table(name = "Item")
 @AllArgsConstructor
 @NoArgsConstructor
 public class Item {
@@ -32,7 +33,8 @@ public class Item {
     @Column(name = "status", nullable = false)
     private ItemStatus status;
 
-    @Column(name = "owner")
-    private String owner;
+    @ManyToOne
+    @JoinColumn(name = "project_id")
+    private Project project;
 
 }
