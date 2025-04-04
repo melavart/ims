@@ -116,6 +116,11 @@ public class UserController {
         userService.clearUserContext();
     }
 
+    @GetMapping("/userWithBorrowedItems")
+    List<UserDTO> getAllUsersWithBorrowItems() {
+        return userService.findUsersWithBorrowItems();
+    }
+
 }
 
 

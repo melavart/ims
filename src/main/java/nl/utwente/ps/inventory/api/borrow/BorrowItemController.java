@@ -64,9 +64,10 @@ public class BorrowItemController {
      * Update a BorrowItem by its ID.
      */
     @PutMapping("/")
-    public BorrowItemDTO updateBorrowItem(@RequestParam("borrowedItemId") Integer borrowedItemId, @RequestBody BorrowItemDTO body) {
-
-        return borrowItemService.updateBorrowItem(borrowedItemId, body);
+    public List<BorrowItemDTO> updateBorrowItems(@RequestBody List<BorrowItemDTO> body) {
+        return body.stream()
+                .map(borrowItemService::updateBorrowItem)
+                .toList();
     }
 
     /**

@@ -103,9 +103,9 @@ public class BorrowItemService {
     }
 
     @Transactional
-    public BorrowItemDTO updateBorrowItem(Integer borrowedItemId, BorrowItemDTO updatedBorrowItemDTO) {
-        BorrowItem existingBorrowItem = borrowItemRepository.findById(borrowedItemId)
-                .orElseThrow(() -> new BorrowItemNotFoundException(borrowedItemId));
+    public BorrowItemDTO updateBorrowItem(BorrowItemDTO updatedBorrowItemDTO) {
+        BorrowItem existingBorrowItem = borrowItemRepository.findById(updatedBorrowItemDTO.getId())
+                .orElseThrow(() -> new BorrowItemNotFoundException(updatedBorrowItemDTO.getId()));
 
         BorrowItem updatedBorrowItem = convertDTOToEntity(updatedBorrowItemDTO);
         existingBorrowItem.setUser(updatedBorrowItem.getUser());
@@ -147,7 +147,7 @@ public class BorrowItemService {
     @Transactional
     public List<BorrowItemDTO> getBorrowItemsByCollectionId(Integer collectionId, Integer numberOfItems, Integer userId) {
         // Fetch the collection by ID
-        CollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
+        BaseCollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
         if (collection == null) {
             throw new IllegalArgumentException("Collection with ID " + collectionId + " does not exist.");
         }
