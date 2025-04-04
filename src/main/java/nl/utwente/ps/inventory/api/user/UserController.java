@@ -1,9 +1,12 @@
 package nl.utwente.ps.inventory.api.user;
 
 import nl.utwente.ps.inventory.api.email.EmailService;
+import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.middleware.JwtService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -18,6 +21,8 @@ public class UserController {
 
     private final EmailService emailService;
     private final JwtService jwtService;
+
+    private static final Logger logger = LoggerFactory.getLogger(UserController.class);
 
     public UserController(UserService userService, EmailService emailService, JwtService jwtService) {
         this.userService = userService;
@@ -51,26 +56,42 @@ public class UserController {
     }
 
     @PostMapping("/forgotPassword")
-    String forgotPassword(@RequestBody UserLoginDTO userBody) {
+    void forgotPassword(@RequestBody UserLoginDTO userBody) {
         String token = userService.generateForgotPasswordToken(userBody.getEmail());
+        UserDTO user = userService.findUserByEmail(userBody.getEmail());
 
-        //TODO send email
-
-        return token;
+        emailService.sendForgotPassword(user, token);
     }
 
     @PutMapping("/resetPassword")
-    UserDTO resetPassword(@RequestHeader("Authorization") String token, @RequestBody UserLoginDTO userBody) {
+    UserDTO resetPassword(@RequestParam String token, @RequestBody UserLoginDTO userBody) {
         String email = jwtService.getEmailFromJWT(token);
         if (!email.equals(userBody.getEmail())) {
             throw new UserNotFoundException("Invalid token for resetting your password");
         }
-        return userService.updatePassword(email, userBody.getPassword());
+        UserDTO user = userService.updatePassword(email, userBody.getPassword());
+
+        try {
+            emailService.sendPasswordChanged(user);
+        } catch (EmailException e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return user;
     }
 
     @PutMapping("/update")
     UserDTO updateUser(@RequestBody UserLoginDTO userBody) {
-        return userService.updatePassword(userBody.getEmail(), userBody.getPassword());
+
+        UserDTO user =  userService.updatePassword(userBody.getEmail(), userBody.getPassword());
+
+        try {
+            emailService.sendPasswordChanged(user);
+        } catch (EmailException e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return user;
     }
 
     @PostMapping("/signup")
@@ -78,19 +99,27 @@ public class UserController {
     UserDTO newUser(@RequestBody UserSignupDTO userBody) {
         UserDTO user = userService.createNewUser(userBody);
 
-        emailService.sendWelcomeMessage(user);
+        try {
+            emailService.sendWelcomeMessage(user);
+        } catch (EmailException e) {
+            // it's possible that the email service does not work properly, but the user is still created
+            // so it's better to just ignore this error for the frontend and only log it to the console
+            logger.error(e.getMessage(), e);
+        }
 
         return user;
     }
 
     @PostMapping("/login")
-    ResponseEntity<LoginResponse> validateCredentials(@RequestBody UserLoginDTO userBody) {
-        UserDTO user = userService.findUserByEmail(userBody.getEmail());
-        String token = userService.validateUserByCredentials(userBody);
-        return ResponseEntity.ok(new LoginResponse(user, token));
+    ResponseEntity<UserService.LoginResponse> loginUser(@RequestBody UserLoginDTO userBody) {
+        return userService.validateUserByCredentials(userBody);
     }
 
-    private record LoginResponse(UserDTO user, String token) { }
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void logoutUser() {
+        userService.clearUserContext();
+    }
 
 }
 

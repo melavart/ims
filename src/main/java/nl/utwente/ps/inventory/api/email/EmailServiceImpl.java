@@ -2,11 +2,11 @@ package nl.utwente.ps.inventory.api.email;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
-import lombok.Getter;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.EmailTemplateNotFoundException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -36,11 +36,13 @@ public class EmailServiceImpl implements EmailService {
             "j.b.hebbink@student.utwente.nl"
     );
 
-
     private final JavaMailSender emailSender;
     private final TemplateEngine templateEngine;
 
     private final UserService userService;
+
+    @Value("${security.jwt.reset-password.expiration-time}")
+    private long resetPasswordExpiration;
 
 
     /**
@@ -60,19 +62,11 @@ public class EmailServiceImpl implements EmailService {
             "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "/logo_text.png", "image/png")
     );
 
-    /**
-     * Map containing all available templates and their variables
-     */
-    private final Map<String, EmailTemplate> emailTemplates = Map.of(
-            "default", new EmailTemplate("default", List.of("message")),
-            "welcome", new EmailTemplate("welcome", List.of("recipientName"))
-    );
 
-
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
     public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService) {
         this.emailSender = emailSender;
         this.templateEngine = templateEngine;
-
         this.userService = userService;
     }
 
@@ -94,7 +88,15 @@ public class EmailServiceImpl implements EmailService {
     public void sendEmail(EmailDTO email) {
         UserDTO user = userService.findUserById(email.getUserId());
 
-        sendHtmlMessage(user, email.getSubject(), email.getMessage());
+        // create the welcome template email
+        TemplateEmailDTO template = new TemplateEmailDTO(
+                user.getId(),
+                email.getSubject(),
+                "message",
+                Map.of("message", email.getMessage())
+        );
+
+        sendTemplateEmail(template);
     }
 
     @Override
@@ -103,33 +105,29 @@ public class EmailServiceImpl implements EmailService {
         UserDTO user = userService.findUserById(email.getUserId());
 
         // an email should be created, so process for email
-        String content = getProcessedTemplateInternal(email.getTemplate(), email.getVariables(), true);
+        String content = getProcessedTemplateInternal(user, email, true);
         sendHtmlMessage(user, email.getSubject(), content);
 
     }
 
     @Override
-    public String getProcessedTemplate(String template, Map<String, Object> variables) {
+    public String getProcessedTemplate(UserDTO user, TemplateEmailDTO email) {
+
         // this call can only be made by the API controller, so process the template for a web browser
-        return getProcessedTemplateInternal(template, variables, false);
+        return getProcessedTemplateInternal(user, email, false);
     }
 
     /**
      * Internal processing of a template unique to this implementation
      *
-     * @param template  the template name
-     * @param variables the variables to set
+     * @param email the template email
      * @param isEmail   if the template should be rendered for email or for a web browser
      * @return the processed template
      */
-    private String getProcessedTemplateInternal(String template, Map<String, Object> variables, boolean isEmail) {
-
-        if (!emailTemplates.containsKey(template)) {
-            throw new EmailTemplateNotFoundException(template);
-        }
+    private String getProcessedTemplateInternal(UserDTO user, TemplateEmailDTO email, boolean isEmail) {
 
         Context context = new Context();
-        for (Map.Entry<String, Object> entry : variables.entrySet()) {
+        for (Map.Entry<String, Object> entry : email.getVariables().entrySet()) {
             context.setVariable(entry.getKey(), entry.getValue());
         }
         context.setVariable("isEmail", isEmail);
@@ -142,9 +140,11 @@ public class EmailServiceImpl implements EmailService {
         }
 
         context.setVariable("assets", assets);
+        context.setVariable("subject", email.getSubject());
+        context.setVariable("user", user);
 
 
-        return templateEngine.process(template, context);
+        return templateEngine.process(email.getTemplate(), context);
     }
 
     /**
@@ -161,9 +161,9 @@ public class EmailServiceImpl implements EmailService {
         // create the welcome template email
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
-                "Welcome to the Inventory System",
+                "Welcome to the PS Inventory System",
                 "welcome",
-                Map.of("recipientName", userDTO.getFirstName())
+                Map.of()
         );
 
         // send the template
@@ -171,9 +171,33 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public List<EmailTemplate> getEmailTemplates() {
-        return emailTemplates.values().stream().toList();
+    public void sendForgotPassword(UserDTO userDTO, String token) {
+        if (!hasValidEmail(userDTO)) return;
+
+        long minutes = resetPasswordExpiration / 60000;
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Reset your password",
+                "password-reset",
+                Map.of(
+                        "token", token,
+                        "expirationTime", minutes
+                )
+        );
+
+        sendTemplateEmail(email);
     }
 
+    @Override
+    public void sendPasswordChanged(UserDTO userDTO) {
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Your password has been changed",
+                "password-changed",
+                Map.of()
+        );
 
+        sendTemplateEmail(email);
+    }
 }

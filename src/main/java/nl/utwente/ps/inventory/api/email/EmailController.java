@@ -1,49 +1,34 @@
 package nl.utwente.ps.inventory.api.email;
 
+import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserService;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
-
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/email")
 public class EmailController {
 
     private final EmailService emailService;
+    private final UserService userService;
 
-    public EmailController(EmailService emailService) {
+    public EmailController(EmailService emailService, UserService userService) {
         this.emailService = emailService;
-    }
-
-    @GetMapping("/")
-    public List<EmailService.EmailTemplate> getEmailTemplates() {
-        return emailService.getEmailTemplates();
+        this.userService = userService;
     }
 
     @PostMapping("/")
-    @ResponseStatus(HttpStatus.CREATED)
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     public void sendEmail(@RequestBody EmailDTO email) {
         emailService.sendEmail(email);
     }
 
 
-    @GetMapping("/{template}")
-    public ResponseEntity<String> showPreview(@PathVariable String template, @RequestParam Map<String, Object> variables) {
-
-        String content = emailService.getProcessedTemplate(template, variables);
-        return ResponseEntity.of(Optional.of(content));
-    }
-
-    @PostMapping("/{template}")
-    @ResponseStatus(HttpStatus.CREATED)
-    public void sendTemplateEmail(@PathVariable String template, @RequestBody TemplateEmailDTO email) {
-        // set the correct template
-        email.setTemplate(template);
-
-        emailService.sendTemplateEmail(email);
+    @PostMapping("/welcome")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void sendWelcome(@RequestParam(name = "user") Integer userId) {
+        UserDTO user = userService.findUserById(userId);
+        emailService.sendWelcomeMessage(user);
     }
 
 
