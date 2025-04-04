@@ -44,12 +44,20 @@ public class BorrowItemController {
                 .map(borrowItemService::createBorrowItem)
                 .toList();
     }
-
+    // http://localhost:8080/api/borrowedItems/borrow?collectionId=56&numberOfItems=1&userId=4
     @PostMapping("/borrow")
     public List<BorrowItemDTO> borrowItems(@RequestParam Integer collectionId,
                                                            @RequestParam Integer numberOfItems,
                                                            @RequestParam Integer userId) {
         return borrowItemService.borrowItemsByCollectionAndQuantity(collectionId, numberOfItems, userId);
+    }
+
+    //Get items by colllection id and specific number
+    @GetMapping("/borrow")
+    public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestParam Integer collectionId,
+                                           @RequestParam Integer numberOfItems,
+                                           @RequestParam Integer userId) {
+        return borrowItemService.getBorrowItemsByCollectionId(collectionId, numberOfItems, userId);
     }
 
     /**

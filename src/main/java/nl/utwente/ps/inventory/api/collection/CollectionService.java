@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.collection;
 
+import nl.utwente.ps.inventory.api.category.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.category.VariableService;
@@ -38,8 +39,6 @@ public class CollectionService {
     private final TypeVarService typeVarService;
     private final CategoryService categoryService;
     private final CategoryMapper categoryMapper;
-    private final TypeVarMapper typeVarMapper;
-    private final VariableService variableService;
 
     /**
      * Constructor of a service for handling operations with a service
@@ -89,7 +88,6 @@ public class CollectionService {
 
     /**
      * Creates a new collection into the database
-     *
      * @param collectionWithVars the collection to be added to the database
      * @return created collection
      */
@@ -163,6 +161,28 @@ public class CollectionService {
         item.setItemCollection(collection);
 
         return itemService.createItem(item);
+    }
+
+    /**
+     * Updates a specific column (e.g., availableQuantity) of a collection in the database.
+     * @param collectionId the identifier of the collection
+     * @param availableQuantity the new value for the availableQuantity column
+     * @return the updated collection
+     */
+    @Transactional
+    public CollectionDTO updateCollectionAvailableQuantity(Integer collectionId, Integer availableQuantity) {
+        // Retrieve the collection entity
+        ItemCollection collection = collectionRepository.findById(collectionId)
+                .orElseThrow(() -> new CollectionNotFoundException(collectionId));
+
+        // Update the specific column
+        collection.setAvailableQuantity(availableQuantity);
+
+        // Save the updated entity
+        ItemCollection updatedCollection = collectionRepository.save(collection);
+
+        // Return the updated DTO
+        return collectionMapper.collectionToCollectionDTO(updatedCollection);
     }
 
     /**
