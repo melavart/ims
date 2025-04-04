@@ -26,7 +26,7 @@ function maxBorrowCount(bag, collection, stock) {
         return 100; // Default value, limiting the infinite and unknown counts to 100
     } else if (collection.type === 1) {
         return collection.availableQuantity - bag.getCount(collection.type, collection.id);
-    } else if (collection.type === 2) {
+    } else if (collection.type === 0) {
         if (stock == null) {
             return 0;
         }
@@ -64,7 +64,7 @@ function BulkBorrowForm({apiData, itemData}) {
 
         if (collection.type === 0) {
             let items = [];
-            for (const item of collection.items) {
+            for (const item of itemData.response()) {
                 if (item.status === 0 && item.condition !== 2) {
                     items.push({id: item.id, state: item.condition});
                     count--;
@@ -81,7 +81,10 @@ function BulkBorrowForm({apiData, itemData}) {
                     name: collection.name,
                     type: collection.type
                 },
-                itemsOrCount: items
+                items: items,
+                count: -1,
+                maxCount: -1,
+                opened: new Date()
             });
         } else if (collection.type === 1) {
             let borrowing = Math.min(collection.availableQuantity - bag.getCount(collection.type, collection.id), count);
@@ -92,7 +95,10 @@ function BulkBorrowForm({apiData, itemData}) {
                     name: collection.name,
                     type: collection.type
                 },
-                itemsOrCount: borrowing
+                items: [],
+                count: borrowing,
+                maxCount: collection.availableQuantity - bag.getCount(collection.type, collection.id),
+                opened: new Date()
             });
         } else if (collection.type === 2) {
             modalContextProvider.getContext("Borrow.Modal").show({
@@ -101,7 +107,10 @@ function BulkBorrowForm({apiData, itemData}) {
                     name: collection.name,
                     type: collection.type
                 },
-                itemsOrCount: count
+                items: [],
+                count: count,
+                maxCount: 100,
+                opened: new Date()
             });
         }
     }
@@ -120,6 +129,8 @@ function InventoryItem() {
     const apiData = new ApiRequestData("/api/collections/", "GET", false, false);
     const variableData = new ApiRequestData("/api/collections/", "GET", false, false);
     const itemData = new ApiRequestData("/api/collections/", "GET", false, false);
+
+    const collectionData = apiData.response();
 
     if (params.id == null) {
         return <ErrorPage status={400} returnUrl="/inventory"/>
@@ -174,7 +185,7 @@ function InventoryItem() {
         <GlobalModalContext.Provider value={new ModalContextProvider()}>
             <div className="d-flex flex-column text-center contents">
                 <BorrowModal/>
-                <div className="d-flex flex-row">
+                <div className="d-flex flex-row mb-3">
                     <Link className="btn btn-outline-primary align-self-center" to="/inventory">
                         <i className="bi bi-arrow-left-circle me-2"></i>
                         Return
@@ -193,21 +204,47 @@ function InventoryItem() {
                 <div className="d-flex flex-row text-start justify-content-between">
                     <p>
                         {
+                            apiData.hasData() ?
+                                <b>{collectionData.description}</b> :
+                                <>
+                                    <span className="spinner-border text-primary me-2" role="status"></span>
+                                    <span role="status">Loading information...</span>
+                                </>
+                        }
+                        <br/>
+                        <br/>
+                        {
                             variableData.hasData() ?
                                 variableData.response().map(variable => {
-                                    if (variable.value.value == null) {
+                                    if (variable.typeVar.value == null) {
                                         return <></>;
                                     }
 
-                                    return (<Fragment key={variable.value.id.variableId}>
-                                        {variable.name}: {variable.value.value}
+                                    return (<Fragment key={variable.typeVar.id.variableId}>
+                                        {variable.name}: {variable.typeVar.value.toString()}
                                         <br/>
                                     </Fragment>);
                                 }) :
-                                <></>
+                                <>
+                                    <span className="spinner-border text-primary me-2" role="status"></span>
+                                    <span role="status">Loading information...</span>
+                                </>
                         }
                     </p>
                     <div>
+                        {
+                            apiData.hasData() ?
+                                <p>
+                                    Vendor: {collectionData.vendor == null ? "No vendor given" : collectionData.vendor}<br/>
+                                    Room: {collectionData.room == null ? "No room given" : collectionData.room}<br/>
+                                    Position: {collectionData.position == null ? "No position given" : collectionData.position}
+                                </p> :
+                                <>
+                                    <div className="spinner-border text-primary me-2" role="status"></div>
+                                    <span role="status">Loading information...</span>
+                                </>
+                        }
+
                         <BulkBorrowForm apiData={apiData} itemData={itemData}/>
                     </div>
                 </div>
