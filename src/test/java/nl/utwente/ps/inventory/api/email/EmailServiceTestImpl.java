@@ -1,11 +1,13 @@
 package nl.utwente.ps.inventory.api.email;
 
+import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
+import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
+import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
-import java.util.Map;
 
 @Service
 @Profile("test")
@@ -21,17 +23,67 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
-    public String getProcessedTemplate(String template, Map<String, Object> variables) {
+    public String getProcessedTemplate(UserDTO user, TemplateEmailDTO email) {
         return "";
     }
 
     @Override
-    public void sendWelcomeMessage(UserDTO userDTO) {
+    public void sendWelcome(UserDTO userDTO) {
         // ignored
     }
 
     @Override
-    public List<EmailTemplate> getEmailTemplates() {
-        return List.of();
+    public void sendForgotPassword(UserDTO userDTO, String token) {
+        // ignored
+    }
+
+    @Override
+    public void sendPasswordChanged(UserDTO userDTO) {
+        // ignored
+    }
+
+    @Override
+    public void sendBorrowed(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
+        // ignored
+    }
+
+    @Override
+    public void sendReturned(UserDTO userDTO, List<BorrowItemDTO> returnedItems) {
+        // ignored
+    }
+
+    @Override
+    public void sendBorrowReturnReminder(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
+        // ignored
+    }
+
+    @Override
+    public void sendBorrowRequested(BorrowRequestDTO borrowRequest, List<BorrowItemDTO> requestedItems) {
+        // ignored
+    }
+
+    @Override
+    public void sendBorrowRequestStatusChange(BorrowRequestDTO borrowRequest) {
+        // ignored
+    }
+
+    @Override
+    public void sendSupervisorRequested(SupervisorDTO supervisor) {
+        // ignored
+    }
+
+    @Override
+    public void sendSupervisorStatusChange(SupervisorDTO supervisor) {
+        // ignored
+    }
+
+    @Override
+    public void sendSupervisorRemoved(Integer userId, SupervisorDTO supervisor) {
+        // ignored
+    }
+
+    @Override
+    public void sendRoleChanged(UserDTO userDTO) {
+        // ignored
     }
 }

@@ -1,15 +1,15 @@
 package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Setter
 @Getter
 @EqualsAndHashCode
 @Entity
 @Table(name = "Category")
+@AllArgsConstructor
+@NoArgsConstructor
 public class Category {
 
     @Id
@@ -20,11 +20,4 @@ public class Category {
     @Column(name = "name", nullable = false)
     private String name;
 
-    public Category() {
-    }
-
-    public Category(Integer id, String name) {
-        this.id = id;
-        this.name = name;
-    }
 }

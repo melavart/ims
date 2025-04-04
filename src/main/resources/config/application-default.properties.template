@@ -15,3 +15,6 @@ spring.mail.properties.mail.smtp.port=25
 spring.mail.properties.mail.smtp.auth=true
 spring.mail.properties.mail.smtp.starttls.enable=true
 spring.mail.properties.mail.smtp.starttls.required=true
+
+# web address of the server, used for emails to point to the right place
+web.address="http://localhost:8080"

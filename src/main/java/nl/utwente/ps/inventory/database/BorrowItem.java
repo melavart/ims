@@ -1,9 +1,7 @@
 package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -15,6 +13,8 @@ import java.lang.Integer;
 @Entity
 @EqualsAndHashCode
 @Table(name = "BorrowItem")
+@AllArgsConstructor
+@NoArgsConstructor
 public class BorrowItem {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -41,28 +41,14 @@ public class BorrowItem {
     @Column(name = "quantity", nullable = false)
     private Integer quantity;
 
-    @Column(name = "borrow_date")
-    private Integer borrowDate;
+    @Column(name = "borrow_date", nullable = false)
+    private Long borrowDate;
 
-    @Column(name = "borrow_duration")
-    private Integer borrowDuration;
+    @Column(name = "borrowed_until", nullable = false)
+    private Long borrowedUntil;
 
     @Column(name = "return_date")
-    private Integer returnDate;
+    private Long returnDate;
 
-    public BorrowItem() {
-    }
-
-    public BorrowItem(Integer id, User user, ItemCollection itemCollection, Item item, BorrowRequest request, Integer quantity, Integer borrowDate, Integer borrowDuration, Integer returnDate) {
-        this.id = id;
-        this.user = user;
-        this.itemCollection = itemCollection;
-        this.item = item;
-        this.request = request;
-        this.quantity = quantity;
-        this.borrowDate = borrowDate;
-        this.borrowDuration = borrowDuration;
-        this.returnDate = returnDate;
-    }
 
 }
