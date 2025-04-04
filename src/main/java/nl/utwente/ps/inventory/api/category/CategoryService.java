@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.category;
 
+import nl.utwente.ps.inventory.api.exception.CategoryAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
 import nl.utwente.ps.inventory.api.exception.VariableNotFoundException;
 import nl.utwente.ps.inventory.database.Category;
@@ -44,6 +45,10 @@ public class CategoryService {
 
     @Transactional
     public CategoryDTO createCategory(BaseCategoryDTO categoryDTO) {
+        if (categoryRepository.getByName(categoryDTO.getName()) != null) {
+            throw new CategoryAlreadyExistsException(categoryDTO.getName());
+        }
+
         Category category = new Category(null, categoryDTO.getName());
         category = categoryRepository.save(category);
         return mapper.categoryToCategoryDTO(category);

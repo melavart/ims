@@ -101,6 +101,25 @@ HEADER, FOOTER, MAIN
     margin: auto;
 }
 /* -------------------------------------
+Custom classes
+------------------------------------- */
+.itemList {
+    max-width: 600px;
+    border-collapse: collapse;
+}
+
+.itemList th, .itemList td  {
+    text-align: left;
+    padding: 8px;
+    border: 1px solid #ddd;
+}
+
+.itemList th {
+    background-color: #f2f2f2;
+}
+
+
+/* -------------------------------------
 TYPOGRAPHY
 ------------------------------------- */
 

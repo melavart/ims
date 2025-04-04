@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title>Supervisor request</title>
+
+    <!-- Disable intern style.css link when processed by thymeleaf, since thymeleaf will inline the css -->
+    <link rel="stylesheet" href="../style.css" th:disabled="true">
+</head>
+<body>
+<table role="presentation" border="0" cellpadding="0" cellspacing="0" class="body">
+    <tr>
+        <td>&nbsp;</td>
+        <td class="container">
+            <div class="content">
+
+                <!-- START CENTERED WHITE CONTAINER -->
+                <span class="preheader">You have received a supervisor request.</span>
+                <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="main">
+
+                    <!-- START MAIN CONTENT AREA -->
+                    <tr>
+                        <td class="wrapper">
+                            <!--/*@thymesVar id="employee" type="nl.utwente.ps.inventory.api.user.UserDTO"*/-->
+                            <!--/*@thymesVar id="request" type="nl.utwente.ps.inventory.api.supervisor.SupervisorDTO"*/-->
+
+                            <p>Hi <span th:text="${user.getFullName()}">User</span>,</p>
+
+                            <p>
+                                The status of your supervisor request for <span th:text="${employee.getFullName()()}">Supervisor</span> has been updated.
+                            </p>
+
+                            <div>
+                                <div th:if="${request.getStatus().getValue() == 1}">
+                                    <p>
+                                        Your request has been <b>approved</b>! <span th:text="${employee.getFullName()()}">Supervisor</span> is now your supervisor,
+                                        and you can start borrowing items. Click on the button below to begin.
+                                    </p>
+
+                                    <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="btn btn-primary">
+                                        <tbody>
+                                        <tr>
+                                            <td align="auto">
+                                                <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                                                    <tbody>
+                                                    <tr>
+                                                        <td> <a th:href="${address + '/inventory'}" target="_blank">Borrow Items</a> </td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+
+                                <div th:if="${request.getStatus().getValue() == 2}">
+                                    <p>
+                                        Unfortunately, your request has been <b>denied</b>.
+                                        If you'd like to request a different supervisor, click the button below.
+                                    </p>
+
+                                    <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="btn btn-primary">
+                                        <tbody>
+                                        <tr>
+                                            <td align="auto">
+                                                <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                                                    <tbody>
+                                                    <tr>
+                                                        <td> <a th:href="${address + '/supervisor'}" target="_blank">Request Supervisor</a> </td>
+                                                    </tr>
+                                                    </tbody>
+                                                </table>
+                                            </td>
+                                        </tr>
+                                        </tbody>
+                                    </table>
+                                </div>
+                            </div>
+
+                            <p>If you have any questions or need assistance, feel free to reach out.</p>
+                            <p>The PS Inventory System Team</p>
+                        </td>
+                    </tr>
+
+                    <!-- END MAIN CONTENT AREA -->
+                </table>
+
+                <!-- START FOOTER -->
+                <div class="footer">
+                    <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                        <tr>
+                            <td class="content-block">
+                                <img class="apple-link" th:src="${assets.get('logo_text')}" src="../../../client/public/logo_text.png" alt="PS Inventory System" width="250" height="90" border="0">
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- END FOOTER -->
+
+                <!-- END CENTERED WHITE CONTAINER -->
+            </div>
+        </td>
+        <td>&nbsp;</td>
+    </tr>
+</table>
+</body>
+</html>
