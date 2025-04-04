@@ -5,8 +5,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import nl.utwente.ps.inventory.database.ResponseStatus;
-import nl.utwente.ps.inventory.database.SupervisorId;
-import nl.utwente.ps.inventory.database.User;
 
 @Getter
 @Setter
@@ -14,9 +12,9 @@ import nl.utwente.ps.inventory.database.User;
 @NoArgsConstructor
 public class SupervisorDTO {
 
-    private Integer userId;
+    private Integer guestId;
 
-    private Integer supervisorId;
+    private Integer employeeId;
 
     private ResponseStatus status;
 

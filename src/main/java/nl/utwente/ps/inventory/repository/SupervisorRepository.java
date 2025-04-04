@@ -9,13 +9,13 @@ import java.util.List;
 import java.util.Optional;
 
 public interface SupervisorRepository extends JpaRepository<Supervisor, Integer> {
-    List<Supervisor> findByUser(User user);
+    List<Supervisor> findByGuest(User guest);
 
-    List<Supervisor> findBySupervisor(User supervisor);
+    List<Supervisor> findByEmployee(User employee);
 
-    List<Supervisor> findBySupervisorAndStatus(User supervisor, ResponseStatus responseStatus);
+    List<Supervisor> findByEmployeeAndStatus(User employee, ResponseStatus responseStatus);
 
-    Optional<Supervisor> findByUserAndSupervisor(User guest, User employee);
+    Optional<Supervisor> findByGuestAndEmployee(User guest, User employee);
 
-    boolean existsByUserAndSupervisor(User guest, User employee);
+    boolean existsByGuestAndEmployee(User guest, User employee);
 }
