@@ -5,6 +5,7 @@ import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
+import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.itemvar.ItemVarDTO;
 import nl.utwente.ps.inventory.api.itemvar.ItemVarService;
@@ -85,7 +86,7 @@ class ItemVarControllerTest {
     @Test
     void testServiceWithMultipleItems() {
         // initialize the new collection with its type vars
-        CollectionDTO newCollection = apiUtils.createItemCollectionDTO(item.category());
+        BaseCollectionDTO newCollection = apiUtils.createItemCollectionDTO(item.category());
         List<TypeVarDTO<?>> newValues = apiUtils.initializeTypeVars(newCollection, item.variables());
 
         for (int i = 0; i < item.variables().size(); i++) {
@@ -113,7 +114,7 @@ class ItemVarControllerTest {
     @Test
     void testServiceWithMultipleCategories() {
         BaseCategoryDTO newCategory = apiUtils.createCategory();
-        CollectionDTO newCollection = apiUtils.createItemCollectionDTO(newCategory);
+        BaseCollectionDTO newCollection = apiUtils.createItemCollectionDTO(newCategory);
 
         for (int i = 0; i < item.variables().size(); i++) {
             // get the existing variable and create a new variable

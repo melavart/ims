@@ -5,7 +5,6 @@ import jakarta.mail.internet.MimeMessage;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
 import nl.utwente.ps.inventory.api.exception.EmailException;
-import nl.utwente.ps.inventory.api.exception.EmailTemplateNotFoundException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
@@ -17,6 +16,7 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -222,7 +222,46 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public void sendBorrowed(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
+        // should not be empty
+        if (borrowedItems.isEmpty()) return;
 
+        // borrow date should be the same
+        BorrowItemDTO borrowedItem = borrowedItems.getFirst();
+        Date borrowDate = new Date(borrowedItem.getBorrowDate());
+        Date returnDate = new Date((long) borrowedItem.getBorrowDate() + borrowedItem.getBorrowedUntil());
+
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "You have borrowed new items",
+                "borrow/borrowed",
+                Map.of(
+                        "items", borrowedItems,
+                        "borrowDate", borrowDate,
+                        "returnDate", returnDate
+                )
+        );
+        sendTemplateEmail(email);
+    }
+
+    @Override
+    public void sendReturned(UserDTO userDTO, List<BorrowItemDTO> returnedItems) {
+        // should not be empty
+        if (returnedItems.isEmpty()) return;
+
+        BorrowItemDTO returnedItem = returnedItems.getFirst();
+        Date returnDate = new Date(returnedItem.getReturnDate());
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "You have returned borrowed items",
+                "borrow/returned",
+                Map.of(
+                        "items", returnedItem,
+                        "returnDate", returnDate
+                )
+        );
+        sendTemplateEmail(email);
     }
 
     @Override
@@ -243,16 +282,73 @@ public class EmailServiceImpl implements EmailService {
     @Override
     public void sendSupervisorRequested(SupervisorDTO supervisor) {
 
+        UserDTO requester = userService.findUserById(supervisor.getGuestId());
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                supervisor.getEmployeeId(),
+                "You have returned borrowed items",
+                "supervisor/requested",
+                Map.of(
+                        "requester", requester
+                )
+        );
+        sendTemplateEmail(email);
     }
 
     @Override
     public void sendSupervisorStatusChange(SupervisorDTO supervisor) {
 
+
+        UserDTO employee = userService.findUserById(supervisor.getEmployeeId());
+        UserDTO guest = userService.findUserById(supervisor.getGuestId());
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                guest.getId(),
+                "Update on Your Supervisor Request Status",
+                "supervisor/status-changed",
+                Map.of(
+                        "employee", employee
+                )
+        );
+        sendTemplateEmail(email);
     }
 
     @Override
-    public void sendSupervisorRemoved(SupervisorDTO supervisor) {
+    public void sendSupervisorRemoved(Integer userId, SupervisorDTO supervisor) {
+        TemplateEmailDTO email;
 
+        UserDTO employee = userService.findUserById(supervisor.getEmployeeId());
+        UserDTO guest = userService.findUserById(supervisor.getGuestId());
+
+        if (userId.equals(supervisor.getGuestId())) {
+            // guest removed it
+
+            email = new TemplateEmailDTO(
+                    employee.getId(),
+                    "Supervisor Relationship Update",
+                    "supervisor/removed-by-guest",
+                    Map.of(
+                            "guest", guest
+                    )
+            );
+            sendTemplateEmail(email);
+
+
+        } else if (userId.equals(supervisor.getEmployeeId())) {
+            // employee removed it
+
+            email = new TemplateEmailDTO(
+                    guest.getId(),
+                    "Supervisor Relationship Update",
+                    "supervisor/removed-by-employee",
+                    Map.of(
+                            "employee", employee
+                    )
+            );
+            sendTemplateEmail(email);
+        }
+
+        // other cases are ignored, since they are (probably) not possible
     }
 
 }

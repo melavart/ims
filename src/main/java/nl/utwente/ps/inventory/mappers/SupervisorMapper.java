@@ -11,12 +11,12 @@ import java.util.List;
 @Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public interface SupervisorMapper {
 
-    @Mapping(source = "id.userId", target = "userId")
-    @Mapping(source = "id.supervisorId", target = "supervisorId")
+    @Mapping(source = "id.guestId", target = "guestId")
+    @Mapping(source = "id.employeeId", target = "employeeId")
     SupervisorDTO toDTO(Supervisor supervisor);
 
-    @Mapping(source = "userId", target = "id.userId")
-    @Mapping(source = "supervisorId", target = "id.supervisorId")
+    @Mapping(source = "guestId", target = "id.guestId")
+    @Mapping(source = "employeeId", target = "id.employeeId")
     Supervisor toEntity(SupervisorDTO supervisorDTO);
 
     List<SupervisorDTO> toDTOList(List<Supervisor> supervisors);

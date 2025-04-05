@@ -63,6 +63,13 @@ public interface EmailService {
     void sendBorrowed(UserDTO userDTO, List<BorrowItemDTO> borrowedItems);
 
     /**
+     * Send the user a message that the items are returned
+     * @param userDTO the user that returned the items
+     * @param returnedItems the items that were returned
+     */
+    void sendReturned(UserDTO userDTO, List<BorrowItemDTO> returnedItems);
+
+    /**
      * Send the user a reminder email for the borrowed items
      * @param userDTO the user that borrowed the items
      * @param borrowedItems the items to remind the user about
@@ -96,9 +103,10 @@ public interface EmailService {
 
     /**
      * Send the user and employee a message that the supervisor has been removed
+     * @param userId the user who removed the supervisor
      * @param supervisor the supervisor that was removed
      */
-    void sendSupervisorRemoved(SupervisorDTO supervisor);
+    void sendSupervisorRemoved(Integer userId, SupervisorDTO supervisor);
 
     /**
      * Send the user a message that their role has been changed

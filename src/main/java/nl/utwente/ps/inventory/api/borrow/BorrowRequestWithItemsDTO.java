@@ -14,6 +14,6 @@ import java.util.List;
 @EqualsAndHashCode
 public class BorrowRequestWithItemsDTO {
 
-    private BorrowRequestDTO borrowRequestDTO;
+    private BorrowRequestDTO borrowRequest;
     private List<BorrowItemDTO> borrowedItems;
 }

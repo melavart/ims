@@ -48,6 +48,11 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
+    public void sendReturned(UserDTO userDTO, List<BorrowItemDTO> returnedItems) {
+        // ignored
+    }
+
+    @Override
     public void sendBorrowReturnReminder(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
         // ignored
     }
@@ -73,7 +78,7 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
-    public void sendSupervisorRemoved(SupervisorDTO supervisor) {
+    public void sendSupervisorRemoved(Integer userId, SupervisorDTO supervisor) {
         // ignored
     }
 

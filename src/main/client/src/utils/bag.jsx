@@ -1,4 +1,5 @@
 import {useState} from "react";
+import {setAlert} from "../components/Alert.jsx";
 
 class Bag {
     constructor() {
@@ -31,14 +32,14 @@ class Bag {
     bagCount() {
         let count = 0;
         for (const item of this.bag.contents) {
-            count += item.count;
+            count += Number.parseInt(item.count);
         }
 
         return count;
     }
 
-    getCount(itemId) {
-        let item = this.bag.contents.find(x => x.itemId === itemId);
+    getCount(type, itemId) {
+        let item = this.bag.contents.find(x => x.type === type && x.itemId === itemId);
 
         if (item == null) {
             return 0;
@@ -51,27 +52,62 @@ class Bag {
         return this.bag.contents;
     }
 
-    addItems(itemName, items) {
-        for (const item of items) {
-            let itemIndex = this.bag.contents.findIndex(x => x.itemId === item.itemId);
+    addItems(collection, itemsOrCount) {
+        if (collection.type === 0) {
+            for (const item of itemsOrCount) {
+                this.bag.contents.push({
+                    itemId: item.id,
+                    collectionId: collection.id,
+                    itemName: collection.name,
+                    type: collection.type,
+                    count: 1
+                });
+            }
+        } else {
+            const itemIndex = this.bag.contents.findIndex(x => x.type === collection.type && x.itemId === collection.id);
 
             if (itemIndex === -1) {
-                this.bag.contents.push({itemId: item.itemId, itemName: itemName, count: item.itemCount});
+                this.bag.contents.push({
+                    itemId: collection.id,
+                    collectionId: collection.id,
+                    itemName: collection.name,
+                    type: collection.type,
+                    count: itemsOrCount
+                });
             } else {
-                this.bag.contents[itemIndex].count += item.itemCount;
+                this.bag.contents[itemIndex].count += itemsOrCount;
             }
         }
 
+        setAlert("success", "Added item(s) to your bag.");
         this.updateBag(this.bag.contents);
     }
 
-    removeItem(itemId) {
-        let itemIndex = this.bag.contents.findIndex(x => x.itemId === itemId);
+    setItems(type, collectionId, newCount) {
+        if (type === 0) {
+            console.error("Cannot change count of individual items!");
+            return;
+        }
+
+        const itemIndex = this.bag.contents.findIndex(x => x.type === type && x.itemId === collectionId);
+        if (itemIndex === -1) {
+            return;
+        }
+
+        this.bag.contents[itemIndex].count = newCount;
+        this.updateBag(this.bag.contents);
+    }
+
+    removeItem(type, itemId) {
+        let itemIndex = this.bag.contents.findIndex(x => x.type === type && x.itemId === itemId);
 
         if (itemIndex === -1) {
             console.log("Could not remove element, not in array");
+            setAlert("danger", "Something went wrong while trying to change your bag.");
             return;
         }
+
+        setAlert("success", "Removed the item(s) from your bag.");
 
         this.bag.contents.splice(itemIndex, 1);
         this.updateBag(this.bag.contents);

@@ -1,55 +1,48 @@
-
 import PropTypes from "prop-types";
 import UserModal from "../.././../components/UserModal";
-import { useState, useEffect } from "react";
+import {useState, useEffect, useContext} from "react";
+import useUser from "../../../hooks/queries/useUser";
+import { setAlert } from "../.././../components/Alert.jsx";
+import useGetBorrowedItems from "../../../hooks/queries/useGetBorrowedItems.jsx";
+import {GlobalContext} from "../../Layout.jsx";
 
-const users = [
-    {
-        name: "Maria Terzi",
-        id: "m1234567",
-        mail: "researcher1@utwente.nl"
-    },
-    {
-        name: "George Walker",
-        id: "s7869817",
-        mail: "student@utwente.nl"
-    },
-    {
-        name: "Elen Taylor",
-        id: "m8291820",
-        mail: "researcher2@utwente.nl"
-    },
-    {
-        name: "Yiyang Wang",
-        id: "s9891827",
-        mail: "student2@utwente.nl"
-    },
-    {
-        name: "William Smith",
-        id: "m1928192",
-        mail: "employee@utwente.nl"
-    },  
-    {
-        name: "George Reader",
-        id: "m8298086",
-        mail: "researcher3@utwente.nl"
-    },
-    {
-        name: "Lisa Bakker",
-        id: "s9899810",
-        mail: "student3@utwente.nl"
-    },
-    {
-        name: "Eloise May",
-        id: "m9273927",
-        mail: "employee1@utwente.nl"
+const changeRole = async (userId, newRoleId) => {
+
+    try {
+        const response = await fetch(`http://localhost:8080/api/user/${userId}/role`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: JSON.stringify(newRoleId),
+        });
+
+        if (!response.ok) {
+            const errorMessage = await response.text();
+            setAlert(`Update role failed. Details: ${response.status} and ${errorMessage}`);
+        }
+
+        setAlert("success", "User role updated successfully!");
+    } catch (error) {
+        setAlert("error", `An unexpected error occurred. Details: ${error}`);
     }
-]
+
+};
 
 
-function UserInfo({id, index, name, mail, setModalUserInfo}) {
+
+
+
+function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInfo}) {
+    const opt1 = currentRoleId == 2 ? "Admin" : currentRoleId == 1 ? "Employee" : "Guest";
+    const opt1Value = currentRoleId == 2 ? 2 : currentRoleId == 1 ? 1 : 0;
+    const opt2 = currentRoleId == 2 ? "Admin" : currentRoleId == 1 ? "Guest" : "Employee";
+    const opt2Value = currentRoleId == 2 ? 2 : currentRoleId == 1 ? 0 : 1;
+    const {fetchBorrowedItems} = useGetBorrowedItems();
+
+
     return(
-        <tr key={id}>
+        <tr key={userId}>
             <th scope="row">{index}</th>
             <td>{name}</td>
             <td>{id}</td>
@@ -57,18 +50,30 @@ function UserInfo({id, index, name, mail, setModalUserInfo}) {
             <td>
                 <button type="button" className="btn btn-outline-primary" 
                 data-bs-toggle="modal" data-bs-target="#userModal"
-                        onClick={() => setModalUserInfo({name,userID: id,mail})}>
+                        onClick={() => {
+                            setModalUserInfo({name,userID: id,mail, id: userId})
+                            fetchBorrowedItems(userId);}}>
                             Borrower Information
                 </button>
             </td>
             <td colSpan="2">
                 <form>
                     <div className="input-group mb-2">
-                        <select className="form-select" id="inputGroupSelect03" aria-label="change role">
-                            <option value="2">Guest</option>
-                            <option value="3">Employee</option>
+                        <select className="form-select" id={`role-select-${userId}`} aria-label="change role">
+                            <option value={opt1Value}>{opt1}</option>
+                            <option value={opt2Value}>{opt2}</option>
                         </select>
-                        <button className="btn btn-primary" type="button">Confirm new role</button>
+                        <button className="btn btn-primary" type="button" 
+                        onClick={() => {
+                            const selectedElement = document.getElementById(`role-select-${userId}`);
+                            const newRoleId = selectedElement.value;
+                            if (currentRoleId != newRoleId) {
+                                changeRole(userId, newRoleId)
+                                currentRoleId = newRoleId}
+                            else {
+                                setAlert("reminder", "User already has the selected role.");
+                            }}}>
+                            Change</button>
                     </div>
                 </form>
             </td>
@@ -77,63 +82,84 @@ function UserInfo({id, index, name, mail, setModalUserInfo}) {
 }
 
 UserInfo.propTypes = {
+    userId: PropTypes.number.isRequired,
     index: PropTypes.number.isRequired,
     name: PropTypes.string.isRequired,
     id: PropTypes.string.isRequired,
     mail: PropTypes.string.isRequired,
+    currentRoleId: PropTypes.number.isRequired,
     setModalUserInfo: PropTypes.func.isRequired
 };
 
 function Users() {
+    const session = useContext(GlobalContext).session;
+    const {jsonUsers} = useUser();
     const [modalUserInfo, setModalUserInfo] = useState({ name: "", userID: "", mail: "" });
     const [searchName, setSearchName] = useState("");
-    const [searchedUsers, setSearchedUsers] = useState(users);
+    const [searchedUsers, setSearchedUsers] = useState([]);
     const [showOnlyBorrowed, setShowOnlyBorrowed] = useState(false);
+    const [loadingUsers, setLoadingUsers] = useState(true);
 
-    //temporary list, to be raplaced
-    //hardcoded the expected behaviour
-    const borrowedUsers = ["s9899810", "m1928192", "m8291820", "s9891827"];
+    if (!session.isAdmin()) {
+        return <ErrorPage status={403}/>
+    }
+
+    useEffect(() =>
+        {
+            if (!jsonUsers) {
+                setLoadingUsers(true);
+            } else {
+                setLoadingUsers(false);
+                setSearchedUsers(jsonUsers);
+
+            }
+        }, [jsonUsers]);
+
+
+
+
 
     useEffect(() => {
-        setSearchedUsers(users.filter(user =>
-        user.name.toLowerCase().includes(searchName.toLocaleLowerCase()) &&
-        (!showOnlyBorrowed || borrowedUsers.includes(user.id))
-    ));}, [searchName, showOnlyBorrowed]);
+        if (!jsonUsers) return;
+            setSearchedUsers(searchName ? jsonUsers.filter(user =>
+                `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchName.toLowerCase())
+        ) : jsonUsers);
+    }, [searchName, jsonUsers])
 
 
 
-    return(
+    return (
         <div>
             <div className="mt-4 mb-3 d-flex justify-content-center">
                 <div className="input-group px-2" style={{width: "30%"}}> 
                     <span className="input-group-text">
                         <i className="bi bi-funnel"/>
                     </span>
-                        <input type="text" placeholder="Filter by name.." className="form-control"
-                        value={searchName} onChange={(event) => setSearchName(event.target.value)} />
-                </div>                              
-                <div className="input-group" style={{width: "30%"}}> 
+                    <input type="text" placeholder="Filter by name.." className="form-control"
+                           value={searchName} onChange={(event) => setSearchName(event.target.value)}/>
+                </div>
+                <div className="input-group" style={{width: "30%"}}>
                     <div className="dropdown">
                         <button className="btn btn-primary dropdown-toggle" type="button"
-                         data-bs-toggle="dropdown" aria-expanded="false" style={{minWidth:"280px"}}>
+                                data-bs-toggle="dropdown" aria-expanded="false" style={{minWidth: "280px"}}>
                             {!showOnlyBorrowed ? "Show all users" : "Only users with borrowed items"}
                         </button>
                         <ul className="dropdown-menu">
                             <li><a className="dropdown-item" href="#"
-                            onClick={() => setShowOnlyBorrowed(false)}>
+                                   onClick={() => setShowOnlyBorrowed(false)}>
                                 Show all users</a></li>
                             <li><a className="dropdown-item" href="#"
-                            onClick={() => setShowOnlyBorrowed(true)}>
+                                   onClick={() => setShowOnlyBorrowed(true)}>
                                 Only users with borrowed items</a></li>
                         </ul>
                     </div>
                 </div>
             </div>
             <table className="table table-striped table-hover body-secondary mx-auto"
-            style={{width: "85%"}}>
+                   style={{width: "85%"}}>
                 <thead>
                 <tr>
-                    <th scope ="col">#</th>
+                    <th scope="col">#</th>
                     <th scope="col">Name</th>
                     <th scope="col">University ID</th>
                     <th scope="col">User Email</th>
@@ -143,22 +169,31 @@ function Users() {
                 </tr>
                 </thead>
                 <tbody>
-                {searchedUsers.length > 0 ? (
-                    searchedUsers.map((user, index) => (
-                    <UserInfo key={user.id} index={index} name={user.name}
-                        id={user.id} mail={user.mail} setModalUserInfo={setModalUserInfo}
-                    />
-                    ))
-                ) : (
-                    <tr>
-                    <td colSpan="6" className="text-center">
-                        No results were found by the given name
-                    </td>
-                    </tr>
-                )}
+                { !loadingUsers && jsonUsers ? (
+                    searchedUsers.length > 0 ? (
+                            searchedUsers.map((user, index) => (
+                            <UserInfo key={user.id} userId={user.id} index={index}
+                            name={user.firstName + " " + user.lastName}
+                                id={user.universityId} mail={user.email}
+                                currentRoleId={user.role} setModalUserInfo={setModalUserInfo}
+                            />
+                            ))
+                        ) : (
+                            <tr>
+                            <td colSpan="7" className="text-center">
+                                No users were found by the given name
+                            </td>
+                            </tr>
+                        )) :
+                        <tr>
+                        <td colSpan="7" className="text-center">
+                            No users were found
+                        </td>
+                        </tr>
+                        }
                 </tbody>
             </table>
-            <UserModal name={modalUserInfo.name} userID={modalUserInfo.userID} mail={modalUserInfo.mail}/>
+            <UserModal name={modalUserInfo.name} userID={modalUserInfo.userID} mail={modalUserInfo.mail} id={modalUserInfo.id}/>
         </div>
     );
 }

@@ -36,6 +36,11 @@ public class UserController {
         return userService.findAllUsers();
     }
 
+    @GetMapping("/userWithBorrowedItems")
+    List<UserDTO> getAllUsersWithBorrowItems() {
+        return userService.findUsersWithBorrowedItems();
+    }
+
     @GetMapping("/{id}")
     UserDTO getUser(@PathVariable Integer id) {
         return userService.findUserById(id);
@@ -53,7 +58,7 @@ public class UserController {
 
         try {
             emailService.sendRoleChanged(user);
-        } catch (EmailException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
 
@@ -92,7 +97,7 @@ public class UserController {
 
         try {
             emailService.sendPasswordChanged(user);
-        } catch (EmailException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
 
@@ -106,7 +111,7 @@ public class UserController {
 
         try {
             emailService.sendWelcome(user);
-        } catch (EmailException e) {
+        } catch (Exception e) {
             // it's possible that the email service does not work properly, but the user is still created
             // so it's better to just ignore this error for the frontend and only log it to the console
             logger.error(e.getMessage(), e);

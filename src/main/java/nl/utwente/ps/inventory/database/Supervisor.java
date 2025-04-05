@@ -1,41 +1,48 @@
 package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Setter
 @Getter
 @EqualsAndHashCode
 @Entity
+@Table(name = "Supervisor")
+@AllArgsConstructor
+@NoArgsConstructor
 public class Supervisor {
     @EmbeddedId
     private SupervisorId id;
-    @MapsId("userId")
+    @MapsId("guestId")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "user_id", nullable = false)
-    private User user;
-    @MapsId("supervisorId")
+    @JoinColumn(name = "guest_id", nullable = false)
+    private User guest;
+    @MapsId("employeeId")
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
-    @JoinColumn(name = "supervisor_id", nullable = false)
-    private User supervisor;
+    @JoinColumn(name = "employee_id", nullable = false)
+    private User employee;
 
     @Enumerated(EnumType.ORDINAL)
     @Column(name = "status", nullable = false)
     private ResponseStatus status;
+    @Column(name = "request_date", nullable = false)
+    private Long requestDate;
     @Column(name = "response_date")
-    private Integer responseDate;
+    private Long responseDate;
 
-    public Supervisor() {
+
+    /**
+     * @deprecated Use getGuest() instead
+     */
+    public User getUser() {
+        return guest;
     }
 
-    public Supervisor(SupervisorId id, User user, User supervisor, ResponseStatus status, Integer responseDate) {
-        this.id = id;
-        this.user = user;
-        this.supervisor = supervisor;
-        this.status = status;
-        this.responseDate = responseDate;
+    /**
+     * @deprecated Use getEmployee() instead
+     */
+    public User getSupervisor() {
+        return employee;
     }
 
 }

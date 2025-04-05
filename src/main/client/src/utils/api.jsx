@@ -1,5 +1,6 @@
 import {useState} from "react";
 import {setAlert} from "../components/Alert.jsx";
+import getApiUrl from "./dev.jsx";
 
 class ApiRequestData {
     constructor(url, method, allowMultiple = false, showDefaultErrors = true) {
@@ -7,6 +8,7 @@ class ApiRequestData {
             loaded: false,
             requested: false,
             failed: false,
+            status: 0,
             response: null
         })
 
@@ -17,18 +19,14 @@ class ApiRequestData {
             url = "/" + url;
         }
 
-        if (import.meta.env.DEV) {
-            this.url = `http://localhost:8080${url}`;
-        } else {
-            this.url = url;
-        }
+        this.url = getApiUrl(url);
 
         this.method = method;
         this.allowMultiple = allowMultiple;
         this.showDefaultErrors = showDefaultErrors;
     }
 
-    async request(requestData = null, expectData = false) {
+    async request(requestData = null, pathExtension = null, expectData = false, force = false) {
         if (this.data.requested) {
             if (this.showDefaultErrors) {
                 setAlert("warning", "Already attempting this action. Please wait until it is finished!");
@@ -36,15 +34,20 @@ class ApiRequestData {
             return {success: false, status: -2}; // If we are still awaiting a request response, don't allow anything.
         }
 
-        if ((this.data.loaded || this.data.failed) && !this.allowMultiple) {
+        if ((this.data.loaded || this.data.failed) && !this.allowMultiple && !force) {
             if (this.showDefaultErrors) {
                 setAlert("warning", "Action is already finished.");
             }
             return {success: false, status: -3}; // If we don't allow multiple, and already got a response, don't make a request again.
         }
 
+        let url = this.url;
+        if (pathExtension != null) {
+            url += pathExtension;
+        }
+
         if (import.meta.env.DEV) {
-            console.log("Creating request to: " + this.url);
+            console.log("Creating request to: " + url);
         }
 
         let requestInfo = {
@@ -63,9 +66,9 @@ class ApiRequestData {
 
         let response;
         try {
-            response = await fetch(this.url, requestInfo);
+            response = await fetch(url, requestInfo);
         } catch {
-            this.setFailed();
+            this.setFailed(-1, null);
             if (this.showDefaultErrors) {
                 setAlert("error", "Failed to connect to the server. Refresh the page and try again.");
             }
@@ -79,20 +82,28 @@ class ApiRequestData {
             }
 
             try {
-                this.setLoaded(await response.json());
-                return {success: true, status: response.status};
+                let json = await response.json()
+                this.setLoaded(json);
+                return {success: true, status: response.status, data: json};
             } catch {
-                this.setFailed()
+                this.setFailed(response.status, null);
                 return {success: false, status: response.status}; // Failed to read the expected data
             }
         }
 
-        this.setFailed();
-        return {success: false, status: response.status}; // Did not get an ok response
+        let json = null;
+        try {
+            json = await response.json();
+        } catch {
+            //Ignore
+        }
+
+        this.setFailed(response.status, json);
+        return {success: false, status: response.status, data: json}; // Did not get an ok response
     }
 
     hasData() {
-        return this.data.loaded;
+        return this.data.loaded && this.data.response != null;
     }
 
     hasFailed() {
@@ -101,6 +112,10 @@ class ApiRequestData {
 
     isRequesting() {
         return this.data.requested;
+    }
+
+    status() {
+        return this.data.status;
     }
 
     response() {
@@ -112,21 +127,29 @@ class ApiRequestData {
     }
 
     setRequesting() {
-        this.setData({loaded: false, requested: true, failed: false, response: null})
+        this.setData({
+            loaded: this.data.loaded,
+            requested: true,
+            failed: false,
+            status: 0,
+            response: this.data.response
+        })
     }
 
     setLoaded(json) {
-        this.setData({loaded: true, requested: false, failed: false, response: json});
+        this.setData({loaded: true, requested: false, failed: false, status: 200, response: json});
     }
 
-    setFailed() {
-        this.setData({loaded: false, requested: false, failed: true, response: null});
+    setFailed(status, json) {
+        this.setData({loaded: false, requested: false, failed: true, status: status, response: json});
     }
 
     clear() {
         this.setData({
             loaded: false,
             requested: false,
+            failed: false,
+            status: 0,
             response: null
         });
     }
