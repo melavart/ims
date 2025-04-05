@@ -62,10 +62,6 @@ public class ApiUtils {
         return new BaseCollectionDTO(null, "Battery", category, ItemCollectionType.BULK, 3, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "");
     }
 
-    public ItemCollection createNewItemCollection(Category category) {
-        return new ItemCollection(null, "Battery", category, ItemCollectionType.BULK, 3, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "");
-    }
-
     /**
      * Create a variable to use in tests
      * @return a new variable
