@@ -18,5 +18,9 @@ public interface VariableRepository extends JpaRepository<Variable, Integer>, Jp
      */
     Optional<Variable> findByIdAndCategory(Integer id, Category category);
 
-    List<Variable> getByCategory(Category category);
+    List<Variable> findAllByCategory(Category category);
+
+    List<Variable> findAllByName(String name);
+
+    List<Variable> findAllByNameAndCategory(String name, Category category);
 }

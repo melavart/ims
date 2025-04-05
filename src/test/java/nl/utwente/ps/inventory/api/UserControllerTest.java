@@ -1,22 +1,23 @@
 package nl.utwente.ps.inventory.api;
 
-import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.core.type.TypeReference;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import nl.utwente.ps.inventory.api.exception.UserAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
-import nl.utwente.ps.inventory.api.role.RoleService;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserLoginDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.api.user.UserSignupDTO;
+import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.UserMapper;
+import nl.utwente.ps.inventory.middleware.JwtService;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -46,24 +47,18 @@ class UserControllerTest {
 
     @Autowired
     private UserService userService;
-    @Autowired
-    private RoleService roleService;
 
     @Autowired
     private UserMapper userMapper;
+
+    @Autowired
+    private JwtService jwtService;
 
     private static final String API = "/api/user/";
 
     @BeforeEach
     void init() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
-
-        // Create the roles, so we can create users with a role
-        if (roleService.findAllRoles().isEmpty()) {
-        roleService.createRole(new RoleDTO(null, "admin", 2));
-        roleService.createRole(new RoleDTO(null, "employee", 1));
-        roleService.createRole(new RoleDTO(null, "guest", 0));
-        }
     }
 
     @Test
@@ -94,7 +89,6 @@ class UserControllerTest {
 
         assertNotNull(newUser.getId());
         assertNotNull(newUser.getRole());
-        assertEquals(0, newUser.getRole().getPermissions());
         assertEquals("e.mployee@utwente.nl", newUser.getEmail());
         assertEquals("m9876543", newUser.getUniversityId());
         assertEquals(1, list1.size());
@@ -114,22 +108,23 @@ class UserControllerTest {
         assertIterableEquals(list2, list3);
 
         // test updateUserRole
-        UserDTO employee = userService.updateUserRole(roleService.findRoleByPermissionLevel(1), newUser.getId());
+        RoleDTO newRole = new RoleDTO(1, "Employee");
+        UserDTO employee = userService.updateUserRole(newRole, newUser.getId());
         assertNotEquals(newUser.getRole(), employee.getRole());
         assertEquals(1, userService.findUsersByRoleId(guest.getRole().getId()).size());
         assertEquals(1, userService.findUsersByRoleId(employee.getRole().getId()).size());
 
         // test validateUserByCredentials
         UserLoginDTO loginEmployee = new UserLoginDTO("e.mployee@utwente.nl", "passwordM");
-        UserDTO loggedInEmployee = userService.validateUserByCredentials(loginEmployee);
-        assertEquals(employee, loggedInEmployee);
+        String loggedInEmployeeToken = userService.validateUserByCredentials(loginEmployee).getBody().token();
+        assertNotNull(loggedInEmployeeToken);
+        assertEquals(jwtService.getEmailFromJWT(loggedInEmployeeToken), loginEmployee.getEmail());
 
         // test login exception
-        UserLoginDTO nonExistingUser = new UserLoginDTO("s.tudent@utwente.nl", "wrongPassword");
-        UserNotFoundException notFoundException = assertThrows(UserNotFoundException.class, () -> {
+        UserLoginDTO nonExistingUser = new UserLoginDTO("s.tudent@student.utwente.nl", "wrongPassword");
+        assertThrows(BadCredentialsException.class, () -> {
             userService.validateUserByCredentials(nonExistingUser);
         });
-        assertEquals("Invalid email address or password", notFoundException.getMessage());
 
         // test signup exception
         UserSignupDTO existingUser = new UserSignupDTO("s.tudent@student.utwente.nl", "someId",

@@ -4,7 +4,7 @@ import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.Setter;
-import nl.utwente.ps.inventory.api.role.RoleDTO;
+import nl.utwente.ps.inventory.database.Role;
 
 @Getter
 @Setter
@@ -14,7 +14,7 @@ public class UserDTO {
 
     private Integer id;
 
-    private RoleDTO role;
+    private Role role;
 
     private String firstName;
 
@@ -23,6 +23,14 @@ public class UserDTO {
     private String email;
 
     private String universityId;
+
+    /**
+     * Get the full name of the user
+     * @return {firstName} {lastName}
+     */
+    public String getFullName() {
+        return firstName + " " + lastName;
+    }
 
 
 }

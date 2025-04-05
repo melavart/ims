@@ -2,21 +2,19 @@ package nl.utwente.ps.inventory.api.supervisor;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 import nl.utwente.ps.inventory.database.ResponseStatus;
-import nl.utwente.ps.inventory.database.SupervisorId;
-import nl.utwente.ps.inventory.database.User;
 
 @Getter
 @Setter
 @AllArgsConstructor
+@NoArgsConstructor
 public class SupervisorDTO {
 
-    private SupervisorId supervisorId;
+    private Integer guestId;
 
-    private User user;
-
-    private User supervisor;
+    private Integer employeeId;
 
     private ResponseStatus status;
 

@@ -2,8 +2,13 @@ package nl.utwente.ps.inventory.api.email;
 
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
+import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
+import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
 import nl.utwente.ps.inventory.api.exception.EmailException;
+import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserService;
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
@@ -11,7 +16,8 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import java.util.ArrayList;
+import java.util.Date;
+import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 
@@ -33,9 +39,16 @@ public class EmailServiceImpl implements EmailService {
             "j.b.hebbink@student.utwente.nl"
     );
 
-
     private final JavaMailSender emailSender;
     private final TemplateEngine templateEngine;
+
+    private final UserService userService;
+
+    @Value("${security.jwt.reset-password.expiration-time}")
+    private long resetPasswordExpiration;
+
+    @Value("${web.address}")
+    private String webAddress;
 
 
     /**
@@ -45,33 +58,29 @@ public class EmailServiceImpl implements EmailService {
      * <p>
      * To add drive links:
      * <ul>
-     *      <li>Copy a public share url (e.g. https://drive.google.com/file/d/1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ/view?usp=drive_link)</li>
+     *      <li>Copy a public share emailUrl (e.g. https://drive.google.com/file/d/1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ/view?usp=drive_link)</li>
      *      <li>Get the id (the part in between /d/.../view)</li>
      *      <li>Put the ID in the following URL: https://drive.google.com/uc?export=view&id=...</li>
      * </ul>
      */
     private final Map<String, EmailAsset> emailAssets = Map.of(
-            "logo", new EmailAsset("logo", "https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "image/png"),
-            "logo_text", new EmailAsset("logo_text", "https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "image/png")
+            "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "/logo.png", "image/png"),
+            "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "/logo_text.png", "image/png")
     );
 
 
-    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine) {
+    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
+    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService) {
         this.emailSender = emailSender;
         this.templateEngine = templateEngine;
-
+        this.userService = userService;
     }
 
-    private void sendHtmlMessage(String to, String subject, String htmlBody) {
-        sendHtmlMessage(to, subject, htmlBody, List.of());
-    }
-
-
-    private void sendHtmlMessage(String to, String subject, String htmlBody, List<EmailAsset> assets) {
+    private void sendHtmlMessage(UserDTO to, String subject, String htmlBody) {
         try {
             MimeMessage message = emailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setTo(to);
+            helper.setTo(to.getEmail());
             helper.setSubject(subject);
             helper.setText(htmlBody, true);
 
@@ -81,29 +90,68 @@ public class EmailServiceImpl implements EmailService {
         }
     }
 
+    @Override
     public void sendEmail(EmailDTO email) {
+        UserDTO user = userService.findUserById(email.getUserId());
 
-        sendHtmlMessage(email.getTo(), email.getSubject(), email.getMessage());
+        // create the welcome template email
+        TemplateEmailDTO template = new TemplateEmailDTO(
+                user.getId(),
+                email.getSubject(),
+                "user/message",
+                Map.of("message", email.getMessage())
+        );
+
+        sendTemplateEmail(template);
     }
 
+    @Override
     public void sendTemplateEmail(TemplateEmailDTO email) {
 
-        String content = getTemplate(email.getTemplate(), email.getVariables(), true);
-        sendHtmlMessage(email.getTo(), email.getSubject(), content, getAssets("logo_text"));
+        UserDTO user = userService.findUserById(email.getUserId());
+
+        // an email should be created, so process for email
+        String content = getProcessedTemplateInternal(user, email, true);
+        sendHtmlMessage(user, email.getSubject(), content);
 
     }
 
-    public String getTemplate(String template, Map<String, Object> variables, boolean isEmail) {
+    @Override
+    public String getProcessedTemplate(UserDTO user, TemplateEmailDTO email) {
+
+        // this call can only be made by the API controller, so process the template for a web browser
+        return getProcessedTemplateInternal(user, email, false);
+    }
+
+    /**
+     * Internal processing of a template unique to this implementation
+     *
+     * @param email the template email
+     * @param isEmail   if the template should be rendered for email or for a web browser
+     * @return the processed template
+     */
+    private String getProcessedTemplateInternal(UserDTO user, TemplateEmailDTO email, boolean isEmail) {
 
         Context context = new Context();
-        for (Map.Entry<String, Object> entry : variables.entrySet()) {
+        for (Map.Entry<String, Object> entry : email.getVariables().entrySet()) {
             context.setVariable(entry.getKey(), entry.getValue());
         }
         context.setVariable("isEmail", isEmail);
-        context.setVariable("assets", emailAssets);
+
+        //
+        Map<String, String> assets = new HashMap<>();
+        for (Map.Entry<String, EmailAsset> entry : emailAssets.entrySet()) {
+            if (isEmail) assets.put(entry.getKey(), entry.getValue().emailUrl());
+            else assets.put(entry.getKey(), entry.getValue().webUrl());
+        }
+
+        context.setVariable("assets", assets);
+        context.setVariable("subject", email.getSubject());
+        context.setVariable("user", user);
+        context.setVariable("address", webAddress);
 
 
-        return templateEngine.process(template, context);
+        return templateEngine.process(email.getTemplate(), context);
     }
 
     /**
@@ -113,36 +161,194 @@ public class EmailServiceImpl implements EmailService {
         return validEmails.contains(user.getEmail().toLowerCase());
     }
 
-    /**
-     * Send the welcome message to the given user
-     *
-     * @param userDTO the user to receive the welcome message
-     */
-    public void sendWelcomeMessage(UserDTO userDTO) {
+    @Override
+    public void sendWelcome(UserDTO userDTO) {
         if (!hasValidEmail(userDTO)) return;
 
-
-        Context context = new Context();
-        context.setVariable("recipientName", userDTO.getFirstName());
-        String htmlContent = templateEngine.process("welcome", context);
-
-
-        sendHtmlMessage(
-                userDTO.getEmail(),
+        // create the welcome template email
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
                 "Welcome to the PS Inventory System",
-                htmlContent
+                "user/welcome",
+                Map.of()
         );
+
+        // send the template
+        sendTemplateEmail(email);
     }
 
-    private List<EmailAsset> getAssets(String... assetNames) {
-        List<EmailAsset> assets = new ArrayList<>();
+    @Override
+    public void sendForgotPassword(UserDTO userDTO, String token) {
+        if (!hasValidEmail(userDTO)) return;
 
-        for(String assetName : assetNames) {
-            assets.add(emailAssets.get(assetName));
+        long minutes = resetPasswordExpiration / 60000;
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Reset your password",
+                "user/password-reset",
+                Map.of(
+                        "token", token,
+                        "expirationTime", minutes
+                )
+        );
+
+        sendTemplateEmail(email);
+    }
+
+    @Override
+    public void sendPasswordChanged(UserDTO userDTO) {
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Your password has been changed",
+                "user/password-changed",
+                Map.of()
+        );
+
+        sendTemplateEmail(email);
+    }
+
+
+    @Override
+    public void sendRoleChanged(UserDTO userDTO) {
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Your role has changed",
+                "user/role-changed",
+                Map.of()
+        );
+        sendTemplateEmail(email);
+    }
+
+    @Override
+    public void sendBorrowed(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
+        // should not be empty
+        if (borrowedItems.isEmpty()) return;
+
+        // borrow date should be the same
+        BorrowItemDTO borrowedItem = borrowedItems.getFirst();
+        Date borrowDate = new Date(borrowedItem.getBorrowDate());
+        Date returnDate = new Date((long) borrowedItem.getBorrowDate() + borrowedItem.getBorrowedUntil());
+
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "You have borrowed new items",
+                "borrow/borrowed",
+                Map.of(
+                        "items", borrowedItems,
+                        "borrowDate", borrowDate,
+                        "returnDate", returnDate
+                )
+        );
+        sendTemplateEmail(email);
+    }
+
+    @Override
+    public void sendReturned(UserDTO userDTO, List<BorrowItemDTO> returnedItems) {
+        // should not be empty
+        if (returnedItems.isEmpty()) return;
+
+        BorrowItemDTO returnedItem = returnedItems.getFirst();
+        Date returnDate = new Date(returnedItem.getReturnDate());
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "You have returned borrowed items",
+                "borrow/returned",
+                Map.of(
+                        "items", returnedItem,
+                        "returnDate", returnDate
+                )
+        );
+        sendTemplateEmail(email);
+    }
+
+    @Override
+    public void sendBorrowReturnReminder(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
+
+    }
+
+    @Override
+    public void sendBorrowRequested(BorrowRequestDTO borrowRequest, List<BorrowItemDTO> requestedItems) {
+
+    }
+
+    @Override
+    public void sendBorrowRequestStatusChange(BorrowRequestDTO borrowRequest) {
+
+    }
+
+    @Override
+    public void sendSupervisorRequested(SupervisorDTO supervisor) {
+
+        UserDTO requester = userService.findUserById(supervisor.getGuestId());
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                supervisor.getEmployeeId(),
+                "You have returned borrowed items",
+                "supervisor/requested",
+                Map.of(
+                        "requester", requester
+                )
+        );
+        sendTemplateEmail(email);
+    }
+
+    @Override
+    public void sendSupervisorStatusChange(SupervisorDTO supervisor) {
+
+
+        UserDTO employee = userService.findUserById(supervisor.getEmployeeId());
+        UserDTO guest = userService.findUserById(supervisor.getGuestId());
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                guest.getId(),
+                "Update on Your Supervisor Request Status",
+                "supervisor/status-changed",
+                Map.of(
+                        "employee", employee
+                )
+        );
+        sendTemplateEmail(email);
+    }
+
+    @Override
+    public void sendSupervisorRemoved(Integer userId, SupervisorDTO supervisor) {
+        TemplateEmailDTO email;
+
+        UserDTO employee = userService.findUserById(supervisor.getEmployeeId());
+        UserDTO guest = userService.findUserById(supervisor.getGuestId());
+
+        if (userId.equals(supervisor.getGuestId())) {
+            // guest removed it
+
+            email = new TemplateEmailDTO(
+                    employee.getId(),
+                    "Supervisor Relationship Update",
+                    "supervisor/removed-by-guest",
+                    Map.of(
+                            "guest", guest
+                    )
+            );
+            sendTemplateEmail(email);
+
+
+        } else if (userId.equals(supervisor.getEmployeeId())) {
+            // employee removed it
+
+            email = new TemplateEmailDTO(
+                    guest.getId(),
+                    "Supervisor Relationship Update",
+                    "supervisor/removed-by-employee",
+                    Map.of(
+                            "employee", employee
+                    )
+            );
+            sendTemplateEmail(email);
         }
 
-        return assets;
+        // other cases are ignored, since they are (probably) not possible
     }
 
-    record EmailAsset(String cid, String url, String contentType) {}
 }

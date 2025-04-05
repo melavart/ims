@@ -3,6 +3,7 @@ package nl.utwente.ps.inventory.api.borrow;
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.exception.BorrowRequestNotFoundException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
+import nl.utwente.ps.inventory.database.ResponseStatus;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.springframework.transaction.annotation.Transactional;
@@ -15,44 +16,54 @@ import java.util.List;
 @RequestMapping("/api/borrowRequest")
 public class BorrowRequestController {
 
+    private final BorrowItemService borrowItemService;
     private final BorrowRequestService borrowRequestService;
     private final UserRepository userService;
 
     @GetMapping("/")
-    List<BorrowRequestDTO> all() {
-        return borrowRequestService.getAllBorrowRequests();
+    List<BorrowRequestDTO> getAllBorrowRequest(@RequestParam("userId") Integer userId) {
+        return borrowRequestService.getAllBorrowRequestsByUserId(userId);
     }
 
     @Transactional
     @PostMapping("/")
-    public BorrowRequestDTO newBorrowRequest(@RequestBody BorrowRequestDTO body) {
-        User user = userService.findById(body.getUserId())
-                .orElseThrow(() -> new UserNotFoundException(body.getUserId()));
-        User supervisor = body.getSupervisorId() != null ? userService.findById(body.getSupervisorId())
-                .orElse(null) : null;
+    public BorrowRequestDTO newBorrowRequest(@RequestBody BorrowRequestWithItemsDTO body) {
 
-        BorrowRequestDTO borrowRequest = borrowRequestService.createBorrowRequest(body);
-        return borrowRequestService.createBorrowRequest(borrowRequest);
+        BorrowRequestDTO borrowRequest = body.getBorrowRequest();
+        List<BorrowItemDTO> borrowItems = body.getBorrowedItems();
+
+        // Set the status of the borrow request to PENDING
+        borrowRequest.setStatus(ResponseStatus.PENDING);
+
+        // Save the borrow request
+        BorrowRequestDTO savedBorrowRequest = borrowRequestService.createBorrowRequest(borrowRequest);
+
+        if(savedBorrowRequest != null) {
+            // Save each borrow item
+            if (borrowItems != null && !borrowItems.isEmpty()) {
+                borrowItems.forEach(borrowItem -> {
+                    borrowItem.setRequestId(savedBorrowRequest.getId()); // Associate the borrow request ID
+                    borrowItemService.createBorrowItem(borrowItem);
+                });
+            }
+        } else {
+            throw new IllegalArgumentException("Borrow request could not be created because of an empty borrowedItem List");
+        }
+        return savedBorrowRequest;
     }
 
-    @GetMapping("/{id}")
-    BorrowRequestDTO one(@PathVariable Integer id) {
-        return borrowRequestService.getBorrowRequestById(id);
+    @GetMapping("/request")
+    BorrowRequestDTO getBorrowRequestById(@RequestParam("requestId") Integer requestId) {
+        return borrowRequestService.getBorrowRequestById(requestId);
     }
 
-    @DeleteMapping("/{id}")
-    void deleteBorrowRequest(@PathVariable Integer id) {
-        borrowRequestService.deleteBorrowRequest(id);
+    @DeleteMapping("/")
+    void deleteBorrowRequest(@RequestParam("requestId") Integer requestId) {
+        borrowRequestService.deleteBorrowRequest(requestId);
     }
 
-    @PutMapping("/{id}")
-    BorrowRequestDTO updateBorrowRequest(@PathVariable Integer id, @RequestBody BorrowRequestDTO body) {
-        User user = userService.findById(body.getUserId())
-                .orElseThrow(() -> new BorrowRequestNotFoundException(body.getUserId()));
-        User supervisor = body.getSupervisorId() != null ? userService.findById(body.getSupervisorId())
-                .orElse(null) : null;
-
-        BorrowRequestDTO borrowRequest = borrowRequestService.createBorrowRequest(body);
-        return borrowRequestService.updateBorrowRequest(id, borrowRequest);
+    @PutMapping("/")
+    BorrowRequestDTO updateBorrowRequest(@RequestParam("requestId") Integer requestId, @RequestBody BorrowRequestDTO body) {
+        return borrowRequestService.updateBorrowRequest(requestId, body);
     }
 }

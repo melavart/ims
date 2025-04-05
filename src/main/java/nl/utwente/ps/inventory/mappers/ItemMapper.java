@@ -17,6 +17,8 @@ public interface ItemMapper {
     Set<ItemDTO> itemToDTOSet(Set<Item> items);
 
     Set<Item> itemToEntitySet(Set<ItemDTO> itemDTOs);
+
     List<Item> listToEntity(List<ItemDTO> itemDTOs);
+
     List<ItemDTO> listToItemDTO(List<Item> items);
 }

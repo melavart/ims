@@ -24,8 +24,9 @@ public class ItemService {
 
     /**
      * Constructor for the item service
-     * @param itemRepository repository of the item, connection to the database
-     * @param itemMapper mapper for the item, maps item data transfer object to entity
+     *
+     * @param itemRepository   repository of the item, connection to the database
+     * @param itemMapper       mapper for the item, maps item data transfer object to entity
      * @param collectionMapper mapper for the collection, maps collection data transfer object to entity
      */
     public ItemService(ItemRepository itemRepository, ItemMapper itemMapper, CollectionMapper collectionMapper) {
@@ -58,6 +59,7 @@ public class ItemService {
 
     /**
      * Creates a new hardware item into the database.
+     *
      * @param item the hardware item to be created
      * @return the item created
      */
@@ -78,7 +80,8 @@ public class ItemService {
 
     /**
      * Updates and saves an existing hardware item.
-     * @param id the identifier of the item
+     *
+     * @param id          the identifier of the item
      * @param updatedItem the updated item that should be saved
      */
     @Transactional
@@ -95,6 +98,7 @@ public class ItemService {
 
     /**
      * Deletes an item saved in the database under identifier
+     *
      * @param id identifier of the item
      */
     @Transactional
@@ -110,4 +114,5 @@ public class ItemService {
     public void deleteAll(){
         itemRepository.deleteAll();
     }
+
 }

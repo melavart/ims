@@ -1,14 +1,17 @@
 package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
+
+import java.time.LocalDate;
 
 @Setter
 @Getter
 @Entity
 @EqualsAndHashCode
+@Table(name = "BorrowRequest")
+@AllArgsConstructor
+@NoArgsConstructor
 public class BorrowRequest {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,21 +31,9 @@ public class BorrowRequest {
     private ResponseStatus status;
 
     @Column(name = "request_date", nullable = false)
-    private Integer requestDate;
+    private Long requestDate;
 
     @Column(name = "response_date")
-    private Integer responseDate;
-
-    public BorrowRequest() {
-    }
-
-    public BorrowRequest(Integer id, User user, User supervisor, ResponseStatus status, Integer requestDate, Integer responseDate) {
-        this.id = id;
-        this.user = user;
-        this.supervisor = supervisor;
-        this.status = status;
-        this.requestDate = requestDate;
-        this.responseDate = responseDate;
-    }
+    private Long responseDate;
 
 }

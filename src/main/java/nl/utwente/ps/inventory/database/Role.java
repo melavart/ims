@@ -1,36 +1,32 @@
 package nl.utwente.ps.inventory.database;
 
-import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
+import com.fasterxml.jackson.annotation.JsonCreator;
+import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.Getter;
-import lombok.Setter;
-import org.hibernate.annotations.ColumnDefault;
+import nl.utwente.ps.inventory.api.role.RoleDTO;
 
-@Setter
 @Getter
-@EqualsAndHashCode
-@Entity
-public class Role {
-    @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", nullable = false)
-    private Integer id;
+public enum Role implements BaseValueEnum {
+    GUEST(0, "Guest"),
+    EMPLOYEE(1, "Employee"),
+    ADMIN(2, "Admin");
 
-    @Column(name = "name", nullable = false)
-    private String name;
+    private final Integer id;
+    private final String name;
 
-    @ColumnDefault("0")
-    @Column(name = "permissions", nullable = false)
-    private Integer permissions;
-
-    public Role() {
-    }
-
-    public Role(Integer id, String name, Integer permissions) {
-        this.id = id;
+    Role(Integer value, String name) {
+        this.id = value;
         this.name = name;
-        this.permissions = permissions;
     }
 
+    @JsonCreator
+    public static Role fromValue(Integer value) {
+        return BaseValueEnum.fromValue(Role.class, value);
+    }
+
+    @JsonValue
+    public Integer getValue() {
+        return id;
+    }
 
 }

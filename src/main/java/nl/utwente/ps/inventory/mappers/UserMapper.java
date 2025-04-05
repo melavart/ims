@@ -2,24 +2,18 @@ package nl.utwente.ps.inventory.mappers;
 
 import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.api.user.UserSignupDTO;
+import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.database.User;
-import nl.utwente.ps.inventory.repository.RoleRepository;
 import org.mapstruct.Mapper;
 import org.mapstruct.ReportingPolicy;
 import org.springframework.beans.factory.annotation.Autowired;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", uses = {RoleMapper.class}, unmappedTargetPolicy = ReportingPolicy.IGNORE)
+@Mapper(componentModel = "spring", unmappedTargetPolicy = ReportingPolicy.IGNORE)
 public abstract class UserMapper {
-
-    private RoleRepository roleRepository;
-
-    @Autowired
-    void setRoleRepository(RoleRepository roleRepository) {
-        this.roleRepository = roleRepository;
-    }
 
     public abstract UserDTO toDTO(User user);
 
@@ -28,13 +22,11 @@ public abstract class UserMapper {
                 .firstName(userSignupDTO.getFirstName())
                 .lastName(userSignupDTO.getLastName())
                 .email(userSignupDTO.getEmail())
+                .password(userSignupDTO.getPassword()) // make sure it is hashed already
                 .universityId(userSignupDTO.getUniversityId());
 
-        //TODO hash
-        user.password(userSignupDTO.getPassword());
-
         // Get role object based on permission the guest level permissions, level 0
-        user.role(roleRepository.findByPermissions(0).orElseThrow(() -> new RoleNotFoundException(0)));
+        user.role(Role.GUEST);
 
         return user.build();
     }
