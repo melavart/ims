@@ -47,7 +47,7 @@ public class UserController {
     }
 
     @PutMapping("/{id}/role")
-    @PreAuthorize("hasAuthority('Employee')")
+    @PreAuthorize("hasAuthority('Admin')")
     UserDTO changeUserRole(@RequestBody RoleDTO roleBody, @PathVariable Integer id) {
         UserDTO user = userService.updateUserRole(roleBody, id);
 
