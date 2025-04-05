@@ -8,6 +8,7 @@ import lombok.*;
 @Getter
 @EqualsAndHashCode
 @Entity
+@Table(name = "Variable")
 @AllArgsConstructor
 @NoArgsConstructor
 public class Variable {

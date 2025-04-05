@@ -41,10 +41,10 @@ public class BorrowItem {
     @Column(name = "quantity", nullable = false)
     private Integer quantity;
 
-    @Column(name = "borrow_date")
+    @Column(name = "borrow_date", nullable = false)
     private Long borrowDate;
 
-    @Column(name = "borrowed_until")
+    @Column(name = "borrowed_until", nullable = false)
     private Long borrowedUntil;
 
     @Column(name = "return_date")

@@ -17,6 +17,7 @@ import nl.utwente.ps.inventory.database.ItemCollectionType;
 import nl.utwente.ps.inventory.database.VariableType;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -45,6 +46,7 @@ public class ApiUtils {
      * Create a category to use in tests
      * @return a new category
      */
+    @Transactional
     public BaseCategoryDTO createCategory() {
         String name = UUID.randomUUID().toString();
         BaseCategoryDTO category = new BaseCategoryDTO(null, name);
@@ -67,7 +69,7 @@ public class ApiUtils {
     }
 
     public ItemCollection createNewItemCollection(Category category) {
-        return new ItemCollection(null, "Battery", category, ItemCollectionType.BULK, 3, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "");
+        return new ItemCollection(null, "Battery", category, ItemCollectionType.BULK, 3, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "", null);
     }
 
     /**
@@ -166,10 +168,10 @@ public class ApiUtils {
      * Delete all from the database
      */
     public void deleteAll() {
-        typeVarService.deleteAll();
         borrowItemService.deleteAll();
         itemService.deleteAll();
-        categoryService.deleteAll();
+        typeVarService.deleteAll();
         collectionService.deleteAll();
+        categoryService.deleteAll();
     }
 }
