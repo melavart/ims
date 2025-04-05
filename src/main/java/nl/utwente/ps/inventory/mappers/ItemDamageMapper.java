@@ -1,4 +1,19 @@
 package nl.utwente.ps.inventory.mappers;
 
+import nl.utwente.ps.inventory.api.damage.ItemDamageDTO;
+import nl.utwente.ps.inventory.database.ItemDamage;
+import org.mapstruct.Mapper;
+
+import java.util.List;
+
+@Mapper(componentModel = "spring", uses = {TypeVarMapper.class, ItemMapper.class, CategoryMapper.class})
 public interface ItemDamageMapper {
+    ItemDamageDTO damageToDamageDTO(ItemDamage itemDamage);
+
+    ItemDamage damageToDamageEntity(ItemDamageDTO itemDamageDTO);
+
+    List<ItemDamageDTO> damageToDTOList(List<ItemDamage> entityList);
+
+    List<ItemDamage> damageToEntityList(List<ItemDamageDTO> DTOs);
+
 }

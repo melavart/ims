@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.api.damage;
 
 import lombok.*;
+import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.database.BorrowItem;
 import nl.utwente.ps.inventory.database.DamageCondition;
 
@@ -13,9 +14,9 @@ import java.time.LocalDate;
 @NoArgsConstructor
 @EqualsAndHashCode
 public class ItemDamageDTO {
-    private BorrowItem borrow;
+    private BorrowItemDTO borrow;
     private String description;
     private DamageCondition damageCondition;
-    private LocalDate reportedDate;
+    private Long reportedDate;
     private Integer quantity;
 }

@@ -1,6 +1,6 @@
 package nl.utwente.ps.inventory.api.collection;
 
-import nl.utwente.ps.inventory.api.category.CategoryMapper;
+import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.category.VariableService;
@@ -244,6 +244,20 @@ public class CollectionService {
             collectionVars.add(collectionVar);
         }
         return collectionVars;
+    }
+
+    @Transactional
+    public void updateCollectionAvailableQuantity(Integer collectionId, Integer quantity) {
+        BaseCollectionDTO collection = getCollectionById(collectionId);
+        collection.setAvailableQuantity(quantity);
+        updateCollection(collectionId, collection);
+    }
+
+    @Transactional
+    public void updateCollectionTotalQuantity(Integer collectionId, Integer quantity) {
+        BaseCollectionDTO collection = getCollectionById(collectionId);
+        collection.setTotalQuantity(quantity);
+        updateCollection(collectionId, collection);
     }
 
 }

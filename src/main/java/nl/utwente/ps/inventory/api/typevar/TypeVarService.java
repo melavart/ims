@@ -79,7 +79,7 @@ public class TypeVarService {
      */
     @Transactional
     public List<TypeVarDTO<?>> findAllByVariable(VariableDTO variable) {
-        return findAllByVariableEntity(variableMapper.variableDTOtoVariable(variable));
+        return findAllByVariableEntity(variableMapper.variableDTOToVariable(variable));
     }
 
     /**
