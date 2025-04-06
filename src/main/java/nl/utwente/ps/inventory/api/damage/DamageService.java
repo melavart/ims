@@ -46,13 +46,13 @@ public class DamageService {
     @Transactional
     public void updateDamageReport(Integer id, ItemDamageDTO updatedItem) {
         damageMapper.damageToDamageDTO(damageRepository.findById(id)
-                .map(existingItem -> {
-                    existingItem.setBorrow(borrowItemMapper.borrowItemDTOToBorrowItem(updatedItem.getBorrow()));
-                    existingItem.setDamageCondition(updatedItem.getDamageCondition());
-                    existingItem.setQuantity(updatedItem.getQuantity());
-                    existingItem.setDescription(updatedItem.getDescription());
-                    existingItem.setReportedDate(updatedItem.getReportedDate());
-                    return damageRepository.save(existingItem);
+                .map(itemDamage -> {
+                    itemDamage.setBorrow(borrowItemMapper.borrowItemDTOToBorrowItem(updatedItem.getBorrow()));
+                    itemDamage.setDamageCondition(updatedItem.getDamageCondition());
+                    itemDamage.setQuantity(updatedItem.getQuantity());
+                    itemDamage.setDescription(updatedItem.getDescription());
+                    itemDamage.setReportedDate(updatedItem.getReportedDate());
+                    return damageRepository.save(itemDamage);
                 })
                 .orElseThrow(() -> new DamageReportNotFoundException(id)));
     }

@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.category;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
 @Setter
@@ -13,7 +14,7 @@ public class BaseCategoryDTO {
 
     private Integer id;
 
-    @NonNull
+    @NotBlank
     private String name;
 
 }

@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.collection;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -42,7 +43,7 @@ public class CollectionController {
     @Transactional
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
-    public BaseCollectionDTO createCollection(@RequestBody CollectionDTO collection) {
+    public BaseCollectionDTO createCollection(@Valid @RequestBody CollectionDTO collection) {
         return collectionsService.createCollection(collection);
     }
 
@@ -53,7 +54,7 @@ public class CollectionController {
      * @return the collection associated with the identifier
      */
     @GetMapping("/{collectionId}")
-    public BaseCollectionDTO getCollection(@PathVariable Integer collectionId){
+    public BaseCollectionDTO getCollection(@Valid @PathVariable Integer collectionId){
         return collectionsService.getCollectionById(collectionId);
     }
 
@@ -88,7 +89,7 @@ public class CollectionController {
      */
     @Transactional
     @PostMapping("/{collectionId}/item")
-    public ItemDTO addItemToCollection(@RequestBody ItemDTO item, @PathVariable Integer collectionId) {
+    public ItemDTO addItemToCollection(@Valid @RequestBody ItemDTO item, @PathVariable Integer collectionId) {
         return collectionsService.addItemToCollection(collectionId, item);
     }
 

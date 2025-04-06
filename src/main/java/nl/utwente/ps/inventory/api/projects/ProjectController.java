@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.api.projects;
 
-import nl.utwente.ps.inventory.api.damage.DamageService;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Positive;
 import nl.utwente.ps.inventory.api.damage.ItemDamageDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
@@ -30,43 +31,43 @@ public class ProjectController {
      * @return list of all damage reports
      */
     @GetMapping("/")
-    List<ProjectDTO> getAllDamageReports() {
+    List<ProjectDTO> getAllProjects() {
         return projectService.getAllProjects();
     }
 
     /**
-     * Creates a new damage report
+     * Creates a new project for Pervasive Systems
      *
-     * @param damageReport the damage report to be added to the database
+     * @param project the damage report to be added to the database
      * @return the damage report that is created
      */
     @Transactional
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
-    public ItemDamageDTO createDamageReport(@RequestBody ItemDamageDTO damageReport) {
-        return damageService.createDamageReport(damageReport);
+    public ProjectDTO createDamageReport(@Valid @RequestBody ProjectDTO project) {
+        return projectService.createProject(project);
     }
 
     /**
      * Gets a damage report by its identifier
      *
-     * @param reportId the identifier of the collection
+     * @param projectId the identifier of the collection
      * @return the collection associated with the identifier
      */
-    @GetMapping("/{reportId}")
-    public ItemDamageDTO getDamageReport(@PathVariable Integer reportId){
-        return damageService.getDamageReportById(reportId);
+    @GetMapping("/{projectId}")
+    public ProjectDTO getProject(@Positive  @PathVariable Integer projectId){
+        return projectService.getProjectById(projectId);
     }
 
     /**
      * Deletes a collection by its identifier
      *
-     * @param reportId the identifier of the collection
+     * @param projectId the identifier of the collection
      */
     @Transactional
-    @DeleteMapping("/{reportId}")
-    public void deleteDamageReport(@PathVariable Integer reportId) {
-        damageService.deleteDamageReport(reportId);
+    @DeleteMapping("/{projectId}")
+    public void deleteProject(@Positive @PathVariable Integer projectId) {
+        projectService.deleteProject(projectId);
     }
 
 }

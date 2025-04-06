@@ -1,5 +1,7 @@
 package nl.utwente.ps.inventory.api.collection;
 
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.*;
 import lombok.*;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
@@ -18,11 +20,19 @@ import java.util.Set;
 @NoArgsConstructor
 @EqualsAndHashCode
 public class CollectionDTO {
+    @Null
     private Integer id;
+    @NotBlank(message = "Name of collection cannot be empty")
     private String name;
+    @Valid
+    @NotNull(message = "Please a provide a non-null category")
     private BaseCategoryDTO category;
     private ItemCollectionType type;
+    @PositiveOrZero(message = "The total quantity of an item cannot be negative")
+    @Max(2147483647)
     private Integer totalQuantity;
+    @PositiveOrZero(message = "The available quantity of an item cannot be negative")
+    @Max(2147483647)
     private Integer availableQuantity;
     private String description;
     private String vendor;
