@@ -193,7 +193,7 @@ function Checkout() {
     }
 
     async function borrowItems({data}) {
-        const endDate = data.get("endDate");
+        const endDate = new Date(data.get("endDate"));
         console.log(endDate);
 
         if (endDate == null) { // Do a check on the end date
@@ -207,7 +207,7 @@ function Checkout() {
                 itemCollectionId: item.collectionId,
                 itemId: item.type === 0 ? item.itemId : null,
                 quantity: item.count,
-                returnDate: endDate
+                returnDate: endDate.valueOf()
             });
         }
 
@@ -235,10 +235,10 @@ function Checkout() {
     }
 
     async function borrowItemsGuest(items, supervisor) {
-        if (supervisor === "null") {
-            setAlert("warning", "Please select a supervisor in order to create your request!");
-            return false;
-        }
+        // if (supervisor === "null") {
+        //     setAlert("warning", "Please select a supervisor in order to create your request!");
+        //     return false;
+        // }
 
         const request = {
             borrowRequest: {supervisorId: supervisor},
