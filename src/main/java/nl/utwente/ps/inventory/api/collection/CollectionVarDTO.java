@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.collection;
 
+import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 
@@ -7,11 +8,12 @@ import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 @Setter
 @ToString
 public class CollectionVarDTO {
+    @NotBlank(message = "Name cannot be empty")
     private String name;
     private TypeVarDTO<?> typeVar;
-    public CollectionVarDTO(String name, TypeVarDTO<?> value) {
+    public CollectionVarDTO(String name, TypeVarDTO<?> typeVar) {
         this.name = name;
-        this.typeVar = value;
+        this.typeVar = typeVar;
 
     }
 }

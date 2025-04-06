@@ -7,7 +7,7 @@ import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
-import nl.utwente.ps.inventory.api.collection.ItemService;
+import nl.utwente.ps.inventory.api.projects.ProjectDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.ItemCollection;
@@ -36,8 +36,6 @@ public class ApiUtils {
 
     @Autowired
     private BorrowItemService borrowItemService;
-    @Autowired
-    private ItemService itemService;
 
 
     /**
@@ -58,15 +56,11 @@ public class ApiUtils {
      */
     public BaseCollectionDTO createItemCollectionDTO(BaseCategoryDTO category) {
         String name = UUID.randomUUID().toString();
-        CollectionDTO collection = new CollectionDTO(null, name, category, ItemCollectionType.BULK, 3, 3, "A Test Collection", "Tester", "Test 5", "Table 1", new HashSet<>());
+        CollectionDTO collection = new CollectionDTO(null,name, category, ItemCollectionType.BULK,0,3, new ProjectDTO(), "A Test Collection", "Tester", "Test 5", "Table 1", new HashSet<>());
         return collectionService.createCollection(collection);
     }
     public BaseCollectionDTO createNewCollectionDTO(BaseCategoryDTO category) {
-        return new BaseCollectionDTO(null, "Battery", category, ItemCollectionType.BULK, 3, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "");
-    }
-
-    public ItemCollection createNewItemCollection(Category category) {
-        return new ItemCollection(null, "Battery", category, ItemCollectionType.BULK, 3, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "");
+        return new BaseCollectionDTO("Battery", category, ItemCollectionType.BULK,0, 3, new ProjectDTO(), "a collection of batteries", "Strukton", "Zilverling 1024", "");
     }
 
     /**
@@ -87,7 +81,6 @@ public class ApiUtils {
         typeVarService.deleteAll();
         borrowItemService.deleteAll();
         collectionService.deleteAll();
-        itemService.deleteAll();
         categoryService.deleteAll();
     }
 }

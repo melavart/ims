@@ -66,7 +66,13 @@ public class SupervisorService {
 
         ResponseStatus status = byEmployee ? ResponseStatus.APPROVED : ResponseStatus.PENDING;
 
-        Supervisor supervisor = new Supervisor(null, guest, employee, status, UnixTime.getCurrentTime());
+        Long requestDate = UnixTime.getCurrentTime();
+        Long responseDate = null;
+        if (byEmployee) {
+            responseDate = requestDate;
+        }
+
+        Supervisor supervisor = new Supervisor(null, guest, employee, status, responseDate, requestDate);
         return supervisorMapper.toDTO(supervisorRepository.save(supervisor));
     }
 

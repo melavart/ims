@@ -10,6 +10,7 @@ import org.hibernate.annotations.ColumnDefault;
 @ToString
 @EqualsAndHashCode
 @Entity
+@Table(name = "ItemCollection")
 @AllArgsConstructor
 @NoArgsConstructor
 public class ItemCollection {
@@ -51,17 +52,8 @@ public class ItemCollection {
     @Column(name = "position")
     private String position;
 
-    public ItemCollection(Integer id, Category category, String name, ItemCollectionType type, Integer totalQuantity, String description, String vendor, String room, String position) {
-        this.id = id;
-        this.category = category;
-        this.name = name;
-        this.type = type;
-        this.totalQuantity = totalQuantity;
-        this.availableQuantity = totalQuantity;
-        this.description = description;
-        this.vendor = vendor;
-        this.room = room;
-        this.position = position;
-    }
+    @ManyToOne
+    @JoinColumn(name = "project_id")
+    private Project project;
 
 }

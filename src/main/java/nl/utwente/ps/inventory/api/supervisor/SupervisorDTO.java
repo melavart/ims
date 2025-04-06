@@ -18,5 +18,7 @@ public class SupervisorDTO {
 
     private ResponseStatus status;
 
-    private Integer responseDate;
+    private Long requestDate;
+
+    private Long responseDate;
 }

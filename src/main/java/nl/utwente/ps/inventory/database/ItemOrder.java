@@ -7,6 +7,7 @@ import lombok.*;
 @Getter
 @EqualsAndHashCode
 @Entity
+@Table(name = "ItemOrder")
 @AllArgsConstructor
 @NoArgsConstructor
 public class ItemOrder {

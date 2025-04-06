@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.Table;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
@@ -11,6 +12,7 @@ import lombok.Setter;
 @Getter
 @EqualsAndHashCode(callSuper = true)
 @Entity
+@Table(name = "DoubleVar")
 @NoArgsConstructor
 public class DoubleVar extends TypeVar<Double> {
 

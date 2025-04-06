@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.typevar;
 
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 @Getter
@@ -9,10 +10,10 @@ import lombok.*;
 @EqualsAndHashCode
 public class TypeVarIdDTO {
 
-    @NonNull
+    @NotNull
     private Integer itemId;
 
-    @NonNull
+    @NotNull
     private Integer variableId;
 
 

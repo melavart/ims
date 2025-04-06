@@ -7,6 +7,7 @@ import lombok.*;
 @Getter
 @EqualsAndHashCode
 @Entity
+@Table(name = "Supervisor")
 @AllArgsConstructor
 @NoArgsConstructor
 public class Supervisor {
@@ -24,6 +25,8 @@ public class Supervisor {
     @Enumerated(EnumType.ORDINAL)
     @Column(name = "status", nullable = false)
     private ResponseStatus status;
+    @Column(name = "request_date", nullable = false)
+    private Long requestDate;
     @Column(name = "response_date")
     private Long responseDate;
 
