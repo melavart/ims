@@ -113,8 +113,9 @@ public class CollectionService {
     public List<CollectionVarDTO> checkVariables(CollectionDTO collectionWithVars){
         List<CollectionVarDTO> vars = new ArrayList<>();
         collectionWithVars.getVariables().forEach(collectionVarDTO -> {
+            System.out.println(collectionVarDTO);
             Integer varId = collectionVarDTO.getTypeVar().getId().getVariableId();
-            VariableDTO associatedVar = variableService.geVariableById(varId);
+            VariableDTO associatedVar = variableService.getVariableById(varId);
             VariableType type = associatedVar.getType();
             if (type.getValue().equals(collectionVarDTO.getTypeVar().getType()) && type.isValidValue(collectionVarDTO.getTypeVar().getValue())) {
                 vars.add(collectionVarDTO);
@@ -126,7 +127,7 @@ public class CollectionService {
     public void addVariableList(BaseCollectionDTO collection, List<CollectionVarDTO> variables){
         for (CollectionVarDTO colVar : variables) {
             Integer varId = colVar.getTypeVar().getId().getVariableId();
-            VariableDTO variable = variableService.geVariableById(varId);
+            VariableDTO variable = variableService.getVariableById(varId);
 
             // set the type var ID
             colVar.getTypeVar().setId(new TypeVarIdDTO(collection.getId(), varId));
@@ -239,7 +240,7 @@ public class CollectionService {
         for (TypeVarDTO<?> typeVar : typeVars) {
             TypeVar<?> entity = typeVarMapper.generalTypeVarToEntity(typeVar);
             Variable var = entity.getVariable();
-            VariableDTO dto = variableService.geVariableById(var.getId());
+            VariableDTO dto = variableService.getVariableById(var.getId());
             CollectionVarDTO collectionVar = new CollectionVarDTO(dto.getName(), typeVar);
             collectionVars.add(collectionVar);
         }

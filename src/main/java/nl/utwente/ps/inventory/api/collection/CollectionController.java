@@ -44,6 +44,7 @@ public class CollectionController {
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
     public BaseCollectionDTO createCollection(@Valid @RequestBody CollectionDTO collection) {
+        System.out.println(collection.getVariables());
         return collectionsService.createCollection(collection);
     }
 

@@ -2,12 +2,16 @@ package nl.utwente.ps.inventory.api.exception;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
+import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.validation.BindingResult;
+import org.springframework.validation.FieldError;
+import org.springframework.validation.ObjectError;
 import org.springframework.web.bind.MethodArgumentNotValidException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
@@ -28,6 +32,7 @@ import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExcep
  *     The result is based upon the result of Jackson which is returned when an invalid data type is given.
  * </p>
  */
+@Primary
 @ControllerAdvice(basePackages = "nl.utwente.ps.inventory.api")
 public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
@@ -66,17 +71,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         String instance = request.getRequestURI();
         return handleStatusException(ex, status, instance);
-    }
-
-    @ExceptionHandler(MethodArgumentNotValidException.class)
-    @ResponseStatus(HttpStatus.BAD_REQUEST)
-    public ResponseEntity<Object> handleValidationExceptions(MethodArgumentNotValidException ex) {
-        BindingResult result = ex.getBindingResult();
-        StringBuilder errors = new StringBuilder();
-        result.getFieldErrors().forEach(error ->
-                errors.append(error.getField()).append(": ").append(error.getDefaultMessage()).append(", ")
-        );
-        return new ResponseEntity<>(errors.toString(), HttpStatus.BAD_REQUEST);
     }
 
     /**

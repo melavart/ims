@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.collection;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.*;
@@ -20,7 +21,6 @@ import java.util.Set;
 @NoArgsConstructor
 @EqualsAndHashCode
 public class CollectionDTO {
-    @Null
     private Integer id;
     @NotBlank(message = "Name of collection cannot be empty")
     private String name;
@@ -29,10 +29,10 @@ public class CollectionDTO {
     private BaseCategoryDTO category;
     private ItemCollectionType type;
     @PositiveOrZero(message = "The total quantity of an item cannot be negative")
-    @Max(2147483647)
+    @Max(value = 2147483647, message = "The value of available items is too high. Please provide a value lower than 2147483647")
     private Integer totalQuantity;
     @PositiveOrZero(message = "The available quantity of an item cannot be negative")
-    @Max(2147483647)
+    @Max(value = 2147483647, message = "The value of available items is too high. Please provide a value lower than 2147483647")
     private Integer availableQuantity;
     private String description;
     private String vendor;

@@ -1,10 +1,7 @@
 package nl.utwente.ps.inventory.api.projects;
 
-import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
-import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
 import nl.utwente.ps.inventory.api.exception.ProjectAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.ProjectNotFoundException;
-import nl.utwente.ps.inventory.database.ItemCollection;
 import nl.utwente.ps.inventory.database.Project;
 import nl.utwente.ps.inventory.mappers.ProjectMapper;
 import nl.utwente.ps.inventory.repository.ProjectRepository;
@@ -35,10 +32,25 @@ public class ProjectService {
     }
 
     public ProjectDTO createProject(ProjectDTO projectDTO) {
-
+        if (projectRepository.existsByName(projectDTO.getName())){
+            throw new ProjectAlreadyExistsException(projectDTO.getName());
+        }
+        Project project = projectMapper.projectDTOToProject(projectDTO);
+        projectRepository.save(project);
+        return projectMapper.projectToProjectDTO(project);
     }
 
-    public ProjectDTO updateProject(ProjectDTO projectDTO) {
+    public ProjectDTO updateProject(Integer projectId,ProjectDTO projectDTO) {
+        ProjectDTO project = getProjectById(projectId);
+        project.setName(projectDTO.getName());
+        project.setStartDate(projectDTO.getStartDate());
+        project.setContactPerson(projectDTO.getContactPerson());
+        project.setEndDate(projectDTO.getEndDate());
+        projectRepository.save(projectMapper.projectDTOToProject(project));
+        return project;
     }
-    public void deleteProject(Integer projectId) {}
+
+    public void deleteProject(Integer projectId) {
+        projectRepository.deleteById(projectId);
+    }
 }

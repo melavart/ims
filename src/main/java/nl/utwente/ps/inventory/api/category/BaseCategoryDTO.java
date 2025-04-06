@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.category;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.constraints.NotBlank;
 import lombok.*;
 
@@ -7,14 +8,12 @@ import lombok.*;
 @Getter
 @NoArgsConstructor
 @AllArgsConstructor
-@RequiredArgsConstructor
 @EqualsAndHashCode
 @ToString
 public class BaseCategoryDTO {
-
     private Integer id;
 
-    @NotBlank
+    @NotBlank(message = "Name of category cannot be empty")
     private String name;
 
 }
