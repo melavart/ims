@@ -89,9 +89,6 @@ function Navbar() {
                                             Account
                                         </a></li>
                                         <li>
-                                            <DarkModeToggle styleClasses={"dropdown-item"}/>
-                                        </li>
-                                        <li>
                                             <hr className="dropdown-divider"/>
                                         </li>
                                         <li>
