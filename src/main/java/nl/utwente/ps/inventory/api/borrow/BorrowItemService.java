@@ -146,7 +146,7 @@ public class BorrowItemService {
     @Transactional
     public List<BorrowItemDTO> getBorrowItemsByCollectionId(Integer collectionId, Integer numberOfItems, Integer userId) {
         // Fetch the collection by ID
-        BaseCollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
+        CollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
         if (collection == null) {
             throw new IllegalArgumentException("Collection with ID " + collectionId + " does not exist.");
         }
@@ -197,7 +197,7 @@ public class BorrowItemService {
     @Transactional
     public List<BorrowItemDTO> borrowItemsByCollectionAndQuantity(Integer collectionId, Integer numberOfItems, Integer userId) {
         // Fetch the collection by ID
-        BaseCollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
+        CollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
         if (collection == null) {
             throw new IllegalArgumentException("Collection with ID " + collectionId + " does not exist.");
         }

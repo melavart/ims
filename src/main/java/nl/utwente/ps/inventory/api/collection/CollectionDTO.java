@@ -23,7 +23,11 @@ import java.util.Set;
 @EqualsAndHashCode(callSuper = true)
 public class CollectionDTO extends BaseCollectionDTO {
 
-    private Set<VariableDTO> variables;
+    @Valid
+    @NotNull(message = "Please a provide a non-null category")
+    private BaseCategoryDTO category;
+    @Valid
+    private ProjectDTO project;
 
     /**
      * Constructor with required parameters
@@ -38,11 +42,11 @@ public class CollectionDTO extends BaseCollectionDTO {
      * @param vendor the vendor of the collection
      * @param room the room where the collection is located
      * @param position the exact position of the collection in the room
-     * @param variables the set of variables for thiS collection
      */
-    public CollectionDTO(Integer id, String name, BaseCategoryDTO category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, ProjectDTO project, String description, String vendor, String room, String position, Set<VariableDTO> variables) {
-        super(id, name, category, type, totalQuantity, availableQuantity, project, description, vendor, room, position);
-        this.variables = variables;
+    public CollectionDTO(Integer id, String name, BaseCategoryDTO category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, ProjectDTO project, String description, String vendor, String room, String position) {
+        super(id, name, type, totalQuantity, availableQuantity, description, vendor, room, position);
+        this.category = category;
+        this.project = project;
     }
 
 }

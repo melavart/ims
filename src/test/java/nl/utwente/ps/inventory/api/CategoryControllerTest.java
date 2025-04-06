@@ -108,7 +108,7 @@ class CategoryControllerTest {
 
         // insert a new category
         String categoryName = UUID.randomUUID().toString();
-        BaseCategoryDTO categoryDTO = new BaseCategoryDTO(categoryName);
+        BaseCategoryDTO categoryDTO = new BaseCategoryDTO(null,categoryName);
         String requestBody = objectMapper.writeValueAsString(categoryDTO);
         MvcResult response = mockMvc.perform(post(API)
                         .contentType(MediaType.APPLICATION_JSON)

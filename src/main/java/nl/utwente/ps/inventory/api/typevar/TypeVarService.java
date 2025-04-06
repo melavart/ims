@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.api.typevar;
 
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
+import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
@@ -58,7 +59,7 @@ public class TypeVarService {
      * @return the item variables
      */
     @Transactional
-    public List<TypeVarDTO<?>> findAllByItem(BaseCollectionDTO item) {
+    public List<TypeVarDTO<?>> findAllByItem(CollectionDTO item) {
         List<TypeVarDTO<?>> variables = new ArrayList<>();
 
         for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories.values()) {
@@ -79,7 +80,7 @@ public class TypeVarService {
      */
     @Transactional
     public List<TypeVarDTO<?>> findAllByVariable(VariableDTO variable) {
-        return findAllByVariableEntity(variableMapper.variableDTOtoVariable(variable));
+        return findAllByVariableEntity(variableMapper.variableDTOToVariable(variable));
     }
 
     /**
