@@ -10,7 +10,8 @@ function FormInput({
                        min = null,
                        max = null,
                        defaultValue = "",
-                       required = null
+                       required = null,
+                       onChange = null
                    }) {
     const context = useContext(StateFormContext);
 
@@ -20,7 +21,12 @@ function FormInput({
 
     return <input type={type} className={className} id={id} step={step} min={min} max={max}
                   name={name} required={required} value={context.getValue(name, defaultValue)}
-                  onChange={ev => context.setValue(name, ev)}/>
+                  onChange={ev => {
+                      context.setValue(name, ev)
+                      if (onChange != null) {
+                          onChange(ev.target.value);
+                      }
+                  }}/>
 }
 
 export default FormInput;

@@ -3,8 +3,14 @@ import {useContext, useState} from "react";
 import {GlobalContext} from "./Layout.jsx";
 import getApiUrl from "../utils/dev.jsx";
 import ToolTip from "../components/ToolTip.jsx";
+import {StateForm} from "../components/form/StateForm.jsx";
+import FormSubmitButton from "../components/FormSubmitButton.jsx";
+import ApiRequestData from "../utils/api.jsx";
+import FormInput from "../components/form/FormInput.jsx";
+import FormSelect from "../components/form/FormSelect.jsx";
+import {setAlert} from "../components/Alert.jsx";
 
-function showCheckoutTable(bag, itemData) {
+function CheckoutTable({bag, itemData}) {
     function checkoutRowIndividual(bag, item) {
         let error = <></>;
 
@@ -58,7 +64,8 @@ function showCheckoutTable(bag, itemData) {
         } else {
             let available = itemData.collections[item.collectionId];
             if (available < item.count) {
-                error = <ToolTip title={`There are only ${available} available. Modify the count to borrow this item.`} className="my-auto">
+                error = <ToolTip title={`There are only ${available} available. Modify the count to borrow this item.`}
+                                 className="my-auto">
                     <i className="bi bi-exclamation-circle text-danger-emphasis ms-2 my-auto"></i>
                 </ToolTip>;
             }
@@ -72,10 +79,9 @@ function showCheckoutTable(bag, itemData) {
                 {
                     itemData.collections[item.collectionId] == null ?
                         <input className="form-control" type="number" value={item.count} disabled/> :
-                        <input className="form-control" type="number" value={item.count} min={1}
-                               max={itemData.collections[item.collectionId]}
-                               onChange={x => bag.setItems(item.type, item.collectionId, x.target.value)}/>
-
+                        <FormInput className="form-control" type="number" defaultValue={item.count} min={1}
+                                   max={itemData.collections[item.collectionId]}
+                                   onChange={x => bag.setItems(item.type, item.collectionId, x)}/>
                 }
                 {error}
             </td>
@@ -94,8 +100,8 @@ function showCheckoutTable(bag, itemData) {
             <th scope="row">{item.type === 0 ? item.itemId : <></>}</th>
             <td>{item.itemName}</td>
             <td>
-                <input className="form-control" type="number" value={item.count} min={1} max={100}
-                       onChange={x => bag.setItems(item.type, item.collectionId, x.target.value)}/>
+                <FormInput className="form-control" type="number" defaultValue={item.count} min={1} max={100}
+                           onChange={x => bag.setItems(item.type, item.collectionId, x)}/>
             </td>
             <td>
                 <button type="button" className="btn btn-sm btn-outline-danger text-danger-emphasis"
@@ -148,7 +154,8 @@ function showCheckoutTable(bag, itemData) {
 }
 
 function Checkout() {
-    const {bag} = useContext(GlobalContext);
+    const {bag, session} = useContext(GlobalContext);
+    const borrowRequest = new ApiRequestData("/api/", "POST", true);
     const [itemData, setItemData] = new useState({update: 0, collections: {}, items: {}, requested: false})
 
     function loadItemInfo(collectionId) {
@@ -185,8 +192,75 @@ function Checkout() {
         });
     }
 
+    async function borrowItems({data}) {
+        const endDate = data.get("endDate");
+        console.log(endDate);
+
+        if (endDate == null) { // Do a check on the end date
+            setAlert("warning", "An end date is required!");
+            return false;
+        }
+
+        let items = []; // Collect all items in an array
+        for (const item of bag.list()) {
+            items.push({
+                itemCollectionId: item.collectionId,
+                itemId: item.type === 0 ? item.itemId : null,
+                quantity: item.count,
+                returnDate: endDate
+            });
+        }
+
+        if (session.isEmployee()) {
+            return await borrowItemsEmployee(items);
+        } else {
+            return await borrowItemsGuest(items, data.get("supervisor"));
+        }
+    }
+
+    async function borrowItemsEmployee(items) {
+        const response = await borrowRequest.request(items, "borrowedItems");
+
+        if (response.success) {
+            setAlert("success", "Borrowed all items");
+            return true;
+        }
+
+        if (response.status === 400) {
+            setAlert("error", "Something went wrong, make sure all items are still available!");
+            setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
+        }
+
+        return false;
+    }
+
+    async function borrowItemsGuest(items, supervisor) {
+        // if (supervisor === "null") {
+        //     setAlert("warning", "Please select a supervisor in order to create your request!");
+        //     return false;
+        // }
+
+        const request = {
+            supervisorId: supervisor,
+            items: items
+        };
+
+        const response = await borrowRequest.request(request, "borrowRequest");
+
+        if (response.success) {
+            setAlert("success", "Borrow request has been made.");
+            return true;
+        }
+
+        if (response.status === 400) {
+            setAlert("error", "Something went wrong, make sure all items are still available!");
+            setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
+        }
+
+        return false;
+    }
+
     if (!itemData.requested) {
-        console.log("Starting requests!")
         let requestedCollections = []
 
         for (const item of bag.list()) {
@@ -211,33 +285,44 @@ function Checkout() {
     }
 
     return (<div className="d-flex flex-column contents">
-        <h1 className="fw-bold text-center">Borrow items</h1>
-        <div className="d-flex justify-content-center py-4">
-            <div className="col-5 mx-3 mb-3">
-                {showCheckoutTable(bag, itemData)}
-            </div>
-            <div className="vr"></div>
-            <div className="col-3 mx-3 mb-3">
-                <form>
+        <StateForm asyncAction={borrowItems}>
+            <h1 className="fw-bold text-center">Borrow items</h1>
+            <div className="d-flex justify-content-center py-4">
+                <div className="col-5 mx-3 mb-3">
+                    <CheckoutTable bag={bag} itemData={itemData}/>
+                </div>
+                <div className="vr"></div>
+                <div className="col-3 mx-3 mb-3">
                     <h2 className="mb-5">Borrow {bag.bagCount()} item(s)</h2>
                     <div className="form-floating mb-3">
-                        <input className="form-control" aria-required="true" type="date"/>
+                        <FormInput className="form-control" required={true} type="date" name="endDate"/>
                         <label className="form-label">Borrow until</label>
                     </div>
-                    <button type="button" className="btn btn-primary w-100" onClick={() => bag.updateBag([])}>
-                        Borrow all items
-                    </button>
-                    <button type="button" className="btn btn-outline-primary w-100 mt-2" onClick={() => setItemData({
-                        update: 0,
-                        collections: [],
-                        items: [],
-                        requested: false
-                    })}>
+                    {
+                        session.isEmployee() ?
+                            <></> :
+                            <div className="mb-3">
+                                <label className="form-label">Supervisor</label>
+                                <FormSelect className="form-select" required={true} name="supervisor">
+                                    <option value="null">Select your supervisor</option>
+                                    {/* TODO: Get the supervisors for this guest */}
+                                </FormSelect>
+                            </div>
+                    }
+                    <FormSubmitButton classes="w-100" apiRequest={borrowRequest}
+                                      text={session.isEmployee() ? "Borrow all items" : "Create borrow request"}/>
+                    <button type="submit" className="btn btn-outline-primary w-100 mt-2"
+                            onClick={() => setItemData({
+                                update: 0,
+                                collections: [],
+                                items: [],
+                                requested: false
+                            })}>
                         Refresh item info
                     </button>
-                </form>
+                </div>
             </div>
-        </div>
+        </StateForm>
     </div>);
 }
 
