@@ -219,7 +219,7 @@ function Checkout() {
     }
 
     async function borrowItemsEmployee(items) {
-        const response = await borrowRequest.request(items, "borrowedItems");
+        const response = await borrowRequest.request(items, "borrowedItems/");
 
         if (response.success) {
             setAlert("success", "Borrowed all items");
@@ -235,17 +235,17 @@ function Checkout() {
     }
 
     async function borrowItemsGuest(items, supervisor) {
-        // if (supervisor === "null") {
-        //     setAlert("warning", "Please select a supervisor in order to create your request!");
-        //     return false;
-        // }
+        if (supervisor === "null") {
+            setAlert("warning", "Please select a supervisor in order to create your request!");
+            return false;
+        }
 
         const request = {
-            supervisorId: supervisor,
-            items: items
+            borrowRequest: {supervisorId: supervisor},
+            borrowedItems: items
         };
 
-        const response = await borrowRequest.request(request, "borrowRequest");
+        const response = await borrowRequest.request(request, "borrowRequest/");
 
         if (response.success) {
             setAlert("success", "Borrow request has been made.");
