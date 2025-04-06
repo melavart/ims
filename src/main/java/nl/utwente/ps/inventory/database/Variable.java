@@ -2,14 +2,15 @@ package nl.utwente.ps.inventory.database;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Setter
 @Getter
 @EqualsAndHashCode
 @Entity
+@Table(name = "Variable")
+@AllArgsConstructor
+@NoArgsConstructor
 public class Variable {
 
     @Id
@@ -28,16 +29,5 @@ public class Variable {
     @Enumerated(EnumType.ORDINAL)
     @Column(name = "type", nullable = false)
     private VariableType type;
-
-    public Variable() {
-    }
-
-    public Variable(Integer id, String name, Category category, VariableType type) {
-        this.id = id;
-        this.name = name;
-        this.category = category;
-        this.type = type;
-    }
-
 
 }

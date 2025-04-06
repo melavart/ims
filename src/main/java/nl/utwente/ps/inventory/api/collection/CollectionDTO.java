@@ -13,25 +13,16 @@ import java.util.Set;
 @Getter
 @Setter
 @ToString
-@AllArgsConstructor
 @NoArgsConstructor
-@EqualsAndHashCode
-public class CollectionDTO {
-    private Integer id;
-    private String name;
-    private BaseCategoryDTO category;
-    private ItemCollectionType type;
-    private Integer totalQuantity;
-    private Integer availableQuantity;
-    private String description;
-    private String vendor;
-    private String room;
-    private String position;
+@EqualsAndHashCode(callSuper = true)
+public class CollectionDTO extends BaseCollectionDTO {
+
     private Set<VariableDTO> variables;
 
     /**
      * Constructor with required parameters
      *
+     * @param id  id of the collection
      * @param name              name of the collection
      * @param category          category of the collection
      * @param type              type of collection (BULK or UNIQUE)
@@ -43,16 +34,8 @@ public class CollectionDTO {
      * @param position the exact position of the collection in the room
      * @param variables the set of variables for thiS collection
      */
-    public CollectionDTO(String name, BaseCategoryDTO category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<VariableDTO> variables) {
-        this.name = name;
-        this.category = category;
-        this.type = type;
-        this.totalQuantity = totalQuantity;
-        this.availableQuantity = availableQuantity;
-        this.description = description;
-        this.vendor = vendor;
-        this.room = room;
-        this.position = position;
+    public CollectionDTO(Integer id, String name, BaseCategoryDTO category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<VariableDTO> variables) {
+        super(id, name, category, type, totalQuantity, availableQuantity, description, vendor, room, position);
         this.variables = variables;
     }
 

@@ -20,10 +20,4 @@ public interface CategoryMapper {
 
     Category categoryDTOtoCategory(BaseCategoryDTO categoryDTO);
 
-    VariableDTO variableToVariableDTO(Variable variable);
-
-    Variable variableDTOtoVariable(VariableDTO variableDTO);
-
-    Variable variableDTOToVariable(VariableDTO var);
-
 }

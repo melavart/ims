@@ -28,7 +28,7 @@ public class EmailController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     public void sendWelcome(@RequestParam(name = "user") Integer userId) {
         UserDTO user = userService.findUserById(userId);
-        emailService.sendWelcomeMessage(user);
+        emailService.sendWelcome(user);
     }
 
 

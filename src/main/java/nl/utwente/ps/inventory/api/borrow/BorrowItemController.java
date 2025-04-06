@@ -1,6 +1,12 @@
 package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
+import nl.utwente.ps.inventory.api.email.EmailService;
+import nl.utwente.ps.inventory.api.user.UserController;
+import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -13,6 +19,11 @@ import java.util.List;
 public class BorrowItemController {
 
     private final BorrowItemService borrowItemService;
+    private final EmailService emailService;
+    private final UserService userService;
+
+
+    private static final Logger logger = LoggerFactory.getLogger(BorrowItemController.class);
 
     /**
      * Get all BorrowItems for a specific user.
@@ -49,7 +60,17 @@ public class BorrowItemController {
     public List<BorrowItemDTO> borrowItems(@RequestParam Integer collectionId,
                                                            @RequestParam Integer numberOfItems,
                                                            @RequestParam Integer userId) {
-        return borrowItemService.borrowItemsByCollectionAndQuantity(collectionId, numberOfItems, userId);
+
+        UserDTO user = userService.findUserById(userId);
+        List<BorrowItemDTO> borrowedItems = borrowItemService.borrowItemsByCollectionAndQuantity(collectionId, numberOfItems, userId);
+
+        try {
+            emailService.sendBorrowed(user, borrowedItems);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return borrowedItems;
     }
 
     //Get items by colllection id and specific number
