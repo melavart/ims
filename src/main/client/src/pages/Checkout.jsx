@@ -9,6 +9,7 @@ import ApiRequestData from "../utils/api.jsx";
 import FormInput from "../components/form/FormInput.jsx";
 import FormSelect from "../components/form/FormSelect.jsx";
 import {setAlert} from "../components/Alert.jsx";
+import {StringDateToUnix} from "../utils/date.jsx";
 
 function CheckoutTable({bag, itemData}) {
     function checkoutRowIndividual(bag, item) {
@@ -193,8 +194,7 @@ function Checkout() {
     }
 
     async function borrowItems({data}) {
-        const endDate = new Date(data.get("endDate"));
-        console.log(endDate);
+        const endDate = StringDateToUnix(data.get("endDate"));
 
         if (endDate == null) { // Do a check on the end date
             setAlert("warning", "An end date is required!");
@@ -207,7 +207,7 @@ function Checkout() {
                 itemCollectionId: item.collectionId,
                 itemId: item.type === 0 ? item.itemId : null,
                 quantity: item.count,
-                returnDate: Math.round(endDate.valueOf() / 1000)
+                returnDate: endDate
             });
         }
 
@@ -235,10 +235,10 @@ function Checkout() {
     }
 
     async function borrowItemsGuest(items, supervisor) {
-        // if (supervisor === "null") {
-        //     setAlert("warning", "Please select a supervisor in order to create your request!");
-        //     return false;
-        // }
+        if (supervisor === "null") {
+            setAlert("warning", "Please select a supervisor in order to create your request!");
+            return false;
+        }
 
         const request = {
             borrowRequest: {supervisorId: supervisor},
