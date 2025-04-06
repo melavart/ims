@@ -55,7 +55,7 @@ npm-lint:
     - front-end
 
 # Build the front-end code
-npm-build:
+npm-build-client:
   image: $NODE_IMAGE
   stage: build
   cache:
@@ -78,13 +78,38 @@ npm-build:
     - main
     - front-end
 
+# Build the front-end code
+npm-build-email:
+  image: $NODE_IMAGE
+  stage: build
+  cache:
+    key: "npm-${CI_COMMIT_REF_SLUG}"  # Cache key based on the branch name
+    paths:
+      - "node_modules/"  # Cache the node_modules directory
+  before_script:
+    - echo "Installing npm dependencies..."
+    - cd src/main/email
+    - npm install
+  script:
+    - echo "Building npm project..."
+    - npm run build
+  artifacts:
+    name: "${PROJECT_NAME} email-templates ${CI_COMMIT_REF_NAME}-${CI_PIPELINE_ID}"
+    when: always
+    paths:
+      - "src/main/resources/email-templates/*"
+  only:
+    - main
+    - testing
+
 # Build and test the java code
 java-build:
   # select the most appropriate image for your project
   image: $JAVA_IMAGE
   stage: build
   dependencies:
-    - npm-build
+    - npm-build-client
+    - npm-build-email
   # Cache downloaded dependencies and plugins between builds.
   # The key here separates one cache per branch/tag ($CI_COMMIT_REF_SLUG)
   cache:

@@ -29,7 +29,7 @@ public class BorrowRequestController {
     @PostMapping("/")
     public BorrowRequestDTO newBorrowRequest(@RequestBody BorrowRequestWithItemsDTO body) {
 
-        BorrowRequestDTO borrowRequest = body.getBorrowRequestDTO();
+        BorrowRequestDTO borrowRequest = body.getBorrowRequest();
         List<BorrowItemDTO> borrowItems = body.getBorrowedItems();
 
         // Set the status of the borrow request to PENDING
@@ -38,14 +38,17 @@ public class BorrowRequestController {
         // Save the borrow request
         BorrowRequestDTO savedBorrowRequest = borrowRequestService.createBorrowRequest(borrowRequest);
 
-        // Save each borrow item
-        if (borrowItems != null && !borrowItems.isEmpty()) {
-            borrowItems.forEach(borrowItem -> {
-                borrowItem.setRequestId(savedBorrowRequest.getId()); // Associate the borrow request ID
-                borrowItemService.createBorrowItem(borrowItem);
-            });
+        if(savedBorrowRequest != null) {
+            // Save each borrow item
+            if (borrowItems != null && !borrowItems.isEmpty()) {
+                borrowItems.forEach(borrowItem -> {
+                    borrowItem.setRequestId(savedBorrowRequest.getId()); // Associate the borrow request ID
+                    borrowItemService.createBorrowItem(borrowItem);
+                });
+            }
+        } else {
+            throw new IllegalArgumentException("Borrow request could not be created because of an empty borrowedItem List");
         }
-
         return savedBorrowRequest;
     }
 

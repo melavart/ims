@@ -15,6 +15,10 @@ public class CollectionController {
 
     private final CollectionService collectionsService;
 
+    /**
+     * Constructor for collection controller
+     * @param collectionsService service that does the CRUD operations
+     */
     public CollectionController(CollectionService collectionsService) {
         this.collectionsService = collectionsService;
     }

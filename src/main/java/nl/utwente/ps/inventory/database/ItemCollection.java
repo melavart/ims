@@ -2,10 +2,7 @@ package nl.utwente.ps.inventory.database;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
-import lombok.ToString;
+import lombok.*;
 import org.hibernate.annotations.ColumnDefault;
 
 @Setter
@@ -13,19 +10,22 @@ import org.hibernate.annotations.ColumnDefault;
 @ToString
 @EqualsAndHashCode
 @Entity
+@Table(name = "ItemCollection")
+@AllArgsConstructor
+@NoArgsConstructor
 public class ItemCollection {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     @Column(name = "id", nullable = false)
     private Integer id;
 
+    @Column(name = "name", nullable = false)
+    private String name;
+
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "category_id", nullable = false)
     @JsonBackReference
     private Category category;
-
-    @Column(name = "name", nullable = false)
-    private String name;
 
     @Enumerated(EnumType.ORDINAL)
     @Column(name = "type", nullable = false)
@@ -52,33 +52,8 @@ public class ItemCollection {
     @Column(name = "position")
     private String position;
 
-    public ItemCollection() {
-    }
-
-    public ItemCollection(Integer id, String name, Category category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position) {
-        this.id = id;
-        this.category = category;
-        this.name = name;
-        this.type = type;
-        this.totalQuantity = totalQuantity;
-        this.availableQuantity = availableQuantity;
-        this.description = description;
-        this.vendor = vendor;
-        this.room = room;
-        this.position = position;
-    }
-
-    public ItemCollection(Integer id, Category category, String name, ItemCollectionType type, Integer totalQuantity, String description, String vendor, String room, String position) {
-        this.id = id;
-        this.category = category;
-        this.name = name;
-        this.type = type;
-        this.totalQuantity = totalQuantity;
-        this.availableQuantity = totalQuantity;
-        this.description = description;
-        this.vendor = vendor;
-        this.room = room;
-        this.position = position;
-    }
+    @ManyToOne
+    @JoinColumn(name = "project_id")
+    private Project project;
 
 }

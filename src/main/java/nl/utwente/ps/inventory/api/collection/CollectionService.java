@@ -2,7 +2,6 @@ package nl.utwente.ps.inventory.api.collection;
 
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
-import nl.utwente.ps.inventory.api.category.VariableService;
 import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
 import nl.utwente.ps.inventory.api.exception.CollectionAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
@@ -12,7 +11,6 @@ import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
-import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,28 +36,22 @@ public class CollectionService {
     private final TypeVarService typeVarService;
     private final CategoryService categoryService;
     private final CategoryMapper categoryMapper;
-    private final TypeVarMapper typeVarMapper;
-    private final VariableService variableService;
 
     /**
      * Constructor of a service for handling operations with a service
-     *
      * @param collectionRepository the local repository of the collections
-     * @param collectionMapper     mapper to handle the transformations between data transfer object and entity for the collection
-     * @param itemService          the local repository of the items
-     * @param typeVarService       service that handles CRUD operations of the variables
-     * @param categoryService      service that handles CRUD operations of the categories
-     * @param categoryMapper       mapper to handle the transformations between data transfer object and entity for the category
+     * @param collectionMapper mapper to handle the transformations between data transfer object and entity for the collection
+     * @param itemService the local repository of the items
+     * @param typeVarService service that handles CRUD operations of the variables
+     * @param categoryService service that handles CRUD operations of the categories
      */
-    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper, VariableService variableService) {
+    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService, CategoryMapper categoryMapper) {
         this.collectionRepository = collectionRepository;
         this.collectionMapper = collectionMapper;
         this.itemService = itemService;
         this.typeVarService = typeVarService;
         this.categoryService = categoryService;
         this.categoryMapper = categoryMapper;
-        this.typeVarMapper = typeVarMapper;
-        this.variableService = variableService;
     }
 
     /**
@@ -72,30 +64,28 @@ public class CollectionService {
         return collectionMapper.collectionToDTOList(collectionRepository.findAll());
     }
 
-    public BaseCollectionDTO getCollectionById(Integer collectionId) {
-        Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
-        return collectionMapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
+    public CollectionDTO getCollectionById(Integer collectionId){
+         Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
+         return (CollectionDTO) collectionMapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
     }
 
     /**
      * Delete a collection by identifier
-     *
      * @param collectionId the identifier of the collection
      */
     @Transactional
-    public void deleteCollection(Integer collectionId) {
+    public void deleteCollection(Integer collectionId){
         collectionRepository.deleteById(collectionId);
     }
 
     /**
      * Creates a new collection into the database
-     *
      * @param collectionWithVars the collection to be added to the database
      * @return created collection
      */
     @Transactional
-    public BaseCollectionDTO createCollection(CollectionDTO collectionWithVars) {
-        List<CollectionVarDTO> vars = checkVariables(collectionWithVars);
+    public BaseCollectionDTO createCollection(CollectionDTO collectionWithVars){
+
         BaseCollectionDTO collection = collectionMapper.varToCollectionDTO(collectionWithVars);
         Integer itemCount = collection.getTotalQuantity();
         collection.setTotalQuantity(0);
@@ -103,78 +93,44 @@ public class CollectionService {
         checkCollection(collection);
         ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
         BaseCollectionDTO saved = collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
-        setQuantities(collection, saved, itemCount);
-        addVariableList(saved, vars);
-        collection.setId(saved.getId());
-        updateCollection(saved.getId(), collection);
-        return collection;
-    }
-
-    public void addItems(BaseCollectionDTO collection, Integer itemCount) {
-        ItemDTO item = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
-        IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
-    }
-
-    public List<CollectionVarDTO> checkVariables(CollectionDTO collectionWithVars){
-        List<CollectionVarDTO> vars = new ArrayList<>();
-        collectionWithVars.getVariables().forEach(collectionVarDTO -> {
-            Integer varId = collectionVarDTO.getTypeVar().getId().getVariableId();
-            VariableDTO associatedVar = variableService.geVariableById(varId);
-            VariableType type = associatedVar.getType();
-            if (type.getValue().equals(collectionVarDTO.getTypeVar().getType()) && type.isValidValue(collectionVarDTO.getTypeVar().getValue())) {
-                vars.add(collectionVarDTO);
-            }
-        });
-        return vars;
-    }
-
-    public void addVariableList(BaseCollectionDTO collection, List<CollectionVarDTO> variables){
-        for (CollectionVarDTO colVar : variables) {
-            Integer varId = colVar.getTypeVar().getId().getVariableId();
-            VariableDTO variable = variableService.geVariableById(varId);
-
-            // set the type var ID
-            colVar.getTypeVar().setId(new TypeVarIdDTO(collection.getId(), varId));
-
-            typeVarService.createTypeVar(collection, variable, colVar.getTypeVar());
-
-        }
-    }
-
-    /**
-     * Sets the correct quantities of items depending on item collection type
-     * If the collection is INFINITE, meaning the count of items is not specified, then the
-     * Else if the collection is UNIQUE or BULK the quantity shall be set by user.
-     *
-     * @param newCollectionDTO the collection that the entity will be updated to
-     * @param saved already existing collection that was saved in the database
-     * @param itemCount the amount of items provided by user
-     */
-    public void setQuantities(BaseCollectionDTO newCollectionDTO,BaseCollectionDTO saved , Integer itemCount){
-        if (newCollectionDTO.getType() == ItemCollectionType.UNIQUE ) {
+        if (collection.getType() == ItemCollectionType.UNIQUE ) {
             addItems(saved, itemCount);
         }
-        if (itemCount == null || itemCount < 0) {
-            newCollectionDTO.setAvailableQuantity(Integer.MAX_VALUE);
-            newCollectionDTO.setTotalQuantity(Integer.MAX_VALUE);
+        if (itemCount == null) {
+            collection.setAvailableQuantity(Integer.MAX_VALUE);
+            collection.setTotalQuantity(Integer.MAX_VALUE);
         }
         else {
-            newCollectionDTO.setTotalQuantity(itemCount);
-            newCollectionDTO.setAvailableQuantity(itemCount);
+            collection.setTotalQuantity(itemCount);
+            collection.setAvailableQuantity(itemCount);
         }
+        collection.setId(saved.getId());
+        updateCollection(saved.getId(), collection);
+
+        // ONLY add items if its unique, bulk collections dont have items
+        if (collection.getType() == ItemCollectionType.UNIQUE) {
+            ItemDTO item = new ItemDTO(null, saved, ItemCondition.GOOD, ItemStatus.AVAILABLE);
+            IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
+            itemService.createItem(item);
+        }
+        return collection;
+    }
+    public void addItems(BaseCollectionDTO collection, Integer itemCount){
+        ItemDTO item = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
+        IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
     }
 
     public void checkCollection(BaseCollectionDTO collection){
         if (collectionRepository.existsByName(collection.getName())) {
             throw new CollectionAlreadyExistsException("Collection with name " + collection.getName() + " already exists.");
-        } else if (!categoryService.categoryExists(collection.getCategory().getId())) {
+        }
+        else if (!categoryService.categoryExists(collection.getCategory().getId())) {
             throw new CategoryNotFoundException(collection.getCategory().getId());
         }
     }
 
     /**
      * Gets all items of a collection
-     *
      * @param collectionId identifier of the collection
      * @return a list of items of a collection
      */
@@ -187,14 +143,13 @@ public class CollectionService {
 
     /**
      * Adds a new item to a collection
-     *
      * @param collectionId the identifier of the collection
-     * @param item         the item to be added to the collection
+     * @param item the item to be added to the collection
      * @return the item added
      */
     @Transactional
     public ItemDTO addItemToCollection(Integer collectionId, ItemDTO item) {
-        BaseCollectionDTO collection = getCollectionById(collectionId);
+        CollectionDTO collection = getCollectionById(collectionId);
         collection.setTotalQuantity(collection.getTotalQuantity() + 1);
         collection.setAvailableQuantity(collection.getAvailableQuantity() + 1);
 
@@ -206,18 +161,66 @@ public class CollectionService {
     }
 
     /**
+     * Updates a specific column (e.g., availableQuantity) of a collection in the database.
+     * @param collectionId the identifier of the collection
+     * @param availableQuantity the new value for the availableQuantity column
+     * @return the updated collection
+     */
+    @Transactional
+    public BaseCollectionDTO updateCollectionAvailableQuantity(Integer collectionId, Integer availableQuantity) {
+        // Retrieve the collection entity
+        ItemCollection collection = collectionRepository.findById(collectionId)
+                .orElseThrow(() -> new CollectionNotFoundException(collectionId));
+
+        // Update the specific column
+        collection.setAvailableQuantity(availableQuantity);
+
+        // Save the updated entity
+        ItemCollection updatedCollection = collectionRepository.save(collection);
+
+        // Return the updated DTO
+        return collectionMapper.collectionToCollectionDTO(updatedCollection);
+    }
+
+    /**
      * Deletes all items in the repository
      */
     @Transactional
-    public void deleteAll() {
+    public void deleteAll(){
         itemService.deleteAll();
         collectionRepository.deleteAll();
     }
 
     /**
+     * Adds a variable to a collection
+     * @param collectionId the identifier of the collection
+     * @param variableId the identifier of the variable to be added
+     * @param typeVar the type of the variable to be added
+     * @return a type variable added to a collection
+     */
+    @Transactional
+    public TypeVarDTO<?> addVariableToCollection(Integer collectionId, Integer variableId, TypeVarDTO<?> typeVar) {
+        // retrieve the collection and variable
+        CollectionDTO collection = getCollectionById(collectionId);
+        VariableDTO variable = categoryService.getVariableById(collection.getCategory(), variableId);
+
+        // set the type var ID
+        typeVar.setId(new TypeVarIdDTO(collectionId, variableId));
+
+        typeVar = typeVarService.createTypeVar(collection, variable, typeVar);
+
+        return typeVar;
+    }
+
+    public List<TypeVarDTO<?>> getAllVariables(Integer collectionId) {
+        CollectionDTO collection = getCollectionById(collectionId);
+        return typeVarService.findAllByCategory(collection.getCategory());
+    }
+
+
+    /**
      * Updates and saves an existing hardware item.
-     *
-     * @param id                the identifier of the item
+     * @param id the identifier of the item
      * @param updatedCollection the updated item that should be saved
      */
     @Transactional
@@ -240,42 +243,11 @@ public class CollectionService {
     }
 
     public List<CollectionVarDTO> getAllVariablesByCollection(Integer collectionId) {
-        BaseCollectionDTO collection = getCollectionById(collectionId);
-        List<TypeVarDTO<?>> typeVars = typeVarService.findAllByItem(collection);
-        List<CollectionVarDTO> collectionVars = new ArrayList<>();
-        for (TypeVarDTO<?> typeVar : typeVars) {
-            TypeVar<?> entity = typeVarMapper.generalTypeVarToEntity(typeVar);
-            Variable var = entity.getVariable();
-            VariableDTO dto = variableService.geVariableById(var.getId());
-            CollectionVarDTO collectionVar = new CollectionVarDTO(dto.getName(), typeVar);
-            collectionVars.add(collectionVar);
-        }
-        return collectionVars;
+        // TODO implement this function
+        // this function was somehow missing causing build errors
+        return new ArrayList<>();
+
     }
-
-    /**
-     * Updates a specific column (e.g., availableQuantity) of a collection in the database.
-     *
-     * @param collectionId      the identifier of the collection
-     * @param availableQuantity the new value for the availableQuantity column
-     * @return the updated collection
-     */
-    @Transactional
-    public BaseCollectionDTO updateCollectionAvailableQuantity(Integer collectionId, Integer availableQuantity) {
-        // Retrieve the collection entity
-        ItemCollection collection = collectionRepository.findById(collectionId)
-                .orElseThrow(() -> new CollectionNotFoundException(collectionId));
-
-        // Update the specific column
-        collection.setAvailableQuantity(availableQuantity);
-
-        // Save the updated entity
-        ItemCollection updatedCollection = collectionRepository.save(collection);
-
-        // Return the updated DTO
-        return collectionMapper.collectionToCollectionDTO(updatedCollection);
-    }
-
 }
 
 

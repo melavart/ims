@@ -34,6 +34,7 @@ build/
 
 ### Remove generated folder ###
 /src/main/resources/static
+/src/main/resources/email-templates
 
 ### Remove non-dev config files ###
 **/config/*.properties

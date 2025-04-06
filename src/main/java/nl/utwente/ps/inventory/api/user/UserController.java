@@ -1,13 +1,19 @@
 package nl.utwente.ps.inventory.api.user;
 
+import jakarta.servlet.http.HttpServletResponse;
 import nl.utwente.ps.inventory.api.email.EmailService;
-import nl.utwente.ps.inventory.database.Role;
+import nl.utwente.ps.inventory.api.exception.EmailException;
+import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
+import nl.utwente.ps.inventory.api.role.RoleDTO;
+import nl.utwente.ps.inventory.middleware.JwtService;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.mail.MailSendException;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
-import java.util.UUID;
 
 @RestController
 @RequestMapping("/api/user")
@@ -16,16 +22,24 @@ public class UserController {
     private final UserService userService;
 
     private final EmailService emailService;
+    private final JwtService jwtService;
 
-    public UserController(UserService userService, EmailService emailService) {
+    private static final Logger logger = LoggerFactory.getLogger(UserController.class);
+
+    public UserController(UserService userService, EmailService emailService, JwtService jwtService) {
         this.userService = userService;
         this.emailService = emailService;
+        this.jwtService = jwtService;
     }
-
 
     @GetMapping("/")
     List<UserDTO> getAllUsers() {
         return userService.findAllUsers();
+    }
+
+    @GetMapping("/userWithBorrowedItems")
+    List<UserDTO> getAllUsersWithBorrowItems() {
+        return userService.findUsersWithBorrowedItems();
     }
 
     @GetMapping("/{id}")
@@ -39,10 +53,56 @@ public class UserController {
     }
 
     @PutMapping("/{id}/role")
-    UserDTO changeUserRole(@RequestBody Integer roleId, @PathVariable Integer id) {
-        //TODO header info to validate permissions?
-        Role role = Role.fromValue(roleId);
-        return userService.updateUserRole(role, id);
+    UserDTO changeUserRole(@RequestBody RoleDTO roleBody, @PathVariable Integer id, HttpServletResponse httpServletResponse) {
+        UserDTO user = userService.updateUserRole(roleBody, id);
+
+        try {
+            emailService.sendRoleChanged(user);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return user;
+    }
+
+    @PostMapping("/forgotPassword")
+    void forgotPassword(@RequestBody UserLoginDTO userBody) {
+        String token = userService.generateForgotPasswordToken(userBody.getEmail());
+        UserDTO user = userService.findUserByEmail(userBody.getEmail());
+
+        emailService.sendForgotPassword(user, token);
+    }
+
+    @PutMapping("/resetPassword")
+    UserDTO resetPassword(@RequestParam String token, @RequestBody UserLoginDTO userBody) {
+        String email = jwtService.getEmailFromJWT(token);
+        if (!email.equals(userBody.getEmail())) {
+            throw new UserNotFoundException("Invalid token for resetting your password");
+        }
+        UserDTO user = userService.updatePassword(email, userBody.getPassword());
+
+        try {
+            emailService.sendPasswordChanged(user);
+        } catch (EmailException e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return user;
+    }
+
+    @PutMapping("/update")
+    UserDTO updateUser(@RequestBody UserLoginDTO userBody, HttpServletResponse httpServletResponse) {
+
+        UserDTO user =  userService.updatePassword(userBody.getEmail(), userBody.getPassword());
+
+        try {
+            emailService.sendPasswordChanged(user);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+
+
+        return user;
     }
 
     @PostMapping("/signup")
@@ -50,24 +110,26 @@ public class UserController {
     UserDTO newUser(@RequestBody UserSignupDTO userBody) {
         UserDTO user = userService.createNewUser(userBody);
 
-        emailService.sendWelcomeMessage(user);
+        try {
+            emailService.sendWelcome(user);
+        } catch (Exception e) {
+            // it's possible that the email service does not work properly, but the user is still created
+            // so it's better to just ignore this error for the frontend and only log it to the console
+            logger.error(e.getMessage(), e);
+        }
 
         return user;
     }
 
     @PostMapping("/login")
-    ResponseEntity<LoginResponse> validateCredentials(@RequestBody UserLoginDTO userBody) {
-        //TODO implement securely
-        UserDTO user = userService.validateUserByCredentials(userBody);
-
-        UUID uuid = UUID.randomUUID();
-        long expireTime = System.currentTimeMillis() + 1000 * 3600;
-
-        LoginResponse loginResponse = new LoginResponse(user, uuid.toString(), expireTime);
-        return ResponseEntity.ok(loginResponse);
+    ResponseEntity<UserService.LoginResponse> loginUser(@RequestBody UserLoginDTO userBody) {
+        return userService.validateUserByCredentials(userBody);
     }
 
-    private record LoginResponse(UserDTO user, String token, long expireTime) {
+    @PostMapping("/logout")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void logoutUser() {
+        userService.clearUserContext();
     }
 
 }

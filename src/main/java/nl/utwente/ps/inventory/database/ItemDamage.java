@@ -1,14 +1,15 @@
 package nl.utwente.ps.inventory.database;
 
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 
 @Setter
 @Getter
 @EqualsAndHashCode
 @Entity
+@Table(name = "ItemDamage")
+@AllArgsConstructor
+@NoArgsConstructor
 public class ItemDamage {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -28,21 +29,10 @@ public class ItemDamage {
     private DamageCondition damageCondition;
 
     @Column(name = "reported_date", nullable = false)
-    private Integer reportedDate;
+    private Long reportedDate;
 
     @Column(name = "quantity")
     private Integer quantity;
 
-    public ItemDamage() {
-    }
-
-    public ItemDamage(Integer id, BorrowItem borrow, String description, DamageCondition damageCondition, Integer reportedDate, Integer quantity) {
-        this.id = id;
-        this.borrow = borrow;
-        this.description = description;
-        this.damageCondition = damageCondition;
-        this.reportedDate = reportedDate;
-        this.quantity = quantity;
-    }
 
 }

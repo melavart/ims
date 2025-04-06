@@ -2,9 +2,7 @@ package nl.utwente.ps.inventory.database;
 
 import com.fasterxml.jackson.annotation.JsonBackReference;
 import jakarta.persistence.*;
-import lombok.EqualsAndHashCode;
-import lombok.Getter;
-import lombok.Setter;
+import lombok.*;
 import org.hibernate.annotations.OnDelete;
 import org.hibernate.annotations.OnDeleteAction;
 
@@ -12,6 +10,9 @@ import org.hibernate.annotations.OnDeleteAction;
 @Getter
 @EqualsAndHashCode
 @Entity
+@Table(name = "Item")
+@AllArgsConstructor
+@NoArgsConstructor
 public class Item {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
@@ -32,14 +33,8 @@ public class Item {
     @Column(name = "status", nullable = false)
     private ItemStatus status;
 
-    public Item() {
-    }
-
-    public Item(Integer id, ItemCollection itemCollection, ItemCondition condition, ItemStatus status) {
-        this.id = id;
-        this.itemCollection = itemCollection;
-        this.condition = condition;
-        this.status = status;
-    }
+    @ManyToOne
+    @JoinColumn(name = "project_id")
+    private Project project;
 
 }
