@@ -8,6 +8,7 @@ import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
+import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -16,7 +17,6 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -225,10 +225,9 @@ public class EmailServiceImpl implements EmailService {
         // should not be empty
         if (borrowedItems.isEmpty()) return;
 
-        // borrow date should be the same
         BorrowItemDTO borrowedItem = borrowedItems.getFirst();
-        Date borrowDate = new Date(borrowedItem.getBorrowDate());
-        Date returnDate = new Date((long) borrowedItem.getBorrowDate() + borrowedItem.getBorrowedUntil());
+        String borrowDate = UnixTime.getFormattedDate(borrowedItem.getBorrowDate());
+        String returnDate = UnixTime.getFormattedDate(borrowedItem.getBorrowedUntil());
 
 
         TemplateEmailDTO email = new TemplateEmailDTO(
@@ -250,7 +249,7 @@ public class EmailServiceImpl implements EmailService {
         if (returnedItems.isEmpty()) return;
 
         BorrowItemDTO returnedItem = returnedItems.getFirst();
-        Date returnDate = new Date(returnedItem.getReturnDate());
+        String returnDate = UnixTime.getFormattedDate(returnedItem.getBorrowDate());
 
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),

@@ -30,12 +30,12 @@
 
                             <p>
                                 Your borrowing was successfully completed on
-                                <!--/*@thymesVar id="borrowDate" type="java.util.Date"*/-->
-                                <strong th:text="${#dates.format(borrowDate, 'dd-MM-yyyy')}">1-04-2025</strong>. <br>
+                                <!--/*@thymesVar id="borrowDate" type="java.lang.String"*/-->
+                                <strong th:text="${borrowDate}">1-04-2025</strong>. <br>
 
                                 Please ensure that the items are returned by
-                                <!--/*@thymesVar id="returnDate" type="java.util.Date"*/-->
-                                <strong th:text="${#dates.format(returnDate, 'dd-MM-yyyy')}">8-04-2025</strong>.
+                                <!--/*@thymesVar id="returnDate" type="java.lang.String"*/-->
+                                <strong th:text="${returnDate}">8-04-2025</strong>.
                             </p>
 
                             <br>
