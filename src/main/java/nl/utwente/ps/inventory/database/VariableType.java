@@ -38,10 +38,6 @@ public enum VariableType implements BaseValueEnum {
         return value;
     }
 
-    public Class<?> getValueClass() {
-        return valueClass;
-    }
-
     /**
      * Create an instance of the type class.
      * <p>

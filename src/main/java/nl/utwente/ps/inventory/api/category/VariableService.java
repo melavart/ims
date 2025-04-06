@@ -18,7 +18,7 @@ public class VariableService {
         this.variableMapper = variableMapper;
     }
 
-    public VariableDTO geVariableById(Integer id) {
+    public VariableDTO getVariableById(Integer id) {
         Optional<Variable> var = variableRepository.findById(id);
         return variableMapper.variableToVariableDTO(var.orElseThrow(() -> new VariableNotFoundException(id)));
     }
