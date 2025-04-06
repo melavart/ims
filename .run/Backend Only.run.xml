@@ -1,6 +1,6 @@
 <component name="ProjectRunConfigurationManager">
   <configuration default="false" name="Backend Only" type="SpringBootApplicationConfigurationType" factoryName="Spring Boot">
-    <option name="ACTIVE_PROFILES" value="default,dev" />
+    <option name="ACTIVE_PROFILES" value="default, dev" />
     <module name="inventory" />
     <option name="SPRING_BOOT_MAIN_CLASS" value="nl.utwente.ps.inventory.InventoryApplication" />
     <method v="2">

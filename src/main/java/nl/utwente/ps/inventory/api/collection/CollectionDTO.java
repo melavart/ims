@@ -3,7 +3,7 @@ package nl.utwente.ps.inventory.api.collection;
 import lombok.*;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
-import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
+import nl.utwente.ps.inventory.api.projects.ProjectDTO;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
 
 import java.util.Set;
@@ -35,8 +35,8 @@ public class CollectionDTO extends BaseCollectionDTO {
      * @param position the exact position of the collection in the room
      * @param variables the set of variables for thiS collection
      */
-    public CollectionDTO(Integer id, String name, BaseCategoryDTO category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<VariableDTO> variables) {
-        super(id, name, category, type, totalQuantity, availableQuantity, description, vendor, room, position);
+    public CollectionDTO(Integer id, String name, BaseCategoryDTO category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, ProjectDTO project, String description, String vendor, String room, String position, Set<VariableDTO> variables) {
+        super(id, name, category, type, totalQuantity, availableQuantity, project, description, vendor, room, position);
         this.variables = variables;
     }
 

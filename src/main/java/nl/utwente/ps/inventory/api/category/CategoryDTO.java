@@ -1,5 +1,7 @@
 package nl.utwente.ps.inventory.api.category;
 
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
 import lombok.*;
 
 import java.util.ArrayList;
@@ -12,10 +14,10 @@ import java.util.List;
 @ToString(callSuper = true)
 public class CategoryDTO extends BaseCategoryDTO {
 
-    @NonNull
+    @NotNull
     private List<VariableDTO> variables = new ArrayList<>();
 
-    public CategoryDTO(Integer id, @NonNull String name, @NonNull List<VariableDTO> variables) {
+    public CategoryDTO(Integer id, @NotBlank String name, @NotNull List<VariableDTO> variables) {
         super(id, name);
         this.variables = variables;
     }
