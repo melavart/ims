@@ -226,7 +226,8 @@ public class EmailServiceImpl implements EmailService {
         if (borrowedItems.isEmpty()) return;
 
         // borrow date should be the same
-        BorrowItemDTO borrowedItem = borrowedItems.getFirst();
+
+        BorrowItemDTO borrowedItem = borrowedItems.get(0);
         Date borrowDate = new Date(borrowedItem.getBorrowDate());
         Date returnDate = new Date((long) borrowedItem.getBorrowDate() + borrowedItem.getBorrowedUntil());
 
@@ -249,7 +250,7 @@ public class EmailServiceImpl implements EmailService {
         // should not be empty
         if (returnedItems.isEmpty()) return;
 
-        BorrowItemDTO returnedItem = returnedItems.getFirst();
+        BorrowItemDTO returnedItem = returnedItems.get(0);
         Date returnDate = new Date(returnedItem.getReturnDate());
 
         TemplateEmailDTO email = new TemplateEmailDTO(
