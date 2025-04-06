@@ -1,21 +1,31 @@
 export const pages = [
     {
-        url: '/home',
+        url: '/',
         text: 'Home',
         additional: [],
-        subPages: null
+        subPages: null,
+        required: null
     },
     {
         url: '/inventory',
         text: 'Inventory',
         additional: ['/inventory/*'],
-        subPages: null
+        subPages: null,
+        required: null
+    },
+    {
+        url: '/supervision',
+        text: 'Supervision',
+        additional: [],
+        subPages: null,
+        required: null
     },
     {
         url: '/orders',
         text: 'Orders',
         additional: [],
-        subPages: null
+        subPages: null,
+        required: "admin"
     },
     {
         url: null,
@@ -37,6 +47,7 @@ export const pages = [
                 text: 'Manage users',
                 additional: ['/manage/users/*']
             }
-        ]
+        ],
+        required: "admin"
     }
 ];

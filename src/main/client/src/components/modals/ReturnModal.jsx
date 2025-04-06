@@ -1,25 +1,23 @@
-import {useState} from "react";
+import {useContext, useState} from "react";
+import {GlobalModalContext} from "../../utils/modal.jsx";
 
-function showReturnModal(modal, itemName, itemId, borrowedCount) {
-    modal.setModalInfo({
-        itemName: itemName,
-        itemId: itemId,
-        itemCount: borrowedCount
+function ReturnModal() {
+    const context = useContext(GlobalModalContext).createContext("Return.Modal", {
+        itemName: null,
+        itemId: null,
+        itemCount: null
     });
 
-    modal.show();
-}
+    console.log(context);
 
-function ReturnModal({modal}) {
     const [state, setState] = useState("Perfect")
-    let borrowInfo = modal.modalInfo;
 
-    return (<div className="modal fade" id="borrowModal" tabIndex="-1" aria-labelledby="BorrowModal" aria-hidden="true"
-                 ref={modal.modalRef}>
+    return (<div className="modal fade" id="returnModal" tabIndex="-1" aria-labelledby="ReturnModal" aria-hidden="true"
+                 ref={context.modalRef}>
             <div className="modal-dialog">
                 <div className="modal-content">
                     <div className="modal-header">
-                        <h1 className="modal-title fs-5" id="BorrowModal">Return {borrowInfo.itemName}</h1>
+                        <h1 className="modal-title fs-5" id="ReturnModal">Return {context.data.itemName}</h1>
                         <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
                     </div>
                     <div className="modal-body">
@@ -32,8 +30,8 @@ function ReturnModal({modal}) {
                             </thead>
                             <tbody>
                             <tr>
-                                <th scope="row">{borrowInfo.itemId}</th>
-                                <td>{borrowInfo.itemCount}</td>
+                                <th scope="row">{context.data.itemId}</th>
+                                <td>{context.data.itemCount}</td>
                             </tr>
                             </tbody>
                         </table>
@@ -58,7 +56,8 @@ function ReturnModal({modal}) {
                         </form>
                     </div>
                     <div className="modal-footer">
-                        <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">Close
+                        <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
+                            Close
                         </button>
                         <button type="button" className="btn btn-outline-primary" data-bs-dismiss="modal">
                             Return
@@ -70,4 +69,4 @@ function ReturnModal({modal}) {
     );
 }
 
-export default {showReturnModal, ReturnModal};
+export default ReturnModal;

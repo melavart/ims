@@ -86,7 +86,7 @@ class ItemVarControllerTest {
     @Test
     void testServiceWithMultipleItems() {
         // initialize the new collection with its type vars
-        CollectionDTO newCollection = apiUtils.createItemCollectionDTO(item.category());
+        BaseCollectionDTO newCollection = apiUtils.createItemCollectionDTO(item.category());
         List<TypeVarDTO<?>> newValues = apiUtils.initializeTypeVars(newCollection, item.variables());
 
         for (int i = 0; i < item.variables().size(); i++) {

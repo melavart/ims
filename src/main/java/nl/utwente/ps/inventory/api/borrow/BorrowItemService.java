@@ -5,7 +5,7 @@ import nl.utwente.ps.inventory.api.collection.*;
 import nl.utwente.ps.inventory.api.exception.BorrowItemNotFoundException;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
-import nl.utwente.ps.inventory.mappers.ItemMapperImpl;
+import nl.utwente.ps.inventory.mappers.ItemMapper;
 import nl.utwente.ps.inventory.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -26,7 +26,7 @@ public class BorrowItemService {
     private final UserRepository userRepository;
     private final CollectionRepository itemCollectionRepository;
     private final BorrowRequestRepository requestRepository;
-    private final ItemMapperImpl itemMapper;
+    private final ItemMapper itemMapper;
 
     @Transactional
     public BorrowItem convertDTOToEntity(BorrowItemDTO dto) {
@@ -201,8 +201,8 @@ public class BorrowItemService {
         if (collection == null) {
             throw new IllegalArgumentException("Collection with ID " + collectionId + " does not exist.");
         }
-        if(collection.getAvailableQuantity() < numberOfItems) {
-            throw new IllegalArgumentException("Collection with ID" + collectionId +"does not have enough available Items");
+        if (collection.getAvailableQuantity() < numberOfItems) {
+            throw new IllegalArgumentException("Collection with ID" + collectionId + "does not have enough available Items");
         }
 
         // List to store borrowed items
@@ -227,7 +227,7 @@ public class BorrowItemService {
                     // Stop if the requested number of items is fulfilled
                     numberOfItems--;
 
-                    if(numberOfItems == 0){
+                    if (numberOfItems == 0) {
                         break;
                     }
                 }

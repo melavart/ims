@@ -1,7 +1,37 @@
-import utils from "../../utils/inventory.jsx";
-import IndividualButton from "./IndividualItemButton.jsx";
+import {getHtmlBorrowed, getHtmlState} from "../../utils/enums.jsx";
+import {useContext} from "react";
+import {GlobalContext} from "../../pages/Layout.jsx";
+import {GlobalModalContext} from "../../utils/modal.jsx";
 
-function IndividualTable({borrowModal, returnModal, items}) {
+function IndividualTable({collection, items}) {
+    const modalContextProvider = useContext(GlobalModalContext);
+    const {bag} = useContext(GlobalContext);
+
+    function IndividualButton({item}) {
+        if (bag.getCount(0, item.id) !== 0) {
+            return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
+        }
+
+        if (item.status === 0) {
+            return (<button className="btn btn-outline-primary" type="button"
+                            onClick={() => {
+                                modalContextProvider.getContext("Borrow.Modal").show({
+                                    collection: {
+                                        id: collection.id,
+                                        name: collection.name,
+                                        type: collection.type
+                                    },
+                                    itemsOrCount: [{id: item.id, status: collection.condition}]
+                                });
+                            }}>
+                Add to bag
+            </button>);
+        }
+
+        return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
+    }
+
+
     return (<table className="table table-hover text-start table-transparent table-body">
         <thead>
         <tr>
@@ -12,19 +42,31 @@ function IndividualTable({borrowModal, returnModal, items}) {
         </tr>
         </thead>
         <tbody>
-        {items.stock.map(item => {
-            return (
-                <tr key={item.id}>
-                    <th scope="row">{item.id}</th>
-                    <td>{utils.getHtmlState(item.state)}</td>
-                    <td>{utils.getHtmlBorrowed(item.borrowed)}</td>
-                    <td>
-                        <IndividualButton borrowModal={borrowModal} returnModal={returnModal} item={item}
-                                              itemName={items.name}/>
-                    </td>
-                </tr>
-            );
-        })}
+        {
+            items == null ?
+                <tr>
+                    <th scope="row">
+                        <div className="spinner-border text-primary" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                        </div>
+                    </th>
+                    <td></td>
+                    <td></td>
+                    <td></td>
+                </tr> :
+                items.map(item => {
+                    return (
+                        <tr key={item.id}>
+                            <th scope="row">{item.id}</th>
+                            <td>{getHtmlState(item.condition)}</td>
+                            <td>{getHtmlBorrowed(item.status)}</td>
+                            <td>
+                                <IndividualButton item={item} itemName={items.name}/>
+                            </td>
+                        </tr>
+                    );
+                })
+        }
         </tbody>
     </table>);
 }
