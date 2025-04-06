@@ -207,7 +207,7 @@ function Checkout() {
                 itemCollectionId: item.collectionId,
                 itemId: item.type === 0 ? item.itemId : null,
                 quantity: item.count,
-                returnDate: endDate.valueOf()
+                returnDate: Math.round(endDate.valueOf() / 1000)
             });
         }
 
