@@ -96,7 +96,7 @@ function CreateItem() {
             position: data.get("position"),
             category: {
                 id: categoryId,
-                name: ""
+                name: "I'm just gonna put some bullshit in here"
             },
             project: project == null ? null : {
                 id: project
