@@ -53,4 +53,7 @@ public class ProjectService {
     public void deleteProject(Integer projectId) {
         projectRepository.deleteById(projectId);
     }
+    public boolean existsProjectByName(String name) {
+        return projectRepository.existsByName(name);
+    }
 }

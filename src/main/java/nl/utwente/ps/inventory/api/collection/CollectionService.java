@@ -1,5 +1,7 @@
 package nl.utwente.ps.inventory.api.collection;
 
+import nl.utwente.ps.inventory.api.exception.ProjectNotFoundException;
+import nl.utwente.ps.inventory.api.projects.ProjectService;
 import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
@@ -12,6 +14,7 @@ import nl.utwente.ps.inventory.api.typevar.TypeVarIdDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
+import nl.utwente.ps.inventory.mappers.ProjectMapper;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
 import org.springframework.stereotype.Service;
@@ -40,6 +43,8 @@ public class CollectionService {
     private final CategoryMapper categoryMapper;
     private final TypeVarMapper typeVarMapper;
     private final VariableService variableService;
+    private final ProjectService projectService;
+    private final ProjectMapper projectMapper;
 
     /**
      * Constructor of a service for handling operations with a service
@@ -50,7 +55,7 @@ public class CollectionService {
      * @param categoryService service that handles CRUD operations of the categories
      * @param categoryMapper mapper to handle the transformations between data transfer object and entity for the category
      */
-    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper, VariableService variableService) {
+    public CollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, ItemService itemService, TypeVarService typeVarService, CategoryService categoryService, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper, VariableService variableService, ProjectService projectService, ProjectMapper projectMapper) {
         this.collectionRepository = collectionRepository;
         this.collectionMapper = collectionMapper;
         this.itemService = itemService;
@@ -59,6 +64,8 @@ public class CollectionService {
         this.categoryMapper = categoryMapper;
         this.typeVarMapper = typeVarMapper;
         this.variableService = variableService;
+        this.projectService = projectService;
+        this.projectMapper = projectMapper;
     }
 
     /**
@@ -167,6 +174,9 @@ public class CollectionService {
         else if (!categoryService.categoryExists(collection.getCategory().getId())) {
             throw new CategoryNotFoundException(collection.getCategory().getId());
         }
+        else if (!projectService.existsProjectByName(collection.getProject().getName())){
+            throw new ProjectNotFoundException(collection.getProject().getName());
+        }
     }
 
     /**
@@ -220,6 +230,7 @@ public class CollectionService {
                 .map(existingCollection -> {
                     existingCollection.setCategory(categoryMapper.categoryDTOtoCategory(updatedCollection.getCategory()));
                     existingCollection.setType(updatedCollection.getType());
+                    existingCollection.setProject(projectMapper.projectDTOToProject(updatedCollection.getProject()));
                     existingCollection.setName(updatedCollection.getName());
                     existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
                     existingCollection.setPosition(updatedCollection.getPosition());

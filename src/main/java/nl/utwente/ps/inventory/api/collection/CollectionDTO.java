@@ -6,6 +6,7 @@ import jakarta.validation.constraints.*;
 import lombok.*;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
+import nl.utwente.ps.inventory.api.projects.ProjectDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
 
@@ -34,6 +35,7 @@ public class CollectionDTO {
     @PositiveOrZero(message = "The available quantity of an item cannot be negative")
     @Max(value = 2147483647, message = "The value of available items is too high. Please provide a value lower than 2147483647")
     private Integer availableQuantity;
+    private ProjectDTO project;
     private String description;
     private String vendor;
     private String room;
@@ -53,12 +55,13 @@ public class CollectionDTO {
      * @param position the exact position of the collection in the room
      * @param variables the set of variables for thiS collection
      */
-    public CollectionDTO(String name, BaseCategoryDTO category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position, Set<CollectionVarDTO> variables) {
+    public CollectionDTO(String name, BaseCategoryDTO category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, ProjectDTO project,  String description, String vendor, String room, String position, Set<CollectionVarDTO> variables) {
         this.name = name;
         this.category = category;
         this.type = type;
         this.totalQuantity = totalQuantity;
         this.availableQuantity = availableQuantity;
+        this.project = project;
         this.description = description;
         this.vendor = vendor;
         this.room = room;
