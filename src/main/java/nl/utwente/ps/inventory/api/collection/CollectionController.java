@@ -43,7 +43,7 @@ public class CollectionController {
     @Transactional
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
-    public BaseCollectionDTO createCollection(@Valid @RequestBody CollectionDTO collection) {
+    public BaseCollectionDTO createCollection(@Valid @RequestBody CreateCollectionDTO collection) {
         return collectionsService.createCollection(collection);
     }
 

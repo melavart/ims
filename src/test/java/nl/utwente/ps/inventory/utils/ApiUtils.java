@@ -57,11 +57,8 @@ public class ApiUtils {
      */
     public BaseCollectionDTO createItemCollectionDTO(BaseCategoryDTO category) {
         String name = UUID.randomUUID().toString();
-        CollectionDTO collection = new CollectionDTO(null, name, category, ItemCollectionType.BULK, 3, 3, "A Test Collection", "Tester", "Test 5", "Table 1", new HashSet<>());
+        CreateCollectionDTO collection = new CreateCollectionDTO(name, 1, ItemCollectionType.BULK, 3, 3,1, "A Test Collection", "Tester", "Test 5", "Table 1", new HashSet<>());
         return collectionService.createCollection(collection);
-    }
-    public BaseCollectionDTO createNewCollectionDTO(BaseCategoryDTO category) {
-        return new BaseCollectionDTO(null, "Battery", category, ItemCollectionType.BULK, 3, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "");
     }
 
     public ItemCollection createNewItemCollection(Category category) {

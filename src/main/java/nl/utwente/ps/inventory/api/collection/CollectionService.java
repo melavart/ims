@@ -1,11 +1,10 @@
 package nl.utwente.ps.inventory.api.collection;
 
+import nl.utwente.ps.inventory.api.category.*;
 import nl.utwente.ps.inventory.api.exception.ProjectNotFoundException;
+import nl.utwente.ps.inventory.api.projects.ProjectDTO;
 import nl.utwente.ps.inventory.api.projects.ProjectService;
 import nl.utwente.ps.inventory.mappers.CategoryMapper;
-import nl.utwente.ps.inventory.api.category.CategoryService;
-import nl.utwente.ps.inventory.api.category.VariableDTO;
-import nl.utwente.ps.inventory.api.category.VariableService;
 import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
 import nl.utwente.ps.inventory.api.exception.CollectionAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
@@ -23,6 +22,7 @@ import org.springframework.transaction.annotation.Transactional;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
+import java.util.Set;
 import java.util.stream.IntStream;
 
 /**
@@ -97,29 +97,41 @@ public class CollectionService {
      * @return created collection
      */
     @Transactional
-    public BaseCollectionDTO createCollection(CollectionDTO collectionWithVars){
-        List<CollectionVarDTO> vars = checkVariables(collectionWithVars);
-        BaseCollectionDTO collection = collectionMapper.varToCollectionDTO(collectionWithVars);
-        Integer itemCount = collection.getTotalQuantity();
-        collection.setTotalQuantity(0);
-        collection.setAvailableQuantity(0);
-        checkCollection(collection);
-        ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collection);
+    public BaseCollectionDTO createCollection(CreateCollectionDTO collectionWithVars){
+        List<CollectionVarDTO> vars = checkVariables(collectionWithVars.getVariables());
+        BaseCollectionDTO  collectionDTO = buildCollection(collectionWithVars);
+
+        Integer itemCount = collectionDTO.getTotalQuantity();
+        collectionDTO.setTotalQuantity(0);
+        collectionDTO.setAvailableQuantity(0);
+        checkCollection(collectionDTO);
+        ItemCollection newCollection = collectionMapper.collectionToCollectionEntity(collectionDTO);
         BaseCollectionDTO saved = collectionMapper.collectionToCollectionDTO(collectionRepository.save(newCollection));
-        setQuantities(collection, saved, itemCount);
+        setQuantities(collectionDTO, saved, itemCount);
         addVariableList(saved, vars);
-        collection.setId(saved.getId());
-        updateCollection(saved.getId(), collection);
+        collectionDTO.setId(saved.getId());
+        updateCollection(saved.getId(), collectionDTO);
+        return collectionDTO;
+    }
+
+    public BaseCollectionDTO buildCollection(CreateCollectionDTO collectionWithVars){
+        BaseCollectionDTO collection = collectionMapper.createDTOtoBaseDTO(collectionWithVars);
+        BaseCategoryDTO categoryDTO = categoryService.getCategoryById(collectionWithVars.getCategoryId());
+        ProjectDTO projectDTO = projectService.getProjectById(collectionWithVars.getProjectId());
+        collection.setCategory(categoryDTO);
+        collection.setProject(projectDTO);
         return collection;
     }
+
+
     public void addItems(BaseCollectionDTO collection, Integer itemCount){
         ItemDTO item = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
         IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
     }
 
-    public List<CollectionVarDTO> checkVariables(CollectionDTO collectionWithVars){
+    public List<CollectionVarDTO> checkVariables(Set<CollectionVarDTO> variables){
         List<CollectionVarDTO> vars = new ArrayList<>();
-        collectionWithVars.getVariables().forEach(collectionVarDTO -> {
+        variables.forEach(collectionVarDTO -> {
             System.out.println(collectionVarDTO);
             Integer varId = collectionVarDTO.getTypeVar().getId().getVariableId();
             VariableDTO associatedVar = variableService.getVariableById(varId);
@@ -143,6 +155,7 @@ public class CollectionService {
 
         }
     }
+
 
     /**
      * Sets the correct quantities of items depending on item collection type

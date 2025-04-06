@@ -82,7 +82,7 @@ public class CategoryService {
     public VariableDTO addVariable(BaseCategoryDTO categoryDTO, VariableDTO variableDTO) {
         variableDTO.setId(null); // make sure ID is unset
         Category category = mapper.categoryDTOtoCategory(categoryDTO);
-        Variable variable = varMapper.variableDTOToVariable(variableDTO);
+        Variable variable = varMapper.variableDTOtoVariable(variableDTO);
         variable.setCategory(category);
 
         return varMapper.variableToVariableDTO(variableRepository.save(variable));
@@ -91,7 +91,7 @@ public class CategoryService {
     @Transactional
     public void deleteVariable(BaseCategoryDTO categoryDTO, VariableDTO variableDTO) {
         Category category = mapper.categoryDTOtoCategory(categoryDTO);
-        Variable variable = varMapper.variableDTOToVariable(variableDTO);
+        Variable variable = varMapper.variableDTOtoVariable(variableDTO);
         variable.setCategory(category);
 
         variableRepository.delete(variable);
@@ -111,7 +111,7 @@ public class CategoryService {
     @Transactional
     public void updateVariable(BaseCategoryDTO categoryDTO, VariableDTO variableDTO) {
         Category category = mapper.categoryDTOtoCategory(categoryDTO);
-        Variable variable = varMapper.variableDTOToVariable(variableDTO);
+        Variable variable = varMapper.variableDTOtoVariable(variableDTO);
         variable.setCategory(category);
 
         variableRepository.save(variable);
