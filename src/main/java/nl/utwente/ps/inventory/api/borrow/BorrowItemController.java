@@ -73,7 +73,7 @@ public class BorrowItemController {
         return borrowedItems;
     }
 
-    //Get items by colllection id and specific number
+    //Get items by collection id and specific number
     @GetMapping("/borrow")
     public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestParam Integer collectionId,
                                            @RequestParam Integer numberOfItems,
