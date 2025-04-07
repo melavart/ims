@@ -3,8 +3,6 @@ package nl.utwente.ps.inventory.database;
 import jakarta.persistence.*;
 import lombok.*;
 
-import java.time.LocalDate;
-
 @Setter
 @Getter
 @Entity
@@ -20,11 +18,11 @@ public class BorrowRequest {
 
     @ManyToOne(fetch = FetchType.LAZY, optional = false)
     @JoinColumn(name = "user_id", nullable = false)
-    private User user;
+    private User guest; // TODO rename the column in the DB to 'guest_id'
 
     @ManyToOne(fetch = FetchType.LAZY)
     @JoinColumn(name = "supervisor_id")
-    private User supervisor;
+    private User employee; // TODO rename the column in the DB to 'employee_id'
 
     @Enumerated(EnumType.ORDINAL)
     @Column(name = "status", nullable = false)

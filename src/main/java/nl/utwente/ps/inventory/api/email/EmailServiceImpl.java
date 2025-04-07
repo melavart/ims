@@ -270,12 +270,58 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public void sendBorrowRequested(BorrowRequestDTO borrowRequest, List<BorrowItemDTO> requestedItems) {
+        UserDTO guest = userService.findUserById(borrowRequest.getGuestId());
+        UserDTO employee = userService.findUserById(borrowRequest.getEmployeeId());
 
+        String requestDate = UnixTime.getFormattedDate(borrowRequest.getRequestDate());
+
+        // should not be empty
+        if (requestedItems.isEmpty()) return;
+
+        TemplateEmailDTO guestEmail = new TemplateEmailDTO(
+                guest.getId(),
+                "You have requested items to borrow",
+                "borrow/request/created-to-guest",
+                Map.of(
+                        "employee", employee,
+                        "items", requestedItems,
+                        "requestDate", requestDate
+                )
+        );
+        sendTemplateEmail(guestEmail);
+
+        TemplateEmailDTO employeeEmail = new TemplateEmailDTO(
+                guest.getId(),
+                guest.getFullName() + " has requested items to borrow",
+                "borrow/request/created-to-employee",
+                Map.of(
+                        "guest", guest,
+                        "items", requestedItems,
+                        "requestDate", requestDate
+                )
+        );
+        sendTemplateEmail(employeeEmail);
     }
 
     @Override
     public void sendBorrowRequestStatusChange(BorrowRequestDTO borrowRequest) {
+        UserDTO guest = userService.findUserById(borrowRequest.getGuestId());
+        UserDTO employee = userService.findUserById(borrowRequest.getEmployeeId());
 
+        String requestDate = UnixTime.getFormattedDate(borrowRequest.getRequestDate());
+        String responseDate = UnixTime.getFormattedDate(borrowRequest.getResponseDate());
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                guest.getId(),
+                "Update on Your Borrow Request Status",
+                "borrow/request/status-changed",
+                Map.of(
+                        "employee", employee,
+                        "requestDate", requestDate,
+                        "responseDate", responseDate
+                )
+        );
+        sendTemplateEmail(email);
     }
 
     @Override

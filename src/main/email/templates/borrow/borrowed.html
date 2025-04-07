@@ -22,23 +22,23 @@
                     <!-- START MAIN CONTENT AREA -->
                     <tr>
                         <td class="wrapper">
-                            <p>Hi <span th:text="${user.getFullName()}">User</span>,</p>
+                            <p>Dear <span th:text="${user.getFullName()}">User</span>,</p>
 
                             <p>
                                 Below is a summary of the items you have borrowed:
                             </p>
 
                             <p>
-                                Your borrowing was successfully completed on
+                                <strong>Borrow Date:</strong>
                                 <!--/*@thymesVar id="borrowDate" type="java.lang.String"*/-->
-                                <strong th:text="${borrowDate}">1-04-2025</strong>. <br>
+                                <span th:text="${borrowDate}">1-04-2025</span>. <br>
 
-                                Please ensure that the items are returned by
+                                <strong>Return Date:</strong>
                                 <!--/*@thymesVar id="returnDate" type="java.lang.String"*/-->
-                                <strong th:text="${returnDate}">8-04-2025</strong>.
+                                <span th:text="${returnDate}">8-04-2025</span>.<br>
+                                <br>
+                                <strong>Items Borrowed:</strong>
                             </p>
-
-                            <br>
 
                             <!-- Example list only to show in development -->
                             <table class="itemList" th:hidden="true">
