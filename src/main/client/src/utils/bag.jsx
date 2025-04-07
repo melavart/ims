@@ -47,7 +47,11 @@ class Bag {
     bagCount() {
         let count = 0;
         for (const item of this.bag.contents) {
-            count += Number.parseInt(item.count);
+            const number = Number.parseInt(item.count);
+
+            if (!Number.isNaN(number)) {
+                count += number;
+            }
         }
 
         return count;
@@ -124,6 +128,16 @@ class Bag {
     setItems(type, collectionId, newCount) {
         if (type === 0) {
             console.error("Cannot change count of individual items!");
+            return;
+        }
+
+        if (newCount == null || newCount === "") {
+            return;
+        }
+
+        // Setting to 0 is the same as removing, so do that instead
+        if (newCount === 0) {
+            this.removeItem(type, collectionId);
             return;
         }
 

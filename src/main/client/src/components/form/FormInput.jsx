@@ -1,6 +1,5 @@
 import {useContext} from "react";
 import {StateFormContext} from "./StateForm.jsx";
-import {number} from "prop-types";
 
 function FormInput({
                        name,
@@ -36,9 +35,9 @@ function FormInput({
                               if (typeof (max) == "number") {
                                   numberVal = Math.min(numberVal, max)
                               }
-                          }
 
-                          val = numberVal.toString();
+                              val = numberVal.toString();
+                          }
                       }
 
                       context.setValue(name, val)
