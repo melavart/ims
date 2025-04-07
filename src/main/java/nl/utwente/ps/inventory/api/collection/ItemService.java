@@ -74,7 +74,7 @@ public class ItemService {
      * @param collection collection of the items
      * @return list of items in a collection
      */
-    public List<ItemDTO> getItemsByCollection(BaseCollectionDTO collection) {
+    public List<ItemDTO> getItemsByCollection(CollectionDTO collection) {
         return itemMapper.listToItemDTO(itemRepository.getAllByItemCollection(collectionMapper.collectionToCollectionEntity(collection)));
     }
 
