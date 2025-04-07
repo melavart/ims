@@ -50,12 +50,19 @@ function createFormRow(variable) {
 function CreateItem() {
     const session = useContext(GlobalContext).session;
     const categorySelector = new CategorySelector();
+    const projectData = new ApiRequestData("/api/projects/", "GET", false, false);
     const createData = new ApiRequestData("/api/collections/", "POST", true);
     const [collectionType, setCollectionType] = useState("1");
 
     if (!session.isAdmin()) {
         return <ErrorPage status={403}/>
     }
+
+    projectData.request(null, null, true).then(response => {
+        if (!response.success && response.status > 0) {
+            setAlert("error", `Something went wrong while loading the projects (${response.status})`)
+        }
+    });
 
     async function createItemCollection({data}) {
         const collectionName = data.get("collectionName");
@@ -71,6 +78,16 @@ function CreateItem() {
             return false;
         }
 
+        let project = data.get("project");
+        if (project === "error") {
+            setAlert("warning", "Cannot create an item while project list is not loaded yet.");
+            return false;
+        }
+
+        if (project === "null") {
+            project = null;
+        }
+
         let requestBody = {
             name: data.get("collectionName"),
             description: data.get("description"),
@@ -79,7 +96,10 @@ function CreateItem() {
             position: data.get("position"),
             category: {
                 id: categoryId,
-                name: ""
+                name: "I'm just gonna put some bullshit in here"
+            },
+            project: project == null ? null : {
+                id: project
             }
         }
 
@@ -114,7 +134,7 @@ function CreateItem() {
                     continue;
                 }
 
-                const varInfo = {id: variable.id, type: variable.type};
+                const varInfo = {id: {variableId: variable.id}, type: variable.type};
                 if (variable.type === 0) {
                     if (value === "true") {
                         varInfo.value = true;
@@ -144,7 +164,7 @@ function CreateItem() {
                     varInfo.value = value;
                 }
 
-                variables.push(varInfo);
+                variables.push({typeVar: varInfo});
             }
         }
 
@@ -254,6 +274,19 @@ function CreateItem() {
             <div className="mb-3">
                 <label className="form-label">Category*</label>
                 {categorySelector.selectorDropdown()}
+            </div>
+            <div className="mb-3">
+                <label className="form-label">Project*</label>
+                <FormSelect className="form-select" value={collectionType} required={true} name={"project"}>
+                    {
+                        projectData.hasData() ?
+                            <>
+                                <option value="null">No project selected</option>
+                                {projectData.response().map(x => <option key={x.id} value={x.id}>{x.name}</option>)}
+                            </> :
+                            <option value="error">Loading projects...</option>
+                    }
+                </FormSelect>
             </div>
             <hr/>
             {typeInfo()}

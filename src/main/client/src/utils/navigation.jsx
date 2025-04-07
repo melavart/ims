@@ -1,3 +1,9 @@
+/**
+ * Remove all empty strings from the given list
+ * @param list Input list containing empty string
+ * @returns {*[]} Same list with empty strings removed
+ * @constructor
+ */
 function RemoveEmpty(list) {
     let i = 0;
     let result = [];
@@ -12,8 +18,16 @@ function RemoveEmpty(list) {
     return result;
 }
 
+/**
+ * Check if two location strings match with each other.
+ * When encountering a * in the location, it will act as a wildcard.
+ * @param location Location A to check, allow * during evaluation
+ * @param currentPath Location B to check, does not allow * operator
+ * @returns {boolean} Whether the two locations match
+ * @constructor
+ */
 function LocationsMatch(location, currentPath) {
-    if (!currentPath.startsWith("/")) {
+    if (!currentPath.startsWith("/")) { // Make sure they both either start with / or both don't start with /
         currentPath = "/" + currentPath;
     }
 
@@ -37,6 +51,16 @@ function LocationsMatch(location, currentPath) {
     return true;
 }
 
+/**
+ * Check if the current path has the given element selected.
+ *
+ * Will go through subPages if needed.
+ *
+ * @param element The element to check for (from data/pages.jsx)
+ * @param path The current path
+ * @returns {boolean} Whether this element is selected
+ * @constructor
+ */
 function LocationSelected(element, path) {
     if (element.url != null && LocationsMatch(element.url, path)) {
         return true;
