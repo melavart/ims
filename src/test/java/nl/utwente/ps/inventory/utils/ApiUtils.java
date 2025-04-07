@@ -7,11 +7,9 @@ import nl.utwente.ps.inventory.api.category.CategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.*;
+import nl.utwente.ps.inventory.api.projects.ProjectDTO;
 import nl.utwente.ps.inventory.api.typevar.*;
-import nl.utwente.ps.inventory.database.Category;
-import nl.utwente.ps.inventory.database.ItemCollection;
-import nl.utwente.ps.inventory.database.ItemCollectionType;
-import nl.utwente.ps.inventory.database.VariableType;
+import nl.utwente.ps.inventory.database.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -55,17 +53,17 @@ public class ApiUtils {
      * Create an item collection to use in tests
      * @return a new item collection
      */
-    public BaseCollectionDTO createItemCollectionDTO(BaseCategoryDTO category) {
+    public CollectionDTO createItemCollectionDTO(BaseCategoryDTO category) {
         String name = UUID.randomUUID().toString();
-        CollectionDTO collection = new CollectionDTO(null, name, category, ItemCollectionType.BULK, 3, 3, null, "A Test Collection", "Tester", "Test 5", "Table 1", new HashSet<>());
+        CreateCollectionDTO collection = new CreateCollectionDTO(name, category.getId(), ItemCollectionType.BULK,3,3, null, "A Test Collection", "Tester", "Test 5", "Table 1", new HashSet<>());
         return collectionService.createCollection(collection);
     }
-    public BaseCollectionDTO createNewCollectionDTO(BaseCategoryDTO category) {
-        return new BaseCollectionDTO(null, "Battery", category, ItemCollectionType.BULK, 3, 3, null, "a collection of batteries", "Strukton", "Zilverling 1024", "");
+    public CollectionDTO createNewCollectionDTO(BaseCategoryDTO category) {
+        return new CollectionDTO(null,"Battery",category, ItemCollectionType.BULK,0, 3,new ProjectDTO(), "a collection of batteries", "Strukton", "Zilverling 1024", "");
     }
 
-    public ItemCollection createNewItemCollection(Category category) {
-        return new ItemCollection(null, "Battery", category, ItemCollectionType.BULK, 3, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "", null);
+    public ItemCollection createItemCollection(Category category) {
+        return new ItemCollection(null, "Battery",category, ItemCollectionType.BULK,0, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "", new Project());
     }
 
     /**
