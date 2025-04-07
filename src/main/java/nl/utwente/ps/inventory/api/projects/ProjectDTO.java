@@ -12,13 +12,7 @@ import nl.utwente.ps.inventory.api.user.UserDTO;
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
-@EqualsAndHashCode
-public class ProjectDTO {
-    private Integer id;
-    @NotBlank(message = "Name of project must not be empty")
-    private String name;
-    private Long startDate;
-    private Long endDate;
+public class ProjectDTO extends BaseProjectDTO{
     @NotNull
     @Valid
     private UserDTO contactPerson;

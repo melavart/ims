@@ -24,7 +24,6 @@ public interface CollectionMapper {
 
     CollectionDTO collectionToCollectionVarDTO(BaseCollectionDTO collection);
 
-    BaseCollectionDTO createDTOtoBaseDTO(CreateCollectionDTO collection);
 
     CollectionDTO createDTOtoCollectionDTO(CreateCollectionDTO collection);
 
