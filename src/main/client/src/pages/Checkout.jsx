@@ -239,11 +239,13 @@ function Checkout() {
             return true;
         }
 
-        if (response.status === 400) {
-            setAlert("error", "Something went wrong, make sure all items are still available!");
-            setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
-        } else {
-            setAlert("error", `Something unexpected went wrong (${response.status})`);
+        if (!response.shownError) {
+            if (response.status === 400) {
+                setAlert("error", "Something went wrong, make sure all items are still available!");
+                setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
+            } else {
+                setAlert("error", `Something unexpected went wrong (${response.status})`);
+            }
         }
 
         return false;
@@ -267,11 +269,13 @@ function Checkout() {
             return true;
         }
 
-        if (response.status === 400) {
-            setAlert("error", "Something went wrong, make sure all items are still available!");
-            setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
-        } else {
-            setAlert("error", `Something unexpected went wrong (${response.status})`);
+        if (!response.shownError) {
+            if (response.status === 400) {
+                setAlert("error", "Something went wrong, make sure all items are still available!");
+                setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
+            } else {
+                setAlert("error", `Something unexpected went wrong (${response.status})`);
+            }
         }
 
         return false;

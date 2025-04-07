@@ -35,7 +35,7 @@ function ViewProject() {
     }
 
     apiData.request(null, null, true).then(response => {
-        if (!response.success && response.status > 0) {
+        if (!response.success && response.status > 0 && !response.shownError) {
             setAlert("error", "Something unexpected went wrong while loading the page");
         }
     });

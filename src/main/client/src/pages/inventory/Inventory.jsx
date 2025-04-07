@@ -220,7 +220,7 @@ function Inventory() {
                     for (const item of response.data) {
                         requestStock(item);
                     }
-                } else if (response.status >= -1) {
+                } else if (response.status >= -1 && !response.shownError) {
                     setAlert("error", `Failed to load the page information (${response.status}). 
                 Refresh the page to try again.`);
                 }

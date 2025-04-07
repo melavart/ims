@@ -18,11 +18,11 @@ const Signup = ({change}) => {
 
         console.log(formValues);
 
-        const {success, status} = await newApiRequest.request(formValues);
+        const {success, status, shownError} = await newApiRequest.request(formValues);
 
         if (success) {
             alert("Signup successful!");
-        } else {
+        } else if (!shownError) {
             if (status === 409) {
                 alert("User already exists.");
             } else {
@@ -43,23 +43,23 @@ const Signup = ({change}) => {
                 <form onSubmit={handleSubmit}>
                     <div className="mb-3">
                         <input type="text" className="form-control" name="firstName"
-                        placeholder="Name" required/>
+                               placeholder="Name" required/>
                     </div>
                     <div className="mb-3">
                         <input type="text" className="form-control" name="lastName"
-                        placeholder="Surname" required/>
+                               placeholder="Surname" required/>
                     </div>
                     <div className="mb-3">
                         <input type="email" className="form-control" name="email" aria-describedby="emailHelp"
-                        placeholder="Email address" required/>
+                               placeholder="Email address" required/>
                     </div>
                     <div className="mb-3">
                         <input type="text" className="form-control" name="universityId"
-                        placeholder="University ID" required/>
+                               placeholder="University ID" required/>
                     </div>
                     <div className="mb-3">
                         <input type="password" className="form-control" name="password"
-                        placeholder="Password" required/>
+                               placeholder="Password" required/>
                     </div>
                     <div className="d-flex justify-content-center">
                         <button type="submit" className="btn btn-primary px-5">Submit</button>
@@ -67,8 +67,8 @@ const Signup = ({change}) => {
                 </form>
                 <div className="text-center mt-3">
                     Already have an <a href="#" onClick={() => change("login")} className="text-decoration-underline">
-                        account
-                    </a>?
+                    account
+                </a>?
                 </div>
             </div>
         </div>
