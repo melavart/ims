@@ -65,7 +65,7 @@ public class BorrowItemService {
 
     @Transactional
     public BorrowItemDTO createBorrowItem(BorrowItemDTO borrowItemDTO) {
-        BaseCollectionDTO itemCollection = itemCollectionService.getCollectionById(borrowItemDTO.getItemCollectionId());
+        CollectionDTO itemCollection = itemCollectionService.getCollectionById(borrowItemDTO.getItemCollectionId());
         if (itemCollection == null) {
             throw new IllegalArgumentException("Item collection with ID " + borrowItemDTO.getItemCollectionId() + " does not exist.");
         }
