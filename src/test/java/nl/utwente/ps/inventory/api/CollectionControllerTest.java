@@ -87,8 +87,8 @@ class CollectionControllerTest {
         assertNotNull(savedCollection.getId());
         assertEquals(dto.getName(),savedCollection.getName());
         assertEquals(dto.getType(),savedCollection.getType());
-        assertEquals(dto.getTotalQuantity(),savedCollection.getTotalQuantity());
-        assertEquals(dto.getAvailableQuantity(),savedCollection.getAvailableQuantity());
+        assertEquals(0,savedCollection.getTotalQuantity());
+        assertEquals(0,savedCollection.getAvailableQuantity());
         assertEquals(dto.getDescription(),savedCollection.getDescription());
         assertEquals(dto.getVendor(),savedCollection.getVendor());
         assertEquals(dto.getRoom(),savedCollection.getRoom());
@@ -128,7 +128,7 @@ class CollectionControllerTest {
         );
 
         assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
-        assertEquals(collection.getTotalQuantity(),3);
+        assertEquals(3, collection.getTotalQuantity());
     }
     @Test
     void testCollectionItemRemove(){

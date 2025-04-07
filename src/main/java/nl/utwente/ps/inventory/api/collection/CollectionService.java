@@ -117,9 +117,11 @@ public class CollectionService {
     public CollectionDTO buildCollection(CreateCollectionDTO collectionWithVars){
         CollectionDTO collection = collectionMapper.createDTOtoCollectionDTO(collectionWithVars);
         BaseCategoryDTO categoryDTO = categoryService.getCategoryById(collectionWithVars.getCategoryId());
-        ProjectDTO projectDTO = projectService.getProjectById(collectionWithVars.getProjectId());
+        if (collectionWithVars.getProjectId() != null) {
+            ProjectDTO projectDTO = projectService.getProjectById(collectionWithVars.getProjectId());
+            collection.setProject(projectDTO);
+        }
         collection.setCategory(categoryDTO);
-        collection.setProject(projectDTO);
         return collection;
     }
 
@@ -187,8 +189,9 @@ public class CollectionService {
         else if (!categoryService.categoryExists(collection.getCategory().getId())) {
             throw new CategoryNotFoundException(collection.getCategory().getId());
         }
-        else if (!projectService.existsProjectByName(collection.getProject().getName())){
-            throw new ProjectNotFoundException(collection.getProject().getName());
+        else if (collection.getProject() != null)
+            if (!projectService.existsProjectByName(collection.getProject().getName())){
+                throw new ProjectNotFoundException(collection.getProject().getName());
         }
     }
 

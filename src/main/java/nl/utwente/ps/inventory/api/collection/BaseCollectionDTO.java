@@ -39,7 +39,6 @@ public class BaseCollectionDTO {
     /**
      * Constructor with required parameters
      * @param name name of the collection
-     * @param category category of the collection
      * @param type type of collection (BULK or UNIQUE)
      * @param totalQuantity total number of items in the collection
      * @param availableQuantity number of available items in the collection
