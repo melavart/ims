@@ -10,5 +10,5 @@ import java.util.List;
 public interface BorrowRequestRepository extends JpaRepository<BorrowRequest, Integer> {
 
     // Custom query method to find all borrow requests by user ID
-    List<BorrowRequest> findAllByUserId(Integer user_id);
+    List<BorrowRequest> findAllByGuestId(Integer guestId);
 }
