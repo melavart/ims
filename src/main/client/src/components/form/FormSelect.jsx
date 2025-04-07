@@ -17,7 +17,7 @@ function FormSelect({
 
     return <select className={className} id={id} name={name} required={required}
                    value={context.getValue(name, defaultValue)}
-                   onChange={ev => context.setValue(name, ev)}>
+                   onChange={ev => context.setValue(name, ev.target.value)}>
         {children}
     </select>
 }

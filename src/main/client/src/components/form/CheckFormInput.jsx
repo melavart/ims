@@ -6,9 +6,6 @@ function CheckFormInput({
                             className,
                             type,
                             id = null,
-                            step = null,
-                            min = null,
-                            max = null,
                             defaultValue = "",
                             required = null
                         }) {
@@ -18,8 +15,8 @@ function CheckFormInput({
         name = id;
     }
 
-    return <input type={type} className={className} id={id} step={step} min={min} max={max}
-                  name={name} required={required} checked={context.getValue(name, defaultValue)}
+    return <input type={type} className={className} id={id} name={name} required={required}
+                  checked={context.getValue(name, defaultValue)}
                   onChange={_ => context.toggleCheckedValue(name)}/>
 }
 
