@@ -91,7 +91,7 @@ class ApiRequestData {
         }
 
         if (this.session.hasSession()) {
-            requestInfo.headers["Authentication"] = this.session.session.token;
+            requestInfo.headers["Authorization"] = this.session.session.token;
         }
 
         // Indicate that we are making a request.
@@ -217,6 +217,7 @@ class ApiRequestData {
         this.setData({loaded: false, requested: false, failed: true, status: status, response: json});
 
         if (status === 401) {
+            this.session.destroySession(); // Clear the session info as it is not valid anymore
             setAlert("danger", "You are currently not logged in. Please login to continue.");
             return true;
         } else if (status === 403) {

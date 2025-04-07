@@ -44,7 +44,7 @@ public class ProjectController {
     @Transactional
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectDTO createDamageReport(@Valid @RequestBody ProjectDTO project) {
+    public ProjectDTO createDamageReport(@Valid @RequestBody CreateProjectDTO project) {
         return projectService.createProject(project);
     }
 

@@ -23,12 +23,12 @@ class FormState {
         return defaultValue;
     }
 
-    setValue(name, ev) {
-        if (this.tempState[name] !== ev.target.value) {
+    setValue(name, value) {
+        if (this.tempState[name] !== value) {
             this.isModified = true;
         }
 
-        this.setDirectValue(name, ev.target.value);
+        this.setDirectValue(name, value);
     }
 
     setDirectValue(name, value) {

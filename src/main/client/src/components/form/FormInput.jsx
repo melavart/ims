@@ -22,9 +22,27 @@ function FormInput({
     return <input type={type} className={className} id={id} step={step} min={min} max={max}
                   name={name} required={required} value={context.getValue(name, defaultValue)}
                   onChange={ev => {
-                      context.setValue(name, ev)
+                      let val = ev.target.value;
+
+                      if (type === "number") {
+                          let numberVal = Number.parseInt(val);
+
+                          if (!Number.isNaN(numberVal)) {
+                              if (typeof (min) == "number") {
+                                  numberVal = Math.max(numberVal, min);
+                              }
+
+                              if (typeof (max) == "number") {
+                                  numberVal = Math.min(numberVal, max)
+                              }
+
+                              val = numberVal.toString();
+                          }
+                      }
+
+                      context.setValue(name, val)
                       if (onChange != null) {
-                          onChange(ev.target.value);
+                          onChange(val);
                       }
                   }}/>
 }

@@ -81,7 +81,7 @@ function CheckoutTable({bag, itemData}) {
                     itemData.collections[item.collectionId] == null ?
                         <input className="form-control" type="number" value={item.count} disabled/> :
                         <FormInput className="form-control" type="number" defaultValue={item.count} min={1}
-                                   max={itemData.collections[item.collectionId]}
+                                   max={itemData.collections[item.collectionId]} name={item.itemName}
                                    onChange={x => bag.setItems(item.type, item.collectionId, x)}/>
                 }
                 {error}
@@ -102,7 +102,7 @@ function CheckoutTable({bag, itemData}) {
             <td>{item.itemName}</td>
             <td>
                 <FormInput className="form-control" type="number" defaultValue={item.count} min={1} max={100}
-                           onChange={x => bag.setItems(item.type, item.collectionId, x)}/>
+                           name={item.itemName} onChange={x => bag.setItems(item.type, item.collectionId, x)}/>
             </td>
             <td>
                 <button type="button" className="btn btn-sm btn-outline-danger text-danger-emphasis"
