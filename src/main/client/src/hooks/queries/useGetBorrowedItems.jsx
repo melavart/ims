@@ -1,20 +1,23 @@
-import { useState } from "react";
-import { setAlert } from "../../components/Alert";
+import {useContext, useState} from "react";
+import {setAlert} from "../../components/Alert";
+import {GlobalContext} from "../../pages/Layout.jsx";
 
 
 const useGetBorrowedItems = () => {
+    const {session} = useContext(GlobalContext);
     const [jsonBorrows, setJsonBorrows] = useState([]);
     const [loadingBorrows, setLoadingBorrows] = useState(false);
 
     const fetchBorrowedItems = async (id) => {
-        if (id)
-        {   
+        if (id) {
             setLoadingBorrows(true);
             try {
+                // TODO: Remove userId query parameter as it should be the current user
                 const response = await fetch(`http://localhost:8080/api/borrowedItems/?userId=${id}`, {
                     method: "GET",
                     headers: {
                         "Content-Type": "application/json",
+                        "Authentication": session.session.token
                     }
                 });
 
@@ -24,8 +27,8 @@ const useGetBorrowedItems = () => {
                     setLoadingBorrows(false);
                     return;
                 }
-            const data = await response.json();
-            setJsonBorrows(data);
+                const data = await response.json();
+                setJsonBorrows(data);
             } catch (error) {
                 setAlert("error", `An unexpected error occurred. Details: ${error}`);
             } finally {
@@ -34,7 +37,7 @@ const useGetBorrowedItems = () => {
         }
     }
 
-    
+
     return {jsonBorrows, fetchBorrowedItems, loadingBorrows}
 }
 

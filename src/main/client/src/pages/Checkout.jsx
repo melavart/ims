@@ -160,7 +160,7 @@ function Checkout() {
     const [itemData, setItemData] = new useState({update: 0, collections: {}, items: {}, requested: false})
 
     function loadItemInfo(collectionId) {
-        fetch(getApiUrl(`/api/collections/${collectionId}/item`)).then(response => {
+        fetch(getApiUrl(`/api/collections/${collectionId}/item`), {headers: {"Authentication": session.session.token}}).then(response => {
             if (response.ok) {
                 response.json().then(data => {
                     itemData.items[collectionId] = data;
@@ -177,7 +177,7 @@ function Checkout() {
     }
 
     function loadCollectionInfo(collectionId) {
-        fetch(getApiUrl(`/api/collections/${collectionId}`)).then(response => {
+        fetch(getApiUrl(`/api/collections/${collectionId}`), {headers: {"Authentication": session.session.token}}).then(response => {
             if (response.ok) {
                 response.json().then(data => {
                     itemData.collections[collectionId] = data.availableQuantity;

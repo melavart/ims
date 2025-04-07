@@ -1,6 +1,7 @@
-import {useState} from "react";
+import {useContext, useState} from "react";
 import {setAlert} from "../components/Alert.jsx";
 import getApiUrl from "./dev.jsx";
+import {GlobalContext} from "../pages/Layout.jsx";
 
 /**
  * Helper class to help with API calls. Makes sure the API doesn't get repeatedly called when re-rendering the page
@@ -17,6 +18,7 @@ class ApiRequestData {
      * @param showDefaultErrors Whether the default errors should be shown
      */
     constructor(url, method, allowMultiple = false, showDefaultErrors = true) {
+        const {session} = useContext(GlobalContext);
         const [data, setData] = useState({
             loaded: false,
             requested: false,
@@ -33,6 +35,7 @@ class ApiRequestData {
         }
 
         this.url = getApiUrl(url);
+        this.session = session;
 
         this.method = method;
         this.allowMultiple = allowMultiple;
@@ -81,11 +84,14 @@ class ApiRequestData {
             method: this.method
         }
 
+        requestInfo.headers = {};
         if (requestData != null) {
-            requestInfo.headers = {
-                "Content-Type": "application/json",
-            }
+            requestInfo.headers["Content-Type"] = "application/json";
             requestInfo.body = JSON.stringify(requestData);
+        }
+
+        if (this.session.hasSession()) {
+            requestInfo.headers["Authentication"] = this.session.session.token;
         }
 
         // Indicate that we are making a request.
