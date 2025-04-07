@@ -143,7 +143,7 @@ function InventoryItem() {
 
     function requestItems() {
         itemData.request(null, id + "/item", true).then(response => {
-            if (!response.success && response.status >= -1) {
+            if (!response.success && response.status >= -1 && !response.shownError) {
                 setAlert("error", `Failed to load the item information (${response.status}). 
                 Refresh the page to try again.`);
             }
@@ -158,7 +158,7 @@ function InventoryItem() {
                         // Request the information of the items
                         requestItems();
                     }
-                } else if (response.status >= -1) {
+                } else if (response.status >= -1 && !response.shownError) {
                     setAlert("error", `Failed to load the page information (${response.status}). 
                 Refresh the page to try again.`);
                 }
@@ -167,7 +167,7 @@ function InventoryItem() {
 
         variableData.request(null, id + "/variables", true, force).then(
             response => {
-                if (!response.success && response.status >= -1) {
+                if (!response.success && response.status >= -1 && !response.shownError) {
                     setAlert("error", `Failed to load the variable information (${response.status}). 
                 Refresh the page to try again.`);
                 }

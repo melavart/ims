@@ -85,7 +85,7 @@ function Category() {
     function makeRequest(force = false) {
         apiData.request(null, null, true, force).then(
             response => {
-                if (!response.success && response.status >= -1) {
+                if (!response.success && response.status >= -1 && !response.shownError) {
                     setAlert("error", `Failed to load the page information (${response.status}). 
                 Refresh the page to try again.`);
                 }

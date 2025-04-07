@@ -63,7 +63,9 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
         // handle unexpected error
         HttpStatus status;
-        if (responseStatusAnnotation == null) {
+        if (ex instanceof IllegalArgumentException) {
+            status = HttpStatus.BAD_REQUEST;
+        } else if (responseStatusAnnotation == null) {
             status = HttpStatus.INTERNAL_SERVER_ERROR;
         } else {
             status = responseStatusAnnotation.value();

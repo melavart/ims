@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.utils;
 
+import java.text.SimpleDateFormat;
 import java.util.Date;
 
 /**
@@ -34,5 +35,36 @@ public class UnixTime {
      */
     public static Date toDate(Long currentTime) {
         return new Date(currentTime * 1000);
+    }
+
+    /**
+     * Format a UNIX timestamp to a string with the given pattern
+     * @param timestamp the UNIX timestamp
+     * @param pattern a SimpleDateFormat pattern
+     * @return the formatted date
+     */
+    public static String formatTimestamp(Long timestamp, String pattern) {
+        Date date = toDate(timestamp);
+
+        SimpleDateFormat formatter = new SimpleDateFormat(pattern);
+        return formatter.format(date);
+    }
+
+    /**
+     * Get the date from the unix timestamp
+     * @param timestamp the unix timestamp
+     * @return the timestamp formatted as 'dd-MM-yyyy'
+     */
+    public static String getFormattedDate(Long timestamp) {
+        return formatTimestamp(timestamp, "dd-MM-yyyy");
+    }
+
+    /**
+     * Get the date and time from the unix timestamp
+     * @param timestamp the unix timestamp
+     * @return the timestamp formatted as 'dd-MM-yyyy HH:mm'
+     */
+    private String getFormattedDateTime(Long timestamp) {
+        return formatTimestamp(timestamp, "dd-MM-yyyy HH:mm");
     }
 }

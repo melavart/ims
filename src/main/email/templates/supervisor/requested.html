@@ -24,7 +24,7 @@
                         <td class="wrapper">
                             <!--/*@thymesVar id="guest" type="nl.utwente.ps.inventory.api.user.UserDTO"*/-->
                             <!-- The user is the supervisor/employee -->
-                            <p>Hi <span th:text="${user.getFullName()}">User</span>,</p>
+                            <p>Dear <span th:text="${user.getFullName()}">User</span>,</p>
 
                             <p>
                                 You have received a supervisor request from <span th:text="${guest.getFullName()}">Guest</span>.
