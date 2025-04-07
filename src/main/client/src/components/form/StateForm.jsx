@@ -28,7 +28,11 @@ class FormState {
             this.isModified = true;
         }
 
-        this.tempState[name] = ev.target.value;
+        this.setDirectValue(name, ev.target.value);
+    }
+
+    setDirectValue(name, value) {
+        this.tempState[name] = value;
         this.update();
     }
 

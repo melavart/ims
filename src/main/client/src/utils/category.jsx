@@ -2,6 +2,11 @@ import {setAlert} from "../components/Alert.jsx";
 import ApiRequestData from "./api.jsx";
 import {useState} from "react";
 
+/**
+ * Selector for categories. Loads the variable data for the selected category after selecting it.
+ *
+ * TODO: Cache the information in local storage or in memory?
+ */
 class CategorySelector {
     constructor() {
         const [categorySelected, setCategorySelected] = useState("null");
@@ -21,7 +26,12 @@ class CategorySelector {
         );
     }
 
-    selectCategory(ev) {
+    /**
+     * Should be called on the `onChange` event of the selector.
+     * Will change the selected item and create the request for the new selection.
+     * @param ev `onChange` event
+     */
+    _selectCategory(ev) {
         if (ev.target.value === "null") { // When deselecting, just remove the data
             this.setCategorySelected("null");
             this.variableData.clear();
@@ -48,10 +58,14 @@ class CategorySelector {
         this.setCategorySelected(ev.target.value)
     }
 
+    /**
+     * Show the selector dropdown.
+     * @returns {any} Selector dropdown
+     */
     selectorDropdown() {
         if (this.categoryData.hasData()) {
             return (<select className="form-select" value={this.categorySelected}
-                            onChange={ev => this.selectCategory(ev)} required>
+                            onChange={ev => this._selectCategory(ev)} required>
                 <>
                     <option value="null">No category</option>
                     {this.categoryData.response().map(x => <option value={x.id}
