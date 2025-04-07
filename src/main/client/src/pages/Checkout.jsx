@@ -9,7 +9,7 @@ import ApiRequestData from "../utils/api.jsx";
 import FormInput from "../components/form/FormInput.jsx";
 import FormSelect from "../components/form/FormSelect.jsx";
 import {setAlert} from "../components/Alert.jsx";
-import {StringDateToUnix} from "../utils/date.jsx";
+import {DateToUnix, StringDateToUnix} from "../utils/date.jsx";
 
 function CheckoutTable({bag, itemData}) {
     function checkoutRowIndividual(bag, item) {
@@ -194,13 +194,26 @@ function Checkout() {
     }
 
     async function borrowItems({data}) {
-        const endDate = StringDateToUnix(data.get("endDate"));
+        const formDate = new Date(data.get("endDate"));
 
-        if (endDate == null) { // Do a check on the end date
+        if (formDate == null || Number.isNaN(formDate.valueOf())) { // Do a check on the end date
             setAlert("warning", "An end date is required!");
             return false;
         }
 
+        const currentDate = new Date();
+        if (currentDate > formDate) {
+            setAlert("warning", "End date cannot be today or in the past. Please select a date in the future.");
+            return false;
+        }
+
+        const maxDate = new Date(currentDate.setDate(currentDate.getDate() + (session.isEmployee() ? 186 : 93)));
+        if (maxDate < formDate) {
+            setAlert("warning", `You cannot borrow items for more than ${session.isEmployee() ? "6" : "3"} months. The latest you can borrow until is ${maxDate.toDateString()}.`);
+            return false;
+        }
+
+        const endDate = DateToUnix(formDate);
         let items = []; // Collect all items in an array
         for (const item of bag.list()) {
             items.push({
@@ -229,6 +242,8 @@ function Checkout() {
         if (response.status === 400) {
             setAlert("error", "Something went wrong, make sure all items are still available!");
             setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
+        } else {
+            setAlert("error", `Something unexpected went wrong (${response.status})`);
         }
 
         return false;
@@ -255,6 +270,8 @@ function Checkout() {
         if (response.status === 400) {
             setAlert("error", "Something went wrong, make sure all items are still available!");
             setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
+        } else {
+            setAlert("error", `Something unexpected went wrong (${response.status})`);
         }
 
         return false;
@@ -283,6 +300,8 @@ function Checkout() {
             requested: true
         });
     }
+
+    const currentDate = new Date();
 
     return (<div className="d-flex flex-column contents">
         <StateForm asyncAction={borrowItems}>
