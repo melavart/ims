@@ -94,13 +94,8 @@ function CreateItem() {
             vendor: data.get("vendor"),
             room: data.get("room"),
             position: data.get("position"),
-            category: {
-                id: categoryId,
-                name: "I'm just gonna put some bullshit in here"
-            },
-            project: project == null ? null : {
-                id: project
-            }
+            categoryId: categoryId,
+            projectId: project
         }
 
         try {
