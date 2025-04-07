@@ -28,125 +28,37 @@
                                 Below is a summary of all the items that need soon to be returned:
                             </p>
 
-                            <div>
-                                <p>
-                                    <strong>Overdue:</strong>
-                                </p>
-                            </div>
-                            <div>
-                                <p>
-                                    <strong>Due Today:</strong>
-                                </p>
-                            </div>
-                            <div>
-                                <p>
-                                    <strong>Due Tomorrow:</strong>
-                                </p>
-                            </div>
-                            <div>
-                                <p>
-                                    <strong>Due later this Week:</strong>
-                                </p>
-                            </div>
 
-                            <div>
+                            <!--/*@thymesVar id="dueItems" type="java.util.Map<nl.utwente.ps.inventory.utils.ReturnDueDate, java.util.List<nl.utwente.ps.inventory.api.borrow.BorrowItemDTO>"*/-->
+                            <!--/*@thymesVar id="itemEntry" type="java.util.Map.Entry<nl.utwente.ps.inventory.utils.ReturnDueDate, java.util.List<nl.utwente.ps.inventory.api.borrow.BorrowItemDTO>"*/-->
+                            <!--/*@thymesVar id="item" type="nl.utwente.ps.inventory.api.borrow.BorrowItemDTO"*/-->
+
+                            <div th:each="itemEntry : ${dueItems}">
                                 <p>
-                                    <strong>Due next Week:</strong>
+                                    <strong><span th:text="${itemEntry.getKey().getName()}">Overdue</span>:</strong>
                                 </p>
-                            </div>
 
+                                <table class="itemList">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Details</th>
+                                        <th>Return Date</th>
+                                    </tr>
 
-                            <p>
-                                <strong>Borrow Date:</strong>
-                                <!--/*@thymesVar id="borrowDate" type="java.lang.String"*/-->
-                                <span th:text="${borrowDate}">1-04-2025</span>. <br>
+                                    <tr th:each="item : ${itemEntry.getValue()}">
+                                        <td th:text="${item.getItemCollectionId()}">1</td>
+                                        <td th:text="${item.getItemName()}">Arduino</td>
 
-                                <strong>Return Date:</strong>
-                                <!--/*@thymesVar id="returnDate" type="java.lang.String"*/-->
-                                <span th:text="${returnDate}">8-04-2025</span>.<br>
+                                        <td th:if="${item.getItemId() != null}" th:text="${'Item ID: ' + item.getItemId()}">Item ID: 1</td>
+                                        <td th:if="${item.getQuantity() != null}" th:text="${'Quantity: ' + item.getQuantity()}">Quantity: 6</td>
+                                        <td th:unless="${item.getItemId() != null && item.getQuantity() != null}">-</td>
+
+                                        <td th:text="${nl.utwente.ps.inventory.utils.UnixTime.getFormattedDate(item.getBorrowedUntil())}">1-04-2025</td>
+                                    </tr>
+                                </table>
                                 <br>
-                                <strong>Items Borrowed:</strong>
-                            </p>
-
-                            <!-- Example list only to show in development -->
-                            <table class="itemList" th:hidden="true">
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Details</th>
-                                </tr>
-
-                                <tr>
-                                    <td>123</td>
-                                    <td>Cable</td>
-                                    <td>Quantity: 6</td>
-                                </tr>
-                                <tr>
-                                    <td>159</td>
-                                    <td>Arduino</td>
-                                    <td>Item ID: 132</td>
-                                </tr>
-                                <tr>
-                                    <td>159</td>
-                                    <td>Arduino</td>
-                                    <td>Item ID: 133</td>
-                                </tr>
-                                <tr>
-                                    <td>160</td>
-                                    <td>Raspberry PI 4</td>
-                                    <td>Item ID: 198</td>
-                                </tr>
-                                <tr>
-                                    <td>206</td>
-                                    <td>Screws</td>
-                                    <td>-</td>
-                                </tr>
-                            </table>
-
-                            <!-- The thymeleaf generated table -->
-                            <table hidden th:hidden="false">
-                                <tr>
-                                    <th>ID</th>
-                                    <th>Name</th>
-                                    <th>Details</th>
-                                </tr>
-
-                                <!--/*@thymesVar id="items" type="java.util.List<nl.utwente.ps.inventory.api.borrow.BorrowItemDTO>"*/-->
-                                <!--/*@thymesVar id="item" type="nl.utwente.ps.inventory.api.borrow.BorrowItemDTO"*/-->
-
-                                <tr th:each="item : ${items}">
-                                    <td th:text="${item.getItemCollectionId()}"></td>
-                                    <td th:text="${item.getItemName()}"></td>
-
-                                    <td th:if="${item.getItemId() != null}" th:text="${'Item ID: ' + item.getItemId()}"></td>
-                                    <td th:if="${item.getQuantity() != null}" th:text="${'Quantity: ' + item.getQuantity()}"></td>
-                                    <td th:unless="${item.getItemId() != null && item.getQuantity() != null}">-</td>
-
-                                </tr>
-                            </table>
-
-                            <br>
-
-                            <p>
-                                After you have returned the items to the storage,
-                                you can return the items in the system by clicking on the button below.<br>
-                            </p>
-
-                            <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="btn btn-primary">
-                                <tbody>
-                                <tr>
-                                    <td align="auto">
-                                        <table role="presentation" border="0" cellpadding="0" cellspacing="0">
-                                            <tbody>
-                                            <tr>
-                                                <td> <a th:href="${address + '/return'}" target="_blank">Return Items</a> </td>
-                                            </tr>
-                                            </tbody>
-                                        </table>
-                                    </td>
-                                </tr>
-                                </tbody>
-                            </table>
+                            </div>
 
                             <p>
                                 It can happen that borrowed items have stopped working, are damaged or are broken.
