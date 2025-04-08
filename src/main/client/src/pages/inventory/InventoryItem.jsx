@@ -15,7 +15,7 @@ function createItemTable(collection, items, reload) {
     }
 
     if (collection.type === 1) {
-        return <GroupedTable collection={collection}/>;
+        return <GroupedTable collection={collection} reload={reload}/>;
     }
 
     return <></>;

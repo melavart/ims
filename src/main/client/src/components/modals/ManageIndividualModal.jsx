@@ -15,7 +15,7 @@ function ManageIndividualModal({reload}) {
     // TODO: Implement update request (waiting for back-end)
     const updateStateRequest = new ApiRequestData("", "PUT", true);
 
-    async function submitState(data) {
+    function submitState(data) {
         const newState = data.get("itemStateInput");
         let damageInfo = data.get("damageInfoInput");
 
@@ -23,14 +23,17 @@ function ManageIndividualModal({reload}) {
             damageInfo = "Modified by an administrator";
         }
 
+        console.log({description: damageInfo, damageCondition: newState});
+
         // TODO: Implement update request (waiting for back-end)
-        const response = await updateStateRequest.request({description: damageInfo, damageCondition: newState});
-        if (response.success) {
-            setAlert("success", "Updated the item state");
-            reload();
-        } else if (!response.shownError) {
-            setAlert("danger", `Failed to update the item state (${response.status})`);
-        }
+        updateStateRequest.request({description: damageInfo, damageCondition: newState}).then(response => {
+            if (response.success) {
+                setAlert("success", "Updated the item state");
+                reload();
+            } else if (!response.shownError) {
+                setAlert("danger", `Failed to update the item state (${response.status})`);
+            }
+        });
     }
 
     return <div className="modal fade" id="manageModal" tabIndex="-1" aria-labelledby="manageModal" aria-hidden="true"
@@ -39,7 +42,7 @@ function ManageIndividualModal({reload}) {
             <div className="modal-content">
                 <div className="modal-header">
                     <h1 className="modal-title fs-5"
-                        id="manageModal">Manage {manageModalContext.data.itemName}</h1>
+                        id="manageModal">Manage</h1>
                     <button type="button" className="btn-close" data-bs-dismiss="modal"
                             aria-label="Close"></button>
                 </div>
@@ -49,7 +52,8 @@ function ManageIndividualModal({reload}) {
                         <div className="mb-3">
                             <label htmlFor="itemStateInput" className="form-label">Return state</label>
                             <select className="form-select" aria-label="Default select example"
-                                    defaultValue={manageModalContext.data.condition} id="itemStateInput">
+                                    defaultValue={manageModalContext.data.condition} id="itemStateInput"
+                                    name="itemStateInput">
                                 <option value="0">Perfect</option>
                                 <option value="1">Damaged</option>
                                 <option value="2">Broken</option>
@@ -57,7 +61,8 @@ function ManageIndividualModal({reload}) {
                         </div>
                         <div className="mb-3">
                             <label htmlFor="damageInfoInput">Comments</label>
-                            <textarea className="form-control" id="damageInfoInput" style={{height: "100px"}}>
+                            <textarea className="form-control" id="damageInfoInput" name="damageInfoInput"
+                                      style={{height: "100px"}}>
                             </textarea>
                         </div>
                         <FormSubmitButton classes="w-100" apiRequest={updateStateRequest} text="Update state"/>
