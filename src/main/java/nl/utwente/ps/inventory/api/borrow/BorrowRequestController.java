@@ -2,12 +2,8 @@ package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.email.EmailService;
-import nl.utwente.ps.inventory.api.exception.BorrowRequestNotFoundException;
-import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.database.ResponseStatus;
-import nl.utwente.ps.inventory.database.User;
-import nl.utwente.ps.inventory.repository.UserRepository;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
@@ -35,13 +31,13 @@ public class BorrowRequestController {
 
     @GetMapping("/")
     List<BorrowRequestDTO> getAllBorrowRequest(@RequestHeader("Authorization") String authorizationHeader) {
-        return borrowRequestService.getAllBorrowRequestsByUserId(userService.getUserIdFromToken(authorizationHeader));
+        return borrowRequestService.getAllBorrowRequestsByUserId(userService.getUserIdFromSession());
     }
 
     @Transactional
     @PostMapping("/")
     public ResponseEntity<?> newBorrowRequest(@RequestHeader("Authorization") String authorizationHeader, @RequestBody BorrowRequestWithItemsDTO body) {
-        Integer userId = userService.getUserIdFromToken(authorizationHeader);
+        Integer userId = userService.getUserIdFromSession();
         if (userId == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
         }
@@ -136,7 +132,7 @@ public class BorrowRequestController {
 
     @PutMapping("/")
     public ResponseEntity<?> updateBorrowRequest(@RequestHeader("Authorization") String authorizationHeader, @RequestParam("requestId") Integer requestId, @RequestBody BorrowRequestDTO body) {
-        Integer userId = userService.getUserIdFromToken(authorizationHeader);
+        Integer userId = userService.getUserIdFromSession();
         if (userId == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
         }

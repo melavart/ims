@@ -74,17 +74,17 @@ public class UserService {
     }
 
     @Transactional
-    public List<UserDTO> findUsersWithBorrowedItems() {
-        // Retrieve all users
+    public List<UserDTO> findUsersWithBorrowItems() {
+        // Fetch all users
         List<User> allUsers = userRepository.findAll();
 
-        // Filter users who are borrowing items
-        List<User> usersWithBorrowedItems = allUsers.stream()
+        // Filter users who have borrowed items using BorrowItemService
+        List<User> usersWithBorrowItems = allUsers.stream()
                 .filter(user -> !borrowItemService.getAllBorrowItemsByUserId(user.getId()).isEmpty())
                 .toList();
 
-        // Map the filtered users to UserDTO
-        return userMapper.toDTOList(usersWithBorrowedItems);
+        // Map the filtered users to DTOs
+        return userMapper.toDTOList(usersWithBorrowItems);
     }
 
     @Transactional
@@ -227,24 +227,11 @@ public class UserService {
         return passwordEncoder.encode(password);
     }
 
-    @Transactional
-    public List<UserDTO> findUsersWithBorrowItems() {
-        // Fetch all users
-        List<User> allUsers = userRepository.findAll();
-
-        // Filter users who have borrowed items using BorrowItemService
-        List<User> usersWithBorrowItems = allUsers.stream()
-                .filter(user -> !borrowItemService.getAllBorrowItemsByUserId(user.getId()).isEmpty())
-                .toList();
-
-        // Map the filtered users to DTOs
-        return userMapper.toDTOList(usersWithBorrowItems);
-    }
 
     @Transactional
-    public Integer getUserIdFromToken(String token) {
-        String email = jwtService.getEmailFromJWT(token);
-        return this.getUserByEmail(email).getId();
+    public Integer getUserIdFromSession() {
+        CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return this.getUserByEmail(user.getUsername()).getId();
     }
 
     public record LoginResponse(UserDTO user, String token) { }

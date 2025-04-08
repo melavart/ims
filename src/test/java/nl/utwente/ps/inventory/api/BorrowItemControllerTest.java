@@ -49,7 +49,7 @@ class BorrowItemControllerTest {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         UserLoginDTO login = new UserLoginDTO("test@utwente.nl", "password");
         // Optional: Create a test user and retrieve a JWT token
-        token = userService.validateUserByCredentials(login).getBody().token(); // Replace with a valid test email
+        token = userService.checkUserLogin(login).getBody().token(); // Replace with a valid test email
 
     }
 
