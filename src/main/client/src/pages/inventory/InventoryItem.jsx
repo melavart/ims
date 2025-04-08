@@ -9,9 +9,9 @@ import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../../components/Alert.jsx";
 import GroupedTable from "../../components/inventory/GroupedItemTable.jsx";
 
-function createItemTable(collection, items) {
+function createItemTable(collection, items, reload) {
     if (collection.type === 0) {
-        return <IndividualTable collection={collection} items={items}/>;
+        return <IndividualTable collection={collection} items={items} reload={reload}/>;
     }
 
     if (collection.type === 1) {
@@ -248,7 +248,7 @@ function InventoryItem() {
                         <BulkBorrowForm apiData={apiData} itemData={itemData}/>
                     </div>
                 </div>
-                {apiData.hasData() ? createItemTable(apiData.response(), itemData.response()) : <></>}
+                {apiData.hasData() ? createItemTable(apiData.response(), itemData.response(), () => makeRequest(true)) : <></>}
             </div>
         </GlobalModalContext.Provider>
     );

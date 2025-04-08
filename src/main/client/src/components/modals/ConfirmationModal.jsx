@@ -31,9 +31,7 @@ function Modal({children, confirm, apiHelper, requestData, pathExtension, onComp
                         </button>) :
                         (<ApiButton apiRequest={apiHelper} requestData={requestData}
                                     pathExtension={pathExtension} onCompleted={response => {
-                            if (response.success) {
-                                context.hide();
-                            }
+                            context.hide();
                             onCompleted(response.success);
                         }}>
                             Confirm
@@ -53,6 +51,7 @@ function ConfirmationModal({
                                requestData = null,
                                pathExtension = null,
                                onCompleted = null,
+                               opened = null,
                                children
                            }) {
     return (<GlobalModalContext.Provider value={new ModalContextProvider()}>
@@ -60,7 +59,7 @@ function ConfirmationModal({
                pathExtension={pathExtension} onCompleted={onCompleted}>
             {children}
         </Modal>
-        <ShowModalButton text={buttonText} modalId="Confirmation.Modal" classes={buttonClasses}/>
+        <ShowModalButton text={buttonText} modalId="Confirmation.Modal" classes={buttonClasses} onClick={opened}/>
     </GlobalModalContext.Provider>);
 }
 
