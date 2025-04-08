@@ -10,8 +10,8 @@ public enum ReturnDueDate {
     OVERDUE(d -> d, "Overdue"),
     TODAY(d -> d.plusDays(1), "Due Today"),
     TOMORROW(d -> d.plusDays(2), "Due Tomorrow"),
-    THIS_WEEK(d -> d.truncatedTo(ChronoUnit.WEEKS).plusWeeks(1), "Due This Week"),
-    NEXT_WEEK(d -> d.truncatedTo(ChronoUnit.WEEKS).plusWeeks(2), "Due Next Week"),
+    THIS_WEEK(d -> d.plusDays(7), "Due This Week"),
+    NEXT_WEEK(d -> d.plusDays(14), "Due Next Week"),
     ;
 
     private final UnaryOperator<ZonedDateTime> lambda;
