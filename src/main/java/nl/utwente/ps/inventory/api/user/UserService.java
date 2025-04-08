@@ -228,6 +228,20 @@ public class UserService {
     }
 
     @Transactional
+    public List<UserDTO> findUsersWithBorrowItems() {
+        // Fetch all users
+        List<User> allUsers = userRepository.findAll();
+
+        // Filter users who have borrowed items using BorrowItemService
+        List<User> usersWithBorrowItems = allUsers.stream()
+                .filter(user -> !borrowItemService.getAllBorrowItemsByUserId(user.getId()).isEmpty())
+                .toList();
+
+        // Map the filtered users to DTOs
+        return userMapper.toDTOList(usersWithBorrowItems);
+    }
+
+    @Transactional
     public Integer getUserIdFromToken(String token) {
         String email = jwtService.getEmailFromJWT(token);
         return this.getUserByEmail(email).getId();
