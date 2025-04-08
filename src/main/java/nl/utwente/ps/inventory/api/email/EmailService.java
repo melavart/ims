@@ -4,8 +4,10 @@ import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.utils.ReturnDueDate;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * EmailService interface to ensure EmailServiceImpl and EmailServiceTestImpl contain the same public methods,
@@ -56,6 +58,13 @@ public interface EmailService {
     void sendPasswordChanged(UserDTO userDTO);
 
     /**
+     * Send a login code to the user
+     * @param userDTO the user who can log in with the code
+     * @param code the login code
+     */
+    void sendLoginCode(UserDTO userDTO, Integer code);
+
+    /**
      * Send the user a message that the items are borrowed
      * @param userDTO the user that borrowed the items
      * @param borrowedItems the items that are borrowed
@@ -74,7 +83,7 @@ public interface EmailService {
      * @param userDTO the user that borrowed the items
      * @param borrowedItems the items to remind the user about
      */
-    void sendBorrowReturnReminder(UserDTO userDTO, List<BorrowItemDTO> borrowedItems);
+    void sendBorrowReturnReminder(UserDTO userDTO, Map<ReturnDueDate, List<BorrowItemDTO>> borrowedItems);
 
     /**
      * Send the user and supervisor a message that a new borrow has been requested

@@ -7,6 +7,7 @@ import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
 import nl.utwente.ps.inventory.repository.*;
+import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -66,6 +67,9 @@ public class BorrowItemService {
     @Transactional
     public BorrowItemDTO createBorrowItem(BorrowItemDTO borrowItemDTO) {
         CollectionDTO itemCollection = itemCollectionService.getCollectionById(borrowItemDTO.getItemCollectionId());
+        // make sure the time is set
+        borrowItemDTO.setBorrowDate(UnixTime.getCurrentTime());
+
         if (itemCollection == null) {
             throw new IllegalArgumentException("Item collection with ID " + borrowItemDTO.getItemCollectionId() + " does not exist.");
         }
@@ -102,9 +106,9 @@ public class BorrowItemService {
     }
 
     @Transactional
-    public BorrowItemDTO updateBorrowItem(Integer borrowedItemId, BorrowItemDTO updatedBorrowItemDTO) {
-        BorrowItem existingBorrowItem = borrowItemRepository.findById(borrowedItemId)
-                .orElseThrow(() -> new BorrowItemNotFoundException(borrowedItemId));
+    public BorrowItemDTO updateBorrowItem(BorrowItemDTO updatedBorrowItemDTO) {
+        BorrowItem existingBorrowItem = borrowItemRepository.findById(updatedBorrowItemDTO.getId())
+                .orElseThrow(() -> new BorrowItemNotFoundException(updatedBorrowItemDTO.getId()));
 
         BorrowItem updatedBorrowItem = convertDTOToEntity(updatedBorrowItemDTO);
         existingBorrowItem.setUser(updatedBorrowItem.getUser());
@@ -192,6 +196,30 @@ public class BorrowItemService {
             }
         }
         return borrowedItems;
+    }
+
+    @Transactional
+    public List<ItemDTO> getAllAvailableItemsByCollectionId(Integer collectionId) {
+        // Fetch the collection by ID
+        CollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
+        if (collection == null) {
+            throw new IllegalArgumentException("Collection with ID " + collectionId + " does not exist.");
+        }
+
+        // List to store available items
+        List<ItemDTO> availableItems = new ArrayList<>();
+
+        // Fetch all items in the collection
+        List<ItemDTO> allItemsInCollection = itemService.getItemsByCollection(collection);
+
+        // Filter for available items only
+        for (ItemDTO item : allItemsInCollection) {
+            if (item.getStatus() == ItemStatus.AVAILABLE) {
+                availableItems.add(item);
+            }
+        }
+
+        return availableItems;
     }
 
     @Transactional
