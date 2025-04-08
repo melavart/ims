@@ -7,6 +7,8 @@ import ConfirmationModal from "../modals/ConfirmationModal.jsx";
 import {setAlert} from "../Alert.jsx";
 import ApiRequestData from "../../utils/api.jsx";
 import {useSearchParams} from "react-router-dom";
+import QrButton from "../QrButton.jsx";
+import {getFullUrl} from "../../utils/qr.jsx";
 
 function IndividualTable({collection, items, reload}) {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -134,6 +136,7 @@ function IndividualTable({collection, items, reload}) {
                 <th scope="col">State</th>
                 <th scope="col">Borrowed</th>
                 <th scope="col"></th>
+                <th></th>
                 {session.isAdmin() ? <>
                     <th></th>
                     <th></th>
@@ -163,6 +166,9 @@ function IndividualTable({collection, items, reload}) {
                                     <IndividualButton item={item} itemName={items.name}/>
                                 </td>
                                 <ManageIndividualButton item={item}/>
+                                <td>
+                                    <QrButton value={getFullUrl() + "?itemId=" + item.id} hint="QR code for individual item"/>
+                                </td>
                             </tr>
                         );
                     })
