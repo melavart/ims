@@ -80,8 +80,8 @@ const Home = () => {
                 <h3 className="fw-semibold">Inventory Management</h3>
                 <div className="container mb-5">
                     <div className="d-flex gap-5 justify-content-center">
-                        <CustomButton text={"Scanning items"} icon={"bi-upc-scan"}
-                                      handleClick={"/scan"}/>
+                        {/*<CustomButton text={"Scanning items"} icon={"bi-upc-scan"}*/}
+                        {/*              handleClick={"/scan"}/>*/}
                         <CustomButton text={"Borrowed items"} icon={"bi-receipt"}
                                       handleClick={"#borrowed-items"}/>
                         <CustomButton text={"View inventory"} icon={"bi-inboxes-fill"}
