@@ -36,11 +36,6 @@ public class UserController {
         return userService.findAllUsers();
     }
 
-    @GetMapping("/userWithBorrowedItems")
-    List<UserDTO> getAllUsersWithBorrowItems() {
-        return userService.findUsersWithBorrowedItems();
-    }
-
     @GetMapping("/{id}")
     UserDTO getUser(@PathVariable Integer id) {
         return userService.findUserById(id);
@@ -129,6 +124,11 @@ public class UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logoutUser() {
         userService.clearUserContext();
+    }
+
+    @GetMapping("/userWithBorrowedItems")
+    List<UserDTO> getAllUsersWithBorrowItems() {
+        return userService.findUsersWithBorrowItems();
     }
 
 }
