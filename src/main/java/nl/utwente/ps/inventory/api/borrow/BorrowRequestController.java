@@ -1,11 +1,14 @@
 package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
+import nl.utwente.ps.inventory.api.email.EmailService;
 import nl.utwente.ps.inventory.api.exception.BorrowRequestNotFoundException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.database.ResponseStatus;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.repository.UserRepository;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -19,6 +22,10 @@ public class BorrowRequestController {
     private final BorrowItemService borrowItemService;
     private final BorrowRequestService borrowRequestService;
     private final UserRepository userService;
+
+
+    private static final Logger logger = LoggerFactory.getLogger(BorrowRequestController.class);
+    private final EmailService emailService;
 
     @GetMapping("/")
     List<BorrowRequestDTO> getAllBorrowRequest(@RequestParam("userId") Integer userId) {
@@ -49,6 +56,13 @@ public class BorrowRequestController {
         } else {
             throw new IllegalArgumentException("Borrow request could not be created because of an empty borrowedItem List");
         }
+
+        try {
+            emailService.sendBorrowRequested(borrowRequest, borrowItems);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+
         return savedBorrowRequest;
     }
 
@@ -64,6 +78,14 @@ public class BorrowRequestController {
 
     @PutMapping("/")
     BorrowRequestDTO updateBorrowRequest(@RequestParam("requestId") Integer requestId, @RequestBody BorrowRequestDTO body) {
-        return borrowRequestService.updateBorrowRequest(requestId, body);
+        BorrowRequestDTO request =  borrowRequestService.updateBorrowRequest(requestId, body);
+
+        try {
+            emailService.sendBorrowRequestStatusChange(request);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return request;
     }
 }

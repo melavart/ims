@@ -1,19 +1,17 @@
-
 import PropTypes from "prop-types";
 import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems";
-import { useEffect } from "react";
-import { restructureDates } from "../utils/date";
-
+import {useEffect} from "react";
+import {UnixToString} from "../utils/date.jsx";
 
 function BorrowInfo({index, itemId, itemName, quantity, borrowDate, returnDate}) {
 
-    return(
+    return (
         <tr key={index}>
             <td>{itemId}</td>
             <td>{itemName}</td>
             <td>{quantity}</td>
-            <td>{(borrowDate) ? restructureDates(borrowDate) : "N/A"}</td>
-            <td>{(returnDate) ? restructureDates(returnDate) : "N/A"}</td>
+            <td>{(borrowDate) ? UnixToString(borrowDate) : "N/A"}</td>
+            <td>{(returnDate) ? UnixToString(returnDate) : "N/A"}</td>
         </tr>
     );
 }
@@ -23,10 +21,9 @@ BorrowInfo.propTypes = {
     itemId: PropTypes.number.isRequired,
     itemName: PropTypes.string.isRequired,
     quantity: PropTypes.number.isRequired,
-    borrowDate: PropTypes.oneOfType([PropTypes.string, PropTypes.number]), 
+    borrowDate: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
     returnDate: PropTypes.oneOfType([PropTypes.string, PropTypes.number])
 }
-
 
 
 UserModal.propTypes = {
@@ -36,73 +33,79 @@ UserModal.propTypes = {
     id: PropTypes.number.isRequired
 };
 
-function UserModal({name="", userID="", mail="", id}) {
+function UserModal({name = "", userID = "", mail = "", id}) {
 
     const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetBorrowedItems();
 
     useEffect(() => {
-        if (id) {fetchBorrowedItems(id);}
+        if (id) {
+            fetchBorrowedItems(id);
+        }
     }, [id]);
 
-    return(
+    return (
         <div>
-        <div className="modal fade" id="userModal" tabIndex="-1" aria-labelledby="exampleModalLabel" 
-        aria-hidden="true">
-            <div className="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
-                <div className="modal-content">
-                <div className="modal-header">
-                    <h1 className="modal-title fs-5" id="exampleModalLabel">{name}</h1>
-                    <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                </div>
-                <div className="modal-body px-5">
-                    <div className="fw-bold">University ID</div> {userID}
-                    <div className="fw-bold mt-3">User Mail</div> {mail}
-                    <div className="fw-bold mt-3">Borrowed Items</div>                
-                    <table className="table table-hover table-transparent mx-auto"
-                       style={{width: "90%"}}>
-                        <thead>
-                            <tr>
-                                <th scope="col">Item ID</th>
-                                <th scope="col">Name</th>
-                                <th scope="col">Quantity</th>
-                                <th scope="col">Borrow Date</th>
-                                <th scope="col">Return Date</th>
-                                <th></th>
-                            </tr>
-                        </thead>
-                        <tbody className="small">
-                        
-                            {loadingBorrows ? (
+            <div className="modal fade" id="userModal" tabIndex="-1" aria-labelledby="exampleModalLabel"
+                 aria-hidden="true">
+                <div className="modal-dialog modal-xl modal-dialog-centered modal-dialog-scrollable">
+                    <div className="modal-content">
+                        <div className="modal-header">
+                            <h1 className="modal-title fs-5" id="exampleModalLabel">{name}</h1>
+                            <button type="button" className="btn-close" data-bs-dismiss="modal"
+                                    aria-label="Close"></button>
+                        </div>
+                        <div className="modal-body px-5">
+                            <div className="fw-bold">University ID</div>
+                            {userID}
+                            <div className="fw-bold mt-3">User Mail</div>
+                            {mail}
+                            <div className="fw-bold mt-3">Borrowed Items</div>
+                            <table className="table table-hover table-transparent mx-auto"
+                                   style={{width: "90%"}}>
+                                <thead>
                                 <tr>
-                                <td colSpan="7" className="text-center">
-                                    Loading borrowed items...
-                                </td>
+                                    <th scope="col">Item ID</th>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Quantity</th>
+                                    <th scope="col">Borrow Date</th>
+                                    <th scope="col">Return Date</th>
+                                    <th></th>
                                 </tr>
-                            ) :
-                             jsonBorrows && jsonBorrows.length > 0 ? (
-                                    jsonBorrows.map((item, index) => (
-                                        <BorrowInfo key={index} itemId={item.itemId} 
-                                        itemName={item.itemName} quantity={item.quantity} 
-                                        borrowDate={item.borrowDate} returnDate={item.returnDate}/>
-                                    ))
-                                ) : 
-                                (
-                                <tr>
-                                <td colSpan="7" className="text-center">
-                                    No borrowed items were found for this user.
-                                </td>
-                                </tr>
-                                )}
-                        </tbody>
-                </table>
+                                </thead>
+                                <tbody className="small">
 
-                </div>
-                <div className="modal-footer">
-                    <button type="button" className="btn btn-secondary px-3" data-bs-dismiss="modal">Close</button>
-                </div>
+                                {loadingBorrows ? (
+                                        <tr>
+                                            <td colSpan="7" className="text-center">
+                                                Loading borrowed items...
+                                            </td>
+                                        </tr>
+                                    ) :
+                                    jsonBorrows && jsonBorrows.length > 0 ? (
+                                            jsonBorrows.map((item, index) => (
+                                                <BorrowInfo key={index} itemId={item.itemId}
+                                                            itemName={item.itemName} quantity={item.quantity}
+                                                            borrowDate={item.borrowDate} returnDate={item.returnDate}/>
+                                            ))
+                                        ) :
+                                        (
+                                            <tr>
+                                                <td colSpan="7" className="text-center">
+                                                    No borrowed items were found for this user.
+                                                </td>
+                                            </tr>
+                                        )}
+                                </tbody>
+                            </table>
+
+                        </div>
+                        <div className="modal-footer">
+                            <button type="button" className="btn btn-secondary px-3" data-bs-dismiss="modal">Close
+                            </button>
+                        </div>
+                    </div>
                 </div>
             </div>
-        </div>
         </div>
     );
 

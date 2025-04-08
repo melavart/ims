@@ -25,11 +25,7 @@ function showCategory(category) {
 
 function Categories({apiData, search}) {
     if (apiData.isRequesting() && !apiData.hasData()) {
-        return (<tr>
-            <td><span className="placeholder col-4"></span></td>
-            <td><span className="placeholder col-4"></span></td>
-            <td><span className="placeholder col-4"></span></td>
-        </tr>);
+        return (<></>);
     }
 
     if (apiData.hasData()) {
@@ -55,7 +51,18 @@ function Categories({apiData, search}) {
             </div>);
         }
 
-        return data.map(showCategory);
+        return <table className="table table-hover">
+            <thead>
+            <tr>
+                <th scope="col">Category id</th>
+                <th scope="col">Category</th>
+                <th scope="col"></th>
+            </tr>
+            </thead>
+            <tbody>
+            {data.map(showCategory)}
+            </tbody>
+        </table>;
     }
 
     return (<div className="text-center">
@@ -78,7 +85,7 @@ function Category() {
     function makeRequest(force = false) {
         apiData.request(null, null, true, force).then(
             response => {
-                if (!response.success && response.status >= -1) {
+                if (!response.success && response.status >= -1 && !response.shownError) {
                     setAlert("error", `Failed to load the page information (${response.status}). 
                 Refresh the page to try again.`);
                 }
@@ -115,18 +122,7 @@ function Category() {
                 </div>
             </form>
         </GlobalModalContext.Provider>
-        <table className="table table-hover">
-            <thead>
-            <tr>
-                <th scope="col">Category id</th>
-                <th scope="col">Category</th>
-                <th scope="col"></th>
-            </tr>
-            </thead>
-            <tbody>
-            <Categories apiData={apiData} search={search}/>
-            </tbody>
-        </table>
+        <Categories apiData={apiData} search={search}/>
     </div>);
 }
 

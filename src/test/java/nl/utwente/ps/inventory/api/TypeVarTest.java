@@ -6,6 +6,7 @@ import net.bytebuddy.utility.RandomString;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
+import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.typevar.*;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
@@ -169,7 +170,8 @@ class TypeVarTest {
     @Test
     void testService() {
         BaseCategoryDTO category = apiUtils.createCategory();
-        BaseCollectionDTO collection = apiUtils.createItemCollectionDTO(category);
+
+        CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
 
         VariableDTO variable = apiUtils.createVariable(category, VariableType.BOOL);
 

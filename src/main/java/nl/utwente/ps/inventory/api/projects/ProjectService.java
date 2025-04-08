@@ -2,9 +2,12 @@ package nl.utwente.ps.inventory.api.projects;
 
 import nl.utwente.ps.inventory.api.exception.ProjectAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.ProjectNotFoundException;
+import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.database.Project;
 import nl.utwente.ps.inventory.mappers.ProjectMapper;
 import nl.utwente.ps.inventory.repository.ProjectRepository;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -16,10 +19,12 @@ public class ProjectService {
 
     private final ProjectRepository projectRepository;
     private final ProjectMapper projectMapper;
+    private final UserService userService;
 
-    public ProjectService(ProjectRepository projectRepository, ProjectMapper projectMapper) {
+    public ProjectService(ProjectRepository projectRepository, ProjectMapper projectMapper,@Lazy UserService userService) {
         this.projectRepository = projectRepository;
         this.projectMapper = projectMapper;
+        this.userService = userService;
     }
 
     public List<ProjectDTO> getAllProjects() {
@@ -31,11 +36,14 @@ public class ProjectService {
         return projectMapper.projectToProjectDTO(project.orElseThrow(() -> new ProjectNotFoundException(projectId)));
     }
 
-    public ProjectDTO createProject(ProjectDTO projectDTO) {
-        if (projectRepository.existsByName(projectDTO.getName())){
-            throw new ProjectAlreadyExistsException(projectDTO.getName());
+    public ProjectDTO createProject(CreateProjectDTO createProjectDTO) {
+        if (projectRepository.existsByName(createProjectDTO.getName())){
+            throw new ProjectAlreadyExistsException(createProjectDTO.getName());
         }
-        Project project = projectMapper.projectDTOToProject(projectDTO);
+        ProjectDTO dto = projectMapper.createProjectDTOToProjectDTO(createProjectDTO);
+        UserDTO contactPerson = userService.findUserById(createProjectDTO.getContactPersonId());
+        dto.setContactPerson(contactPerson);
+        Project project = projectMapper.projectDTOToProject(dto);
         projectRepository.save(project);
         return projectMapper.projectToProjectDTO(project);
     }

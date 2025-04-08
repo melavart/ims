@@ -1,3 +1,11 @@
+/**
+ * Count the amount of stock for the given collection.
+ * This is meant for displaying information to the user, so it can return React elements.
+ *
+ * @param collection The collection to get the count for
+ * @param stock Optionally, a list of items associated with this collection
+ * @returns {number|JSX.Element|*} Visual representation of the count
+ */
 function countStock(collection, stock) {
     if (collection.type === 2) {
         return (<i className="bi bi-infinity"></i>);

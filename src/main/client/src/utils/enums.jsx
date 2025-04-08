@@ -13,8 +13,6 @@ function getVariableTypeText(variableType) {
 }
 
 function getHtmlState(state) {
-    console.log(state);
-
     if (state === 0) {
         return <span className="text-success">
             <i className="bi bi-check-circle-fill me-2"></i>

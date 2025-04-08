@@ -1,6 +1,5 @@
 package nl.utwente.ps.inventory.api.user;
 
-import jakarta.servlet.http.HttpServletResponse;
 import nl.utwente.ps.inventory.api.email.EmailService;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
@@ -10,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.mail.MailSendException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -48,7 +47,8 @@ public class UserController {
     }
 
     @PutMapping("/{id}/role")
-    UserDTO changeUserRole(@RequestBody RoleDTO roleBody, @PathVariable Integer id, HttpServletResponse httpServletResponse) {
+    @PreAuthorize("hasAuthority('Admin')")
+    UserDTO changeUserRole(@RequestBody RoleDTO roleBody, @PathVariable Integer id) {
         UserDTO user = userService.updateUserRole(roleBody, id);
 
         try {
@@ -86,7 +86,7 @@ public class UserController {
     }
 
     @PutMapping("/update")
-    UserDTO updateUser(@RequestBody UserLoginDTO userBody, HttpServletResponse httpServletResponse) {
+    UserDTO updateUser(@RequestBody UserLoginDTO userBody) {
 
         UserDTO user =  userService.updatePassword(userBody.getEmail(), userBody.getPassword());
 
@@ -95,7 +95,6 @@ public class UserController {
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
-
 
         return user;
     }

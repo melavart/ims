@@ -30,7 +30,7 @@ public class CollectionController {
      * @return list of all collections
      */
     @GetMapping("/")
-    List<BaseCollectionDTO> collections() {
+    List<CollectionDTO> collections() {
         return collectionsService.getAll();
     }
 
@@ -43,7 +43,7 @@ public class CollectionController {
     @Transactional
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
-    public BaseCollectionDTO createCollection(@Valid @RequestBody CollectionDTO collection) {
+    public CollectionDTO createCollection(@Valid @RequestBody CreateCollectionDTO collection) {
         return collectionsService.createCollection(collection);
     }
 
@@ -54,7 +54,7 @@ public class CollectionController {
      * @return the collection associated with the identifier
      */
     @GetMapping("/{collectionId}")
-    public BaseCollectionDTO getCollection(@Valid @PathVariable Integer collectionId){
+    public CollectionDTO getCollection(@Valid @PathVariable Integer collectionId){
         return collectionsService.getCollectionById(collectionId);
     }
 

@@ -20,13 +20,10 @@ import nl.utwente.ps.inventory.database.ItemCollectionType;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode
-public class BaseCollectionDTO {
+public abstract class BaseCollectionDTO {
     private Integer id;
     @NotBlank(message = "Name of collection cannot be empty")
     private String name;
-    @Valid
-    @NotNull(message = "Please a provide a non-null category")
-    private BaseCategoryDTO category;
     private ItemCollectionType type;
     @PositiveOrZero(message = "The total quantity of an item cannot be negative")
     @Max(2147483647)
@@ -34,7 +31,6 @@ public class BaseCollectionDTO {
     @PositiveOrZero(message = "The total quantity of an item cannot be negative")
     @Max(2147483647)
     private Integer availableQuantity;
-    private ProjectDTO project;
     private String description;
     private String vendor;
     private String room;
@@ -43,7 +39,6 @@ public class BaseCollectionDTO {
     /**
      * Constructor with required parameters
      * @param name name of the collection
-     * @param category category of the collection
      * @param type type of collection (BULK or UNIQUE)
      * @param totalQuantity total number of items in the collection
      * @param availableQuantity number of available items in the collection
@@ -52,13 +47,11 @@ public class BaseCollectionDTO {
      * @param room the room where the collection is located
      * @param position the exact position of the collection in the room
      */
-    public BaseCollectionDTO(String name, BaseCategoryDTO category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, ProjectDTO project, String description, String vendor, String room, String position) {
+    public BaseCollectionDTO(String name, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position) {
         this.name = name;
-        this.category = category;
         this.type = type;
         this.totalQuantity = totalQuantity;
         this.availableQuantity = availableQuantity;
-        this.project = project;
         this.description = description;
         this.vendor = vendor;
         this.room = room;

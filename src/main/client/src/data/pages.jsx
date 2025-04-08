@@ -21,13 +21,6 @@ export const pages = [
         required: null
     },
     {
-        url: '/orders',
-        text: 'Orders',
-        additional: [],
-        subPages: null,
-        required: "admin"
-    },
-    {
         url: null,
         text: 'Manage',
         additional: [],
@@ -41,6 +34,11 @@ export const pages = [
                 url: '/manage/categories',
                 text: 'Manage categories',
                 additional: ['/manage/categories/*']
+            },
+            {
+                url: '/manage/projects',
+                text: 'Manage projects',
+                additional: ['/manage/projects/*']
             },
             {
                 url: '/manage/users',
