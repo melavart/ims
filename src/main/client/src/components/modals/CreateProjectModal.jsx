@@ -35,7 +35,7 @@ function CreateProjectModal({created}) {
             name: name,
             startDate: startDate,
             endDate: endDate,
-            supervisor: supervisor
+            contactPersonId: supervisor
         }
 
         const response = await createProjectData.request(requestData);
@@ -87,7 +87,7 @@ function CreateProjectModal({created}) {
                             <div className="mb-3">
                                 <label className="form-label">Supervisor</label>
                                 <FormSelect className="form-select" required={true} name="supervisor">
-                                    <option value="null">Select a supervisor</option>
+                                    <option value="null">Select a contact person</option>
                                     {/* TODO: Get all supervisors */}
                                 </FormSelect>
                             </div>
