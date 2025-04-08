@@ -1,9 +1,10 @@
 import ApiRequestData from "../../utils/api";
 import {useContext} from "react";
 import {GlobalContext} from "../Layout.jsx";
+import { setAlert } from "../../components/Alert.jsx";
 
 const Login = ({change}) => {
-    const {setAlert, session} = useContext(GlobalContext);
+    const {session} = useContext(GlobalContext);
     const loginRequest = new ApiRequestData("/api/user/login", "POST", true);
 
     function handleSubmit(event) {
