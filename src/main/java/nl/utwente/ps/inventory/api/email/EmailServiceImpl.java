@@ -19,9 +19,7 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @Profile("!test")
@@ -425,6 +423,30 @@ public class EmailServiceImpl implements EmailService {
         }
 
         // other cases are ignored, since they are (probably) not possible
+    }
+
+    @Override
+    public void sendLoginCode(UserDTO userDTO, Integer code) {
+
+        Deque<Integer> loginCode = new LinkedList<>();
+
+        // iterate until the stack contains the complete code as seperate digits
+        while (code > 0) {
+            loginCode.push(code % 10);
+            code /= 10;
+        }
+
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Your login code",
+                "user/login-code",
+                Map.of(
+                        "code", loginCode.stream().toList()
+                )
+        );
+        sendTemplateEmail(email);
+
     }
 
 }

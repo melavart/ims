@@ -11,6 +11,10 @@ import org.springframework.stereotype.Service;
 import java.util.List;
 import java.util.Map;
 
+/**
+ * This class only exists for the test classes
+ * to ensure there are no emails sent when running tests
+ */
 @Service
 @Profile("test")
 public class EmailServiceTestImpl implements EmailService {
@@ -45,6 +49,11 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
+    public void sendLoginCode(UserDTO userDTO, Integer code) {
+        // ignored
+    }
+
+    @Override
     public void sendBorrowed(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
         // ignored
     }
@@ -56,7 +65,7 @@ public class EmailServiceTestImpl implements EmailService {
 
     @Override
     public void sendBorrowReturnReminder(UserDTO userDTO, Map<ReturnDueDate, List<BorrowItemDTO>> borrowedItems) {
-
+        // ignored
     }
 
     @Override

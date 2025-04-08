@@ -58,6 +58,13 @@ public interface EmailService {
     void sendPasswordChanged(UserDTO userDTO);
 
     /**
+     * Send a login code to the user
+     * @param userDTO the user who can log in with the code
+     * @param code the login code
+     */
+    void sendLoginCode(UserDTO userDTO, Integer code);
+
+    /**
      * Send the user a message that the items are borrowed
      * @param userDTO the user that borrowed the items
      * @param borrowedItems the items that are borrowed
