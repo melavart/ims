@@ -7,7 +7,7 @@ function CreateRequests({onComplete}) {
     const allSupervisors = new ApiRequestData("/api/user/role/1", "GET", false, false);
 
     allSupervisors.request(null, null, true).then(response => {
-        if (!response.success && response.status >= 0) {
+        if (!response.success && response.status >= 0 && !response.shownError) {
             setAlert("danger", `Could not load a list of available supervisors (${response.status})`);
         }
     })
@@ -25,7 +25,7 @@ function CreateRequests({onComplete}) {
             if (response.success) {
                 setAlert("success", "Created the new request.");
                 onComplete();
-            } else {
+            } else if (!response.shownError) {
                 setAlert("danger", `Failed to create the request (${response.status})`);
             }
         });

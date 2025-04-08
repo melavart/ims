@@ -7,12 +7,12 @@ function GroupedTable({collection}) {
     const {bag} = useContext(GlobalContext);
 
     function GroupedButton() {
-
         if (collection.availableQuantity === 0) {
             return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
         }
 
-        if (collection.availableQuantity <= bag.getCount(collection.type, collection.id)) {
+        const bagCount = bag.getCount(collection.type, collection.id)
+        if (collection.availableQuantity <= bagCount) {
             return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
         }
 
@@ -24,7 +24,10 @@ function GroupedTable({collection}) {
                                     name: collection.name,
                                     type: collection.type
                                 },
-                                itemsOrCount: 1
+                                items: null,
+                                count: 1,
+                                maxCount: collection.availableQuantity - bagCount,
+                                opened: new Date()
                             });
                         }}>
             Add to bag

@@ -1,0 +1,154 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title th:text="${subject}">New Item Borrow Request</title>
+
+    <!-- Disable intern style.css link when processed by thymeleaf, since thymeleaf will inline the css -->
+    <link rel="stylesheet" href="../../style.css" th:disabled="true">
+</head>
+<body>
+<table role="presentation" border="0" cellpadding="0" cellspacing="0" class="body">
+    <tr>
+        <td>&nbsp;</td>
+        <td class="container">
+            <div class="content">
+
+                <!-- START CENTERED WHITE CONTAINER -->
+                <!--/*@thymesVar id="guest" type="nl.utwente.ps.inventory.api.user.UserDTO"*/-->
+                <span class="preheader"><span th:text="${guest.getFullName()}">Guest</span> has requested new items to borrow.</span>
+                <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="main">
+
+                    <!-- START MAIN CONTENT AREA -->
+                    <tr>
+                        <td class="wrapper">
+                            <p>Dear <span th:text="${user.getFullName()}">User</span>,</p>
+
+                            <!--/*@thymesVar id="requestDate" type="java.lang.String"*/-->
+                            <p>
+                                You have received a borrow request from <span th:text="${guest.getFullName()}">Guest</span>.
+                                Below are the details of the request:
+                            </p>
+
+
+                            <p>
+
+                                <strong>Guest Name</strong>: <span th:text="${guest.getFullName()}">Guest</span><br>
+                                <!--/*@thymesVar id="requestDate" type="java.lang.String"*/-->
+                                <strong>Request Date:</strong> <span th:text="${requestDate}">1-04-2025</span><br>
+                                <!--/*@thymesVar id="requestDate" type="java.lang.String"*/-->
+                                <strong>Return Date:</strong> <span th:text="${returnDate}">8-04-2025</span><br>
+                                <br>
+                                <strong>Items Requested:</strong>
+                            </p>
+
+                            <!-- Example list only to show in development -->
+                            <table class="itemList" th:hidden="true">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Details</th>
+                                </tr>
+
+                                <tr>
+                                    <td>123</td>
+                                    <td>Cable</td>
+                                    <td>Quantity: 6</td>
+                                </tr>
+                                <tr>
+                                    <td>159</td>
+                                    <td>Arduino</td>
+                                    <td>Item ID: 132</td>
+                                </tr>
+                                <tr>
+                                    <td>159</td>
+                                    <td>Arduino</td>
+                                    <td>Item ID: 133</td>
+                                </tr>
+                                <tr>
+                                    <td>160</td>
+                                    <td>Raspberry PI 4</td>
+                                    <td>Item ID: 198</td>
+                                </tr>
+                                <tr>
+                                    <td>206</td>
+                                    <td>Screws</td>
+                                    <td>-</td>
+                                </tr>
+                            </table>
+
+                            <!-- The thymeleaf generated table -->
+                            <table class="itemList" hidden th:hidden="false">
+                                <tr>
+                                    <th>ID</th>
+                                    <th>Name</th>
+                                    <th>Details</th>
+                                </tr>
+
+                                <!--/*@thymesVar id="items" type="java.util.List<nl.utwente.ps.inventory.api.borrow.BorrowItemDTO>"*/-->
+                                <!--/*@thymesVar id="item" type="nl.utwente.ps.inventory.api.borrow.BorrowItemDTO"*/-->
+
+                                <tr th:each="item : ${items}">
+                                    <td th:text="${item.getItemCollectionId()}"></td>
+                                    <td th:text="${item.getItemName()}"></td>
+
+                                    <td th:if="${item.getItemId() != null}" th:text="${'Item ID: ' + item.getItemId()}"></td>
+                                    <td th:if="${item.getQuantity() != null}" th:text="${'Quantity: ' + item.getQuantity()}"></td>
+                                    <td th:unless="${item.getItemId() != null && item.getQuantity() != null}">-</td>
+
+                                </tr>
+                            </table>
+
+                            <br>
+
+                            <p>
+                                Please review the request by clicking the button below:
+                            </p>
+
+                            <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="btn btn-primary">
+                                <tbody>
+                                <tr>
+                                    <td align="auto">
+                                        <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                                            <tbody>
+                                            <tr>
+                                                <td> <a th:href="${address + '/supervision'}" target="_blank">Review Request</a> </td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+
+                            <p>If you have any questions or need assistance, feel free to reach out.</p>
+                            <p>The PS Inventory System Team</p>
+                        </td>
+
+                    </tr>
+
+                    <!-- END MAIN CONTENT AREA -->
+                </table>
+
+                <!-- START FOOTER -->
+                <div class="footer">
+                    <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                        <tr>
+                            <td class="content-block">
+                                <img class="apple-link" th:src="${assets.get('logo_text')}" src="../../../../client/public/logo_text.png" alt="PS Inventory System" width="250" height="90" border="0">
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- END FOOTER -->
+
+                <!-- END CENTERED WHITE CONTAINER -->
+            </div>
+        </td>
+        <td>&nbsp;</td>
+    </tr>
+</table>
+</body>
+</html>

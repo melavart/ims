@@ -4,7 +4,7 @@ import {Toast} from 'bootstrap';
 const AlertContext = createContext(null);
 
 function AlertLevel({level}) {
-    if (level === "error") {
+    if (level === "error" || level === "danger") {
         return <span className="text-danger-emphasis"><i className="bi bi-exclamation-circle me-2"></i>Error</span>
     }
 

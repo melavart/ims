@@ -25,7 +25,7 @@
                             <!--/*@thymesVar id="employee" type="nl.utwente.ps.inventory.api.user.UserDTO"*/-->
                             <!--/*@thymesVar id="request" type="nl.utwente.ps.inventory.api.supervisor.SupervisorDTO"*/-->
 
-                            <p>Hi <span th:text="${user.getFullName()}">User</span>,</p>
+                            <p>Dear <span th:text="${user.getFullName()}">User</span>,</p>
 
                             <p>
                                 The status of your supervisor request for <span th:text="${employee.getFullName()()}">Supervisor</span> has been updated.

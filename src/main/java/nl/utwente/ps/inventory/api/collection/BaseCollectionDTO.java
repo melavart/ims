@@ -1,7 +1,14 @@
 package nl.utwente.ps.inventory.api.collection;
 
+import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.validation.Valid;
+import jakarta.validation.constraints.Max;
+import jakarta.validation.constraints.NotBlank;
+import jakarta.validation.constraints.NotNull;
+import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
+import nl.utwente.ps.inventory.api.projects.ProjectDTO;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
 
 /**
@@ -13,12 +20,16 @@ import nl.utwente.ps.inventory.database.ItemCollectionType;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode
-public class BaseCollectionDTO {
+public abstract class BaseCollectionDTO {
     private Integer id;
+    @NotBlank(message = "Name of collection cannot be empty")
     private String name;
-    private BaseCategoryDTO category;
     private ItemCollectionType type;
+    @PositiveOrZero(message = "The total quantity of an item cannot be negative")
+    @Max(2147483647)
     private Integer totalQuantity;
+    @PositiveOrZero(message = "The total quantity of an item cannot be negative")
+    @Max(2147483647)
     private Integer availableQuantity;
     private String description;
     private String vendor;
@@ -28,7 +39,6 @@ public class BaseCollectionDTO {
     /**
      * Constructor with required parameters
      * @param name name of the collection
-     * @param category category of the collection
      * @param type type of collection (BULK or UNIQUE)
      * @param totalQuantity total number of items in the collection
      * @param availableQuantity number of available items in the collection
@@ -37,9 +47,8 @@ public class BaseCollectionDTO {
      * @param room the room where the collection is located
      * @param position the exact position of the collection in the room
      */
-    public BaseCollectionDTO(String name, BaseCategoryDTO category, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position) {
+    public BaseCollectionDTO(String name, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position) {
         this.name = name;
-        this.category = category;
         this.type = type;
         this.totalQuantity = totalQuantity;
         this.availableQuantity = availableQuantity;

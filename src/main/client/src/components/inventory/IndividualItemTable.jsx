@@ -21,7 +21,10 @@ function IndividualTable({collection, items}) {
                                         name: collection.name,
                                         type: collection.type
                                     },
-                                    itemsOrCount: [{id: item.id, status: collection.condition}]
+                                    items: [{id: item.id, status: collection.condition}],
+                                    count: -1,
+                                    maxCount: -1,
+                                    opened: new Date()
                                 });
                             }}>
                 Add to bag

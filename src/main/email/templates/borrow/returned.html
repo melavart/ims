@@ -22,19 +22,18 @@
                     <!-- START MAIN CONTENT AREA -->
                     <tr>
                         <td class="wrapper">
-                            <p>Hi <span th:text="${user.getFullName()}">User</span>,</p>
+                            <p>Dear <span th:text="${user.getFullName()}">User</span>,</p>
 
                             <p>
                                 Below is a summary of the items you have returned:
                             </p>
 
                             <p>
-                                You have successfully returned the items on
-                                <!--/*@thymesVar id="returnDate" type="java.util.Date"*/-->
-                                <strong th:text="${#dates.format(returnDate, 'dd-MM-yyyy')}">1-04-2025</strong>.
+                                <strong>Return Date:</strong>
+                                <!--/*@thymesVar id="returnDate" type="java.lang.String"*/-->
+                                <span th:text="${returnDate}">1-04-2025</span><br><br>
+                                <strong>Items Returned:</strong>
                             </p>
-
-                            <br>
 
                             <!-- Example list only to show in development -->
                             <table class="itemList" th:hidden="true">
@@ -72,7 +71,7 @@
                             </table>
 
                             <!-- The thymeleaf generated table -->
-                            <table hidden th:hidden="false">
+                            <table class="itemList" hidden th:hidden="false">
                                 <tr>
                                     <th>ID</th>
                                     <th>Name</th>

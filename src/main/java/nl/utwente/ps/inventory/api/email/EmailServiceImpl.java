@@ -3,11 +3,13 @@ package nl.utwente.ps.inventory.api.email;
 import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
+import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
+import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.mail.javamail.JavaMailSender;
@@ -16,7 +18,6 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import java.util.Date;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -43,6 +44,7 @@ public class EmailServiceImpl implements EmailService {
     private final TemplateEngine templateEngine;
 
     private final UserService userService;
+    private final BorrowItemService borrowItemService;
 
     @Value("${security.jwt.reset-password.expiration-time}")
     private long resetPasswordExpiration;
@@ -70,10 +72,11 @@ public class EmailServiceImpl implements EmailService {
 
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService) {
+    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService, BorrowItemService borrowItemService) {
         this.emailSender = emailSender;
         this.templateEngine = templateEngine;
         this.userService = userService;
+        this.borrowItemService = borrowItemService;
     }
 
     private void sendHtmlMessage(UserDTO to, String subject, String htmlBody) {
@@ -225,11 +228,9 @@ public class EmailServiceImpl implements EmailService {
         // should not be empty
         if (borrowedItems.isEmpty()) return;
 
-        // borrow date should be the same
-
-        BorrowItemDTO borrowedItem = borrowedItems.get(0);
-        Date borrowDate = new Date(borrowedItem.getBorrowDate());
-        Date returnDate = new Date((long) borrowedItem.getBorrowDate() + borrowedItem.getBorrowedUntil());
+        BorrowItemDTO borrowedItem = borrowedItems.getFirst();
+        String borrowDate = UnixTime.getFormattedDate(borrowedItem.getBorrowDate());
+        String returnDate = UnixTime.getFormattedDate(borrowedItem.getBorrowedUntil());
 
 
         TemplateEmailDTO email = new TemplateEmailDTO(
@@ -250,8 +251,8 @@ public class EmailServiceImpl implements EmailService {
         // should not be empty
         if (returnedItems.isEmpty()) return;
 
-        BorrowItemDTO returnedItem = returnedItems.get(0);
-        Date returnDate = new Date(returnedItem.getReturnDate());
+        BorrowItemDTO returnedItem = returnedItems.getFirst();
+        String returnDate = UnixTime.getFormattedDate(returnedItem.getBorrowDate());
 
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
@@ -272,12 +273,72 @@ public class EmailServiceImpl implements EmailService {
 
     @Override
     public void sendBorrowRequested(BorrowRequestDTO borrowRequest, List<BorrowItemDTO> requestedItems) {
+        UserDTO guest = userService.findUserById(borrowRequest.getGuestId());
+        UserDTO employee = userService.findUserById(borrowRequest.getEmployeeId());
 
+        String requestDate = UnixTime.getFormattedDate(borrowRequest.getRequestDate());
+
+
+
+        // should not be empty
+        if (requestedItems.isEmpty()) return;
+        BorrowItemDTO requestedItem = requestedItems.getFirst();
+        String returnDate = UnixTime.getFormattedDate(requestedItem.getReturnDate());
+
+        TemplateEmailDTO guestEmail = new TemplateEmailDTO(
+                guest.getId(),
+                "You have requested items to borrow",
+                "borrow/request/created-to-guest",
+                Map.of(
+                        "employee", employee,
+                        "items", requestedItems,
+                        "requestDate", requestDate,
+                        "returnDate", returnDate
+                )
+        );
+        sendTemplateEmail(guestEmail);
+
+        TemplateEmailDTO employeeEmail = new TemplateEmailDTO(
+                employee.getId(),
+                guest.getFullName() + " has requested items to borrow",
+                "borrow/request/created-to-employee",
+                Map.of(
+                        "guest", guest,
+                        "items", requestedItems,
+                        "requestDate", requestDate,
+                        "returnDate", returnDate
+                )
+        );
+        sendTemplateEmail(employeeEmail);
     }
 
     @Override
     public void sendBorrowRequestStatusChange(BorrowRequestDTO borrowRequest) {
+        UserDTO guest = userService.findUserById(borrowRequest.getGuestId());
+        UserDTO employee = userService.findUserById(borrowRequest.getEmployeeId());
 
+        String requestDate = UnixTime.getFormattedDate(borrowRequest.getRequestDate());
+        String responseDate = UnixTime.getFormattedDate(borrowRequest.getResponseDate());
+
+        List<BorrowItemDTO> requestedItems = borrowItemService.getAllBorrowItemsByRequestId(borrowRequest.getId());
+        if (requestedItems.isEmpty()) return;
+        BorrowItemDTO requestedItem = requestedItems.getFirst();
+        String returnDate = UnixTime.getFormattedDate(requestedItem.getReturnDate());
+
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                guest.getId(),
+                "Update on Your Borrow Request Status",
+                "borrow/request/status-changed",
+                Map.of(
+                        "employee", employee,
+                        "requestDate", requestDate,
+                        "responseDate", responseDate,
+                        "returnDate", returnDate,
+                        "items", requestedItems
+                )
+        );
+        sendTemplateEmail(email);
     }
 
     @Override

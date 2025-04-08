@@ -3,7 +3,7 @@ import {ModalContextProvider, GlobalModalContext} from "../utils/modal.jsx";
 import ReturnModal from "../components/modals/ReturnModal.jsx";
 import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems.jsx";
 import {useContext, useEffect} from "react";
-import {restructureDates} from "../utils/date.jsx";
+import {UnixToString} from "../utils/date.jsx";
 
 const Home = () => {
     const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetBorrowedItems();
@@ -42,7 +42,7 @@ const Home = () => {
                                 <td>{item.itemId}</td>
                                 <td>{item.itemName}</td>
                                 <td>{item.quantity}</td>
-                                <td>{restructureDates(item.returnDate)}</td>
+                                <td>{UnixToString(item.returnDate)}</td>
                                 <td>
                                     <button className="btn btn-outline-primary" type="button"
                                             onClick={() => {
