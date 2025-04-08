@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
-import useAccountInfo from "../hooks/queries/useAccountInfo";
-
+import { useContext } from "react";
+import { GlobalContext } from "../pages/Layout";
 
 
 const Account = () => {
-    const {jsonAccountInfo} = useAccountInfo();
     const [isDataLoading, setIsDataLoading] = useState(false);
 
+    const {session} = useContext(GlobalContext);
+
+    const jsonAccountInfo = session.session.account;
 
     useEffect(() => 
         {
