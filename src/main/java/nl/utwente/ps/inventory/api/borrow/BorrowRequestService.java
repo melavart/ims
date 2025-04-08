@@ -12,6 +12,7 @@ import nl.utwente.ps.inventory.mappers.BorrowRequestMapper;
 import nl.utwente.ps.inventory.mappers.UserMapperImpl;
 import nl.utwente.ps.inventory.repository.BorrowRequestRepository;
 import nl.utwente.ps.inventory.repository.UserRepository;
+import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -30,18 +31,18 @@ public class BorrowRequestService {
 
     public BorrowRequest convertDtoToEntity(BorrowRequestDTO borrowRequestDTO){
         BorrowRequest borrowRequest = borrowRequestMapper.borrowRequestDTOToBorrowRequest(borrowRequestDTO);
-        User user = userRepository.findById(borrowRequestDTO.getUserId()).orElse(null);
+        User user = userRepository.findById(borrowRequestDTO.getGuestId()).orElse(null);
         if(user == null) {
-            throw new UserNotFoundException(borrowRequestDTO.getUserId());
+            throw new UserNotFoundException(borrowRequestDTO.getGuestId());
         }
-        borrowRequest.setUser(user);
-        User supervisor = userRepository.findById(borrowRequestDTO.getSupervisorId()).orElse(null);
+        borrowRequest.setGuest(user);
+        User supervisor = userRepository.findById(borrowRequestDTO.getEmployeeId()).orElse(null);
         if(supervisor == null) {
-            throw new UserNotFoundException(borrowRequestDTO.getUserId());
-        }else if(supervisor.getRole() != Role.ADMIN) {
-            throw new IllegalArgumentException("Supervisor must have the role 'admin'.");
+            throw new UserNotFoundException(borrowRequestDTO.getGuestId());
+        }else if(supervisor.getRole() == Role.GUEST) {
+            throw new IllegalArgumentException("Supervisor must have the role 'employee' or 'admin'.");
         }
-        borrowRequest.setSupervisor(supervisor);
+        borrowRequest.setEmployee(supervisor);
 
         return borrowRequest;
     }
@@ -53,7 +54,7 @@ public class BorrowRequestService {
     }
 
     public List<BorrowRequestDTO> getAllBorrowRequestsByUserId(Integer userId) {
-        return repository.findAllByUserId(userId)
+        return repository.findAllByGuestId(userId)
                 .stream()
                 .map(borrowRequestMapper::borrowRequestToBorrowRequestDTO)
                 .collect(Collectors.toList());
@@ -66,11 +67,14 @@ public class BorrowRequestService {
     }
 
     public BorrowRequestDTO createBorrowRequest(BorrowRequestDTO borrowRequestDTO) {
+        System.out.println("U: " + borrowRequestDTO.getGuestId() + " S: " + borrowRequestDTO.getEmployeeId());
+
         // Validate that the supervisorId belongs to a user with the role 'admin'
-        UserDTO supervisor= userService.findUserById(borrowRequestDTO.getSupervisorId());
-        if (supervisor != null && (supervisor.getRole() != Role.ADMIN)) {
-            throw new IllegalArgumentException("Supervisor must have the role 'admin'.");
+        UserDTO supervisor= userService.findUserById(borrowRequestDTO.getEmployeeId());
+        if (supervisor != null && (supervisor.getRole() == Role.GUEST)) {
+            throw new IllegalArgumentException("Supervisor must have the role 'employee' or 'admin'.");
         }
+        borrowRequestDTO.setRequestDate(UnixTime.getCurrentTime());
 
         BorrowRequest savedBorrowRequest = repository.save(convertDtoToEntity(borrowRequestDTO));
         return borrowRequestMapper.borrowRequestToBorrowRequestDTO(savedBorrowRequest);
@@ -81,8 +85,8 @@ public class BorrowRequestService {
                 .orElseThrow(() -> new BorrowRequestNotFoundException(id));
 
         BorrowRequest updatedBorrowRequest = borrowRequestMapper.borrowRequestDTOToBorrowRequest(updatedBorrowRequestDTO);
-        existingBorrowRequest.setUser(updatedBorrowRequest.getUser());
-        existingBorrowRequest.setSupervisor(updatedBorrowRequest.getSupervisor());
+        existingBorrowRequest.setGuest(updatedBorrowRequest.getGuest());
+        existingBorrowRequest.setEmployee(updatedBorrowRequest.getEmployee());
         existingBorrowRequest.setStatus(updatedBorrowRequest.getStatus());
         existingBorrowRequest.setRequestDate(updatedBorrowRequest.getRequestDate());
         existingBorrowRequest.setResponseDate(updatedBorrowRequest.getResponseDate());

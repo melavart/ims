@@ -20,7 +20,7 @@ function Variables({categoryId, apiData, retrieve}) {
                 retrieve(true);
                 setAlert("success", `Deleted the variable [${id}]`);
             } else {
-                if (response.status < 0) {
+                if (response.status < 0 || response.shownError) {
                     return;
                 }
 
@@ -94,7 +94,7 @@ function ViewCategory() {
 
     function retrieveData(force = false) {
         apiData.request(null, null, true, force).then(response => {
-            if (!response.success && response.status >= -1) {
+            if (!response.success && response.status >= -1 && !response.shownError) {
                 setAlert("error", `Failed to load the page information (${response.status}). 
                 Refresh the page to try again.`);
             }
@@ -135,7 +135,7 @@ function ViewCategory() {
             setAlert("success", "Created the new variable");
             return true;
         } else {
-            if (response.status < 0) {
+            if (response.status < 0 || response.shownError) {
                 return false;
             }
 

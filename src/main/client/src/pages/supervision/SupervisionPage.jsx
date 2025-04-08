@@ -31,6 +31,9 @@ function SupervisorList({request, isEmployee}) {
         removeSupervisorRequest.request(null, "/" + id).then(response => {
             if (response.success) {
                 setAlert("success", "Removed the user from your supervisor list.");
+            } else (!response.shownError && response.status > 0)
+            {
+                setAlert("danger", `Failed ot remove the user from your supervisor list ${response.status}.`)
             }
         });
     }
@@ -173,7 +176,7 @@ function SupervisionPage() {
 
     function loadData(force = false) {
         supervisorsRequest.request(null, null, true).then(response => {
-            if (!response.success && response.status >= 0) {
+            if (!response.success && response.status >= 0 && !response.shownError) {
                 setAlert("danger", `Failed to load supervisors list (${response.status})`);
             }
         });

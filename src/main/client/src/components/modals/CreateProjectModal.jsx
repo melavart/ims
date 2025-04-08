@@ -46,10 +46,12 @@ function CreateProjectModal({created}) {
             setAlert("success", `Create the new category: ${name}`);
             return true;
         } else {
-            if (response.status === 409) {
-                setAlert("warning", "The server encountered a conflict. This is probably because a project with this name already exists!");
-            } else if (response.status >= 0) {
-                setAlert("error", `Something unexpected went wrong during the request (${response.status})`);
+            if (!response.shownError) {
+                if (response.status === 409) {
+                    setAlert("warning", "The server encountered a conflict. This is probably because a project with this name already exists!");
+                } else if (response.status >= 0) {
+                    setAlert("error", `Something unexpected went wrong during the request (${response.status})`);
+                }
             }
 
             return false;

@@ -188,6 +188,7 @@ function Collections({apiData, search, stocks}) {
 
 
 function Inventory() {
+    const {session} = useContext(GlobalContext);
     const apiData = new ApiRequestData("/api/collections/", "GET", false, false);
     const categorySelector = new CategorySelector();
     const [loadedStock, setLoadedStock] = useState({update: 0, data: {}});
@@ -198,7 +199,7 @@ function Inventory() {
             return;
         }
 
-        fetch(getApiUrl("/api/collections/" + item.id + "/item")).then(result => {
+        fetch(getApiUrl("/api/collections/" + item.id + "/item"), {headers: {"Authentication": session.session.token}}).then(result => {
             if (result.ok) {
                 result.json().then(json => { // Update the loaded info, causing a refresh
                     let data = loadedStock.data;
@@ -219,7 +220,7 @@ function Inventory() {
                     for (const item of response.data) {
                         requestStock(item);
                     }
-                } else if (response.status >= -1) {
+                } else if (response.status >= -1 && !response.shownError) {
                     setAlert("error", `Failed to load the page information (${response.status}). 
                 Refresh the page to try again.`);
                 }

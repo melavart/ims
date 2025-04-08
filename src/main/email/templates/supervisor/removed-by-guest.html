@@ -24,7 +24,7 @@
                         <td class="wrapper">
                             <!--/*@thymesVar id="guest" type="nl.utwente.ps.inventory.api.user.UserDTO"*/-->
 
-                            <p>Hi <span th:text="${user.getFullName()}">User</span>,</p>
+                            <p>Dear <span th:text="${user.getFullName()}">User</span>,</p>
 
                             <p>
                                 <span th:text="${guest.getFullName()()}">Supervisor</span> has removed you as their supervisor. As a result, you are no longer responsible for approving their item borrow requests.
