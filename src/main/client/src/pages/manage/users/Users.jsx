@@ -2,80 +2,61 @@ import PropTypes from "prop-types";
 import UserModal from "../.././../components/UserModal";
 import {useState, useEffect, useContext} from "react";
 import useUser from "../../../hooks/queries/useUser";
-import {setAlert} from "../.././../components/Alert.jsx";
-import useGetBorrowedItems from "../../../hooks/queries/useGetBorrowedItems.jsx";
+import { setAlert } from "../../../components/Alert.jsx";
+import useGetBorrowedItems, {useGetUsersWithBorrowedItems} from "../../../hooks/queries/useGetBorrowedItems.jsx";
 import {GlobalContext} from "../../Layout.jsx";
+import { changeRole } from "../../../hooks/queries/useUser";
 
-const changeRole = async (token, userId, newRoleId) => {
-
-    try {
-        const response = await fetch(`http://localhost:8080/api/user/${userId}/role`, {
-            method: "PUT",
-            headers: {
-                "Content-Type": "application/json",
-                "Authentication": token
-            },
-            body: JSON.stringify(newRoleId),
-        });
-
-        if (!response.ok) {
-            const errorMessage = await response.text();
-            setAlert(`Update role failed. Details: ${response.status} and ${errorMessage}`);
-        }
-
-        setAlert("success", "User role updated successfully!");
-    } catch (error) {
-        setAlert("error", `An unexpected error occurred. Details: ${error}`);
-    }
-
-};
 
 
 function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInfo}) {
-    const {session} = useContext(GlobalContext);
+    const [roleId, setRoleId] = useState(currentRoleId);
     const opt1 = currentRoleId == 2 ? "Admin" : currentRoleId == 1 ? "Employee" : "Guest";
-    const opt1Value = currentRoleId == 2 ? 2 : currentRoleId == 1 ? 1 : 0;
-    const opt2 = currentRoleId == 2 ? "Admin" : currentRoleId == 1 ? "Guest" : "Employee";
-    const opt2Value = currentRoleId == 2 ? 2 : currentRoleId == 1 ? 0 : 1;
+    const opt1Value = currentRoleId == 2 ? {"id":2,"name":"Admin"} : currentRoleId == {"id":1,"name":"Employee"} ? 1 : {"id":0,"name":"Guest"};
+    const opt2 = currentRoleId == 2 ? "Employee" : currentRoleId == 1 ? "Guest" : "Employee";
+    const opt2Value = currentRoleId == 2 ? {"id":1,"name":"Employee"} : currentRoleId == 1 ? {"id":0,"name":"Guest"} : {"id":1,"name":"Employee"};
+    const opt3 = currentRoleId == 2 ? "Guest" : "Admin";
+    const opt3Value = currentRoleId == 2 ? {"id":0,"name":"Guest"} : {"id":2,"name":"Admin"};
     const {fetchBorrowedItems} = useGetBorrowedItems();
 
 
-    return (
+
+    return(
         <tr key={userId}>
             <th scope="row">{index}</th>
             <td>{name}</td>
             <td>{id}</td>
             <td>{mail}</td>
             <td>
-                <button type="button" className="btn btn-outline-primary"
-                        data-bs-toggle="modal" data-bs-target="#userModal"
+                <button type="button" className="btn btn-outline-primary" 
+                data-bs-toggle="modal" data-bs-target="#userModal"
                         onClick={() => {
-                            setModalUserInfo({name, userID: id, mail, id: userId})
-                            fetchBorrowedItems(userId);
-                        }}>
-                    Borrower Information
+                            setModalUserInfo({name,userID: id,mail, id: userId})
+                            fetchBorrowedItems(userId);}}>
+                            Borrower Information
                 </button>
             </td>
             <td colSpan="2">
                 <form>
                     <div className="input-group mb-2">
                         <select className="form-select" id={`role-select-${userId}`} aria-label="change role">
-                            <option value={opt1Value}>{opt1}</option>
-                            <option value={opt2Value}>{opt2}</option>
+                            <option value={JSON.stringify(opt1Value)}>{opt1}</option>
+                            <option value={JSON.stringify(opt2Value)}>{opt2}</option>
+                            <option value={JSON.stringify(opt3Value)}>{opt3}</option>
                         </select>
-                        <button className="btn btn-primary" type="button"
-                                onClick={() => {
-                                    const selectedElement = document.getElementById(`role-select-${userId}`);
-                                    const newRoleId = selectedElement.value;
-                                    if (currentRoleId != newRoleId) {
-                                        changeRole(session.session.token, userId, newRoleId)
-                                        currentRoleId = newRoleId
-                                    } else {
-                                        setAlert("reminder", "User already has the selected role.");
-                                    }
-                                }}>
-                            Change
-                        </button>
+                        <button className="btn btn-primary" type="button" 
+                        onClick={() => {
+                            const selectedElement = document.getElementById(`role-select-${userId}`);
+                            const newRole = selectedElement.value;
+                            const newRoleId = JSON.parse(newRole).id;
+                            if (roleId != newRoleId) {
+                                changeRole(userId, newRole)
+                                setRoleId(newRoleId);}
+                            else {
+                                setAlert("Info", "User already has the selected role.");
+                            }
+                            }}>
+                            Change</button>
                     </div>
                 </form>
             </td>
@@ -96,33 +77,50 @@ UserInfo.propTypes = {
 function Users() {
     const session = useContext(GlobalContext).session;
     const {jsonUsers} = useUser();
-    const [modalUserInfo, setModalUserInfo] = useState({name: "", userID: "", mail: ""});
+    const [modalUserInfo, setModalUserInfo] = useState({ name: "", userID: "", mail: "" });
     const [searchName, setSearchName] = useState("");
     const [searchedUsers, setSearchedUsers] = useState([]);
     const [showOnlyBorrowed, setShowOnlyBorrowed] = useState(false);
     const [loadingUsers, setLoadingUsers] = useState(true);
+    const {jsonBorrowedUsers, fetchBorrowedUsers} = useGetUsersWithBorrowedItems();
 
     if (!session.isAdmin()) {
         return <ErrorPage status={403}/>
     }
 
-    useEffect(() => {
-        if (!jsonUsers) {
-            setLoadingUsers(true);
-        } else {
-            setLoadingUsers(false);
-            setSearchedUsers(jsonUsers);
+    useEffect(() =>
+        {
+            if (!jsonUsers) {
+                setLoadingUsers(true);
+            } else {
+                setLoadingUsers(false);
+                setSearchedUsers(jsonUsers);
 
-        }
-    }, [jsonUsers]);
+            }
+        }, [jsonUsers]);
+
+
+
 
 
     useEffect(() => {
         if (!jsonUsers) return;
-        setSearchedUsers(searchName ? jsonUsers.filter(user =>
-            `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchName.toLowerCase())
+            setSearchedUsers(searchName ? jsonUsers.filter(user =>
+                `${user.firstName} ${user.lastName}`.toLowerCase().includes(searchName.toLowerCase())
         ) : jsonUsers);
     }, [searchName, jsonUsers])
+
+    useEffect(() => {
+        if (!jsonUsers) return;
+            if (showOnlyBorrowed) {
+                setSearchedUsers(jsonBorrowedUsers ? jsonUsers.filter(user =>
+                jsonBorrowedUsers.includes(user.id) 
+            ) : []);}
+            else {
+                setSearchedUsers(jsonUsers);
+            }
+    }, [showOnlyBorrowed, jsonUsers])
+
 
 
     return (
@@ -146,7 +144,9 @@ function Users() {
                                    onClick={() => setShowOnlyBorrowed(false)}>
                                 Show all users</a></li>
                             <li><a className="dropdown-item" href="#"
-                                   onClick={() => setShowOnlyBorrowed(true)}>
+                                   onClick={() => {setShowOnlyBorrowed(true)
+                                    fetchBorrowedUsers();}
+                                   }>
                                 Only users with borrowed items</a></li>
                         </ul>
                     </div>
@@ -166,32 +166,35 @@ function Users() {
                 </tr>
                 </thead>
                 <tbody>
-                {!loadingUsers && jsonUsers ? (
-                        searchedUsers.length > 0 ? (
+                { !loadingUsers && jsonUsers ? (
+                    searchedUsers.length > 0 ? (
                             searchedUsers.map((user, index) => (
-                                <UserInfo key={user.id} userId={user.id} index={index}
-                                          name={user.firstName + " " + user.lastName}
-                                          id={user.universityId} mail={user.email}
-                                          currentRoleId={user.role} setModalUserInfo={setModalUserInfo}
-                                />
+                            <UserInfo key={user.id} userId={user.id} index={index}
+                            name={user.firstName + " " + user.lastName}
+                                id={user.universityId} mail={user.email}
+                                currentRoleId={user.role} setModalUserInfo={setModalUserInfo}
+                            />
                             ))
-                        ) : (
+                        ) : 
+                        (
                             <tr>
-                                <td colSpan="7" className="text-center">
-                                    No users were found by the given name
-                                </td>
+                            <td colSpan="7" className="text-center">
+                            {showOnlyBorrowed ?
+                                "Currently there are no users with borrowed items" :
+                                "No users were found by the given name"
+                            }
+                            </td>
                             </tr>
-                        )) :
-                    <tr>
+                        )) : (
+                        <tr>
                         <td colSpan="7" className="text-center">
-                            No users were found
+                            Loading users...
                         </td>
-                    </tr>
-                }
+                        </tr>
+                        )}
                 </tbody>
             </table>
-            <UserModal name={modalUserInfo.name} userID={modalUserInfo.userID} mail={modalUserInfo.mail}
-                       id={modalUserInfo.id}/>
+            <UserModal name={modalUserInfo.name} userID={modalUserInfo.userID} mail={modalUserInfo.mail} id={modalUserInfo.id}/>
         </div>
     );
 }
