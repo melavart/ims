@@ -58,7 +58,7 @@ const Account = () => {
                                 </div>
 
                                 <div className="mb-4">
-                                    <label htmlFor="disabledID" className="form-label">User ID</label>
+                                    <label htmlFor="disabledID" className="form-label">University ID</label>
                                     <input type="text" id="disabledID" className="form-control text-light" 
                                     value={jsonAccountInfo ? jsonAccountInfo.universityId : "Loading..."} disabled />
                                 </div>

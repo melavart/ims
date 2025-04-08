@@ -81,7 +81,7 @@ function Navbar() {
                                 <div className="dropdown">
                                     <button className="btn btn-outline-dark dropdown-toggle" type="button"
                                             data-bs-toggle="dropdown" aria-expanded="false">
-                                        mXXXXXXX
+                                        {session.session.account.universityId ? session.session.account.universityId : "mXXXXXXX"}
                                     </button>
                                     <ul className="dropdown-menu dropdown-menu-end">
                                         <li><a className="dropdown-item" href="#" data-bs-toggle="modal"
