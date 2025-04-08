@@ -1,4 +1,4 @@
-import {Link, useParams} from "react-router-dom";
+import {Link, useParams, useSearchParams} from "react-router-dom";
 import ErrorPage from "../ErrorPage.jsx";
 import BorrowModal from "../../components/modals/BorrowModal.jsx";
 import IndividualTable from "../../components/inventory/IndividualItemTable.jsx";
