@@ -55,7 +55,7 @@ function Navbar() {
     return (
         <nav className="navbar navbar-expand-lg bg-primary">
             <div className="container-fluid">
-                <a className="navbar-brand fw-semibold" href="#">
+                <a className="navbar-brand fw-semibold text-light" href="#">
                     <img src={logo} width="35" height="35" className="mx-2" alt=""/>
                     Inventory System
                 </a>
