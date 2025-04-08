@@ -104,6 +104,18 @@ public class UserController {
         return user;
     }
 
+    @GetMapping("/otp/request")
+    void requestOtp(@RequestBody UserLoginDTO userBody) {
+        Integer otp = userService.getOneTimePassword(userBody.getEmail());
+
+        // TODO send email
+    }
+
+    @PostMapping("/otp/login")
+    ResponseEntity<UserService.LoginResponse> loginOtp(@RequestBody UserLoginDTO userBody) {
+        return userService.checkOneTimePassword(userBody);
+    }
+
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
     UserDTO newUser(@RequestBody UserSignupDTO userBody) {
@@ -122,7 +134,7 @@ public class UserController {
 
     @PostMapping("/login")
     ResponseEntity<UserService.LoginResponse> loginUser(@RequestBody UserLoginDTO userBody) {
-        return userService.validateUserByCredentials(userBody);
+        return userService.checkUserLogin(userBody);
     }
 
     @PostMapping("/logout")

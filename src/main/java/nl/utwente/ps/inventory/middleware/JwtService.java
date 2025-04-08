@@ -16,11 +16,15 @@ import java.util.concurrent.ConcurrentLinkedQueue;
 
 @Service
 public class JwtService {
-    @Value("${security.jwt.reset-password.expiration-time}")
-    private long resetPasswordExpiration;
 
     @Value("${security.jwt.expiration-time}")
     private long jwtExpiration;
+
+    @Value("${security.jwt.reset-password.expiration-time}")
+    private long resetPasswordExpiration;
+
+    @Value("${security.jwt.one-time-password.expiration-time}")
+    private long oneTimePasswordExpiration;
 
     @Value("${security.jwt.key-rotation-interval}")
     private long keyRotationInterval;
@@ -66,9 +70,13 @@ public class JwtService {
         return currentKey;
     }
 
-    public String generateToken(String email){
+    private Date getExpireDate(long expirationTime) {
         Date currentDate = new Date();
-        Date expireDate = new Date(currentDate.getTime() + jwtExpiration);
+        return new Date(currentDate.getTime() + expirationTime);
+    }
+
+    public String generateToken(String email) {
+        Date expireDate = getExpireDate(jwtExpiration);
 
         SecretKey key = getCurrentKey();
         return Jwts.builder()
@@ -79,9 +87,8 @@ public class JwtService {
                 .compact();
     }
 
-    public String generateResetPasswordToken(String email){
-        Date currentDate = new Date();
-        Date expireDate = new Date(currentDate.getTime() + resetPasswordExpiration);
+    public String generateResetPasswordToken(String email) {
+        Date expireDate = getExpireDate(resetPasswordExpiration);
 
         SecretKey key = getCurrentKey();
         return Jwts.builder()
@@ -90,6 +97,11 @@ public class JwtService {
                 .expiration(expireDate)
                 .signWith(key)
                 .compact();
+    }
+
+    public OtpExpirationMapping generateOneTimePassword() {
+        Date expireDate = getExpireDate(oneTimePasswordExpiration);
+        return new OtpExpirationMapping(random.nextInt(9999), expireDate);
     }
 
     public String getEmailFromJWT(String token) {
@@ -131,6 +143,12 @@ public class JwtService {
             throw new AuthenticationCredentialsNotFoundException("Invalid or expired JWT");
         }
     }
+
+    public boolean validateOneTimePassword(OtpExpirationMapping otpExpirationMapping) {
+        Date currentDate = new Date();
+        return otpExpirationMapping.expirationDate.before(currentDate);
+    }
+
     private void parseToken(String token) {
         try {
             Jwts.parser().verifyWith(currentKey).build().parseSignedClaims(token).getPayload();
@@ -145,5 +163,7 @@ public class JwtService {
             throw e;
         }
     }
+
+    public record OtpExpirationMapping(Integer otp, Date expirationDate) {};
 
 }
