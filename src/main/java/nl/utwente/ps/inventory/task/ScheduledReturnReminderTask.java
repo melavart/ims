@@ -1,0 +1,88 @@
+package nl.utwente.ps.inventory.task;
+
+import lombok.Getter;
+import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
+import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
+import nl.utwente.ps.inventory.api.email.EmailService;
+import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserService;
+import nl.utwente.ps.inventory.utils.ReturnDueDate;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.scheduling.annotation.Scheduled;
+import org.springframework.stereotype.Service;
+
+import java.time.*;
+import java.time.temporal.ChronoUnit;
+import java.util.*;
+
+@Service
+public class ScheduledReturnReminderTask {
+
+    private final BorrowItemService borrowItemService;
+    private final UserService userService;
+    private final EmailService emailService;
+
+    @Value("${inventory.return-reminder.zone}")
+    @Getter
+    private String zoneName;
+
+    public ScheduledReturnReminderTask(BorrowItemService borrowItemService, UserService userService, EmailService emailService) {
+        this.borrowItemService = borrowItemService;
+        this.userService = userService;
+        this.emailService = emailService;
+    }
+
+    @Scheduled(cron = "${inventory.return-reminder.cron}", zone = "${inventory.return-reminder.zone}")
+    public void executeReturnReminderTask() {
+
+        ZonedDateTime now = getCurrentDateTime();
+
+        for (UserDTO user: userService.findAllUsers()) {
+            Map<ReturnDueDate, List<BorrowItemDTO>> reminderItems = getReminderItemsFromUser(user, now);
+
+            if (!reminderItems.isEmpty()) {
+                emailService.sendBorrowReturnReminder(user, reminderItems);
+            }
+        }
+    }
+
+    /**
+     * Get the current date time in the timezone defined by the settings truncated to days.
+     * @return the current date time
+     */
+    public ZonedDateTime getCurrentDateTime() {
+        return ZonedDateTime.now(ZoneId.of(zoneName)).truncatedTo(ChronoUnit.DAYS);
+    }
+
+    /**
+     * Get the reminder items from the user
+     * @param user the user who has borrowed items
+     * @param now the date to which the borrowed items are compared
+     * @return all reminder items mapped by their due date
+     */
+    public Map<ReturnDueDate, List<BorrowItemDTO>> getReminderItemsFromUser(UserDTO user, ZonedDateTime now) {
+        List<BorrowItemDTO> items = borrowItemService.getAllBorrowItemsByUserId(user.getId());
+
+
+        Map<ReturnDueDate, List<BorrowItemDTO>> reminderItems = new EnumMap<>(ReturnDueDate.class);
+        if (items.isEmpty()) return reminderItems;
+
+
+        for (BorrowItemDTO item: items) {
+            // already returned
+            if (item.getReturnDate() != null) continue;
+
+            ZonedDateTime until = ZonedDateTime.ofInstant(Instant.ofEpochSecond(item.getBorrowedUntil()), now.getZone());
+
+            for (ReturnDueDate dueDate : ReturnDueDate.values()) {
+                if (until.isBefore(dueDate.getBeforeDate(now))) {
+                    reminderItems.computeIfAbsent(dueDate, k -> new ArrayList<>()).add(item);
+                }
+            }
+        }
+
+        return reminderItems;
+    }
+
+
+}

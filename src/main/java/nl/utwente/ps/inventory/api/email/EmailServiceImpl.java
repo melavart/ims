@@ -9,6 +9,7 @@ import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
+import nl.utwente.ps.inventory.utils.ReturnDueDate;
 import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
@@ -267,9 +268,22 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void sendBorrowReturnReminder(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
+    public void sendBorrowReturnReminder(UserDTO userDTO, Map<ReturnDueDate, List<BorrowItemDTO>> dueItems) {
+        // should not be empty
+        if (dueItems.isEmpty()) return;
 
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Your borrowed items need to be returned soon.",
+                "borrow/reminder",
+                Map.of(
+                        "dueItems", dueItems
+                )
+        );
+        sendTemplateEmail(email);
     }
+
 
     @Override
     public void sendBorrowRequested(BorrowRequestDTO borrowRequest, List<BorrowItemDTO> requestedItems) {

@@ -8,6 +8,11 @@ import java.util.Date;
  */
 public class UnixTime {
 
+    /**
+     * Day in seconds
+     */
+    public static final Long DAY = 24 * 60 * 60L;
+
     private UnixTime(){}
 
     /**

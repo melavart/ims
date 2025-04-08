@@ -16,4 +16,12 @@ public abstract class RoleMapper {
             throw new RoleNotFoundException("No role found with id '" + roleDTO.getId() + "'");
         }
     }
+
+    public RoleDTO toDTO(Role role) {
+        try {
+            return new RoleDTO(role.getId(), role.getName());
+        } catch (IllegalArgumentException e) {
+            throw new RoleNotFoundException("No role found with id '" + role.getId() + "'");
+        }
+    }
 }
