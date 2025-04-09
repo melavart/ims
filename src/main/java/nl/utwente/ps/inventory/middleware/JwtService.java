@@ -5,6 +5,7 @@ import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
+import nl.utwente.ps.inventory.api.exception.JwtTokenException;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
@@ -109,7 +110,7 @@ public class JwtService {
             Claims claims = getClaimsFromJWT(token);
             return claims.getSubject();
         } catch (JwtException e) {
-            throw new AuthenticationCredentialsNotFoundException("Invalid or expired JWT");
+            throw new JwtTokenException();
         }
     }
 
@@ -135,18 +136,18 @@ public class JwtService {
         }
     }
 
+    public boolean validateOneTimePassword(OtpExpirationMapping otpExpirationMapping) {
+        Date currentDate = new Date();
+        return currentDate.before(otpExpirationMapping.expirationDate);
+    }
+
     public boolean validateToken(String token) {
         try {
             parseToken(token);
             return true;
         } catch (JwtException e) {
-            throw new AuthenticationCredentialsNotFoundException("Invalid or expired JWT");
+            throw new JwtTokenException();
         }
-    }
-
-    public boolean validateOneTimePassword(OtpExpirationMapping otpExpirationMapping) {
-        Date currentDate = new Date();
-        return otpExpirationMapping.expirationDate.before(currentDate);
     }
 
     private void parseToken(String token) {
@@ -164,6 +165,6 @@ public class JwtService {
         }
     }
 
-    public record OtpExpirationMapping(Integer otp, Date expirationDate) {};
+    public record OtpExpirationMapping(Integer otp, Date expirationDate) {}
 
 }

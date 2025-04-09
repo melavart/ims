@@ -5,6 +5,7 @@ import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
+import nl.utwente.ps.inventory.api.exception.JwtTokenException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -57,16 +58,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                 }
             }
         } catch (JwtException e) {
-            response.sendError(HttpServletResponse.SC_UNAUTHORIZED, "Invalid JWT Token");
-            return;
+            throw new JwtTokenException();
         }
-
-
-        System.out.println("Incoming request: " + request.getRequestURI());
 
         // continue through the filter chain
         filterChain.doFilter(request, response);
-
-        System.out.println("Response status: " + response.getStatus());
     }
 }
