@@ -1,3 +1,4 @@
+import PropTypes from "prop-types";
 import ApiRequestData from "../../utils/api";
 import {useContext} from "react";
 import {GlobalContext} from "../Layout.jsx";
@@ -45,10 +46,7 @@ const Login = ({change}) => {
                         <input type="password" className="form-control" id="password" name="password"
                                placeholder="Password" required/>
                     </div>
-                    <div className="mb-3 form-check">
-                        <input type="checkbox" className="form-check-input" id="check" name="remember"/>
-                        <label className="form-check-label" htmlFor="check">Remember me</label>
-                    </div>
+                    <br/>
                     <div className="d-flex justify-content-center">
                         <button type="submit" className="btn btn-primary px-5" onSubmit={ev => ev.preventDefault()}>
                             Log in
@@ -58,6 +56,9 @@ const Login = ({change}) => {
                 <div className="text-center mt-3">
                     Forgot your <a href="#" onClick={() => change("reset")}
                                    className="text-decoration-underline">password</a>?
+                    <br/>                    
+                    Request a <a href="#" onClick={() => change("getonetimepassword")}
+                                   className="text-decoration-underline">one time password</a>
                     <br/>
                     Or, create a <a href="#" onClick={() => change("signup")} className="text-decoration-underline">
                     new account
@@ -69,3 +70,8 @@ const Login = ({change}) => {
 };
 
 export default Login;
+
+
+Login.propTypes = {
+    change: PropTypes.func.isRequired,
+};
