@@ -9,6 +9,10 @@ import {StateForm} from "../../components/form/StateForm.jsx";
 import FormInput from "../../components/form/FormInput.jsx";
 import FormTextArea from "../../components/form/FormTextArea.jsx";
 import FormSelect from "../../components/form/FormSelect.jsx";
+import ToolTip from "../../components/ToolTip.jsx";
+import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
+import CollectionTypeInfoModal from "../../components/modals/CollectionTypeInfoModal.jsx";
+import ShowModalButton from "../../components/modals/ShowModal.jsx";
 
 function createFormRow(variable) {
     const name = "var-" + variable.id;
@@ -49,6 +53,7 @@ function createFormRow(variable) {
 
 function CreateItem() {
     const session = useContext(GlobalContext).session;
+    const modalContext = new ModalContextProvider();
     const categorySelector = new CategorySelector();
     const projectData = new ApiRequestData("/api/projects/", "GET", false, false);
     const createData = new ApiRequestData("/api/collections/", "POST", true);
@@ -262,7 +267,19 @@ function CreateItem() {
                 <FormInput type="text" className="form-control" name="position"/>
             </div>
             <div className="mb-3">
-                <label className="form-label">Collection type*</label>
+                <label className="form-label">
+                    <GlobalModalContext.Provider value={modalContext}>
+                        <CollectionTypeInfoModal/>
+                        Collection type*
+                        <ToolTip
+                            title={"Show explanation"}>
+                            <button type="button" className="btn ms-2 p-0"
+                                    onClick={() => modalContext.getContext("CollectionType.Info.Modal").show()}>
+                                <i className="bi bi-info-circle"></i>
+                            </button>
+                        </ToolTip>
+                    </GlobalModalContext.Provider>
+                </label>
                 <select className="form-select" value={collectionType} required
                         onChange={ev => setCollectionType(ev.target.value)}>
                     <option value="0">Unique (individual items)</option>

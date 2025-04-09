@@ -3,18 +3,27 @@ import {useContext} from "react";
 import {GlobalContext} from "../Layout.jsx";
 
 const Login = ({change}) => {
-    const context = useContext(GlobalContext);
+    const {setAlert, session} = useContext(GlobalContext);
     const loginRequest = new ApiRequestData("/api/user/login", "POST", true);
 
-    function handleSubmit(loginData) {
-        const loginValues = Object.fromEntries(loginData);
+    function handleSubmit(event) {
+        event.preventDefault();
+        const loginData = new FormData(event.target);
+        const loginValues = Object.fromEntries(loginData.entries());
         console.log(loginValues);
 
-        loginRequest.request(loginValues, null, true).then(response =>
-            console.log(response)
+        loginRequest.request(loginValues, null, true).then(response => {
+            if (response.success) {
+                console.log(response)
+                const user = response.data.user
+                const role = (user.role == 2) ? "admin" : (user.role == 1) ? "employee" : "guest"; 
+                session.createSession(user, response.data.token, Date.now() + 3 * 60 * 60 * 1000, role);
+            } else {
+                setAlert("warning", "Invalid credentials.")
+            }
+        }
         );
 
-        context.session.createSession({}, "TOKEN", Date.now() + 60 * 60 * 1000, "admin");
     }
 
     return (
@@ -26,7 +35,7 @@ const Login = ({change}) => {
                     <h4 className="fw-bold ">Inventory System</h4>
                     <h5 className="fw-semibold">Please log in</h5>
                 </div>
-                <form action={handleSubmit}>
+                <form onSubmit={handleSubmit}>
                     <div className="mb-2">
                         <input type="email" className="form-control" id="email" name="email"
                                aria-describedby="emailHelp" placeholder="Email address" required/>
