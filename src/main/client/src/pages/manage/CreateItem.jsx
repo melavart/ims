@@ -12,44 +12,7 @@ import FormSelect from "../../components/form/FormSelect.jsx";
 import ToolTip from "../../components/ToolTip.jsx";
 import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
 import CollectionTypeInfoModal from "../../components/modals/CollectionTypeInfoModal.jsx";
-import ShowModalButton from "../../components/modals/ShowModal.jsx";
-
-function createFormRow(variable) {
-    const name = "var-" + variable.id;
-    if (variable.type === 0) {
-        return (<div className="mb-3">
-            <label className="form-label">{variable.name} (Boolean)</label>
-            <FormSelect className="form-select" name={name}>
-                <option value="null">No value (indeterminate)</option>
-                <option value="true">True</option>
-                <option value="false">False</option>
-            </FormSelect>
-        </div>);
-    }
-
-    if (variable.type === 1) {
-        return (<div className="mb-3">
-            <label className="form-label">{variable.name} (Integer)</label>
-            <FormInput type="number" className="form-control" name={name}/>
-        </div>);
-    }
-
-    if (variable.type === 2) {
-        return (<div className="mb-3">
-            <label className="form-label">{variable.name} (Decimal number)</label>
-            <FormInput type="number" step="any" className="form-control" name={name}/>
-        </div>);
-    }
-
-    if (variable.type === 3) {
-        return (<div className="mb-3">
-            <label className="form-label">{variable.name} (Text)</label>
-            <FormInput type="text" className="form-control" name={name}/>
-        </div>);
-    }
-
-    return <></>;
-}
+import createVariableFormRow from "../../utils/VariableRow.jsx";
 
 function CreateItem() {
     const session = useContext(GlobalContext).session;
@@ -207,7 +170,7 @@ function CreateItem() {
                 </>;
             }
 
-            return categorySelector.variableData.response().variables.map(createFormRow);
+            return categorySelector.variableData.response().variables.map(createVariableFormRow);
         }
 
         if (categorySelector.variableData.hasFailed()) {

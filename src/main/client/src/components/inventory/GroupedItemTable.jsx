@@ -2,8 +2,6 @@ import {useContext} from "react";
 import {GlobalContext} from "../../pages/Layout.jsx";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 import ManageGroupModal from "../modals/ManageGroupModal.jsx";
-import countStock from "../../utils/inventory.jsx";
-import {Link} from "react-router-dom";
 
 function GroupedTable({collection, reload}) {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -45,13 +43,11 @@ function GroupedTable({collection, reload}) {
         }
 
         return <>
-            <td>
-                <a className="badge text-bg-primary text-light rounded-pill mb-2" type="button" onClick={() => {
-                    modalContextProvider.getContext("Manage.Collection.Group.Modal").show({id: collection.id});
-                }}>
-                    Manage
-                </a>
-            </td>
+            <a className="badge text-bg-primary text-light rounded-pill mb-2" type="button" onClick={() => {
+                modalContextProvider.getContext("Manage.Collection.Group.Modal").show({id: collection.id});
+            }}>
+                Manage
+            </a>
         </>;
     }
 

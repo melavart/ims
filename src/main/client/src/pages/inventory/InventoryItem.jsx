@@ -11,6 +11,8 @@ import GroupedTable from "../../components/inventory/GroupedItemTable.jsx";
 import QrModal from "../../components/modals/QrModal.jsx";
 import QrButton from "../../components/QrButton.jsx";
 import {getFullUrl} from "../../utils/qr.jsx";
+import ToolTip from "../../components/ToolTip.jsx";
+import ModifyCollectionModal from "../../components/modals/ModifyCollectionModal.jsx";
 
 function createItemTable(collection, items, reload) {
     if (collection.type === 0) {
@@ -138,6 +140,7 @@ function BulkBorrowForm({apiData, itemData}) {
 }
 
 function InventoryItem() {
+    const {session} = useContext(GlobalContext);
     const params = useParams();
     const apiData = new ApiRequestData("/api/collections/", "GET", false, false);
     const variableData = new ApiRequestData("/api/collections/", "GET", false, false);
@@ -194,11 +197,17 @@ function InventoryItem() {
         return <ErrorPage status={apiData.status()} returnUrl="/inventory"/>;
     }
 
+    const modalContext = new ModalContextProvider();
     return (
-        <GlobalModalContext.Provider value={new ModalContextProvider()}>
+        <GlobalModalContext.Provider value={modalContext}>
             <div className="d-flex flex-column text-center contents">
                 <BorrowModal/>
                 <QrModal/>
+                {
+                    apiData.hasData() && variableData.hasData() ?
+                        <ModifyCollectionModal collection={collectionData} currentVars={variableData.response()}/> :
+                        <></>
+                }
                 <div className="d-flex flex-column-reverse flex-md-row mb-3">
                     <div className="d-flex flex-row">
                         <Link className="btn btn-outline-primary align-self-center" to="/inventory">
@@ -207,6 +216,19 @@ function InventoryItem() {
                         </Link>
                         <div className="align-self-center ms-2">
                             <QrButton value={getFullUrl()} hint="QR code for collection"/>
+                        </div>
+                        <div className="align-self-center ms-2">
+                            {
+                                session.isAdmin() ?
+                                    <ToolTip title="Modify collection details">
+                                        <button className="btn btn-outline-primary" type="button" onClick={() => {
+                                            modalContext.getContext("Collection.Modify.Modal").show();
+                                        }}>
+                                            <i className="bi bi-pencil"></i>
+                                        </button>
+                                    </ToolTip> :
+                                    <></>
+                            }
                         </div>
                     </div>
                     <h1 className="fw-bold mx-auto">
