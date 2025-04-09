@@ -1,9 +1,7 @@
 package nl.utwente.ps.inventory.api.user;
 
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
-import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
-import nl.utwente.ps.inventory.api.exception.UserAlreadyExistsException;
-import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
+import nl.utwente.ps.inventory.api.exception.*;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.database.User;
@@ -16,6 +14,7 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
@@ -36,7 +35,7 @@ public class UserService {
     private final AuthenticationManager authenticationManager;
 
     // <email, <token, expireDate>>
-    private HashMap<String, JwtService.OtpExpirationMapping> otpMapping = new HashMap<>();
+    private final HashMap<String, JwtService.OtpExpirationMapping> otpMapping = new HashMap<>();
 
     public UserService(BorrowItemService borrowItemService, UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
         this.borrowItemService = borrowItemService;
@@ -46,6 +45,10 @@ public class UserService {
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
+    }
+
+    private UserNotFoundException getEmailNotFoundResponse(String email) {
+        return new UserNotFoundException("User with email '" + email + "' does not exist");
     }
 
     @Transactional
@@ -70,7 +73,7 @@ public class UserService {
             throw new UserNotFoundException("Email not given");
         }
         return userMapper.toDTO(userRepository.findByEmail(email.toLowerCase())
-                .orElseThrow(() -> new UserNotFoundException("Invalid email address")));
+                .orElseThrow(() -> getEmailNotFoundResponse(email)));
     }
 
     @Transactional
@@ -115,14 +118,14 @@ public class UserService {
                     user.setPassword(hashPassword(newPassword));
                     return userMapper.toDTO(userRepository.save(user));
                 })
-                .orElseThrow(() -> new UserNotFoundException("User with email '" + email + "' does not exist"));
+                .orElseThrow(() -> getEmailNotFoundResponse(email));
     }
 
     @Transactional
     public String generateForgotPasswordToken(String email) {
         // check if user exists with the given email
         if (!userRepository.existsByEmail(email)) {
-            throw new UserNotFoundException("User with email '" + email + "' does not exist");
+            throw getEmailNotFoundResponse(email);
         }
         return jwtService.generateResetPasswordToken(email);
     }
@@ -139,17 +142,20 @@ public class UserService {
     }
 
     private String generateLoginToken(UserLoginDTO userLoginDTO) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(userLoginDTO.getEmail(), userLoginDTO.getPassword()));
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(userLoginDTO.getEmail(), userLoginDTO.getPassword()));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+        } catch (AuthenticationException e) {
+            throw new JwtTokenException("Invalid credentials");
+        }
         return jwtService.generateToken(userLoginDTO.getEmail());
     }
 
     public Integer getOneTimePassword(String email) {
         // check if user exists with the given email
         if (!userRepository.existsByEmail(email)) {
-            throw new UserNotFoundException("User with email '" + email + "' does not exist");
+            throw getEmailNotFoundResponse(email);
         }
         // remove any existing otp requests by this user
         otpMapping.remove(email);
@@ -166,26 +172,35 @@ public class UserService {
         String password = userLoginDTO.getPassword();
         // check if user exists with the given email
         if (!userRepository.existsByEmail(email)) {
-            throw new UserNotFoundException("User with email '" + email + "' does not exist");
+            throw getEmailNotFoundResponse(email);
         }
+        // check if the user has requested a one time password
         if (!otpMapping.containsKey(email)) {
-            //TODO throw error
+            System.err.println("One time password is not requested");
+            throw new OneTimePasswordException();
         }
+        // check if the entered password is a number, so it can be parsed to an Integer
         if (!StringUtils.isNumeric(password)) {
-            // TODO throw error
+            System.err.println("One time password should be a number");
+            throw new OneTimePasswordException();
         }
+
         JwtService.OtpExpirationMapping otpExpirationMapping = otpMapping.get(email);
+        // check if the entered password is correct
         if (!otpExpirationMapping.otp().equals(Integer.parseInt(password))) {
-            // TODO throw error
+            System.err.println("One time password is incorrect");
+            throw new OneTimePasswordException();
         }
+        // check if the entered password is still valid, it hasn't expired yet
         if (!jwtService.validateOneTimePassword(otpExpirationMapping)) {
-            // TODO throw error
+            System.err.println("One time password has expired");
+            throw new OneTimePasswordException();
         }
 
         // valid otp, the user can log in
         otpMapping.remove(email);
-        UserLoginDTO user = userMapper.toLoginDTO(userRepository.findByEmail(email).orElseThrow(() ->
-                new UserNotFoundException("User with email '" + email + "' does not exist")));
+        UserLoginDTO user = userMapper.toLoginDTO(userRepository.findByEmail(email)
+                .orElseThrow(() -> getEmailNotFoundResponse(email)));
         return this.validateUserByCredentials(user);
     }
 

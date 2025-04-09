@@ -61,6 +61,7 @@ public class UserController {
     }
 
     @PostMapping("/forgotPassword")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     void forgotPassword(@RequestBody UserLoginDTO userBody) {
         String token = userService.generateForgotPasswordToken(userBody.getEmail());
         UserDTO user = userService.findUserByEmail(userBody.getEmail());
@@ -100,9 +101,10 @@ public class UserController {
     }
 
     @GetMapping("/otp/request")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     void requestOtp(@RequestBody UserLoginDTO userBody) {
         Integer otp = userService.getOneTimePassword(userBody.getEmail());
-
+        System.out.println(otp.toString());
         // TODO send email
     }
 
