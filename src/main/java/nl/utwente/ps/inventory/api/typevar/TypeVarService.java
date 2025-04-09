@@ -1,13 +1,15 @@
 package nl.utwente.ps.inventory.api.typevar;
 
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
+import nl.utwente.ps.inventory.api.category.VariableService;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
+import nl.utwente.ps.inventory.api.exception.InvalidTypeVarException;
+import nl.utwente.ps.inventory.api.exception.ValueForVariableNotFoundException;
+import nl.utwente.ps.inventory.api.exception.VariableValueTypeMismatchException;
+import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
-import nl.utwente.ps.inventory.database.TypeVar;
-import nl.utwente.ps.inventory.database.Variable;
-import nl.utwente.ps.inventory.database.VariableType;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.mappers.VariableMapper;
@@ -36,14 +38,15 @@ public class TypeVarService {
     private final CategoryMapper categoryMapper;
     private final TypeVarMapper typeVarMapper;
     private final VariableMapper variableMapper;
+    private final VariableService variableService;
 
-
-    public TypeVarService(BoolVarRepository boolVarRepository, IntVarRepository intVarRepository, DoubleVarRepository doubleVarRepository, StringVarRepository stringVarRepository, VariableRepository variableRepository, CollectionMapper itemMapper, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper, VariableMapper variableMapper) {
+    public TypeVarService(BoolVarRepository boolVarRepository, IntVarRepository intVarRepository, DoubleVarRepository doubleVarRepository, StringVarRepository stringVarRepository, VariableRepository variableRepository, CollectionMapper itemMapper, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper, VariableMapper variableMapper, VariableService variableService) {
         this.variableRepository = variableRepository;
         this.itemMapper = itemMapper;
         this.categoryMapper = categoryMapper;
         this.typeVarMapper = typeVarMapper;
         this.variableMapper = variableMapper;
+        this.variableService = variableService;
 
         repositories = new EnumMap<>(VariableType.class);
         repositories.put(VariableType.BOOL, boolVarRepository);
@@ -103,7 +106,37 @@ public class TypeVarService {
 
         return variables;
     }
+    @Transactional
+    public TypeVarDTO<?> updateTypeVar(TypeVarIdDTO id, TypeVarDTO<?> variable) {
+        TypeVarId entity = typeVarMapper.typeVarIdToEntity(id);
+        TypeVar<?> updatedVariable = typeVarMapper.generalTypeVarToEntity(variable);
+        VariableDTO var = variableService.getVariableById(entity.getVariableId());
+        BaseTypeVarRepository<? extends TypeVar<?>> repository = repositories.get(var.getType());
+        TypeVar<?> varToUpdate = repository.findById(entity).orElseThrow(() -> new ValueForVariableNotFoundException("Value for variable "+ variable.getId() + " not found"));
+        changeValueTypeVar(updatedVariable, varToUpdate);
 
+        return typeVarMapper.generalTypeVarToDTO(varToUpdate);
+    }
+
+    @Transactional
+    public void changeValueTypeVar(TypeVar<?> updatedVariable, TypeVar<?> varToUpdate){
+
+        switch (updatedVariable) {
+            case BoolVar boolVar when varToUpdate instanceof BoolVar toUpdate -> {
+                toUpdate.setValue(boolVar.getValue());
+            }
+            case IntVar intVar when varToUpdate instanceof IntVar toUpdate -> {
+                toUpdate.setValue(intVar.getValue());
+            }
+            case DoubleVar doubleVar when varToUpdate instanceof DoubleVar toUpdate -> {
+                    toUpdate.setValue(doubleVar.getValue());
+            }
+            case StringVar stringVar when varToUpdate instanceof StringVar toUpdate -> {
+                    toUpdate.setValue(stringVar.getValue());
+            }
+            default -> throw new VariableValueTypeMismatchException("Initial variable has type "+ varToUpdate.getClass().getSimpleName()+ " but the provided has type "+ updatedVariable.getClass().getSimpleName());
+        }
+    }
     /**
      * Find all variable values by a category.
      *
