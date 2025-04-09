@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.utils;
 
 import net.bytebuddy.utility.RandomString;
+import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryDTO;
@@ -8,10 +9,11 @@ import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.*;
 import nl.utwente.ps.inventory.api.typevar.*;
-import nl.utwente.ps.inventory.database.Category;
-import nl.utwente.ps.inventory.database.ItemCollection;
-import nl.utwente.ps.inventory.database.ItemCollectionType;
-import nl.utwente.ps.inventory.database.VariableType;
+import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserService;
+import nl.utwente.ps.inventory.api.user.UserSignupDTO;
+import nl.utwente.ps.inventory.database.*;
+import nl.utwente.ps.inventory.mappers.RoleMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +40,12 @@ public class ApiUtils {
 
     @Autowired
     private ItemService itemService;
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private RoleMapper roleMapper;
 
     /**
      * Create a category to use in tests
