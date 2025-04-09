@@ -26,6 +26,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final UserDetailsService userDetailsService;
 
     private final Set<String> authorizationFreePaths = new HashSet<>(Arrays.asList(
+            "/api", "/api/error",
             "/api/user/login", "/api/user/signup",
             "/api/user/forgotPassword" ,"/api/user/resetPassword",
             "/api/user/otp/request", "/api/user/otp/login"
@@ -41,8 +42,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // Continue filterChain when the request does not require a token
         String path = request.getRequestURI();
-        System.out.println(path);
-        System.out.println(authorizationFreePaths.contains(path));
         if (authorizationFreePaths.contains(path)) {
             filterChain.doFilter(request, response);
             return;
