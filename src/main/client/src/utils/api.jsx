@@ -1,6 +1,7 @@
-import {useState} from "react";
+import {useContext, useState} from "react";
 import {setAlert} from "../components/Alert.jsx";
 import getApiUrl from "./dev.jsx";
+import {GlobalContext} from "../pages/Layout.jsx";
 
 /**
  * Helper class to help with API calls. Makes sure the API doesn't get repeatedly called when re-rendering the page
@@ -17,6 +18,7 @@ class ApiRequestData {
      * @param showDefaultErrors Whether the default errors should be shown
      */
     constructor(url, method, allowMultiple = false, showDefaultErrors = true) {
+        const {session} = useContext(GlobalContext);
         const [data, setData] = useState({
             loaded: false,
             requested: false,
@@ -33,6 +35,7 @@ class ApiRequestData {
         }
 
         this.url = getApiUrl(url);
+        this.session = session;
 
         this.method = method;
         this.allowMultiple = allowMultiple;
@@ -51,21 +54,21 @@ class ApiRequestData {
      * @param pathExtension The extension that should be placed on the url (`null` will not place anything)
      * @param expectData Whether to expect data to be in the response body. If set to true, will fail the request if no body is given.
      * @param force Whether to force the request, when set to true this will ignore whether the request has already been executed before.
-     * @returns {Promise<{data: any, success: boolean, status: number}>} Promise with the received body, whether the request succeeded and status code gotten from the server.
+     * @returns {Promise<{data: any, success: boolean, status: number, shownError: boolean}>} Promise with the received body, whether the request succeeded, status code gotten from the server, and whether an error has already been displayed to the user.
      */
     async request(requestData = null, pathExtension = null, expectData = false, force = false) {
         if (this.data.requested) {
             if (this.showDefaultErrors) {
                 setAlert("warning", "Already attempting this action. Please wait until it is finished!");
             }
-            return {success: false, status: -2}; // If we are still awaiting a request response, don't allow anything.
+            return {success: false, status: -2, shownError: this.showDefaultErrors}; // If we are still awaiting a request response, don't allow anything.
         }
 
         if ((this.data.loaded || this.data.failed) && !this.allowMultiple && !force) {
             if (this.showDefaultErrors) {
                 setAlert("warning", "Action is already finished.");
             }
-            return {success: false, status: -3}; // If we don't allow multiple, and already got a response, don't make a request again.
+            return {success: false, status: -3, shownError: this.showDefaultErrors}; // If we don't allow multiple, and already got a response, don't make a request again.
         }
 
         let url = this.url;
@@ -81,11 +84,14 @@ class ApiRequestData {
             method: this.method
         }
 
+        requestInfo.headers = {};
         if (requestData != null) {
-            requestInfo.headers = {
-                "Content-Type": "application/json",
-            }
+            requestInfo.headers["Content-Type"] = "application/json";
             requestInfo.body = JSON.stringify(requestData);
+        }
+
+        if (this.session.hasSession()) {
+            requestInfo.headers["Authorization"] = this.session.session.token;
         }
 
         // Indicate that we are making a request.
@@ -100,22 +106,22 @@ class ApiRequestData {
                 setAlert("error", "Failed to connect to the server. Refresh the page and try again.");
             }
             console.error(e);
-            return {success: false, status: -1}; // Failed to create request
+            return {success: false, status: -1, shownError: this.showDefaultErrors}; // Failed to create request
         }
 
         if (response.ok) {
             if (!expectData) {
                 this._setLoaded(null);
-                return {success: true, status: response.status};
+                return {success: true, status: response.status, shownError: false};
             }
 
             try {
                 let json = await response.json()
                 this._setLoaded(json);
-                return {success: true, status: response.status, data: json};
+                return {success: true, status: response.status, data: json, shownError: false};
             } catch {
-                this._setFailed(response.status, null);
-                return {success: false, status: response.status}; // Failed to read the expected data
+                const shown = this._setFailed(response.status, null);
+                return {success: false, status: response.status, shownError: shown}; // Failed to read the expected data
             }
         }
 
@@ -126,8 +132,8 @@ class ApiRequestData {
             //Ignore
         }
 
-        this._setFailed(response.status, json);
-        return {success: false, status: response.status, data: json}; // Did not get an ok response
+        const shown = this._setFailed(response.status, json);
+        return {success: false, status: response.status, data: json, shownError: shown}; // Did not get an ok response
     }
 
     /**
@@ -201,12 +207,25 @@ class ApiRequestData {
 
     /**
      * Indicate that this instance has failed the request it attempted.
+     *
+     * This is also what shows the error alerts for error codes above 0.
      * @param status Status received from the request
      * @param json JSON data that was received or null
      * @private
      */
     _setFailed(status, json) {
         this.setData({loaded: false, requested: false, failed: true, status: status, response: json});
+
+        if (status === 401) {
+            this.session.destroySession(); // Clear the session info as it is not valid anymore
+            setAlert("danger", "You are currently not logged in. Please login to continue.");
+            return true;
+        } else if (status === 403) {
+            setAlert("danger", "You do not have enough permissions. Check whether you are logged in to the correct account.");
+            return true;
+        }
+
+        return false;
     }
 
     /**

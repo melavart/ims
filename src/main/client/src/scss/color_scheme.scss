@@ -12,33 +12,34 @@ $light: #cff1eb;
 
 // Modify light theme
 
-$light-text-emphasis: tint-color($dark, 10%) ;
-$dark-text-emphasis: tint-color($dark, 20%) ;
+$light-text-emphasis: tint-color($dark, 10%);
+$dark-text-emphasis: tint-color($dark, 20%);
 
-$body-color: $dark ;
-$body-bg: $light ;
-$body-secondary-color: $light ;
-$body-secondary-bg: $dark ;
-$body-tertiary-color: rgba($body-color, .5) ;
-$body-tertiary-bg: mix($body-color, $body-secondary-color, 50%) ;
-$body-emphasis-color: $black ;
-$border-color: tint-color($dark, 30%) ;
-$border-color-translucent: rgba($border-color, .15) ;
+$body-color: $dark;
+$body-bg: $light;
+$body-secondary-color: $light;
+$body-secondary-bg: $dark;
+$body-tertiary-color: rgba($body-color, .5);
+$body-tertiary-bg: mix($body-color, $body-secondary-color, 50%);
+$body-emphasis-color: $black;
+$border-color: tint-color($dark, 30%);
+$border-color-translucent: rgba($border-color, .15);
+$input-placeholder-color: $primary !default;
 
 // Modify dark theme
 
-$light-text-emphasis-dark: mix($black, $light, 10%) ;
-$dark-text-emphasis-dark: mix($black, $light, 20%) ;
+$light-text-emphasis-dark: mix($black, $light, 10%);
+$dark-text-emphasis-dark: mix($black, $light, 20%);
 
-$body-color-dark: $light ;
-$body-bg-dark: $dark ;
-$body-secondary-color-dark: $dark ;
-$body-secondary-bg-dark: $primary ;
-$body-tertiary-color-dark: rgba($body-color-dark, .5) ;
-$body-tertiary-bg-dark: mix($body-color, $body-secondary-color, 50%) ;
-$body-emphasis-color-dark: $white ;
-$border-color-dark: tint-color($dark, 70%) ;
-$border-color-translucent-dark: rgba($white, .15) ;
+$body-color-dark: $light;
+$body-bg-dark: $dark;
+$body-secondary-color-dark: $dark;
+$body-secondary-bg-dark: $primary;
+$body-tertiary-color-dark: rgba($body-color-dark, .5);
+$body-tertiary-bg-dark: mix($body-color, $body-secondary-color, 50%);
+$body-emphasis-color-dark: $white;
+$border-color-dark: tint-color($dark, 70%);
+$border-color-translucent-dark: rgba($white, .15);
 
 // set changes
 @import "../../node_modules/bootstrap/scss/bootstrap";

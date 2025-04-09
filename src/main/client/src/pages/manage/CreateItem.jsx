@@ -59,7 +59,7 @@ function CreateItem() {
     }
 
     projectData.request(null, null, true).then(response => {
-        if (!response.success && response.status > 0) {
+        if (!response.success && response.status > 0 && !response.shownError) {
             setAlert("error", `Something went wrong while loading the projects (${response.status})`)
         }
     });
@@ -94,13 +94,8 @@ function CreateItem() {
             vendor: data.get("vendor"),
             room: data.get("room"),
             position: data.get("position"),
-            category: {
-                id: categoryId,
-                name: "I'm just gonna put some bullshit in here"
-            },
-            project: project == null ? null : {
-                id: project
-            }
+            categoryId: categoryId,
+            projectId: project
         }
 
         try {
@@ -174,10 +169,14 @@ function CreateItem() {
         if (response.success) {
             setAlert("success", `Created the new item collection: ${collectionName}`);
             return true;
-        } else if (response.status === 409) {
-            setAlert("warning", "The server encountered a conflict. This is probably because a collection with this name already exists!");
-        } else if (response.status >= 0) {
-            setAlert("error", `Could not create the new item collection (${response.status})`);
+        }
+
+        if (!response.shownError) {
+            if (response.status === 409) {
+                setAlert("warning", "The server encountered a conflict. This is probably because a collection with this name already exists!");
+            } else if (response.status >= 0) {
+                setAlert("error", `Could not create the new item collection (${response.status})`);
+            }
         }
 
         return false;

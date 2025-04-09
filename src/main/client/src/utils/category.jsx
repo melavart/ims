@@ -18,7 +18,7 @@ class CategorySelector {
 
         this.categoryData.request(null, null, true).then(
             response => {
-                if (!response.success && response.status >= -1) {
+                if (!response.success && response.status >= -1 && !response.shownError) {
                     setAlert("error", `Failed to load the page information (${response.status}). 
                 Refresh the page to try again.`);
                 }
@@ -40,7 +40,7 @@ class CategorySelector {
 
         // Request the data for this category
         this.variableData.request(null, ev.target.value, true).then(response => {
-            if (!response.success && response.status > 0) {
+            if (!response.success && response.status > 0 && !response.shownError) {
                 if (!this.categoryData.hasData()) {
                     setAlert("error", `Failed to load information for the category (${response.status})`)
                 } else {
