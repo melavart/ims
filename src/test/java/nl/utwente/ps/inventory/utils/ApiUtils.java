@@ -55,13 +55,13 @@ public class ApiUtils {
      * Create an item collection to use in tests
      * @return a new item collection
      */
-    public BaseCollectionDTO createItemCollectionDTO(BaseCategoryDTO category) {
+    public CollectionDTO createItemCollectionDTO(BaseCategoryDTO category) {
         String name = UUID.randomUUID().toString();
-        CollectionDTO collection = new CollectionDTO(null, name, category, ItemCollectionType.BULK, 3, 3, null, "A Test Collection", "Tester", "Test 5", "Table 1", new HashSet<>());
+        CreateCollectionDTO collection = new CreateCollectionDTO(name, category.getId(), ItemCollectionType.BULK, 3, 3, null, "A Test Collection", "Tester", "Test 5", "Table 1", new HashSet<>());
         return collectionService.createCollection(collection);
     }
-    public BaseCollectionDTO createNewCollectionDTO(BaseCategoryDTO category) {
-        return new BaseCollectionDTO(null, "Battery", category, ItemCollectionType.BULK, 3, 3, null, "a collection of batteries", "Strukton", "Zilverling 1024", "");
+    public CollectionDTO createNewCollectionDTO(BaseCategoryDTO category) {
+        return new CollectionDTO(null, "Battery", category, ItemCollectionType.BULK, 3, 3, null, "a collection of batteries", "Strukton", "Zilverling 1024", "");
     }
 
     public ItemCollection createNewItemCollection(Category category) {
@@ -85,7 +85,7 @@ public class ApiUtils {
      * @param variable the variable to receive a value
      * @return a new TypeVar
      */
-    public TypeVarDTO<?> createTypeVar(BaseCollectionDTO itemCollection, VariableDTO variable) {
+    public TypeVarDTO<?> createTypeVar(CollectionDTO itemCollection, VariableDTO variable) {
 
         Random rn = new Random();
 
@@ -112,7 +112,7 @@ public class ApiUtils {
         Random rn = new Random();
 
         BaseCategoryDTO category = createCategory();
-        BaseCollectionDTO itemCollection = createItemCollectionDTO(category);
+        CollectionDTO itemCollection = createItemCollectionDTO(category);
 
 
         List<VariableDTO> variables = new ArrayList<>();
@@ -142,7 +142,7 @@ public class ApiUtils {
      * @param variables the list of variables to initialize
      * @return the list of created TypeVars
      */
-    public List<TypeVarDTO<?>> initializeTypeVars(BaseCollectionDTO itemCollection, List<VariableDTO> variables) {
+    public List<TypeVarDTO<?>> initializeTypeVars(CollectionDTO itemCollection, List<VariableDTO> variables) {
         List<TypeVarDTO<?>> typeVars = new ArrayList<>();
         for(VariableDTO variable : variables) {
             typeVars.add(createTypeVar(itemCollection, variable));
@@ -158,7 +158,7 @@ public class ApiUtils {
      * @param variables the created variables
      * @param values the created values for the ItemCollection
      */
-    public record InitializedItemCollection(BaseCategoryDTO category, BaseCollectionDTO itemCollection, List<VariableDTO> variables, List<TypeVarDTO<?>> values) {}
+    public record InitializedItemCollection(BaseCategoryDTO category, CollectionDTO itemCollection, List<VariableDTO> variables, List<TypeVarDTO<?>> values) {}
 
     /**
      * Delete all from the database

@@ -12,6 +12,7 @@ import nl.utwente.ps.inventory.api.itemvar.ItemVarService;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
 import nl.utwente.ps.inventory.database.TypeVar;
+import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.utils.ApiUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -52,6 +53,8 @@ class ItemVarControllerTest {
     private CategoryService categoryService;
     @Autowired
     private TypeVarService typeVarService;
+    @Autowired
+    private CollectionMapper collectionMapper;
 
     @BeforeEach
     void init() {
@@ -86,7 +89,7 @@ class ItemVarControllerTest {
     @Test
     void testServiceWithMultipleItems() {
         // initialize the new collection with its type vars
-        BaseCollectionDTO newCollection = apiUtils.createItemCollectionDTO(item.category());
+        CollectionDTO newCollection = apiUtils.createItemCollectionDTO(item.category());
         List<TypeVarDTO<?>> newValues = apiUtils.initializeTypeVars(newCollection, item.variables());
 
         for (int i = 0; i < item.variables().size(); i++) {
@@ -114,7 +117,7 @@ class ItemVarControllerTest {
     @Test
     void testServiceWithMultipleCategories() {
         BaseCategoryDTO newCategory = apiUtils.createCategory();
-        BaseCollectionDTO newCollection = apiUtils.createItemCollectionDTO(newCategory);
+        CollectionDTO newCollection = apiUtils.createItemCollectionDTO(newCategory);
 
         for (int i = 0; i < item.variables().size(); i++) {
             // get the existing variable and create a new variable
