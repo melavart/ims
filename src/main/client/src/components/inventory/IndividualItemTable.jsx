@@ -76,29 +76,34 @@ function IndividualTable({collection, items, reload}) {
 
     function IndividualButton({item}) {
         if (bag.getCount(0, item.id) !== 0) {
-            return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
+            return <span className="badge text-bg-warning text-light rounded-pill my-1 my-md-auto mx-auto mx-md-1">
+                Already added
+            </span>;
         }
 
         if (item.status === 0) {
-            return (<button className="btn btn-outline-primary" type="button"
-                            onClick={() => {
-                                modalContextProvider.getContext("Borrow.Modal").show({
-                                    collection: {
-                                        id: collection.id,
-                                        name: collection.name,
-                                        type: collection.type
-                                    },
-                                    items: [{id: item.id, status: item.condition}],
-                                    count: -1,
-                                    maxCount: -1,
-                                    opened: new Date()
-                                });
-                            }}>
+            return (<a className="badge text-bg-primary text-light rounded-pill my-1 my-md-auto mx-auto mx-md-1"
+                       type="button"
+                       onClick={() => {
+                           modalContextProvider.getContext("Borrow.Modal").show({
+                               collection: {
+                                   id: collection.id,
+                                   name: collection.name,
+                                   type: collection.type
+                               },
+                               items: [{id: item.id, status: item.condition}],
+                               count: -1,
+                               maxCount: -1,
+                               opened: new Date()
+                           });
+                       }}>
                 Add to bag
-            </button>);
+            </a>);
         }
 
-        return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
+        return <span className="badge text-bg-warning text-light rounded-pill my-1 my-md-auto mx-auto mx-md-1">
+            Unavailable
+        </span>;
     }
 
     function ManageIndividualButton({item}) {
@@ -107,21 +112,20 @@ function IndividualTable({collection, items, reload}) {
         }
 
         return <>
-            <td>
-                <button className="btn btn-outline-primary" type="button" onClick={() => {
-                    console.log(item);
-                    modalContextProvider.getContext("Manage.Collection.Individual.Modal").show(item);
-                }}>
-                    Manage
-                </button>
-            </td>
-            <td><ConfirmationModal buttonText="Delete item" buttonClasses="btn btn-outline-danger"
+            <a className="badge text-bg-primary text-light rounded-pill my-1 my-md-auto mx-auto mx-md-1" type="button"
+               onClick={() => {
+                   modalContextProvider.getContext("Manage.Collection.Individual.Modal").show(item);
+               }}>
+                Manage
+            </a>
+            <div className="d-none d-md-block">
+                <ConfirmationModal buttonText="Delete item" buttonClasses="btn btn-outline-danger me-2"
                                    apiHelper={deleteItemRequest} pathExtension={item.id}
                                    onCompleted={finishedDeleting}>
-                Are you sure you want to remove this item?
-                This will <b>permanently</b> delete its borrow history!
-            </ConfirmationModal>
-            </td>
+                    Are you sure you want to remove this item?
+                    This will <b>permanently</b> delete its borrow history!
+                </ConfirmationModal>
+            </div>
         </>;
     }
 
@@ -129,52 +133,33 @@ function IndividualTable({collection, items, reload}) {
 
     return (<>
         <ManageIndividualModal reload={reload}/>
-        <table className="table table-hover text-start table-transparent table-body">
-            <thead>
-            <tr>
-                <th scope="col">Item ID</th>
-                <th scope="col">State</th>
-                <th scope="col">Borrowed</th>
-                <th scope="col"></th>
-                <th></th>
-                {session.isAdmin() ? <>
-                    <th></th>
-                    <th></th>
-                </> : <></>}
-            </tr>
-            </thead>
-            <tbody>
+        <ul className="list-group mt-5">
             {
                 items == null ?
-                    <tr>
-                        <th scope="row">
-                            <div className="spinner-border text-primary" role="status">
-                                <span className="visually-hidden">Loading...</span>
-                            </div>
-                        </th>
-                        <td></td>
-                        <td></td>
-                        <td></td>
-                    </tr> :
+                    <li>
+                        <div className="spinner-border text-primary" role="status">
+                            <span className="visually-hidden">Loading...</span>
+                        </div>
+                    </li> :
                     items.map(item => {
                         return (
-                            <tr key={item.id}>
-                                <th scope="row">{item.id}</th>
-                                <td>{getHtmlState(item.condition)}</td>
-                                <td>{getHtmlBorrowed(item.status)}</td>
-                                <td>
+                            <li className="list-group-item d-flex justify-content-between align-items-start"
+                                key={item.id}>
+                                <div className="ms-2 me-auto text-start">
+                                    <div className="fw-bold">[{item.id}] {getHtmlBorrowed(item.status)}</div>
+                                    Condition: {getHtmlState(item.condition)}
+                                </div>
+                                <div className="d-flex justify-content-end flex-column flex-md-row">
                                     <IndividualButton item={item} itemName={items.name}/>
-                                </td>
-                                <ManageIndividualButton item={item}/>
-                                <td>
-                                    <QrButton value={getFullUrl() + "?itemId=" + item.id} hint="QR code for individual item"/>
-                                </td>
-                            </tr>
+                                    <ManageIndividualButton item={item}/>
+                                    <QrButton value={getFullUrl() + "?itemId=" + item.id}
+                                              hint="QR code for individual item"/>
+                                </div>
+                            </li>
                         );
                     })
             }
-            </tbody>
-        </table>
+        </ul>
     </>);
 }
 
