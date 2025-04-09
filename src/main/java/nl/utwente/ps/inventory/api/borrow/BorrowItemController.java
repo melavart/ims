@@ -3,8 +3,6 @@ package nl.utwente.ps.inventory.api.borrow;
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
 import nl.utwente.ps.inventory.api.email.EmailService;
-import nl.utwente.ps.inventory.api.user.UserController;
-import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -34,7 +32,7 @@ public class BorrowItemController {
      */
     @GetMapping("/")
     public List<BorrowItemDTO> getAllBorrowedItemsByUserId(@RequestHeader("Authorization") String authorizationHeader) {
-        return borrowItemService.getAllBorrowItemsByUserId(userService.getUserIdFromToken(authorizationHeader));
+        return borrowItemService.getAllBorrowItemsByUserId(userService.getUserIdFromSession());
     }
 
     /**
@@ -77,12 +75,12 @@ public class BorrowItemController {
     @GetMapping("/borrow")
     public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestHeader("Authorization") String authorizationHeader, @RequestParam Integer collectionId,
                                                          @RequestParam Integer numberOfItems) {
-        return borrowItemService.getBorrowItemsByCollectionId(collectionId, numberOfItems, userService.getUserIdFromToken(authorizationHeader));
+        return borrowItemService.getBorrowItemsByCollectionId(collectionId, numberOfItems, userService.getUserIdFromSession());
     }
 
     @PostMapping("/")
     public ResponseEntity<?> addBorrowItems(@RequestHeader("Authorization") String authorizationHeader,@RequestBody List<BorrowItemDTO> body) {
-        Integer userId = userService.getUserIdFromToken(authorizationHeader);
+        Integer userId = userService.getUserIdFromSession();
         if (userId == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
         }
@@ -163,7 +161,7 @@ public class BorrowItemController {
      */
     @PutMapping("/")
     public ResponseEntity<?> updateBorrowItems(@RequestHeader("Authorization") String authorizationHeader, @RequestBody List<BorrowItemDTO> body) {
-        Integer userId = userService.getUserIdFromToken(authorizationHeader);
+        Integer userId = userService.getUserIdFromSession();
         if (userId == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
         }
