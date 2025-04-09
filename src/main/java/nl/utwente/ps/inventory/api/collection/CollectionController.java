@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.api.collection;
 
 import jakarta.validation.Valid;
+import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -98,5 +99,9 @@ public class CollectionController {
         return collectionsService.getAllVariablesByCollection(collectionId);
     }
 
+    @PutMapping("/variable")
+    public TypeVarDTO<?> updateVariable(@RequestBody TypeVarDTO<?> variable) {
+        return collectionsService.updateCollectionVar(variable);
+    }
 
 }
