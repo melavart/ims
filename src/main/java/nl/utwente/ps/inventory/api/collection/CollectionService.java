@@ -115,9 +115,15 @@ public class CollectionService {
         }
         return collection;
     }
-    public void addItems(BaseCollectionDTO collection, Integer itemCount){
+    public List<ItemDTO> addItems(BaseCollectionDTO collection, Integer itemCount){
+        List<ItemDTO> items = new ArrayList<>();
+
         ItemDTO item = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
-        IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
+        for (int i = 0; i < itemCount; i++) {
+            items.add(itemService.createItem(item));
+        }
+
+        return items;
     }
 
     public void checkCollection(BaseCollectionDTO collection){

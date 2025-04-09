@@ -163,6 +163,7 @@ CREATE TABLE IF NOT EXISTS ItemOrder (
     project_id INT,
     item_collection_id INT NOT NULL,
     quantity INT NOT NULL,
+    order_date BIGINT NOT NULL,
     CONSTRAINT fk_order_user FOREIGN KEY (user_id) REFERENCES Users(id) ON DELETE SET NULL,
     CONSTRAINT fk_order_project FOREIGN KEY (project_id) REFERENCES Project(id) ON DELETE SET NULL,
     CONSTRAINT fk_order_collection FOREIGN KEY (item_collection_id) REFERENCES ItemCollection(id) ON DELETE CASCADE
