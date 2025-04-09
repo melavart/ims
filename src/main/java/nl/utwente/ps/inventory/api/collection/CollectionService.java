@@ -214,7 +214,7 @@ public class CollectionService {
      * @return the item added
      */
     @Transactional
-    public ItemDTO addItemToCollection(Integer collectionId, ItemDTO item) {
+    public ItemDTO addUniqueItemToCollection(Integer collectionId, ItemDTO item) {
         CollectionDTO collection = getCollectionById(collectionId);
         collection.setTotalQuantity(collection.getTotalQuantity() + 1);
         collection.setAvailableQuantity(collection.getAvailableQuantity() + 1);
@@ -224,6 +224,20 @@ public class CollectionService {
         item.setItemCollection(collection);
 
         return itemService.createItem(item);
+    }
+
+    @Transactional
+    public Integer addBulkItemsToCollection(Integer collectionId,Integer count){
+        CollectionDTO collection = getCollectionById(collectionId);
+        collection.setAvailableQuantity(collection.getAvailableQuantity() + count);
+        collection.setTotalQuantity(collection.getTotalQuantity() + count);
+        updateCollection(collectionId, collection);
+        return collection.getTotalQuantity();
+    }
+
+    @Transactional
+    public void deleteItem(Integer itemId) {
+        itemService.deleteItem(itemId);
     }
 
     /**
@@ -278,13 +292,6 @@ public class CollectionService {
     public void updateCollectionAvailableQuantity(Integer collectionId, Integer quantity) {
         CollectionDTO collection = getCollectionById(collectionId);
         collection.setAvailableQuantity(quantity);
-        updateCollection(collectionId, collection);
-    }
-
-    @Transactional
-    public void updateCollectionTotalQuantity(Integer collectionId, Integer quantity) {
-        CollectionDTO collection = getCollectionById(collectionId);
-        collection.setTotalQuantity(quantity);
         updateCollection(collectionId, collection);
     }
 
