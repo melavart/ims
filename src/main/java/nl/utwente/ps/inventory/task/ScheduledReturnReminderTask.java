@@ -26,6 +26,9 @@ public class ScheduledReturnReminderTask {
     @Getter
     private String zoneName;
 
+    @Value("${inventory.return-reminder.overview-day}")
+    private Integer overviewDay;
+
     public ScheduledReturnReminderTask(BorrowItemService borrowItemService, UserService userService, EmailService emailService) {
         this.borrowItemService = borrowItemService;
         this.userService = userService;
@@ -35,14 +38,18 @@ public class ScheduledReturnReminderTask {
     @Scheduled(cron = "${inventory.return-reminder.cron}", zone = "${inventory.return-reminder.zone}")
     public void executeReturnReminderTask() {
 
+        // get the current time
         ZonedDateTime now = getCurrentDateTime();
+
+        // get if the current day of the week is the overview day
+        boolean isOverviewDay = overviewDay.equals(now.getDayOfWeek().getValue());
 
         for (UserDTO user: userService.findAllUsers()) {
             Map<ReturnDueDate, List<BorrowItemDTO>> reminderItems = getReminderItemsFromUser(user, now);
 
             // only send email if the reminder items contain at least 1 notifiction due date
             // so only send emails when items are overdue, due today or due tomorrow
-            if (containsNotificationDueDate(reminderItems.keySet())) {
+            if (isOverviewDay || containsNotificationDueDate(reminderItems.keySet())) {
                 emailService.sendBorrowReturnReminder(user, reminderItems);
             }
 
