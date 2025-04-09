@@ -47,6 +47,16 @@ function maxBorrowCount(bag, collection, stock) {
     return 0;
 }
 
+function compareStates(a, b) {
+    if (a.condition < b.condition) {
+        return -1;
+    }
+    if (a.condition > b.condition) {
+        return 1;
+    }
+    return 0;
+}
+
 function BulkBorrowForm({apiData, itemData}) {
     const {bag} = useContext(GlobalContext);
     const modalContextProvider = useContext(GlobalModalContext);
@@ -67,8 +77,8 @@ function BulkBorrowForm({apiData, itemData}) {
 
         if (collection.type === 0) {
             let items = [];
-            for (const item of itemData.response()) {
-                if (item.status === 0 && item.condition !== 2) {
+            for (const item of [...itemData.response()].sort(compareStates)) {
+                if (item.status === 0 && item.condition !== 2 && bag.getCount(0, item.id) === 0) {
                     items.push({id: item.id, status: item.condition});
                     count--;
                 }
