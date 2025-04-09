@@ -40,10 +40,24 @@ public class ScheduledReturnReminderTask {
         for (UserDTO user: userService.findAllUsers()) {
             Map<ReturnDueDate, List<BorrowItemDTO>> reminderItems = getReminderItemsFromUser(user, now);
 
-            if (!reminderItems.isEmpty()) {
+            // only send email if the reminder items contain at least 1 notifiction due date
+            // so only send emails when items are overdue, due today or due tomorrow
+            if (containsNotificationDueDate(reminderItems.keySet())) {
                 emailService.sendBorrowReturnReminder(user, reminderItems);
             }
+
+
         }
+    }
+
+    /**
+     * Checks whether any of the notification due dates is inside the given due dates
+     * @param dueDates the due dates to check
+     * @return if there is a due date that is in ReturnDueDate.getNotificationDueDates()
+     */
+    public boolean containsNotificationDueDate(Set<ReturnDueDate> dueDates) {
+        Set<ReturnDueDate> notificationDates = ReturnDueDate.getNotificationDueDates();
+        return dueDates.stream().anyMatch(notificationDates::contains);
     }
 
     /**
