@@ -18,7 +18,7 @@ function countStock(collection, stock) {
 
     if (collection.type === 0) {
         if (stock == null) {
-            return <div className="spinner-border text-primary" role="status">
+            return <div className="spinner-border-sm text-primary" role="status">
                 <span className="visually-hidden">Loading...</span>
             </div>;
         } else {
