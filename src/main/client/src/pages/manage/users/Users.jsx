@@ -124,7 +124,7 @@ function Users() {
 
 
     return (
-        <div>
+        <div className="contents">
             <div className="mt-4 mb-3 d-flex justify-content-center">
                 <div className="input-group px-2" style={{width: "30%"}}> 
                     <span className="input-group-text">

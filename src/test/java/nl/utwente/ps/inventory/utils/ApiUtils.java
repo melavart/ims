@@ -4,20 +4,19 @@ import net.bytebuddy.utility.RandomString;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
+import nl.utwente.ps.inventory.api.category.CategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.*;
-import nl.utwente.ps.inventory.api.role.RoleDTO;
-import nl.utwente.ps.inventory.api.projects.ProjectDTO;
 import nl.utwente.ps.inventory.api.typevar.*;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.api.user.UserSignupDTO;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.RoleMapper;
-import nl.utwente.ps.inventory.database.*;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -41,8 +40,10 @@ public class ApiUtils {
 
     @Autowired
     private ItemService itemService;
+
     @Autowired
     private UserService userService;
+
     @Autowired
     private RoleMapper roleMapper;
 
@@ -64,15 +65,15 @@ public class ApiUtils {
      */
     public CollectionDTO createItemCollectionDTO(BaseCategoryDTO category) {
         String name = UUID.randomUUID().toString();
-        CreateCollectionDTO collection = new CreateCollectionDTO(name, category.getId(), ItemCollectionType.BULK,3,3, null, "A Test Collection", "Tester", "Test 5", "Table 1", new HashSet<>());
+        CreateCollectionDTO collection = new CreateCollectionDTO(name, category.getId(), ItemCollectionType.BULK, 3, 3, null, "A Test Collection", "Tester", "Test 5", "Table 1", new HashSet<>());
         return collectionService.createCollection(collection);
     }
     public CollectionDTO createNewCollectionDTO(BaseCategoryDTO category) {
-        return new CollectionDTO(null,"Battery",category, ItemCollectionType.BULK,0, 3,new ProjectDTO(), "a collection of batteries", "Strukton", "Zilverling 1024", "");
+        return new CollectionDTO(null, "Battery", category, ItemCollectionType.BULK, 3, 3, null, "a collection of batteries", "Strukton", "Zilverling 1024", "");
     }
 
-    public ItemCollection createItemCollection(Category category) {
-        return new ItemCollection(null, "Battery",category, ItemCollectionType.BULK,0, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "", new Project());
+    public ItemCollection createNewItemCollection(Category category) {
+        return new ItemCollection(null, "Battery", category, ItemCollectionType.BULK, 3, 3, "a collection of batteries", "Strukton", "Zilverling 1024", "", null);
     }
 
     /**
@@ -92,7 +93,7 @@ public class ApiUtils {
      * @param variable the variable to receive a value
      * @return a new TypeVar
      */
-    public TypeVarDTO<?> createTypeVar(BaseCollectionDTO itemCollection, VariableDTO variable) {
+    public TypeVarDTO<?> createTypeVar(CollectionDTO itemCollection, VariableDTO variable) {
 
         Random rn = new Random();
 
@@ -119,7 +120,7 @@ public class ApiUtils {
         Random rn = new Random();
 
         BaseCategoryDTO category = createCategory();
-        BaseCollectionDTO itemCollection = createItemCollectionDTO(category);
+        CollectionDTO itemCollection = createItemCollectionDTO(category);
 
 
         List<VariableDTO> variables = new ArrayList<>();
@@ -149,7 +150,7 @@ public class ApiUtils {
      * @param variables the list of variables to initialize
      * @return the list of created TypeVars
      */
-    public List<TypeVarDTO<?>> initializeTypeVars(BaseCollectionDTO itemCollection, List<VariableDTO> variables) {
+    public List<TypeVarDTO<?>> initializeTypeVars(CollectionDTO itemCollection, List<VariableDTO> variables) {
         List<TypeVarDTO<?>> typeVars = new ArrayList<>();
         for(VariableDTO variable : variables) {
             typeVars.add(createTypeVar(itemCollection, variable));
@@ -202,7 +203,7 @@ public class ApiUtils {
      * @param variables the created variables
      * @param values the created values for the ItemCollection
      */
-    public record InitializedItemCollection(BaseCategoryDTO category, BaseCollectionDTO itemCollection, List<VariableDTO> variables, List<TypeVarDTO<?>> values) {}
+    public record InitializedItemCollection(BaseCategoryDTO category, CollectionDTO itemCollection, List<VariableDTO> variables, List<TypeVarDTO<?>> values) {}
 
     /**
      * Delete all from the database

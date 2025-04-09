@@ -108,6 +108,54 @@ public class BorrowItemController {
         }
     }
 
+    // http://localhost:8080/api/borrowedItems/borrow?collectionId=56&numberOfItems=1&userId=4
+//    @PostMapping("/borrow")
+//    public ResponseEntity<?> borrowItems(@RequestHeader("Authorization") String authorizationHeader, @RequestParam Integer collectionId,
+//                                         @RequestParam Integer numberOfItems
+//    ) {
+//        Integer userId = userService.getUserIdFromToken(authorizationHeader);
+//        if (userId == null) {
+//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
+//        }
+//        UserDTO user = userService.findUserById(userId);
+//        Set<String> errorMessages = new HashSet<>();  // Use Set to avoid duplicates
+//
+//        List<BorrowItemDTO> borrowedItems = new ArrayList<>();
+//
+//        try {
+//            borrowedItems = borrowItemService.borrowItemsByCollectionAndQuantity(collectionId, numberOfItems, userId);
+//        } catch (IllegalArgumentException e) {
+//            // Capture the specific exception message and avoid duplicates
+//            String errorMessage = "Failed to borrow items: " + e.getMessage();
+//            errorMessages.add(errorMessage);
+//        }
+//
+//        // If there were errors, return a 400 BAD REQUEST with the error messages
+//        if (!errorMessages.isEmpty()) {
+//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ArrayList<>(errorMessages));
+//        }
+//
+//        // Try sending email (if no errors so far)
+//        try {
+//            emailService.sendBorrowed(user, borrowedItems);
+//        } catch (Exception e) {
+//            logger.error("Failed to send borrowed email: " + e.getMessage(), e);
+//            errorMessages.add("Failed to send borrowed email: " + e.getMessage());
+//        }
+//
+//        // If errors were encountered, return the error messages
+//        if (!errorMessages.isEmpty()) {
+//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ArrayList<>(errorMessages));
+//        }
+//
+//        // Return the borrowed items if no errors
+//        return ResponseEntity.ok(borrowedItems);
+//    }
+
+
+    //Get items by colllection id and specific number
+
+
     /**
      * Update a BorrowItem by its ID.
      */

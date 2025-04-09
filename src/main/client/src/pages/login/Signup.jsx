@@ -37,7 +37,7 @@ const Signup = ({change}) => {
 
             <div className="card p-4 shadow-lg">
                 <div className="text-center mb-3">
-                    <img className="img-fluid" src="/logo_text.png" style={{maxWidth: "300px"}} alt="logo"/>
+                    <img className="img-fluid" src="/logo_text.png" style={{width: "300px"}} alt="logo"/>
                     <h5 className="fw-bold ">Create New Account</h5>
                 </div>
                 <form onSubmit={handleSubmit}>

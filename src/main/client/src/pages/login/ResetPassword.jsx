@@ -4,7 +4,7 @@ const ResetPassword = ({change}) => {
 
             <div className="card p-4 shadow-lg">
                 <div className="text-center mb-3">
-                    <img className="img-fluid" src="/logo_text.png" style={{maxWidth: "300px"}} alt="logo"/>
+                    <img className="img-fluid" src="/logo_text.png" style={{width: "300px"}} alt="logo"/>
                     <h4 className="fw-bold ">Inventory System</h4>
                     <h5 className="fw-semibold">Forgot password</h5>
                 </div>
