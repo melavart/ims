@@ -1,12 +1,14 @@
 import { useState, useEffect } from "react";
-import useAccountInfo from "../hooks/queries/useAccountInfo";
-
+import { useContext } from "react";
+import { GlobalContext } from "../pages/Layout";
 
 
 const Account = () => {
-    const {jsonAccountInfo} = useAccountInfo();
     const [isDataLoading, setIsDataLoading] = useState(false);
 
+    const {session} = useContext(GlobalContext);
+
+    const jsonAccountInfo = session.session.account;
 
     useEffect(() => 
         {
@@ -56,7 +58,7 @@ const Account = () => {
                                 </div>
 
                                 <div className="mb-4">
-                                    <label htmlFor="disabledID" className="form-label">User ID</label>
+                                    <label htmlFor="disabledID" className="form-label">University ID</label>
                                     <input type="text" id="disabledID" className="form-control text-light" 
                                     value={jsonAccountInfo ? jsonAccountInfo.universityId : "Loading..."} disabled />
                                 </div>

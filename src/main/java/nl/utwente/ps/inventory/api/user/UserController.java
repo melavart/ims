@@ -1,6 +1,5 @@
 package nl.utwente.ps.inventory.api.user;
 
-import jakarta.servlet.http.HttpServletResponse;
 import nl.utwente.ps.inventory.api.email.EmailService;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
@@ -10,7 +9,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.mail.MailSendException;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -37,11 +36,6 @@ public class UserController {
         return userService.findAllUsers();
     }
 
-    @GetMapping("/userWithBorrowedItems")
-    List<UserDTO> getAllUsersWithBorrowItems() {
-        return userService.findUsersWithBorrowedItems();
-    }
-
     @GetMapping("/{id}")
     UserDTO getUser(@PathVariable Integer id) {
         return userService.findUserById(id);
@@ -53,7 +47,8 @@ public class UserController {
     }
 
     @PutMapping("/{id}/role")
-    UserDTO changeUserRole(@RequestBody RoleDTO roleBody, @PathVariable Integer id, HttpServletResponse httpServletResponse) {
+    @PreAuthorize("hasAuthority('Admin')")
+    UserDTO changeUserRole(@RequestBody RoleDTO roleBody, @PathVariable Integer id) {
         UserDTO user = userService.updateUserRole(roleBody, id);
 
         try {
@@ -66,6 +61,7 @@ public class UserController {
     }
 
     @PostMapping("/forgotPassword")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     void forgotPassword(@RequestBody UserLoginDTO userBody) {
         String token = userService.generateForgotPasswordToken(userBody.getEmail());
         UserDTO user = userService.findUserByEmail(userBody.getEmail());
@@ -91,7 +87,7 @@ public class UserController {
     }
 
     @PutMapping("/update")
-    UserDTO updateUser(@RequestBody UserLoginDTO userBody, HttpServletResponse httpServletResponse) {
+    UserDTO updateUser(@RequestBody UserLoginDTO userBody) {
 
         UserDTO user =  userService.updatePassword(userBody.getEmail(), userBody.getPassword());
 
@@ -101,8 +97,20 @@ public class UserController {
             logger.error(e.getMessage(), e);
         }
 
-
         return user;
+    }
+
+    @GetMapping("/otp/request")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void requestOtp(@RequestBody UserLoginDTO userBody) {
+        Integer otp = userService.getOneTimePassword(userBody.getEmail());
+        System.out.println(otp.toString());
+        // TODO send email
+    }
+
+    @PostMapping("/otp/login")
+    ResponseEntity<UserService.LoginResponse> loginOtp(@RequestBody UserLoginDTO userBody) {
+        return userService.checkOneTimePassword(userBody);
     }
 
     @PostMapping("/signup")
@@ -123,13 +131,18 @@ public class UserController {
 
     @PostMapping("/login")
     ResponseEntity<UserService.LoginResponse> loginUser(@RequestBody UserLoginDTO userBody) {
-        return userService.validateUserByCredentials(userBody);
+        return userService.checkUserLogin(userBody);
     }
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logoutUser() {
         userService.clearUserContext();
+    }
+
+    @GetMapping("/userWithBorrowedItems")
+    List<UserDTO> getAllUsersWithBorrowItems() {
+        return userService.findUsersWithBorrowItems();
     }
 
 }

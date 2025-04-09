@@ -122,29 +122,31 @@ function showFilter(variable) {
 function showItem(itemGroup, stock) {
     const targetUrl = "/inventory/" + itemGroup.id;
     return (
-        <tr key={itemGroup.id}>
-            <th scope="row">{itemGroup.name}</th>
-            <td>{itemGroup.room == null ? "Unknown room" : itemGroup.room}</td>
-            <td>{countStock(itemGroup, stock)}</td>
-            <td>
-                <Link className="btn btn-outline-primary" to={targetUrl}>
+        <li className="list-group-item d-flex justify-content-between align-items-start" key={itemGroup.id}>
+            <div className="ms-2 me-auto">
+                <div className="fw-bold">{itemGroup.name}</div>
+                Room: {itemGroup.room ? itemGroup.room : "Unknown room"}
+            </div>
+            <div className="d-flex justify-content-end flex-column">
+                <span className="badge text-bg-primary text-light rounded-pill mb-2">
+                   Available: {countStock(itemGroup, stock)}
+                </span>
+                <Link className="badge text-bg-primary text-light rounded-pill" to={targetUrl}>
                     View
                 </Link>
-            </td>
-        </tr>
-    )
+            </div>
+        </li>);
 }
 
 function Collections({apiData, search, stocks}) {
     const session = useContext(GlobalContext).session;
 
     if (apiData.isRequesting() && !apiData.hasData()) {
-        return (<tr>
-            <td><span className="placeholder col-4"></span></td>
-            <td><span className="placeholder col-4"></span></td>
-            <td><span className="placeholder col-4"></span></td>
-            <td><span className="placeholder col-4"></span></td>
-        </tr>);
+        return (<il>
+            <div className="spinner-border text-primary" role="status">
+                <span className="visually-hidden">Loading...</span>
+            </div>
+        </il>);
     }
 
     if (apiData.hasData()) {
@@ -162,7 +164,7 @@ function Collections({apiData, search, stocks}) {
         }
 
         if (data.length === 0) {
-            return (<div className="text-center">
+            return (<il className="text-center">
                 <h3>No items found</h3>
                 <p>
                     {
@@ -172,18 +174,18 @@ function Collections({apiData, search, stocks}) {
                             <>Try checking your search query.</>
                     }
                 </p>
-            </div>);
+            </il>);
         }
 
         return data.map(x => showItem(x, stocks[x.id]));
     }
 
-    return (<div className="text-center">
+    return (<il className="text-center">
         <h3>Failed to load</h3>
         <p>
             Failed to load the page information, refresh the page to try again.
         </p>
-    </div>);
+    </il>);
 }
 
 
@@ -307,10 +309,11 @@ function Inventory() {
                     </div>
                 </div>
             </StateForm>
-            <form action={submitSearch}>
+            {/*Desktop form for searching and filter button*/}
+            <form className="d-none d-sm-flex mt-2 mx-2" action={submitSearch}>
                 <div className="input-group mb-3">
                     <input type="text" className="form-control" placeholder="Search" name="search"/>
-                    <button className="btn btn-outline-primary px-4" type="button">
+                    <button className="btn btn-outline-primary px-4" type="submit">
                         <i className="bi bi-search me-2"></i>
                         Search
                     </button>
@@ -322,19 +325,27 @@ function Inventory() {
                     </button>
                 </div>
             </form>
-            <table className="table table-hover">
-                <thead>
-                <tr>
-                    <th scope="col">Item name</th>
-                    <th scope="col">Location</th>
-                    <th scope="col">Available</th>
-                    <th scope="col"></th>
-                </tr>
-                </thead>
-                <tbody>
+            {/*Phone form for searching and filter button*/}
+            <form className="d-sm-none mt-2 mx-2" action={submitSearch}>
+                <div className="mb-3">
+                    <input type="text" className="form-control mb-2" placeholder="Search" name="search"/>
+                    <div className="d-flex justify-c ontent-around gap-2">
+                        <button className="btn btn-outline-primary px-4 flex-grow-1" type="submit">
+                            <i className="bi bi-search me-2"></i>
+                            Search
+                        </button>
+                        <button className="btn btn-outline-primary px-4 flex-grow-1" type="button"
+                                data-bs-toggle="offcanvas" data-bs-target="#filterCanvas"
+                                aria-controls="filterCanvas">
+                            <i className="bi bi-funnel me-2"></i>
+                            Filter
+                        </button>
+                    </div>
+                </div>
+            </form>
+            <ul className="list-group list-group-flush">
                 {<Collections apiData={apiData} search={search} stocks={loadedStock.data}/>}
-                </tbody>
-            </table>
+            </ul>
         </div>
     );
 }

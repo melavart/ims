@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="en">
+<head>
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+    <title th:text="${subject}">Return Items Reminder</title>
+
+    <!-- Disable intern style.css link when processed by thymeleaf, since thymeleaf will inline the css -->
+    <link rel="stylesheet" href="../style.css" th:disabled="true">
+</head>
+<body>
+<table role="presentation" border="0" cellpadding="0" cellspacing="0" class="body">
+    <tr>
+        <td>&nbsp;</td>
+        <td class="container">
+            <div class="content">
+
+                <!-- START CENTERED WHITE CONTAINER -->
+                <span class="preheader">Your borrowed items need to be returned soon.</span>
+                <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="main">
+
+                    <!-- START MAIN CONTENT AREA -->
+                    <tr>
+                        <td class="wrapper">
+                            <p>Dear <span th:text="${user.getFullName()}">User</span>,</p>
+
+                            <p>
+                                Below is a summary of all the items that need soon to be returned:
+                            </p>
+
+
+                            <!--/*@thymesVar id="dueItems" type="java.util.Map<nl.utwente.ps.inventory.utils.ReturnDueDate, java.util.List<nl.utwente.ps.inventory.api.borrow.BorrowItemDTO>"*/-->
+                            <!--/*@thymesVar id="itemEntry" type="java.util.Map.Entry<nl.utwente.ps.inventory.utils.ReturnDueDate, java.util.List<nl.utwente.ps.inventory.api.borrow.BorrowItemDTO>"*/-->
+                            <!--/*@thymesVar id="item" type="nl.utwente.ps.inventory.api.borrow.BorrowItemDTO"*/-->
+
+                            <div th:each="itemEntry : ${dueItems}">
+                                <p>
+                                    <strong><span th:text="${itemEntry.getKey().getName()}">Overdue</span>:</strong>
+                                </p>
+
+                                <table class="itemList">
+                                    <tr>
+                                        <th>ID</th>
+                                        <th>Name</th>
+                                        <th>Details</th>
+                                        <th>Return Date</th>
+                                    </tr>
+
+                                    <tr th:each="item : ${itemEntry.getValue()}">
+                                        <td th:text="${item.getItemCollectionId()}">1</td>
+                                        <td th:text="${item.getItemName()}">Arduino</td>
+
+                                        <td th:if="${item.getItemId() != null}" th:text="${'Item ID: ' + item.getItemId()}">Item ID: 1</td>
+                                        <td th:if="${item.getQuantity() != null}" th:text="${'Quantity: ' + item.getQuantity()}">Quantity: 6</td>
+                                        <td th:unless="${item.getItemId() != null && item.getQuantity() != null}">-</td>
+
+                                        <td th:text="${nl.utwente.ps.inventory.utils.UnixTime.getFormattedDate(item.getBorrowedUntil())}">1-04-2025</td>
+                                    </tr>
+                                </table>
+                                <br>
+                            </div>
+
+                            <p>
+                                It can happen that borrowed items have stopped working, are damaged or are broken.
+                                If this is the case, please report these items by clicking on the button below.
+                            </p>
+
+                            <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="btn btn-primary">
+                                <tbody>
+                                <tr>
+                                    <td align="auto">
+                                        <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                                            <tbody>
+                                            <tr>
+                                                <td> <a th:href="${address + '/broken'}" target="_blank">Report broken</a> </td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
+
+                            <p>If you have any questions or need assistance, feel free to reach out.</p>
+                            <p>The PS Inventory System Team</p>
+                        </td>
+
+                    </tr>
+
+                    <!-- END MAIN CONTENT AREA -->
+                </table>
+
+                <!-- START FOOTER -->
+                <div class="footer">
+                    <table role="presentation" border="0" cellpadding="0" cellspacing="0">
+                        <tr>
+                            <td class="content-block">
+                                <img class="apple-link" th:src="${assets.get('logo_text')}" src="../../../client/public/logo_text.png" alt="PS Inventory System" width="250" height="90" border="0">
+                            </td>
+                        </tr>
+                    </table>
+                </div>
+
+                <!-- END FOOTER -->
+
+                <!-- END CENTERED WHITE CONTAINER -->
+            </div>
+        </td>
+        <td>&nbsp;</td>
+    </tr>
+</table>
+</body>
+</html>

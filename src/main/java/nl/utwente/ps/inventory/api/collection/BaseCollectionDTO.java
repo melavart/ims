@@ -20,7 +20,7 @@ import nl.utwente.ps.inventory.database.ItemCollectionType;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode
-public class BaseCollectionDTO {
+public abstract class BaseCollectionDTO {
     private Integer id;
     @NotBlank(message = "Name of collection cannot be empty")
     private String name;

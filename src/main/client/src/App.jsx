@@ -4,6 +4,7 @@ import Home from "./pages/Home.jsx";
 import ErrorPage from "./pages/ErrorPage.jsx";
 import Signup from "./pages/login/Signup.jsx";
 import ResetPassword from "./pages/login/ResetPassword.jsx";
+import OneTimeLogin from "./pages/login/OneTimeLogin.jsx";
 import Inventory from "./pages/inventory/Inventory.jsx";
 import InventoryItem from "./pages/inventory/InventoryItem.jsx";
 import Checkout from "./pages/Checkout.jsx";
@@ -26,6 +27,7 @@ function App() {
                     <Route path="/inventory/:id" element={<InventoryItem/>}/>
                     <Route path="/signup" element={<Signup/>}/>
                     <Route path="/forgotpassword" element={<ResetPassword/>}/>
+                    <Route path="/onetimelogin" element={<OneTimeLogin/>}/>
                     <Route path="/supervision" element={<SupervisionPage/>}/>
                     <Route path="/manage/create-item" element={<CreateItem/>}/>
                     <Route path="/manage/categories" element={<Category/>}/>
