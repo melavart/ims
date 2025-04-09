@@ -242,9 +242,9 @@ function InventoryItem() {
                         {
                             apiData.hasData() ?
                                 <p>
-                                    Vendor: {collectionData.vendor == null ? "No vendor given" : collectionData.vendor}<br/>
-                                    Room: {collectionData.room == null ? "No room given" : collectionData.room}<br/>
-                                    Position: {collectionData.position == null ? "No position given" : collectionData.position}
+                                    Vendor: {collectionData.vendor ? collectionData.vendor : "No vendor given"}<br/>
+                                    Room: {collectionData.room ? collectionData.room : "No room given"}<br/>
+                                    Position: {collectionData.position ? collectionData.position : "No position given"}
                                 </p> :
                                 <>
                                     <div className="spinner-border text-primary me-2" role="status"></div>
