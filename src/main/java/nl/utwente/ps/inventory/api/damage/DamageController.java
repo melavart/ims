@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.damage;
 
+import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -42,7 +43,7 @@ public class DamageController {
     @Transactional
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
-    public ItemDamageDTO createDamageReport(@RequestBody ItemDamageDTO damageReport) {
+    public ItemDamageDTO createDamageReport(@Valid @RequestBody CreateItemDamageDTO damageReport) {
         return damageService.createDamageReport(damageReport);
     }
 

@@ -288,6 +288,11 @@ public class CollectionService {
         updateCollection(collectionId, collection);
     }
 
+    @Transactional
+    public TypeVarDTO<?> updateCollectionVar(TypeVarDTO<?> variable) {
+        return typeVarService.updateTypeVar(variable.getId(), variable);
+    }
+
 }
 
 

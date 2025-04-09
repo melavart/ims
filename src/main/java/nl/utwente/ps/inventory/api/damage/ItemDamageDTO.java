@@ -12,11 +12,6 @@ import java.time.LocalDate;
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
-@EqualsAndHashCode
-public class ItemDamageDTO {
+public class ItemDamageDTO extends BaseItemDamageDTO {
     private BorrowItemDTO borrow;
-    private String description;
-    private DamageCondition damageCondition;
-    private Long reportedDate;
-    private Integer quantity;
 }
