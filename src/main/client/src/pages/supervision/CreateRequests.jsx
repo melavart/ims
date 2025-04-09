@@ -4,16 +4,30 @@ import {setAlert} from "../../components/Alert.jsx";
 
 function CreateRequests({onComplete}) {
     const createRequestApi = new ApiRequestData("/api/supervisor/user", "POST", true);
-    const allSupervisors = new ApiRequestData("/api/user/role/1", "GET", false, false);
+    const allEmployees = new ApiRequestData("/api/user/role/1", "GET", false, false);
+    const allAdmins = new ApiRequestData("/api/user/role/2", "GET", false, false);
 
-    allSupervisors.request(null, null, true).then(response => {
-        if (!response.success && response.status >= 0 && !response.shownError) {
-            setAlert("danger", `Could not load a list of available supervisors (${response.status})`);
+    let supervisors = []
+
+    function requestInfo(api) {
+        api.request(null, null, true).then(response => {
+            if (!response.success && response.status >= 0 && !response.shownError) {
+                setAlert("danger", `Could not load a list of available supervisors (${response.status})`);
+            }
+        })
+
+        if (api.hasData()) {
+            supervisors.push(...api.response());
         }
-    })
+    }
+
+    requestInfo(allEmployees);
+    requestInfo(allAdmins);
+
+    supervisors.sort(x => x.email);
 
     function createRequest(data) {
-        let supervisor = allSupervisors.response().find(x => x.email === data.get("supervisor"));
+        let supervisor = supervisors.find(x => x.email === data.get("supervisor"));
 
         if (supervisor == null) {
             setAlert("warning", "No supervisor given. Make sure you enter the correct email.");
@@ -36,14 +50,13 @@ function CreateRequests({onComplete}) {
             <form action={createRequest}>
                 <div className="mb-3">
                     <label htmlFor="supervisor" className="form-label">Supervisor</label>
-                    <input className="form-control" name="supervisor" id="supervisor" list="datalistOptions"/>
+                    <input className="form-control" name="supervisor" id="supervisor" list="datalistOptions"
+                           placeholder="Please enter supervisor email"/>
                     <datalist id="datalistOptions">
                         {
-                            allSupervisors.hasData() ?
-                                allSupervisors.response().map(x => {
-                                    return <option value={x.email} key={x.id}></option>
-                                }) :
-                                <></>
+                            supervisors.map(x => {
+                                return <option value={x.email} key={x.id}></option>
+                            })
                         }
                     </datalist>
                 </div>
