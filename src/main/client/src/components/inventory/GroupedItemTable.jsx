@@ -1,10 +1,11 @@
 import {useContext} from "react";
 import {GlobalContext} from "../../pages/Layout.jsx";
 import {GlobalModalContext} from "../../utils/modal.jsx";
+import ManageGroupModal from "../modals/ManageGroupModal.jsx";
 
-function GroupedTable({collection}) {
+function GroupedTable({collection, reload}) {
     const modalContextProvider = useContext(GlobalModalContext);
-    const {bag} = useContext(GlobalContext);
+    const {bag, session} = useContext(GlobalContext);
 
     function GroupedButton() {
         if (collection.availableQuantity === 0) {
@@ -34,24 +35,45 @@ function GroupedTable({collection}) {
         </button>);
     }
 
-    return (<table className="table table-hover text-start table-transparent table-body">
-        <thead>
-        <tr>
-            <th scope="col">Total</th>
-            <th scope="col">Stock</th>
-            <th scope="col"></th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr>
-            <td>{collection.totalQuantity}</td>
-            <td>{collection.availableQuantity}</td>
+    function ManageGroupButton() {
+        if (!session.isAdmin()) {
+            return <></>;
+        }
+
+        return <>
             <td>
-                <GroupedButton/>
+                <button className="btn btn-outline-primary" type="button" onClick={() => {
+                    modalContextProvider.getContext("Manage.Collection.Group.Modal").show({id: collection.id});
+                }}>
+                    Manage
+                </button>
             </td>
-        </tr>
-        </tbody>
-    </table>);
+        </>;
+    }
+
+    return (<>
+        <ManageGroupModal reload={reload}/>
+        <table className="table table-hover text-start table-transparent table-body">
+            <thead>
+            <tr>
+                <th scope="col">Total</th>
+                <th scope="col">Stock</th>
+                <th scope="col"></th>
+                {session.isAdmin() ? <th></th> : <></>}
+            </tr>
+            </thead>
+            <tbody>
+            <tr>
+                <td>{collection.totalQuantity}</td>
+                <td>{collection.availableQuantity}</td>
+                <td>
+                    <GroupedButton/>
+                </td>
+                <ManageGroupButton/>
+            </tr>
+            </tbody>
+        </table>
+    </>);
 }
 
 export default GroupedTable;

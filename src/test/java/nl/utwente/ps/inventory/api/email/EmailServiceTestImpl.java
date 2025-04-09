@@ -4,11 +4,17 @@ import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.utils.ReturnDueDate;
 import org.springframework.context.annotation.Profile;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
+import java.util.Map;
 
+/**
+ * This class only exists for the test classes
+ * to ensure there are no emails sent when running tests
+ */
 @Service
 @Profile("test")
 public class EmailServiceTestImpl implements EmailService {
@@ -43,6 +49,11 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
+    public void sendLoginCode(UserDTO userDTO, Integer code) {
+        // ignored
+    }
+
+    @Override
     public void sendBorrowed(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
         // ignored
     }
@@ -53,7 +64,7 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
-    public void sendBorrowReturnReminder(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
+    public void sendBorrowReturnReminder(UserDTO userDTO, Map<ReturnDueDate, List<BorrowItemDTO>> borrowedItems) {
         // ignored
     }
 

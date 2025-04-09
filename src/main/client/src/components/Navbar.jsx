@@ -55,7 +55,7 @@ function Navbar() {
     return (
         <nav className="navbar navbar-expand-lg bg-primary">
             <div className="container-fluid">
-                <a className="navbar-brand fw-semibold" href="#">
+                <a className="navbar-brand fw-semibold text-light" href="#">
                     <img src={logo} width="35" height="35" className="mx-2" alt=""/>
                     Inventory System
                 </a>
@@ -81,16 +81,13 @@ function Navbar() {
                                 <div className="dropdown">
                                     <button className="btn btn-outline-dark dropdown-toggle" type="button"
                                             data-bs-toggle="dropdown" aria-expanded="false">
-                                        mXXXXXXX
+                                        {session.session.account.universityId ? session.session.account.universityId : "mXXXXXXX"}
                                     </button>
                                     <ul className="dropdown-menu dropdown-menu-end">
                                         <li><a className="dropdown-item" href="#" data-bs-toggle="modal"
                                                data-bs-target="#staticBackdrop">
                                             Account
                                         </a></li>
-                                        <li>
-                                            <DarkModeToggle styleClasses={"dropdown-item"}/>
-                                        </li>
                                         <li>
                                             <hr className="dropdown-divider"/>
                                         </li>

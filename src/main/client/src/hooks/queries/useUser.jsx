@@ -1,5 +1,6 @@
 import ApiRequestData from "../../utils/api";
 import { useEffect } from "react";
+import { setAlert } from "../../components/Alert";
 
 
 function useUser() {
@@ -26,3 +27,29 @@ function useUser() {
 }
 
 export default useUser;
+
+
+const changeRole = async (userId, newRole) => {
+    try {
+        const response = await fetch(`http://localhost:8080/api/user/${userId}/role`, {
+            method: "PUT",
+            headers: {
+                "Content-Type": "application/json",
+            },
+            body: newRole,
+        });
+
+        if (!response.ok) {
+            const errorMessage = await response.text();
+            setAlert(`Update role failed. Details: ${response.status} and ${errorMessage}`);
+        }
+
+        if (response.ok) {
+            setAlert("success", "User role updated successfully!");
+        }
+    } catch (error) {
+        setAlert("error", `An unexpected error occurred. Details: ${error}`);
+    }
+
+}; export {changeRole}
+

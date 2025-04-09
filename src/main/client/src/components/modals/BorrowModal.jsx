@@ -24,7 +24,7 @@ function BorrowModal() {
     function createBorrowRow(item) {
         return (<tr key={item.id}>
             <th scope="row">{item.id}</th>
-            <td>{getHtmlState(item.state)}</td>
+            <td>{getHtmlState(item.status)}</td>
             <td>1</td>
         </tr>);
     }

@@ -9,6 +9,7 @@ import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
+import nl.utwente.ps.inventory.utils.ReturnDueDate;
 import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
@@ -18,9 +19,7 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 @Service
 @Profile("!test")
@@ -267,9 +266,22 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
-    public void sendBorrowReturnReminder(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
+    public void sendBorrowReturnReminder(UserDTO userDTO, Map<ReturnDueDate, List<BorrowItemDTO>> dueItems) {
+        // should not be empty
+        if (dueItems.isEmpty()) return;
 
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Your borrowed items need to be returned soon.",
+                "borrow/reminder",
+                Map.of(
+                        "dueItems", dueItems
+                )
+        );
+        sendTemplateEmail(email);
     }
+
 
     @Override
     public void sendBorrowRequested(BorrowRequestDTO borrowRequest, List<BorrowItemDTO> requestedItems) {
@@ -411,6 +423,30 @@ public class EmailServiceImpl implements EmailService {
         }
 
         // other cases are ignored, since they are (probably) not possible
+    }
+
+    @Override
+    public void sendLoginCode(UserDTO userDTO, Integer code) {
+
+        Deque<Integer> loginCode = new LinkedList<>();
+
+        // iterate until the stack contains the complete code as seperate digits
+        while (code > 0) {
+            loginCode.push(code % 10);
+            code /= 10;
+        }
+
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Your login code",
+                "user/login-code",
+                Map.of(
+                        "code", loginCode.stream().toList()
+                )
+        );
+        sendTemplateEmail(email);
+
     }
 
 }

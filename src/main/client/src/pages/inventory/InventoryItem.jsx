@@ -1,4 +1,4 @@
-import {Link, useParams} from "react-router-dom";
+import {Link, useParams, useSearchParams} from "react-router-dom";
 import ErrorPage from "../ErrorPage.jsx";
 import BorrowModal from "../../components/modals/BorrowModal.jsx";
 import IndividualTable from "../../components/inventory/IndividualItemTable.jsx";
@@ -8,14 +8,17 @@ import {Fragment, useContext} from "react";
 import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../../components/Alert.jsx";
 import GroupedTable from "../../components/inventory/GroupedItemTable.jsx";
+import QrModal from "../../components/modals/QrModal.jsx";
+import QrButton from "../../components/QrButton.jsx";
+import {getFullUrl} from "../../utils/qr.jsx";
 
-function createItemTable(collection, items) {
+function createItemTable(collection, items, reload) {
     if (collection.type === 0) {
-        return <IndividualTable collection={collection} items={items}/>;
+        return <IndividualTable collection={collection} items={items} reload={reload}/>;
     }
 
     if (collection.type === 1) {
-        return <GroupedTable collection={collection}/>;
+        return <GroupedTable collection={collection} reload={reload}/>;
     }
 
     return <></>;
@@ -185,11 +188,15 @@ function InventoryItem() {
         <GlobalModalContext.Provider value={new ModalContextProvider()}>
             <div className="d-flex flex-column text-center contents">
                 <BorrowModal/>
+                <QrModal/>
                 <div className="d-flex flex-row mb-3">
                     <Link className="btn btn-outline-primary align-self-center" to="/inventory">
                         <i className="bi bi-arrow-left-circle me-2"></i>
                         Return
                     </Link>
+                    <div className="align-self-center ms-2">
+                        <QrButton value={getFullUrl()} hint="QR code for collection"/>
+                    </div>
                     <h1 className="fw-bold mx-auto">
                         {
                             apiData.hasData() ?
@@ -248,7 +255,7 @@ function InventoryItem() {
                         <BulkBorrowForm apiData={apiData} itemData={itemData}/>
                     </div>
                 </div>
-                {apiData.hasData() ? createItemTable(apiData.response(), itemData.response()) : <></>}
+                {apiData.hasData() ? createItemTable(apiData.response(), itemData.response(), () => makeRequest(true)) : <></>}
             </div>
         </GlobalModalContext.Provider>
     );

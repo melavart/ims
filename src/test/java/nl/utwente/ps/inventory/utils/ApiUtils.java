@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.utils;
 
 import net.bytebuddy.utility.RandomString;
+import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryDTO;
@@ -8,10 +9,11 @@ import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.*;
 import nl.utwente.ps.inventory.api.typevar.*;
-import nl.utwente.ps.inventory.database.Category;
-import nl.utwente.ps.inventory.database.ItemCollection;
-import nl.utwente.ps.inventory.database.ItemCollectionType;
-import nl.utwente.ps.inventory.database.VariableType;
+import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserService;
+import nl.utwente.ps.inventory.api.user.UserSignupDTO;
+import nl.utwente.ps.inventory.database.*;
+import nl.utwente.ps.inventory.mappers.RoleMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -38,6 +40,12 @@ public class ApiUtils {
 
     @Autowired
     private ItemService itemService;
+
+    @Autowired
+    private UserService userService;
+
+    @Autowired
+    private RoleMapper roleMapper;
 
     /**
      * Create a category to use in tests
@@ -150,6 +158,43 @@ public class ApiUtils {
         return typeVars;
     }
 
+    /**
+     * Create a user with a specific role
+     * @param role the role to assign to the user
+     * @return the user with the assigned role
+     */
+    public UserDTO createUser(Role role) {
+        Random rn = new Random();
+
+        String name = UUID.randomUUID().toString();
+
+        // random UT id between 1000000 and 9999999
+        int min = 1000000;
+        int max = 10000000;
+        int universityId = rn.nextInt(max - min) + min;
+
+
+        UserSignupDTO signup = new UserSignupDTO(
+                name + "@utwente.nl",
+                "m"+universityId,
+                name,
+                name,
+                name
+        );
+
+        UserDTO user = userService.createNewUser(signup);
+        return userService.updateUserRole(roleMapper.toDTO(role), user.getId());
+    }
+
+    public BorrowItemDTO createBorrowItemFromCollection(UserDTO user, BaseCollectionDTO collection, Long borrowedUntil) {
+        Random rn = new Random();
+        Integer borrowQuantity = rn.nextInt(collection.getAvailableQuantity()) + 1;
+
+        BorrowItemDTO borrow = new BorrowItemDTO(null, user.getId(), collection.getId(), null, collection.getName(), null, borrowQuantity, null, borrowedUntil, null);
+
+        borrow = borrowItemService.createBorrowItem(borrow);
+        return borrow;
+    }
 
     /**
      * A record storing every object created by ApiUtils::initializeItemCollection()

@@ -118,6 +118,28 @@ Custom classes
     background-color: #f2f2f2;
 }
 
+.login-code {
+    background-color: var(--color-ps-light);
+    margin: auto;
+    max-width: 300px;
+    text-align: center;
+    border-radius: 8px;
+}
+
+.login-code table {
+    border-collapse: collapse;
+}
+
+.login-code td  {
+    padding: 8px;
+    font-size: 25px;
+}
+
+.disclaimer {
+    color: #555555;
+
+}
+
 
 /* -------------------------------------
 TYPOGRAPHY

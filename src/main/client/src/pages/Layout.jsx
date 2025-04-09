@@ -12,7 +12,7 @@ const GlobalContext = createContext(null);
 const Layout = () => {
     const [alert, setAlert] = useState(null);
     const alertRef = useRef(null);
-    const session = new Session()
+    const session = new Session();
 
     return (
         <AlertContext.Provider value={{alert, setAlert, alertRef}}>
