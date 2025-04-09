@@ -9,7 +9,7 @@ function AlertLevel({level}) {
     }
 
     if (level === "warning") {
-        return <span className="text-warning-emphasis"><i className="bi bi-exclamation-circle me-2"></i>Warning</span>
+        return <span className="text-warning"><i className="bi bi-exclamation-circle me-2"></i>Warning</span>
     }
 
     if (level === "success") {
