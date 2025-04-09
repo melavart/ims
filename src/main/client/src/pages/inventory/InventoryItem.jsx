@@ -69,7 +69,7 @@ function BulkBorrowForm({apiData, itemData}) {
             let items = [];
             for (const item of itemData.response()) {
                 if (item.status === 0 && item.condition !== 2) {
-                    items.push({id: item.id, state: item.condition});
+                    items.push({id: item.id, status: item.condition});
                     count--;
                 }
 
