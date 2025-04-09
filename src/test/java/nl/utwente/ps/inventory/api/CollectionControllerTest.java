@@ -67,7 +67,7 @@ class CollectionControllerTest {
     void testCollectionDTO() {
         BaseCategoryDTO category = apiUtils.createCategory();
 
-        ItemCollection collection = apiUtils.createItemCollection(categoryMapper.categoryDTOtoCategory(category));
+        ItemCollection collection = apiUtils.createNewItemCollection(categoryMapper.categoryDTOtoCategory(category));
         CollectionDTO dto = apiUtils.createNewCollectionDTO(category);
         assertEquals(collection, collectionMapper.collectionToCollectionEntity(dto));
         assertEquals(dto, collectionMapper.collectionToCollectionDTO(collection));
@@ -78,7 +78,6 @@ class CollectionControllerTest {
         CollectionDTO dto = apiUtils.createNewCollectionDTO(apiUtils.createCategory());
         CreateCollectionDTO createCol = collectionMapper.collectionDTOToCreateCollectionDTO(dto);
         createCol.setCategoryId(dto.getCategory().getId());
-        createCol.setProjectId(dto.getProject().getId());
         createCol.setVariables(new HashSet<>());
         System.out.println(createCol);
         // save the collection
@@ -87,8 +86,8 @@ class CollectionControllerTest {
         assertNotNull(savedCollection.getId());
         assertEquals(dto.getName(),savedCollection.getName());
         assertEquals(dto.getType(),savedCollection.getType());
-        assertEquals(0,savedCollection.getTotalQuantity());
-        assertEquals(0,savedCollection.getAvailableQuantity());
+        assertEquals(3,savedCollection.getTotalQuantity());
+        assertEquals(3,savedCollection.getAvailableQuantity());
         assertEquals(dto.getDescription(),savedCollection.getDescription());
         assertEquals(dto.getVendor(),savedCollection.getVendor());
         assertEquals(dto.getRoom(),savedCollection.getRoom());
@@ -122,9 +121,9 @@ class CollectionControllerTest {
         ItemDTO item3 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
 
         List<ItemDTO> items = List.of(
-                collectionService.addItemToCollection(collection.getId(), item1),
-                collectionService.addItemToCollection(collection.getId(), item2),
-                collectionService.addItemToCollection(collection.getId(), item3)
+                collectionService.addUniqueItemToCollection(collection.getId(), item1),
+                collectionService.addUniqueItemToCollection(collection.getId(), item2),
+                collectionService.addUniqueItemToCollection(collection.getId(), item3)
         );
 
         assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
@@ -139,9 +138,9 @@ class CollectionControllerTest {
         ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
         ItemDTO item3 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
 
-        ItemDTO createdItem1 = collectionService.addItemToCollection(collection.getId(), item1);
-        ItemDTO createdItem2 = collectionService.addItemToCollection(collection.getId(), item2);
-        ItemDTO createdItem3 = collectionService.addItemToCollection(collection.getId(), item3);
+        ItemDTO createdItem1 = collectionService.addUniqueItemToCollection(collection.getId(), item1);
+        ItemDTO createdItem2 = collectionService.addUniqueItemToCollection(collection.getId(), item2);
+        ItemDTO createdItem3 = collectionService.addUniqueItemToCollection(collection.getId(), item3);
 
         itemService.deleteItem(createdItem1.getId());
         List<ItemDTO> items = List.of(createdItem2, createdItem3);
@@ -154,7 +153,7 @@ class CollectionControllerTest {
         CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
 
         ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
-        ItemDTO createdItem1 = collectionService.addItemToCollection(collection.getId(), item1);
+        ItemDTO createdItem1 = collectionService.addUniqueItemToCollection(collection.getId(), item1);
         List<ItemDTO> items = List.of(createdItem1);
         assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
 
