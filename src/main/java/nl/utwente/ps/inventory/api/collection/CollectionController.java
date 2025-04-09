@@ -115,9 +115,8 @@ public class CollectionController {
         return collectionsService.getAllVariablesByCollection(collectionId);
     }
 
-    @PutMapping("/variable")
-    public TypeVarDTO<?> updateVariable(@RequestBody TypeVarDTO<?> variable) {
-        return collectionsService.updateCollectionVar(variable);
+    @PutMapping("/{collectionId}/variable")
+    public TypeVarDTO<?> updateVariable(@PathVariable Integer collectionId, @RequestBody TypeVarDTO<?> variable) {
+        return collectionsService.updateCollectionVar(collectionId, variable);
     }
-
 }

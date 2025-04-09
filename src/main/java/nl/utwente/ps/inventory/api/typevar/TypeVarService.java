@@ -1,8 +1,11 @@
 package nl.utwente.ps.inventory.api.typevar;
 
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
+import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableService;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
+import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
+import nl.utwente.ps.inventory.api.exception.VariableNotFoundException;
 import nl.utwente.ps.inventory.api.exception.VariableValueTypeMismatchException;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.CategoryMapper;
@@ -34,8 +37,9 @@ public class TypeVarService {
     private final VariableMapper variableMapper;
     private final VariableService variableService;
     private final CollectionMapper collectionMapper;
+    private final CategoryService categoryService;
 
-    public TypeVarService(BoolVarRepository boolVarRepository, IntVarRepository intVarRepository, DoubleVarRepository doubleVarRepository, StringVarRepository stringVarRepository, VariableRepository variableRepository, CollectionMapper itemMapper, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper, VariableMapper variableMapper, VariableService variableService, CollectionMapper collectionMapper) {
+    public TypeVarService(BoolVarRepository boolVarRepository, IntVarRepository intVarRepository, DoubleVarRepository doubleVarRepository, StringVarRepository stringVarRepository, VariableRepository variableRepository, CollectionMapper itemMapper, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper, VariableMapper variableMapper, VariableService variableService, CollectionMapper collectionMapper, CategoryService categoryService) {
         this.variableRepository = variableRepository;
         this.itemMapper = itemMapper;
         this.categoryMapper = categoryMapper;
@@ -49,6 +53,7 @@ public class TypeVarService {
         repositories.put(VariableType.DOUBLE, doubleVarRepository);
         repositories.put(VariableType.STRING, stringVarRepository);
         this.collectionMapper = collectionMapper;
+        this.categoryService = categoryService;
     }
 
     /**
@@ -103,12 +108,11 @@ public class TypeVarService {
         return variables;
     }
     @Transactional
-    public TypeVarDTO<?> updateTypeVar(TypeVarIdDTO id, TypeVarDTO<?> variable) {
+    public TypeVarDTO<?> updateTypeVar(TypeVarIdDTO id, TypeVarDTO<?> variable, CollectionDTO collection) {
         TypeVarId entity = typeVarMapper.typeVarIdToEntity(id);
         TypeVar<?> updatedVariable = typeVarMapper.generalTypeVarToEntity(variable);
         VariableDTO var = variableService.getVariableById(entity.getVariableId());
         BaseTypeVarRepository<? extends TypeVar<?>> repository = repositories.get(var.getType());
-        CollectionDTO collection = collectionMapper.collectionToCollectionDTO(updatedVariable.getItem());
 
         Optional<? extends TypeVar<?>> optionalVar = repository.findById(entity);
 
@@ -119,7 +123,12 @@ public class TypeVarService {
             changeValueTypeVar(updatedVariable, varToUpdate);
             return typeVarMapper.generalTypeVarToDTO(varToUpdate);
         } else {
-            return createTypeVar(collection, var, variable);
+            try {
+                categoryService.getVariableById(collection.getCategory(), var.getId());
+                return createTypeVar(collection, var, variable);
+            } catch (VariableNotFoundException e) {
+                throw new VariableNotFoundException("Variable you are trying to update does not exist in the collection category");
+            }
         }
     }
 

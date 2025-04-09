@@ -296,8 +296,9 @@ public class CollectionService {
     }
 
     @Transactional
-    public TypeVarDTO<?> updateCollectionVar(TypeVarDTO<?> variable) {
-        return typeVarService.updateTypeVar(variable.getId(), variable);
+    public TypeVarDTO<?> updateCollectionVar(Integer collectionId, TypeVarDTO<?> variable) {
+        CollectionDTO collection = getCollectionById(collectionId);
+        return typeVarService.updateTypeVar(variable.getId(), variable, collection);
     }
 
 }
