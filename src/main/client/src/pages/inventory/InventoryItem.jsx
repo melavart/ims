@@ -197,6 +197,12 @@ function InventoryItem() {
         return <ErrorPage status={apiData.status()} returnUrl="/inventory"/>;
     }
 
+    if (apiData.hasData() && variableData.hasData()) {
+        console.log("Drawing modal");
+    } else {
+        console.log("Not drawing modal");
+    }
+
     const modalContext = new ModalContextProvider();
     return (
         <GlobalModalContext.Provider value={modalContext}>
@@ -205,7 +211,10 @@ function InventoryItem() {
                 <QrModal/>
                 {
                     apiData.hasData() && variableData.hasData() ?
-                        <ModifyCollectionModal collection={collectionData} currentVars={variableData.response()}/> :
+                        <ModifyCollectionModal collection={collectionData} currentVars={variableData.response()}
+                                               refresh={() => {
+                                                   makeRequest(true);
+                                               }}/> :
                         <></>
                 }
                 <div className="d-flex flex-column-reverse flex-md-row mb-3">

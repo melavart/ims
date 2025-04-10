@@ -42,10 +42,18 @@ class FormState {
         this.update();
     }
 
-    reset() {
-        for (const [name, defaultVal] of Object.entries(this.tempDefault)) {
-            this.tempState[name] = defaultVal;
+    setFullState(newState) {
+        if (typeof(newState) !== "object") {
+            return;
         }
+
+        this.tempState = newState;
+        this.isModified = true;
+        this.update();
+    }
+
+    reset() {
+        this.tempState = {};
         this.isModified = true;
         this.update();
     }

@@ -8,14 +8,20 @@ import FormSubmitButton from "../FormSubmitButton.jsx";
 
 function ModifyCollectionModal({collection, currentVars, refresh}) {
     const varData = new ApiRequestData("/api/category/" + collection.category.id, "GET", false, false);
-    const updateVarData = new ApiRequestData("/api/collections/variable", "PUT", true);
+    const updateVarData = new ApiRequestData(`/api/collections/${collection.id}/variable`, "PUT", true);
     const modalContextProvider = useContext(GlobalModalContext);
     const modifyCollectionContext = modalContextProvider.createContext("Collection.Modify.Modal", null);
 
     varData.request(null, null, true);
 
     function variableModifier(variable) {
-        async function changeVariable({data}) {
+        const currentVar = currentVars.find(x => x.typeVar.id.variableId === variable.id);
+        let currentValue = null;
+        if (currentVar != null) {
+            currentValue = currentVar.typeVar.value;
+        }
+
+        async function changeVariable({data, state}) {
             const name = "var-" + variable.id;
             const value = data.get(name);
             let jsonValue = null;
@@ -69,13 +75,16 @@ function ModifyCollectionModal({collection, currentVars, refresh}) {
                 return false;
             }
 
-            return true;
+            setAlert("success", `Set the variable ${variable.name} to ${jsonValue}`);
+            state.setFullState({[name]: jsonValue});
+            refresh();
+            return false;
         }
 
         return <StateForm asyncAction={changeVariable}>
             <div className="d-flex">
                 <div className="flex-grow-1">
-                    {createVariableFormRow(variable)}
+                    {createVariableFormRow(variable, currentValue)}
                 </div>
                 <FormSubmitButton classes="btn btn-outline-success mt-auto ms-2 mb-3" apiRequest={updateVarData}
                                   text={<><i className="bi bi-floppy"></i> Update</>}/>

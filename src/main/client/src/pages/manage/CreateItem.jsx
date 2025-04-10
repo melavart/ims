@@ -94,7 +94,8 @@ function CreateItem() {
             for (const variable of categorySelector.variableData.response().variables) {
                 const value = data.get("var-" + variable.id);
                 if (value == null || value === "" || value === "null") {
-                    continue;
+                    setAlert("warning", `No value is given for variable ${variable.name}. Please enter values for all variables!`);
+                    return false;
                 }
 
                 const varInfo = {id: {variableId: variable.id}, type: variable.type};
@@ -170,7 +171,7 @@ function CreateItem() {
                 </>;
             }
 
-            return categorySelector.variableData.response().variables.map(createVariableFormRow);
+            return categorySelector.variableData.response().variables.map(x => createVariableFormRow(x));
         }
 
         if (categorySelector.variableData.hasFailed()) {
