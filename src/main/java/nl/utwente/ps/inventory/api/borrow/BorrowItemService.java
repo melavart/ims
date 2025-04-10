@@ -65,6 +65,12 @@ public class BorrowItemService {
     }
 
     @Transactional
+    public BorrowItemDTO getBorrowItemByItemId(Integer id) {
+        BorrowItem borrowItem = borrowItemRepository.findBorrowItemByItemId(id);
+        return borrowItemMapper.borrowItemToBorrowItemDTO(borrowItem);
+    }
+
+    @Transactional
     public BorrowItemDTO createBorrowItem(BorrowItemDTO borrowItemDTO) {
         CollectionDTO itemCollection = itemCollectionService.getCollectionById(borrowItemDTO.getItemCollectionId());
         // make sure the time is set
