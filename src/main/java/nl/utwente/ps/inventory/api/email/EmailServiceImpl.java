@@ -363,7 +363,7 @@ public class EmailServiceImpl implements EmailService {
                 "You have returned borrowed items",
                 "supervisor/requested",
                 Map.of(
-                        "requester", requester
+                        "guest", requester
                 )
         );
         sendTemplateEmail(email);
