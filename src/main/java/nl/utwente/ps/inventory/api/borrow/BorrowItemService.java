@@ -3,6 +3,10 @@ package nl.utwente.ps.inventory.api.borrow;
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.collection.*;
 import nl.utwente.ps.inventory.api.exception.BorrowItemNotFoundException;
+import nl.utwente.ps.inventory.api.exception.InvalidBorrowException;
+import nl.utwente.ps.inventory.api.order.InvalidOrderException;
+import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
@@ -11,8 +15,7 @@ import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -28,17 +31,12 @@ public class BorrowItemService {
     private final CollectionRepository itemCollectionRepository;
     private final BorrowRequestRepository requestRepository;
     private final ItemMapper itemMapper;
+    private final UserService userService;
+    private final CollectionService collectionService;
+    private final BorrowRequestService borrowRequestService;
 
-    @Transactional
     public BorrowItem convertDTOToEntity(BorrowItemDTO dto) {
-        BorrowItem borrowItem = borrowItemMapper.borrowItemDTOToBorrowItem(dto);
-        borrowItem.setUser(userRepository.findById(dto.getUserId()).orElse(null));
-        borrowItem.setItemCollection(itemCollectionRepository.findById(dto.getItemCollectionId()).orElse(null));
-
-        borrowItem.setItem(dto.getItemId() != null ? itemRepository.findById(dto.getItemId()).orElse(null) : null);
-        borrowItem.setRequest(dto.getRequestId() != null ? requestRepository.findById(dto.getRequestId()).orElse(null) : null);
-
-        return borrowItem;
+        return borrowItemMapper.borrowItemDTOToBorrowItem(dto);
     }
 
     @Transactional
@@ -57,7 +55,6 @@ public class BorrowItemService {
                 .collect(Collectors.toList());
     }
 
-    @Transactional
     public BorrowItemDTO getBorrowItemById(Integer id) {
         BorrowItem borrowItem = borrowItemRepository.findById(id)
                 .orElseThrow(() -> new BorrowItemNotFoundException(id));
@@ -66,46 +63,68 @@ public class BorrowItemService {
 
     @Transactional
     public BorrowItemDTO createBorrowItem(BorrowItemDTO borrowItemDTO) {
+        borrowItemDTO.setId(null);
+        UserDTO user = userService.findUserById(borrowItemDTO.getUserId());
         CollectionDTO itemCollection = itemCollectionService.getCollectionById(borrowItemDTO.getItemCollectionId());
+        borrowItemDTO.setItemName(itemCollection.getName());
+
+        // validate the request if it exists
+        if (borrowItemDTO.getRequestId() != null) {
+            borrowRequestService.getBorrowRequestById(borrowItemDTO.getRequestId());
+        }
+
+        Integer available = itemCollection.getAvailableQuantity();
+        if (borrowItemDTO.getQuantity() <= 0) {
+            throw new InvalidBorrowException("Quantity must be greater than 0");
+        }
+        if (borrowItemDTO.getQuantity() > available) {
+            throw new InvalidBorrowException("Quantity must be less or equal to the available quantity");
+        }
+
         // make sure the time is set
         borrowItemDTO.setBorrowDate(UnixTime.getCurrentTime());
+        // created items cannot be returned
+        borrowItemDTO.setReturnDate(null);
 
-        if (itemCollection == null) {
-            throw new IllegalArgumentException("Item collection with ID " + borrowItemDTO.getItemCollectionId() + " does not exist.");
+
+        long borrowDuration = borrowItemDTO.getBorrowedUntil() - borrowItemDTO.getBorrowDate();
+        if (borrowDuration <= 0) {
+            throw new InvalidBorrowException("The borrowed until date cannot be before the borrow date");
         }
 
-        if (itemCollection.getAvailableQuantity() < 1 || itemCollection.getAvailableQuantity() < borrowItemDTO.getQuantity()) {
-            throw new IllegalArgumentException("Quantity must be greater than or equal to 1.");
+        // guests max 3 months, employee and admin max of 6 months
+        if ((user.getRole() == Role.GUEST && borrowDuration > UnixTime.MONTH*3) || borrowDuration > UnixTime.MONTH*6) {
+            throw new InvalidBorrowException("The borrow duration is longer than the maximum allowed borrow time");
         }
 
-        ItemDTO item = null;
+
         if (itemCollection.getType() == ItemCollectionType.UNIQUE) {
-            item = itemService.getItemById(borrowItemDTO.getItemId());
-            if (item == null) {
-                throw new IllegalArgumentException("Item with ID " + borrowItemDTO.getItemId() + " does not exist.");
-            }
-            if (item.getStatus() != ItemStatus.AVAILABLE) {
-                throw new IllegalArgumentException("Item with ID " + borrowItemDTO.getItemId() + " is not available now");
-            }
-        }
 
-        BorrowItem borrowItem = convertDTOToEntity(borrowItemDTO);
-        BorrowItem savedBorrowItem = borrowItemRepository.save(borrowItem);
+            ItemDTO item = itemService.getItemById(borrowItemDTO.getItemId());
 
-        if (itemCollection.getType() == ItemCollectionType.UNIQUE && item != null) {
+            if (item.getStatus() == ItemStatus.BORROWED) {
+                throw new InvalidBorrowException("Item with ID " + borrowItemDTO.getItemId() + " is already borrowed");
+            }
+
             item.setStatus(ItemStatus.BORROWED);
             itemService.updateItem(item.getId(), item);
         }
 
         if (itemCollection.getType() == ItemCollectionType.BULK || itemCollection.getType() == ItemCollectionType.UNIQUE) {
-            itemCollection.setAvailableQuantity(itemCollection.getAvailableQuantity() - borrowItem.getQuantity());
+            itemCollection.setAvailableQuantity(itemCollection.getAvailableQuantity() - borrowItemDTO.getQuantity());
             itemCollectionService.updateCollectionAvailableQuantity(itemCollection.getId(), itemCollection.getAvailableQuantity());
         }
+
+        BorrowItem borrowItem = convertDTOToEntity(borrowItemDTO);
+        BorrowItem savedBorrowItem = borrowItemRepository.save(borrowItem);
+
+
 
         return borrowItemMapper.borrowItemToBorrowItemDTO(savedBorrowItem);
     }
 
     @Transactional
+    @Deprecated(forRemoval = true)
     public BorrowItemDTO updateBorrowItem(BorrowItemDTO updatedBorrowItemDTO) {
         BorrowItem existingBorrowItem = borrowItemRepository.findById(updatedBorrowItemDTO.getId())
                 .orElseThrow(() -> new BorrowItemNotFoundException(updatedBorrowItemDTO.getId()));
@@ -126,23 +145,20 @@ public class BorrowItemService {
 
     @Transactional
     public void deleteBorrowItem(Integer borrowItemId) {
-        BorrowItem borrowItem = borrowItemRepository.findById(borrowItemId)
-                .orElseThrow(() -> new BorrowItemNotFoundException(borrowItemId));
+        BorrowItemDTO borrowItem = getBorrowItemById(borrowItemId);
 
-        Item item = borrowItem.getItem();
-        ItemCollection itemCollection = borrowItem.getItemCollection();
+        BaseCollectionDTO itemCollection = collectionService.getCollectionById(borrowItem.getItemCollectionId());
 
-        if (itemCollection == null) {
-            throw new IllegalArgumentException("Item collection does not exist.");
-        }
-
-        if (item != null) {
+        if (borrowItem.getItemId() != null) {
+            ItemDTO item = itemService.getItemById(borrowItem.getItemId());
             item.setStatus(ItemStatus.AVAILABLE);
-            itemService.updateItem(item.getId(), itemMapper.itemToItemDTO((item)));
+            itemService.updateItem(item.getId(), item);
         }
 
-        itemCollection.setAvailableQuantity(itemCollection.getAvailableQuantity() + borrowItem.getQuantity());
-        itemCollectionService.updateCollectionAvailableQuantity(itemCollection.getId(), itemCollection.getAvailableQuantity());
+        if (itemCollection.getType() == ItemCollectionType.UNIQUE || itemCollection.getType() == ItemCollectionType.BULK) {
+            itemCollection.setAvailableQuantity(itemCollection.getAvailableQuantity() + borrowItem.getQuantity());
+            itemCollectionService.updateCollectionAvailableQuantity(itemCollection.getId(), itemCollection.getAvailableQuantity());
+        }
 
         borrowItemRepository.deleteById(borrowItemId);
     }
@@ -151,11 +167,12 @@ public class BorrowItemService {
     public List<BorrowItemDTO> getBorrowItemsByCollectionId(Integer collectionId, Integer numberOfItems, Integer userId) {
         // Fetch the collection by ID
         CollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
-        if (collection == null) {
-            throw new IllegalArgumentException("Collection with ID " + collectionId + " does not exist.");
+        if (numberOfItems <= 0) {
+            throw new InvalidBorrowException("Number of items must be greater than 0");
         }
+
         if(collection.getAvailableQuantity() < numberOfItems) {
-            throw new IllegalArgumentException("Collection with ID" + collectionId +"does not have enough available Items");
+            throw new InvalidBorrowException("Collection with ID" + collectionId +"does not have enough available Items");
         }
 
         // List to store borrowed items
@@ -165,11 +182,16 @@ public class BorrowItemService {
         if (collection.getType() == ItemCollectionType.UNIQUE) {
 
             // Fetch available items in the collection
-            List<ItemDTO> availableItems = itemService.getItemsByCollection(collection);
+            Map<ItemCondition, List<ItemDTO>> availableItems = new EnumMap<>(ItemCondition.class);
+            for (ItemDTO item : itemService.getItemsByCollection(collection)) {
+                availableItems.computeIfAbsent(item.getCondition(), i -> new ArrayList<>()).add(item);
+            }
 
-            // Borrow the first available item
-            for (ItemDTO item : availableItems) {
-                if (item.getStatus() == ItemStatus.AVAILABLE && numberOfItems > 0) {
+
+            for (ItemCondition c : ItemCondition.values()) {
+                for (ItemDTO item : availableItems.get(c)) {
+                    if (item.getStatus() != ItemStatus.AVAILABLE) continue;
+
                     BorrowItemDTO borrowItemDTO = new BorrowItemDTO();
                     borrowItemDTO.setItemCollectionId(collectionId);
                     borrowItemDTO.setUserId(userId);
