@@ -9,7 +9,8 @@ CREATE TABLE IF NOT EXISTS Users (
     last_name VARCHAR(255) NOT NULL,
     email VARCHAR(255) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
-    university_id VARCHAR(255)
+    university_id VARCHAR(255),
+    FULLTEXT (first_name, last_name, email, university_id)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS Supervisor(
@@ -31,6 +32,7 @@ CREATE TABLE IF NOT EXISTS Project (
     start_date BIGINT NOT NULL,
     end_date BIGINT,
     contact_person INT,
+    FULLTEXT (name),
     CONSTRAINT ck_project_end_date CHECK ( end_date is NULL or end_date >= start_date ),
     CONSTRAINT fk_project_contact FOREIGN KEY (contact_person) REFERENCES Users(id) ON DELETE SET NULL
 );
@@ -38,7 +40,8 @@ CREATE TABLE IF NOT EXISTS Project (
 -- Item
 CREATE TABLE IF NOT EXISTS Category (
     id INT AUTO_INCREMENT PRIMARY KEY,
-    name VARCHAR(255) UNIQUE NOT NULL
+    name VARCHAR(255) UNIQUE NOT NULL,
+    FULLTEXT (name)
 ) ENGINE=InnoDB;
 
 CREATE TABLE IF NOT EXISTS ItemCollection (
@@ -53,6 +56,7 @@ CREATE TABLE IF NOT EXISTS ItemCollection (
     room VARCHAR(255),
     position VARCHAR(255),
     project_id INT,
+    FULLTEXT (name, description, vendor),
     CONSTRAINT ck_collection_quantity CHECK ( total_quantity >= 0 and available_quantity >= 0 ),
     CONSTRAINT fk_collection_category FOREIGN KEY (category_id) REFERENCES Category(id) ON DELETE SET NULL,
     CONSTRAINT fk_collection_project FOREIGN KEY (project_id) REFERENCES Project(id) ON DELETE SET NULL
@@ -75,6 +79,7 @@ CREATE TABLE IF NOT EXISTS Variable(
     name VARCHAR(255) NOT NULL,
     type INT NOT NULL,
     UNIQUE (category_id, name),
+    FULLTEXT (name),
     CONSTRAINT fk_variable_category FOREIGN KEY (category_id) REFERENCES Category(id) ON DELETE CASCADE
 ) ENGINE=InnoDB;
 
