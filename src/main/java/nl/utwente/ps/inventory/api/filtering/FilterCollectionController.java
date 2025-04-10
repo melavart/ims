@@ -10,31 +10,36 @@ import java.util.List;
 @RequestMapping("/api/collections/filter")
 public class FilterCollectionController {
 
-    private final FilterCollectionService advancedCollectionService;
+    private final FilterCollectionService filterCollectionService;
 
    FilterCollectionController(FilterCollectionService advancedCollectionService) {
-        this.advancedCollectionService = advancedCollectionService;
+        this.filterCollectionService = advancedCollectionService;
    }
 
     @GetMapping("/fullSearch")
     List<CollectionDTO> getAllCollectionsByKeyword(@RequestBody String keyword) {
-        return advancedCollectionService.getCollectionsByKeywordSearch(keyword);
+        return filterCollectionService.getCollectionsByKeywordSearch(keyword);
    }
     @GetMapping("/nameSearch")
     List<CollectionDTO> getAllCollectionsByName(@RequestBody String name) {
-       return advancedCollectionService.getCollectionsByNameSearch(name);
+       return filterCollectionService.getCollectionsByNameSearch(name);
     }
-    @GetMapping
+    @GetMapping("/criteria")
+    List<CollectionDTO> getAllCollectionsByFields(@RequestBody CollectionSearchCriteriaDTO criteria) {
+       return filterCollectionService.searchCollectionsByFields(criteria);
+    }
+    @GetMapping("/variable")
     List<CollectionDTO> getAllCollectionByVariable(@RequestBody ItemVarDTO variable) {
-       return advancedCollectionService.getCollectionsByVariable(variable);
+       return filterCollectionService.getCollectionsByVariable(variable);
     }
 
-    @GetMapping ("")
-
-
+    @GetMapping("/variables")
+    List<CollectionDTO> getAllCollectionByMultipleVariables(@RequestBody List<ItemVarDTO> variables) {
+        return filterCollectionService.getCollectionsByMultipleVariables(variables);
+    }
 
     @GetMapping("/{categoryId}")
     List<CollectionDTO> getAllCollectionsByCategory(@PathVariable Integer categoryId) {
-       return advancedCollectionService.getCollectionsByCategory(categoryId);
+       return filterCollectionService.getCollectionsByCategory(categoryId);
     }
 }

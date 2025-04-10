@@ -8,29 +8,53 @@ public class JpaSpecificationUtil {
     public static Specification<ItemCollection> nameContains(String name) {
         return (root, query, cb) -> {
             if (name == null || name.isBlank()) return null;
-            query.distinct(true);
             return cb.like(cb.lower(root.get("name")), "%" + name.toLowerCase() + "%");
         };
     }
 
-    public Specification<ItemCollection> typeEquals(ItemCollectionType type) {
+    public static Specification<ItemCollection> typeEquals(ItemCollectionType type) {
         return (root, query, cb) -> {
             if (type == null) return null;
             return cb.equal(root.get("type"),  type);
         };
     }
 
-    public Specification<ItemCollection> vendorContains(String vendor) {
+    public static Specification<ItemCollection> vendorContains(String vendor) {
         return (root, query, cb) -> {
             if (vendor == null || vendor.isBlank()) return null;
-            return cb.equal(cb.lower(root.get("vendor")), "%" + vendor.toLowerCase() + "%");
+            return cb.like(cb.lower(root.get("vendor")), "%" + vendor.toLowerCase() + "%");
         };
     }
 
-    public Specification<ItemCollection> roomContains(String room) {
+    public static Specification<ItemCollection> roomContains(String room) {
         return (root, query, cb) -> {
             if (room == null || room.isBlank()) return null;
-            return cb.equal(cb.lower(root.get("room")), "%" + room.toLowerCase() + "%");
+            return cb.like(cb.lower(root.get("room")), "%" + room.toLowerCase() + "%");
+        };
+    }
+    public static Specification<ItemCollection> positionContains(String position) {
+        return(root,query, cb ) -> {
+            if (position == null || position.isBlank()) return null;
+            return cb.like(cb.lower(root.get("position")), "%" + position.toLowerCase() + "%");
+        };
+    }
+
+    public static Specification<ItemCollection> descriptionContains(String description) {
+        return (root, query, cb) -> {
+            if (description == null || description.isBlank()) return null;
+            return cb.like(cb.lower(root.get("description")), "%" + description.toLowerCase() + "%");
+        };
+    }
+    public static Specification<ItemCollection> availableItems(Integer availableItems) {
+        return (root, query, cb) -> {
+            if (availableItems == null) return null;
+            return cb.greaterThan(root.get("available_items"), availableItems);
+        };
+    }
+    public static Specification<ItemCollection> projectNameContains(String projectName) {
+        return(root, query,cb) -> {
+            if (projectName == null || projectName.isBlank()) return null;
+            return cb.like(cb.lower(root.get("project_id").get("name")), "%" + projectName.toLowerCase() + "%");
         };
     }
 }

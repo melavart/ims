@@ -17,12 +17,10 @@ public class CollectionSearchCriteriaDTO {
     private ItemCollectionType type;
     @PositiveOrZero(message = "The total quantity of an item cannot be negative")
     @Max(2147483647)
-    private Integer totalQuantity;
-    @PositiveOrZero(message = "The total quantity of an item cannot be negative")
-    @Max(2147483647)
     private Integer availableQuantity;
     private String description;
     private String vendor;
     private String room;
     private String position;
+    private String projectName;
 }
