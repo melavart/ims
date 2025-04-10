@@ -18,10 +18,7 @@ import nl.utwente.ps.inventory.repository.ItemOrderRepository;
 import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -93,7 +90,7 @@ public class OrderService {
     public ReceivedOrderDTO receiveOrder(Integer orderId) {
         OrderDTO order = getOrderById(orderId);
 
-        BaseCollectionDTO collection;
+        CollectionDTO collection;
         try {
             userService.findUserById(order.getUserId());
             collection = collectionService.getCollectionById(orderId);
@@ -142,7 +139,7 @@ public class OrderService {
     }
 
     public List<OrderDTO> getOrdersByCollectionId(Integer collectionId) {
-        BaseCollectionDTO collectionDTO = collectionService.getCollectionById(collectionId);
+        CollectionDTO collectionDTO = collectionService.getCollectionById(collectionId);
         ItemCollection itemCollection = collectionMapper.collectionToCollectionEntity(collectionDTO);
 
         List<ItemOrder> orders = itemOrderRepository.findAllByItemCollection(itemCollection);
