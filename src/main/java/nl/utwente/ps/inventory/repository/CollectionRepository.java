@@ -1,9 +1,15 @@
 package nl.utwente.ps.inventory.repository;
 
+import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.ItemCollection;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
+
+import java.util.List;
 
 public interface CollectionRepository extends JpaRepository<ItemCollection, Integer> {
 
     boolean existsByName(String name);
+
+    List<ItemCollection> getCollectionsByCategoryIgnoreCase(Category category);
 }
