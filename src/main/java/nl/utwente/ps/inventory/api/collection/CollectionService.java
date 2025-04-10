@@ -126,9 +126,15 @@ public class CollectionService {
     }
 
 
-    public void addItems(CollectionDTO collection, Integer itemCount){
+    public List<ItemDTO> addItems(CollectionDTO collection, Integer itemCount){
+        List<ItemDTO> items = new ArrayList<>();
+
         ItemDTO item = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
-        IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
+        for (int i = 0; i < itemCount; i++) {
+            items.add(itemService.createItem(item));
+        }
+
+        return items;
     }
 
     public List<CollectionVarDTO> checkVariables(Set<CollectionVarDTO> variables){

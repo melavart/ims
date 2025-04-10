@@ -18,6 +18,7 @@ import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.List;
 import java.util.Map;
+import java.util.Set;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -42,6 +43,35 @@ class ScheduledReturnReminderTaskTests {
 
         assertEquals(timeZone, actualTime.getZone());
         assertEquals(expectedTime.truncatedTo(ChronoUnit.DAYS), actualTime);
+    }
+
+    @Test
+    void testNotificationDueDates() {
+        Set<ReturnDueDate> dueDates;
+
+        assertTrue(scheduledReturnReminderTask.containsNotificationDueDate(Set.of(ReturnDueDate.OVERDUE)));
+        assertTrue(scheduledReturnReminderTask.containsNotificationDueDate(Set.of(ReturnDueDate.TODAY)));
+        assertTrue(scheduledReturnReminderTask.containsNotificationDueDate(Set.of(ReturnDueDate.TOMORROW)));
+        assertFalse(scheduledReturnReminderTask.containsNotificationDueDate(Set.of(ReturnDueDate.THIS_WEEK)));
+        assertFalse(scheduledReturnReminderTask.containsNotificationDueDate(Set.of(ReturnDueDate.NEXT_WEEK)));
+
+        dueDates = Set.of(
+                ReturnDueDate.OVERDUE,
+                ReturnDueDate.TODAY
+        );
+        assertTrue(scheduledReturnReminderTask.containsNotificationDueDate(dueDates));
+
+        dueDates = Set.of(
+                ReturnDueDate.TODAY,
+                ReturnDueDate.NEXT_WEEK
+        );
+        assertTrue(scheduledReturnReminderTask.containsNotificationDueDate(dueDates));
+
+        dueDates = Set.of(
+                ReturnDueDate.THIS_WEEK,
+                ReturnDueDate.NEXT_WEEK
+        );
+        assertFalse(scheduledReturnReminderTask.containsNotificationDueDate(dueDates));
     }
 
 
