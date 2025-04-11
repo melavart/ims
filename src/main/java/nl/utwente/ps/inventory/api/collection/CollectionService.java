@@ -260,7 +260,6 @@ public class CollectionService {
      * @param id the identifier of the item
      * @param updatedCollection the updated item that should be saved
      */
-    @Transactional
     public void updateCollection(Integer id, CollectionDTO updatedCollection) {
         collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
                 .map(existingCollection -> {
@@ -294,7 +293,6 @@ public class CollectionService {
         return collectionVars;
     }
 
-    @Transactional
     public void updateCollectionAvailableQuantity(Integer collectionId, Integer quantity) {
         CollectionDTO collection = getCollectionById(collectionId);
         collection.setAvailableQuantity(quantity);

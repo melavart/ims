@@ -28,7 +28,6 @@ import java.util.List;
 @Service
 public class UserService {
 
-    private final BorrowItemService borrowItemService;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final RoleMapper roleMapper;
@@ -40,8 +39,7 @@ public class UserService {
     // <email, <token, expireDate>>
     private final HashMap<String, JwtService.OtpExpirationMapping> otpMapping = new HashMap<>();
 
-    public UserService(BorrowItemService borrowItemService, UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, CustomUserDetailsService userDetailsService) {
-        this.borrowItemService = borrowItemService;
+    public UserService(UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, CustomUserDetailsService userDetailsService) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.roleMapper = roleMapper;
@@ -78,20 +76,6 @@ public class UserService {
         }
         return userMapper.toDTO(userRepository.findByEmail(email.toLowerCase())
                 .orElseThrow(() -> getEmailNotFoundResponse(email)));
-    }
-
-    @Transactional
-    public List<UserDTO> findUsersWithBorrowItems() {
-        // Fetch all users
-        List<User> allUsers = userRepository.findAll();
-
-        // Filter users who have borrowed items using BorrowItemService
-        List<User> usersWithBorrowItems = allUsers.stream()
-                .filter(user -> !borrowItemService.getAllBorrowItemsByUserId(user.getId()).isEmpty())
-                .toList();
-
-        // Map the filtered users to DTOs
-        return userMapper.toDTOList(usersWithBorrowItems);
     }
 
     @Transactional
@@ -136,17 +120,16 @@ public class UserService {
 
     @Transactional
     public ResponseEntity<LoginResponse> checkUserLogin(UserLoginDTO userLoginDTO) {
-        return this.validateUserByCredentials(userLoginDTO, false);
+        return this.validateUserByCredentials(userLoginDTO);
     }
 
-    private ResponseEntity<LoginResponse> validateUserByCredentials(UserLoginDTO userLoginDTO, boolean usedOtp) {
+    private ResponseEntity<LoginResponse> validateUserByCredentials(UserLoginDTO userLoginDTO) {
         UserDTO user = this.getUserByEmail(userLoginDTO.getEmail());
-        String token = usedOtp? this.generateOtpLoginToken(userLoginDTO.getEmail()) : this.generateLoginToken(userLoginDTO);
+        String token = this.generateLoginToken(userLoginDTO);
         return ResponseEntity.ok(new LoginResponse(user, token));
     }
 
-
-        private String generateLoginToken(UserLoginDTO userLoginDTO) {
+    private String generateLoginToken(UserLoginDTO userLoginDTO) {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(userLoginDTO.getEmail(), userLoginDTO.getPassword()));
@@ -155,15 +138,6 @@ public class UserService {
             throw new JwtTokenException("Invalid credentials");
         }
         return jwtService.generateToken(userLoginDTO.getEmail());
-    }
-
-    private String generateOtpLoginToken(String email) {
-        UserDetails userDetails = userDetailsService.loadUserByUsername(email);
-
-        UsernamePasswordAuthenticationToken otpAuthToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-        otpAuthToken.setAuthenticated(true);
-
-        return jwtService.generateToken(email);
     }
 
     public Integer getOneTimePassword(String email) {
@@ -215,7 +189,7 @@ public class UserService {
         otpMapping.remove(email);
         UserLoginDTO user = userMapper.toLoginDTO(userRepository.findByEmail(email)
                 .orElseThrow(() -> getEmailNotFoundResponse(email)));
-        return this.validateUserByCredentials(user, true);
+        return this.validateUserByCredentials(user);
     }
 
     public void clearUserContext(HttpServletRequest request) {
