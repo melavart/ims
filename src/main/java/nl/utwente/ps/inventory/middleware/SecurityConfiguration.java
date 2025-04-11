@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.middleware;
 
+import nl.utwente.ps.inventory.api.exception.GlobalExceptionHandler;
 import nl.utwente.ps.inventory.api.user.CustomUserDetailsService;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
@@ -15,6 +16,8 @@ import org.springframework.security.crypto.factory.PasswordEncoderFactories;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
+import org.springframework.web.servlet.HandlerExceptionResolver;
+import org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver;
 
 @Configuration
 @EnableWebSecurity
@@ -23,13 +26,15 @@ public class SecurityConfiguration {
 
     private final JwtService jwtService;
     private final CustomUserDetailsService customUserDetailsService;
+    private final GlobalExceptionHandler globalExceptionHandler;
 
     @Value("${security.enabled:true}")
     private boolean securityEnabled;
 
-    public SecurityConfiguration(JwtService jwtService, CustomUserDetailsService customUserDetailsService) {
+    public SecurityConfiguration(JwtService jwtService, CustomUserDetailsService customUserDetailsService, GlobalExceptionHandler globalExceptionHandler) {
         this.jwtService = jwtService;
         this.customUserDetailsService = customUserDetailsService;
+        this.globalExceptionHandler = globalExceptionHandler;
     }
 
     @Bean
@@ -52,8 +57,14 @@ public class SecurityConfiguration {
                 .exceptionHandling(exceptionHandling -> exceptionHandling
                         .accessDeniedPage("/")
                 )
+                .addFilterBefore(new ExceptionHandlerFilter(globalExceptionHandler), UsernamePasswordAuthenticationFilter.class)
                 .addFilterBefore(new JwtAuthenticationFilter(jwtService, customUserDetailsService), UsernamePasswordAuthenticationFilter.class);
         return httpSecurity.build();
+    }
+
+    @Bean
+    public HandlerExceptionResolver customHandlerExceptionResolver() {
+        return new DefaultHandlerExceptionResolver();
     }
 
     @Bean
