@@ -1,6 +1,6 @@
 package nl.utwente.ps.inventory.api.user;
 
-import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
+import nl.utwente.ps.inventory.api.exception.JwtTokenException;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -21,7 +21,7 @@ public class CustomUserDetailsService implements UserDetailsService {
     @Override
     public UserDetails loadUserByUsername(String email) throws UsernameNotFoundException {
         User user = userRepository.findByEmail(email).orElseThrow(() ->
-                new UserNotFoundException("user with email '" + email + "' does not exist."));
+                new JwtTokenException("Invalid credentials"));
 
         return new CustomUserDetails(user);
     }

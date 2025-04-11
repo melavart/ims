@@ -17,7 +17,7 @@ import java.util.*;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/borrowedItems")
+@RequestMapping("/api/borrowItems")
 public class BorrowItemController {
 
     private final BorrowItemService borrowItemService;
@@ -31,16 +31,24 @@ public class BorrowItemController {
      * Get all BorrowItems for a specific user.
      */
     @GetMapping("/")
-    public List<BorrowItemDTO> getAllBorrowedItemsByUserId(@RequestHeader("Authorization") String authorizationHeader) {
-        return borrowItemService.getAllBorrowItemsByUserId(userService.getUserIdFromToken(authorizationHeader));
+    public List<BorrowItemDTO> getAllBorrowedItemsByUserId() {
+        return borrowItemService.getAllBorrowItemsByUserId(userService.getUserIdFromSession());
     }
 
     /**
      * Get a specific BorrowItem by its ID.
      */
-    @GetMapping("/item")
-    public BorrowItemDTO getBorrowedItem(@RequestParam("itemId") Integer itemId) {
+    @GetMapping("/borrowedItem")
+    public BorrowItemDTO getBorrowedItem(@RequestParam("borrowedItemId") Integer itemId) {
         return borrowItemService.getBorrowItemById(itemId);
+    }
+
+    /**
+     * Get a specific BorrowItem by its ID.
+     */
+    @GetMapping("/borrowedItem")
+    public BorrowItemDTO getBorrowedItemByItemId(@RequestParam("borrowedItemId") Integer itemId) {
+        return borrowItemService.getBorrowItemByItemId(itemId);
     }
 
     /**
