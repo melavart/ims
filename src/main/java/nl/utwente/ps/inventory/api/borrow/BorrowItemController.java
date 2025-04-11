@@ -3,6 +3,9 @@ package nl.utwente.ps.inventory.api.borrow;
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
 import nl.utwente.ps.inventory.api.email.EmailService;
+import nl.utwente.ps.inventory.api.exception.InvalidBorrowException;
+import nl.utwente.ps.inventory.api.exception.InvalidBorrowItemRequestException;
+import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -10,10 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -52,174 +52,132 @@ public class BorrowItemController {
     }
 
     @GetMapping("/availableitems")
-    public ResponseEntity<?> getAllAvailableItemsByCollectionId(@RequestParam("collectionId") Integer collectionId) {
-        try {
-            List<ItemDTO> availableItems = borrowItemService.getAllAvailableItemsByCollectionId(collectionId);
-
-            // If available items are found, return them with 200 OK status
-            if (!availableItems.isEmpty()) {
-                return ResponseEntity.ok(availableItems);
-            } else {
-                // If no available items are found, return 404 Not Found
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No available items found in the collection.");
-            }
-        } catch (IllegalArgumentException e) {
-            // Handle invalid collection ID or other errors
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-        } catch (Exception e) {
-            // Handle any other unexpected errors
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An error occurred while retrieving available items.");
-        }
+    public List<ItemDTO> getAllAvailableItemsByCollectionId(@RequestParam("collectionId") Integer collectionId) {
+        return borrowItemService.getAllAvailableItemsByCollectionId(collectionId);
     }
 
     @GetMapping("/borrow")
     public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestParam Integer collectionId,
                                                          @RequestParam Integer numberOfItems) {
-        return borrowItemService.getBorrowItemsByCollectionId(collectionId, numberOfItems, userService.getUserIdFromSession());
+
+
+        return borrowItemService.getBorrowItemsByCollection(collectionId, numberOfItems, userService.getUserIdFromSession());
     }
 
     @PostMapping("/")
-    public ResponseEntity<?> addBorrowItems(@RequestBody List<BorrowItemDTO> body) {
+    public List<BorrowItemDTO> addBorrowItems(@RequestBody List<BorrowItemDTO> body) {
         Integer userId = userService.getUserIdFromSession();
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
-        }
-        List<BorrowItemDTO> successfullyAddedItems = new ArrayList<>();
-        Set<String> errorMessages = new HashSet<>(); // Use Set to avoid duplicates
+        UserDTO user = userService.findUserById(userId);
 
-        for (BorrowItemDTO item : body) {
+        List<BorrowItemDTO> successfullyAddedItems = new ArrayList<>();
+
+        for (int i = 0; i < body.size(); i++) {
+            BorrowItemDTO item = body.get(i);
             try {
                 item.setUserId(userId);
                 BorrowItemDTO createdItem = borrowItemService.createBorrowItem(item);
                 successfullyAddedItems.add(createdItem);
-            } catch (IllegalArgumentException e) {
-                // Capture the specific exception message
-                String errorMessage = "Failed to add item with ID " + item.getItemId() + ": " + e.getMessage();
-                errorMessages.add(errorMessage);  // Adding to Set ensures no duplicates
+            } catch (Exception e) {
+
+                // delete all created items
+                for (BorrowItemDTO createdItem : successfullyAddedItems) {
+                    borrowItemService.deleteBorrowItem(createdItem.getId());
+                }
+
+                // throw an exception
+                throw new InvalidBorrowItemRequestException(i, e);
             }
         }
 
-        if (errorMessages.isEmpty()) {
-            // All items were added successfully
-            return ResponseEntity.ok(successfullyAddedItems);
-        } else {
-            // Some items failed to be added
-            return ResponseEntity.status(HttpStatus.PARTIAL_CONTENT).body(new ArrayList<>(errorMessages)); // Convert Set to List
+        try {
+            emailService.sendBorrowed(user, successfullyAddedItems);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
         }
+
+        return successfullyAddedItems;
     }
-
-    // http://localhost:8080/api/borrowedItems/borrow?collectionId=56&numberOfItems=1&userId=4
-//    @PostMapping("/borrow")
-//    public ResponseEntity<?> borrowItems(@RequestHeader("Authorization") String authorizationHeader, @RequestParam Integer collectionId,
-//                                         @RequestParam Integer numberOfItems
-//    ) {
-//        Integer userId = userService.getUserIdFromToken(authorizationHeader);
-//        if (userId == null) {
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
-//        }
-//        UserDTO user = userService.findUserById(userId);
-//        Set<String> errorMessages = new HashSet<>();  // Use Set to avoid duplicates
-//
-//        List<BorrowItemDTO> borrowedItems = new ArrayList<>();
-//
-//        try {
-//            borrowedItems = borrowItemService.borrowItemsByCollectionAndQuantity(collectionId, numberOfItems, userId);
-//        } catch (IllegalArgumentException e) {
-//            // Capture the specific exception message and avoid duplicates
-//            String errorMessage = "Failed to borrow items: " + e.getMessage();
-//            errorMessages.add(errorMessage);
-//        }
-//
-//        // If there were errors, return a 400 BAD REQUEST with the error messages
-//        if (!errorMessages.isEmpty()) {
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ArrayList<>(errorMessages));
-//        }
-//
-//        // Try sending email (if no errors so far)
-//        try {
-//            emailService.sendBorrowed(user, borrowedItems);
-//        } catch (Exception e) {
-//            logger.error("Failed to send borrowed email: " + e.getMessage(), e);
-//            errorMessages.add("Failed to send borrowed email: " + e.getMessage());
-//        }
-//
-//        // If errors were encountered, return the error messages
-//        if (!errorMessages.isEmpty()) {
-//            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ArrayList<>(errorMessages));
-//        }
-//
-//        // Return the borrowed items if no errors
-//        return ResponseEntity.ok(borrowedItems);
-//    }
-
-
-    //Get items by colllection id and specific number
-
 
     /**
      * Update a BorrowItem by its ID.
      */
     @PutMapping("/")
-    public ResponseEntity<?> updateBorrowItems(@RequestBody List<BorrowItemDTO> body) {
-        Integer userId = userService.getUserIdFromSession();
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
+    public List<BorrowItemDTO> updateBorrowedUntilDates(@RequestBody List<BorrowItemDTO> body) {
+        if (body.isEmpty()) {
+            throw new InvalidBorrowException("List cannot be empty");
         }
-        Set<String> errorMessages = new HashSet<>(); // Use Set to avoid duplicates
-        List<BorrowItemDTO> updatedItems = new ArrayList<>();
 
-        for (BorrowItemDTO item : body) {
-            try {
-                item.setUserId(userId);
-                BorrowItemDTO updatedItem = borrowItemService.updateBorrowItem(item);
-                updatedItems.add(updatedItem);
-            } catch (IllegalArgumentException e) {
-                // Capture specific exception message and avoid duplicates
-                String errorMessage = "Failed to update BorrowItem with ID " + item.getId() + ": " + e.getMessage();
-                errorMessages.add(errorMessage);
-            } catch (Exception e) {
-                // Capture other exceptions
-                String errorMessage = "Failed to update BorrowItem with ID " + item.getId() + ": " + e.getMessage();
-                errorMessages.add(errorMessage);
+        Integer userId = userService.getUserIdFromSession();
+        UserDTO user = userService.findUserById(userId);
+
+        BorrowItemDTO firstItem = body.getFirst();
+        Long borrowDate = firstItem.getBorrowDate();
+        Long borrowedUntil = firstItem.getBorrowedUntil();
+
+        // validate the new borrow date
+        borrowItemService.validateBorrowedUntilDate(firstItem, user);
+
+        // check if all the other items have the same borrowDate and borrowedUntil
+        for (int i = 1; i < body.size(); i++) {
+            BorrowItemDTO item = body.get(i);
+            if (!item.getBorrowDate().equals(borrowDate) || !item.getBorrowedUntil().equals(borrowedUntil)) {
+                throw new InvalidBorrowItemRequestException(i, "BorrowDate and/or BorrowedUntil does not match those of the other items");
             }
         }
 
-        // If errors were encountered, return the error messages
-        if (!errorMessages.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ArrayList<>(errorMessages));
+        List<BorrowItemDTO> updatedItems = new ArrayList<>();
+
+        for (BorrowItemDTO item : body) {
+            item.setUserId(userId);
+            BorrowItemDTO updatedItem = borrowItemService.updateBorrowedUntilDate(item.getId(), item.getBorrowedUntil());
+            updatedItems.add(updatedItem);
         }
 
         // Return the updated items if no errors
-        return ResponseEntity.ok(updatedItems);
+        return updatedItems;
     }
 
 
     /**
-     * Delete a BorrowItem by its ID.
+     * Remove borrowed items
      */
     @DeleteMapping("/")
-    public ResponseEntity<?> deleteBorrowItem(@RequestParam("borrowedItemId") Integer borrowedItemId) {
-        Set<String> errorMessages = new HashSet<>(); // Use Set to avoid duplicates
+    public void deleteBorrowItem(@RequestParam Integer borrowedItemId) {
+
+        borrowItemService.deleteBorrowItem(borrowedItemId);
+    }
+
+    /**
+     * Return the given items
+     */
+    @PutMapping("/return")
+    public List<BorrowItemDTO> returnItems(@RequestBody List<BorrowItemDTO> items) {
+        if (items.isEmpty()) {
+            throw new InvalidBorrowException("List cannot be empty");
+        }
+
+        Integer userId = userService.getUserIdFromSession();
+        UserDTO user = userService.findUserById(userId);
+
+        List<BorrowItemDTO> returnedItems = new ArrayList<>();
+
+        for (BorrowItemDTO item : items) {
+            try {
+                returnedItems.add(borrowItemService.returnBorrowItem(user, item.getId()));
+            } catch (Exception e) {
+                // some error occurred for this specific item
+            }
+        }
 
         try {
-            borrowItemService.deleteBorrowItem(borrowedItemId);
-        } catch (IllegalArgumentException e) {
-            // Capture the specific exception message
-            String errorMessage = "Failed to delete BorrowItem with ID " + borrowedItemId + ": " + e.getMessage();
-            errorMessages.add(errorMessage);
+            // only send the non-null items via email
+            List<BorrowItemDTO> nonNullItems = returnedItems.stream().filter(Objects::nonNull).toList();
+            emailService.sendReturned(user, nonNullItems);
         } catch (Exception e) {
-            // Capture other exceptions
-            String errorMessage = "Failed to delete BorrowItem with ID " + borrowedItemId + ": " + e.getMessage();
-            errorMessages.add(errorMessage);
+            logger.error(e.getMessage(), e);
         }
 
-        // If errors were encountered, return the error messages
-        if (!errorMessages.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ArrayList<>(errorMessages));
-        }
-
-        // Return a success message if no errors
-        return ResponseEntity.ok("Successfully deleted BorrowItem with ID " + borrowedItemId);
+        return returnedItems;
     }
 
 }
