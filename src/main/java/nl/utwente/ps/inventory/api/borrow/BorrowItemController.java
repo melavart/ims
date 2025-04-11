@@ -39,14 +39,6 @@ public class BorrowItemController {
      * Get a specific BorrowItem by its ID.
      */
     @GetMapping("/borrowedItem")
-    public BorrowItemDTO getBorrowedItem(@RequestParam("borrowedItemId") Integer itemId) {
-        return borrowItemService.getBorrowItemById(itemId);
-    }
-
-    /**
-     * Get a specific BorrowItem by its ID.
-     */
-    @GetMapping("/borrowedItem")
     public BorrowItemDTO getBorrowedItemByItemId(@RequestParam("borrowedItemId") Integer itemId) {
         return borrowItemService.getBorrowItemByItemId(itemId);
     }
@@ -65,16 +57,16 @@ public class BorrowItemController {
     }
 
     @GetMapping("/borrow")
-    public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestHeader("Authorization") String authorizationHeader, @RequestParam Integer collectionId,
+    public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestParam Integer collectionId,
                                                          @RequestParam Integer numberOfItems) {
 
 
-        return borrowItemService.getBorrowItemsByCollection(collectionId, numberOfItems, userService.getUserIdFromToken(authorizationHeader));
+        return borrowItemService.getBorrowItemsByCollection(collectionId, numberOfItems, userService.getUserIdFromSession());
     }
 
     @PostMapping("/")
-    public List<BorrowItemDTO> addBorrowItems(@RequestHeader("Authorization") String authorizationHeader, @RequestBody List<BorrowItemDTO> body) {
-        Integer userId = userService.getUserIdFromToken(authorizationHeader);
+    public List<BorrowItemDTO> addBorrowItems(@RequestBody List<BorrowItemDTO> body) {
+        Integer userId = userService.getUserIdFromSession();
         UserDTO user = userService.findUserById(userId);
 
         List<BorrowItemDTO> successfullyAddedItems = new ArrayList<>();
@@ -110,12 +102,12 @@ public class BorrowItemController {
      * Update a BorrowItem by its ID.
      */
     @PutMapping("/")
-    public List<BorrowItemDTO> updateBorrowedUntilDates(@RequestHeader("Authorization") String authorizationHeader, @RequestBody List<BorrowItemDTO> body) {
+    public List<BorrowItemDTO> updateBorrowedUntilDates(@RequestBody List<BorrowItemDTO> body) {
         if (body.isEmpty()) {
             throw new InvalidBorrowException("List cannot be empty");
         }
 
-        Integer userId = userService.getUserIdFromToken(authorizationHeader);
+        Integer userId = userService.getUserIdFromSession();
         UserDTO user = userService.findUserById(userId);
 
         BorrowItemDTO firstItem = body.getFirst();
@@ -159,12 +151,12 @@ public class BorrowItemController {
      * Return the given items
      */
     @PutMapping("/return")
-    public List<BorrowItemDTO> returnItems(@RequestHeader("Authorization") String authorizationHeader, @RequestBody List<BorrowItemDTO> items) {
+    public List<BorrowItemDTO> returnItems(@RequestBody List<BorrowItemDTO> items) {
         if (items.isEmpty()) {
             throw new InvalidBorrowException("List cannot be empty");
         }
 
-        Integer userId = userService.getUserIdFromToken(authorizationHeader);
+        Integer userId = userService.getUserIdFromSession();
         UserDTO user = userService.findUserById(userId);
 
         List<BorrowItemDTO> returnedItems = new ArrayList<>();
