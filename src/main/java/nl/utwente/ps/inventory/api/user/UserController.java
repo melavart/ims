@@ -108,7 +108,9 @@ public class UserController {
     void requestOtp(@RequestBody UserLoginDTO userBody) {
         Integer otp = userService.getOneTimePassword(userBody.getEmail());
         System.out.println(otp.toString());
-        // TODO send email
+
+        UserDTO user = userService.findUserByEmail(userBody.getEmail());
+        emailService.sendLoginCode(user, otp);
     }
 
     @PostMapping("/otp/login")
