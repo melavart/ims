@@ -8,6 +8,7 @@ import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
+import nl.utwente.ps.inventory.mappers.ItemMapper;
 import nl.utwente.ps.inventory.repository.*;
 import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
