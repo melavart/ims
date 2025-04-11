@@ -10,6 +10,7 @@ import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
@@ -64,6 +65,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         HttpStatus status;
         if (ex instanceof IllegalArgumentException) {
             status = HttpStatus.BAD_REQUEST;
+        } else if (ex instanceof AuthorizationDeniedException) {
+            status = HttpStatus.FORBIDDEN;
         } else if (responseStatusAnnotation == null) {
             status = HttpStatus.INTERNAL_SERVER_ERROR;
         } else {
