@@ -21,7 +21,6 @@ public class BorrowItemDTO {
     @NonNull
     private Integer quantity;
     private Long borrowDate;
-    @NonNull
     private Long borrowedUntil;
     private Long returnDate;
 

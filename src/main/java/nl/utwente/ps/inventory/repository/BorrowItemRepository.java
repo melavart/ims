@@ -8,12 +8,6 @@ import java.util.List;
 
 @Repository
 public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer> {
-    List<BorrowItem> findAllByRequestId(Integer request_id);
-    List<BorrowItem> findAllByUserId(Integer user_id);
-    /**
-     * Deletes all items associated with a specific request ID.
-     *
-     * @param request_id the ID of the request
-     */
-    void deleteAllByRequestId(Integer request_id);
+    List<BorrowItem> findAllByRequestId(Integer requestId);
+    List<BorrowItem> findAllByUserId(Integer userId);
 }

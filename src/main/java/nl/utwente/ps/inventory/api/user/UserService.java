@@ -51,7 +51,6 @@ public class UserService {
         return userMapper.toDTOList(userRepository.findAll());
     }
 
-    @Transactional
     public UserDTO findUserById(Integer id) {
         return userMapper.toDTO(userRepository.findById(id).
                 orElseThrow(() -> new UserNotFoundException(id)));
