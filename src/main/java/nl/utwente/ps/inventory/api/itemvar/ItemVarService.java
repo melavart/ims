@@ -1,7 +1,6 @@
 package nl.utwente.ps.inventory.api.itemvar;
 
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
-import nl.utwente.ps.inventory.api.category.CategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
@@ -51,7 +50,7 @@ public class ItemVarService {
      */
     private List<VariableDTO> getVariablesByNameAndCategory(String name, BaseCategoryDTO category) {
 
-        Category categoryEntity = categoryMapper.categoryDTOtoCategory(category);
+        Category categoryEntity = categoryMapper.toEntity(category);
         return variableRepository.findAllByNameAndCategory(name, categoryEntity).stream()
                 .map(variableMapper::variableToVariableDTO).toList();
 
@@ -106,7 +105,7 @@ public class ItemVarService {
     }
 
     private void getAllFromCategory(Map<String, ItemVarDTO> itemVars, BaseCategoryDTO category) {
-        for(VariableDTO variable : categoryService.getVariables(category)) {
+        for(VariableDTO variable : categoryService.getVariables(category.getId())) {
             ItemVarDTO itemVar;
             if (itemVars.containsKey(variable.getName())) {
                 itemVar = itemVars.get(variable.getName());

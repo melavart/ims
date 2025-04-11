@@ -4,7 +4,6 @@ import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableService;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
-import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
 import nl.utwente.ps.inventory.api.exception.VariableNotFoundException;
 import nl.utwente.ps.inventory.api.exception.VariableValueTypeMismatchException;
 import nl.utwente.ps.inventory.database.*;
@@ -124,7 +123,7 @@ public class TypeVarService {
             return typeVarMapper.generalTypeVarToDTO(varToUpdate);
         } else {
             try {
-                categoryService.getVariableById(collection.getCategory(), var.getId());
+                categoryService.getVariableById(collection.getCategory().getId(), var.getId());
                 return createTypeVar(collection, var, variable);
             } catch (VariableNotFoundException e) {
                 throw new VariableNotFoundException("Variable you are trying to update does not exist in the collection category");
@@ -154,7 +153,7 @@ public class TypeVarService {
         List<TypeVarDTO<?>> variableValues = new ArrayList<>();
 
         // get all variables in the category
-        List<Variable> variables = variableRepository.findAllByCategory(categoryMapper.categoryDTOtoCategory(category));
+        List<Variable> variables = variableRepository.findAllByCategory(categoryMapper.toEntity(category));
 
         for (Variable variable : variables) {
             variableValues.addAll(findAllByVariableEntity(variable));
