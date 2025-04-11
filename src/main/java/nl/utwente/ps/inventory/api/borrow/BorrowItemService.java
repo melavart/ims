@@ -8,14 +8,13 @@ import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
-import nl.utwente.ps.inventory.mappers.ItemMapper;
+import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.repository.*;
 import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
-import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -28,6 +27,7 @@ public class BorrowItemService {
     private final UserService userService;
     private final CollectionService collectionService;
     private final BorrowRequestService borrowRequestService;
+    private final UserMapper userMapper;
 
     public BorrowItem convertDTOToEntity(BorrowItemDTO dto) {
         return borrowItemMapper.toEntity(dto);
@@ -35,18 +35,12 @@ public class BorrowItemService {
 
     @Transactional
     public List<BorrowItemDTO> getAllBorrowItemsByUserId(Integer userId) {
-        return borrowItemRepository.findAllByUserId(userId)
-                .stream()
-                .map(borrowItemMapper::toDTO)
-                .collect(Collectors.toList());
+        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserId(userId));
     }
 
     @Transactional
     public List<BorrowItemDTO> getAllBorrowItemsByRequestId(Integer requestId) {
-        return borrowItemRepository.findAllByRequestId(requestId)
-                .stream()
-                .map(borrowItemMapper::toDTO)
-                .collect(Collectors.toList());
+        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByRequestId(requestId));
     }
 
     public BorrowItemDTO getBorrowItemById(Integer id) {
@@ -147,6 +141,16 @@ public class BorrowItemService {
     public void deleteBorrowItem(Integer borrowItemId) {
         BorrowItemDTO borrowItem = getBorrowItemById(borrowItemId);
 
+        returnBorrowItemInCollection(borrowItem);
+
+        borrowItemRepository.deleteById(borrowItemId);
+    }
+
+    /**
+     * Returns the given borrow item to its collection
+     * @param borrowItem the item to return
+     */
+    private void returnBorrowItemInCollection(BorrowItemDTO borrowItem) {
         BaseCollectionDTO itemCollection = collectionService.getCollectionById(borrowItem.getItemCollectionId());
 
         if (borrowItem.getItemId() != null) {
@@ -159,8 +163,38 @@ public class BorrowItemService {
             itemCollection.setAvailableQuantity(itemCollection.getAvailableQuantity() + borrowItem.getQuantity());
             itemCollectionService.updateCollectionAvailableQuantity(itemCollection.getId(), itemCollection.getAvailableQuantity());
         }
+    }
 
-        borrowItemRepository.deleteById(borrowItemId);
+    /**
+     * Return a borrow item in the system
+     * @param user the user who returned the item
+     * @param borrowItemId the ID of the borrowed item
+     * @return the borrow item with its return date
+     */
+    public BorrowItemDTO returnBorrowItem(UserDTO user, Integer borrowItemId) {
+        BorrowItemDTO borrowItem = getBorrowItemById(borrowItemId);
+
+        // validate the user
+        if (!borrowItem.getUserId().equals(user.getId())) {
+            throw new InvalidBorrowException("User with id " + user.getId() + " has not borrowed the given item");
+        }
+
+        if (borrowItem.getReturnDate() != null) {
+            throw new InvalidBorrowException("The borrow item has already be returned");
+        }
+
+        Long currentTime = UnixTime.getCurrentTime();
+        if (borrowItem.getBorrowDate() > currentTime) {
+            throw new InvalidBorrowException("The borrow item cannot be returned before it has been borrowed");
+        }
+        // set the return date
+        borrowItem.setReturnDate(UnixTime.getCurrentTime());
+
+        // return the borrowed item to its collection
+        returnBorrowItemInCollection(borrowItem);
+
+        // store the updated item
+        return borrowItemMapper.toDTO(borrowItemRepository.save(borrowItemMapper.toEntity(borrowItem)));
     }
 
     @Transactional
@@ -276,5 +310,12 @@ public class BorrowItemService {
         for (BorrowItem borrowItem : borrowItemsByRequestId) {
             deleteBorrowItem(borrowItem.getId());
         }
+    }
+
+    @Transactional
+    public List<UserDTO> findUsersWithBorrowItems() {
+
+        // Map the filtered users to DTOs
+        return userMapper.toDTOList(borrowItemRepository.findAllUsersWithBorrowedItems());
     }
 }

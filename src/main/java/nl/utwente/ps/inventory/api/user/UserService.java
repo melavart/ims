@@ -130,20 +130,6 @@ public class UserService {
     }
 
     @Transactional
-    public List<UserDTO> findUsersWithBorrowedItems() {
-        // Retrieve all users
-        List<User> allUsers = userRepository.findAll();
-
-        // Filter users who are borrowing items
-        List<User> usersWithBorrowedItems = allUsers.stream()
-                .filter(user -> !borrowItemService.getAllBorrowItemsByUserId(user.getId()).isEmpty())
-                .toList();
-
-        // Map the filtered users to UserDTO
-        return userMapper.toDTOList(usersWithBorrowedItems);
-    }
-
-    @Transactional
     public UserDTO createNewUser(UserSignupDTO userSignupDTO) {
         String email = userSignupDTO.getEmail().toLowerCase();
         // check if email is a UT email address
@@ -175,20 +161,6 @@ public class UserService {
 
     private String hashPassword(String password) {
         return passwordEncoder.encode(password);
-    }
-
-    @Transactional
-    public List<UserDTO> findUsersWithBorrowItems() {
-        // Fetch all users
-        List<User> allUsers = userRepository.findAll();
-
-        // Filter users who have borrowed items using BorrowItemService
-        List<User> usersWithBorrowItems = allUsers.stream()
-                .filter(user -> !borrowItemService.getAllBorrowItemsByUserId(user.getId()).isEmpty())
-                .toList();
-
-        // Map the filtered users to DTOs
-        return userMapper.toDTOList(usersWithBorrowItems);
     }
 
     @Transactional

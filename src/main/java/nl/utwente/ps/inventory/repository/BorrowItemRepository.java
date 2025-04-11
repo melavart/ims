@@ -1,7 +1,9 @@
 package nl.utwente.ps.inventory.repository;
 
 import nl.utwente.ps.inventory.database.BorrowItem;
+import nl.utwente.ps.inventory.database.User;
 import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.stereotype.Repository;
 
 import java.util.List;
@@ -10,4 +12,19 @@ import java.util.List;
 public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer> {
     List<BorrowItem> findAllByRequestId(Integer requestId);
     List<BorrowItem> findAllByUserId(Integer userId);
+
+    /**
+     * Get a list of all users who have borrowed items
+     * @return the list of all users which have a borrow item where the returnDate is null
+     */
+    @Query(value = "select distinct i.user from BorrowItem i where i.returnDate is null")
+    List<User> findAllUsersWithBorrowedItems();
+
+    /**
+     * Get all items a user has currently borrowed
+     * @param userId the user
+     * @return all borrow items of the user where returnDate is null
+     */
+    @Query(value = "select distinct i from BorrowItem i where i.user.id = :userId and i.returnDate is null")
+    List<BorrowItem> findAllBorrowedItemsByUser(Integer userId);
 }

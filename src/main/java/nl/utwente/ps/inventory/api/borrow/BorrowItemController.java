@@ -13,10 +13,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
-import java.util.HashSet;
-import java.util.List;
-import java.util.Set;
+import java.util.*;
 
 @RestController
 @RequiredArgsConstructor
@@ -161,28 +158,42 @@ public class BorrowItemController {
      * Remove borrowed items
      */
     @DeleteMapping("/")
-    public void deleteBorrowItem(@RequestHeader("Authorization") String authorizationHeader, @RequestBody List<BorrowItemDTO> body) {
+    public void deleteBorrowItem(@RequestBody BorrowItemDTO item) {
+
+        borrowItemService.deleteBorrowItem(item.getId());
+    }
+
+    /**
+     * Return the given items
+     */
+    @PutMapping("/return")
+    public List<BorrowItemDTO> returnItems(@RequestHeader("Authorization") String authorizationHeader, @RequestBody List<BorrowItemDTO> items) {
+        if (items.isEmpty()) {
+            throw new InvalidBorrowException("List cannot be empty");
+        }
+
         Integer userId = userService.getUserIdFromToken(authorizationHeader);
         UserDTO user = userService.findUserById(userId);
 
-        // validate whether the user is owner of the items
-        for (int i=0; i < body.size(); i++) {
-            BorrowItemDTO item = body.get(i);
-            if (!item.getUserId().equals(userId)) {
-                throw new InvalidBorrowItemRequestException(i, "Users cannot return items from other users");
+        List<BorrowItemDTO> returnedItems = new ArrayList<>();
+
+        for (BorrowItemDTO item : items) {
+            try {
+                returnedItems.add(borrowItemService.returnBorrowItem(user, item.getId()));
+            } catch (Exception e) {
+                // some error occurred for this specific item
             }
         }
 
-        for (BorrowItemDTO item : body) {
-            borrowItemService.deleteBorrowItem(item.getId());
-        }
-
         try {
-            emailService.sendReturned(user, body);
+            // only send the non-null items via email
+            List<BorrowItemDTO> nonNullItems = returnedItems.stream().filter(Objects::nonNull).toList();
+            emailService.sendReturned(user, nonNullItems);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
 
+        return returnedItems;
     }
 
 }
