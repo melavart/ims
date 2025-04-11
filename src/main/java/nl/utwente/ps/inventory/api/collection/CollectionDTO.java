@@ -1,16 +1,12 @@
 package nl.utwente.ps.inventory.api.collection;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.*;
 import lombok.*;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
-import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.projects.ProjectDTO;
-import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
 
-import java.util.Set;
 
 /**
  * The Data Transfer Object for the collection of hardware items.

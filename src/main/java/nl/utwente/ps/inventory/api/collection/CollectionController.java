@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.api.collection;
 
 import jakarta.validation.Valid;
+import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -69,6 +70,12 @@ public class CollectionController {
         collectionsService.deleteCollection(collectionId);
     }
 
+    @Transactional
+    @PutMapping("/{collectionId}")
+    public void updateCollection(@PathVariable Integer collectionId, @RequestBody CollectionDTO collection) {
+        collectionsService.updateCollection(collectionId, collection);
+    }
+
     /**
      * Gets items of a collection by identifier
      *
@@ -79,7 +86,11 @@ public class CollectionController {
     public List<ItemDTO> getItemsCollection(@PathVariable Integer collectionId) {
         return collectionsService.getItemsInCollection(collectionId);
     }
-
+    @Transactional
+    @DeleteMapping("/{itemId}")
+    public void deleteItemsCollection(@PathVariable Integer itemId) {
+         collectionsService.deleteItem(itemId);
+    }
     /**
      * Adds an item to the collection
      *
@@ -88,9 +99,15 @@ public class CollectionController {
      * @return the item that was added to the collection
      */
     @Transactional
-    @PostMapping("/{collectionId}/item")
-    public ItemDTO addItemToCollection(@Valid @RequestBody ItemDTO item, @PathVariable Integer collectionId) {
-        return collectionsService.addItemToCollection(collectionId, item);
+    @PostMapping("/{collectionId}/item/unique")
+    public ItemDTO addUniqueItemToCollection(@Valid @RequestBody ItemDTO item, @PathVariable Integer collectionId) {
+        return collectionsService.addUniqueItemToCollection(collectionId, item);
+    }
+
+    @Transactional
+    @PutMapping("/{collectionId}/item/bulk")
+    public Integer addBulkItemToCollection(@PathVariable Integer collectionId, @RequestBody Integer count) {
+        return collectionsService.addBulkItemsToCollection(collectionId, count);
     }
 
     @GetMapping("/{collectionId}/variables")
@@ -98,5 +115,8 @@ public class CollectionController {
         return collectionsService.getAllVariablesByCollection(collectionId);
     }
 
-
+    @PutMapping("/{collectionId}/variable")
+    public TypeVarDTO<?> updateVariable(@PathVariable Integer collectionId, @RequestBody TypeVarDTO<?> variable) {
+        return collectionsService.updateCollectionVar(collectionId, variable);
+    }
 }

@@ -34,5 +34,7 @@ public abstract class UserMapper {
         return user.build();
     }
 
+    public abstract User toEntity(UserDTO userDTO);
+
     public abstract List<UserDTO> toDTOList(List<User> users);
 }

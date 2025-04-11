@@ -30,13 +30,13 @@ public class BorrowRequestController {
     private final EmailService emailService;
 
     @GetMapping("/")
-    List<BorrowRequestDTO> getAllBorrowRequest(@RequestHeader("Authorization") String authorizationHeader) {
+    List<BorrowRequestDTO> getAllBorrowRequest() {
         return borrowRequestService.getAllBorrowRequestsByUserId(userService.getUserIdFromSession());
     }
 
     @Transactional
     @PostMapping("/")
-    public ResponseEntity<?> newBorrowRequest(@RequestHeader("Authorization") String authorizationHeader, @RequestBody BorrowRequestWithItemsDTO body) {
+    public ResponseEntity<?> newBorrowRequest(@RequestBody BorrowRequestWithItemsDTO body) {
         Integer userId = userService.getUserIdFromSession();
         if (userId == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
@@ -131,7 +131,7 @@ public class BorrowRequestController {
 
 
     @PutMapping("/")
-    public ResponseEntity<?> updateBorrowRequest(@RequestHeader("Authorization") String authorizationHeader, @RequestParam("requestId") Integer requestId, @RequestBody BorrowRequestDTO body) {
+    public ResponseEntity<?> updateBorrowRequest(@RequestParam("requestId") Integer requestId, @RequestBody BorrowRequestDTO body) {
         Integer userId = userService.getUserIdFromSession();
         if (userId == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
