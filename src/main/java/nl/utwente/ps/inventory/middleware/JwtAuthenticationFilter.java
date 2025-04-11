@@ -43,7 +43,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // Continue filterChain when the request does not require a token
         String path = request.getRequestURI();
-        if (authorizationFreePaths.contains(path)) {
+        if (!path.startsWith("/api") || authorizationFreePaths.contains(path)) {
             filterChain.doFilter(request, response);
             return;
         }
