@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.user;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.exception.*;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
@@ -16,6 +17,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
+import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -33,11 +35,12 @@ public class UserService {
     private final JwtService jwtService;
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
+    private final CustomUserDetailsService userDetailsService;
 
     // <email, <token, expireDate>>
     private final HashMap<String, JwtService.OtpExpirationMapping> otpMapping = new HashMap<>();
 
-    public UserService(BorrowItemService borrowItemService, UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
+    public UserService(BorrowItemService borrowItemService, UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, CustomUserDetailsService userDetailsService) {
         this.borrowItemService = borrowItemService;
         this.userRepository = userRepository;
         this.userMapper = userMapper;
@@ -45,6 +48,7 @@ public class UserService {
         this.jwtService = jwtService;
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
+        this.userDetailsService = userDetailsService;
     }
 
     private UserNotFoundException getEmailNotFoundResponse(String email) {
@@ -132,16 +136,17 @@ public class UserService {
 
     @Transactional
     public ResponseEntity<LoginResponse> checkUserLogin(UserLoginDTO userLoginDTO) {
-        return this.validateUserByCredentials(userLoginDTO);
+        return this.validateUserByCredentials(userLoginDTO, false);
     }
 
-    private ResponseEntity<LoginResponse> validateUserByCredentials(UserLoginDTO userLoginDTO) {
+    private ResponseEntity<LoginResponse> validateUserByCredentials(UserLoginDTO userLoginDTO, boolean usedOtp) {
         UserDTO user = this.getUserByEmail(userLoginDTO.getEmail());
-        String token = this.generateLoginToken(userLoginDTO);
+        String token = usedOtp? this.generateOtpLoginToken(userLoginDTO.getEmail()) : this.generateLoginToken(userLoginDTO);
         return ResponseEntity.ok(new LoginResponse(user, token));
     }
 
-    private String generateLoginToken(UserLoginDTO userLoginDTO) {
+
+        private String generateLoginToken(UserLoginDTO userLoginDTO) {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(userLoginDTO.getEmail(), userLoginDTO.getPassword()));
@@ -150,6 +155,15 @@ public class UserService {
             throw new JwtTokenException("Invalid credentials");
         }
         return jwtService.generateToken(userLoginDTO.getEmail());
+    }
+
+    private String generateOtpLoginToken(String email) {
+        UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+
+        UsernamePasswordAuthenticationToken otpAuthToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+        otpAuthToken.setAuthenticated(true);
+
+        return jwtService.generateToken(email);
     }
 
     public Integer getOneTimePassword(String email) {
@@ -201,11 +215,12 @@ public class UserService {
         otpMapping.remove(email);
         UserLoginDTO user = userMapper.toLoginDTO(userRepository.findByEmail(email)
                 .orElseThrow(() -> getEmailNotFoundResponse(email)));
-        return this.validateUserByCredentials(user);
+        return this.validateUserByCredentials(user, true);
     }
 
-    public void clearUserContext() {
+    public void clearUserContext(HttpServletRequest request) {
         SecurityContextHolder.clearContext();
+        request.getSession().invalidate();
     }
 
     @Transactional

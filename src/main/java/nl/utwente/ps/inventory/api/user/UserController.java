@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.user;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nl.utwente.ps.inventory.api.email.EmailService;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
@@ -136,8 +137,8 @@ public class UserController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void logoutUser() {
-        userService.clearUserContext();
+    void logoutUser(HttpServletRequest request) {
+        userService.clearUserContext(request);
     }
 
     @GetMapping("/userWithBorrowedItems")
