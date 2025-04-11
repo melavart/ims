@@ -52,24 +52,8 @@ public class BorrowItemController {
     }
 
     @GetMapping("/availableitems")
-    public ResponseEntity<?> getAllAvailableItemsByCollectionId(@RequestParam("collectionId") Integer collectionId) {
-        try {
-            List<ItemDTO> availableItems = borrowItemService.getAllAvailableItemsByCollectionId(collectionId);
-
-            // If available items are found, return them with 200 OK status
-            if (!availableItems.isEmpty()) {
-                return ResponseEntity.ok(availableItems);
-            } else {
-                // If no available items are found, return 404 Not Found
-                return ResponseEntity.status(HttpStatus.NOT_FOUND).body("No available items found in the collection.");
-            }
-        } catch (IllegalArgumentException e) {
-            // Handle invalid collection ID or other errors
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(e.getMessage());
-        } catch (Exception e) {
-            // Handle any other unexpected errors
-            return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body("An error occurred while retrieving available items.");
-        }
+    public List<ItemDTO> getAllAvailableItemsByCollectionId(@RequestParam("collectionId") Integer collectionId) {
+        return borrowItemService.getAllAvailableItemsByCollectionId(collectionId);
     }
 
     @GetMapping("/borrow")
@@ -158,9 +142,9 @@ public class BorrowItemController {
      * Remove borrowed items
      */
     @DeleteMapping("/")
-    public void deleteBorrowItem(@RequestBody BorrowItemDTO item) {
+    public void deleteBorrowItem(@RequestParam Integer borrowedItemId) {
 
-        borrowItemService.deleteBorrowItem(item.getId());
+        borrowItemService.deleteBorrowItem(borrowedItemId);
     }
 
     /**

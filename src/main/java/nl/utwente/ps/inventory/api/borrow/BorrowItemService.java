@@ -26,7 +26,6 @@ public class BorrowItemService {
     private final BorrowItemMapper borrowItemMapper;
     private final UserService userService;
     private final CollectionService collectionService;
-    private final BorrowRequestService borrowRequestService;
     private final UserMapper userMapper;
 
     public BorrowItem convertDTOToEntity(BorrowItemDTO dto) {
@@ -59,9 +58,8 @@ public class BorrowItemService {
         borrowItemDTO.setItemName(itemCollection.getName());
 
         // validate the request if it exists
-        if (borrowItemDTO.getRequestId() != null) {
-            borrowRequestService.getBorrowRequestById(borrowItemDTO.getRequestId());
-        }
+        // TODO validate the request somewhere before this function is called
+        // otherwise there is an issue with circular dependencies
 
         Integer available = itemCollection.getAvailableQuantity();
         if (borrowItemDTO.getQuantity() <= 0) {
@@ -97,8 +95,6 @@ public class BorrowItemService {
 
         BorrowItem borrowItem = convertDTOToEntity(borrowItemDTO);
         BorrowItem savedBorrowItem = borrowItemRepository.save(borrowItem);
-
-
 
         return borrowItemMapper.toDTO(savedBorrowItem);
     }
