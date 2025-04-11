@@ -3,8 +3,6 @@ package nl.utwente.ps.inventory.api.borrow;
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
 import nl.utwente.ps.inventory.api.email.EmailService;
-import nl.utwente.ps.inventory.api.user.UserController;
-import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
@@ -19,7 +17,7 @@ import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor
-@RequestMapping("/api/borrowedItems")
+@RequestMapping("/api/borrowItems")
 public class BorrowItemController {
 
     private final BorrowItemService borrowItemService;
@@ -33,16 +31,24 @@ public class BorrowItemController {
      * Get all BorrowItems for a specific user.
      */
     @GetMapping("/")
-    public List<BorrowItemDTO> getAllBorrowedItemsByUserId(@RequestHeader("Authorization") String authorizationHeader) {
-        return borrowItemService.getAllBorrowItemsByUserId(userService.getUserIdFromToken(authorizationHeader));
+    public List<BorrowItemDTO> getAllBorrowedItemsByUserId() {
+        return borrowItemService.getAllBorrowItemsByUserId(userService.getUserIdFromSession());
     }
 
     /**
      * Get a specific BorrowItem by its ID.
      */
-    @GetMapping("/item")
-    public BorrowItemDTO getBorrowedItem(@RequestParam("itemId") Integer itemId) {
+    @GetMapping("/borrowedItem")
+    public BorrowItemDTO getBorrowedItem(@RequestParam("borrowedItemId") Integer itemId) {
         return borrowItemService.getBorrowItemById(itemId);
+    }
+
+    /**
+     * Get a specific BorrowItem by its ID.
+     */
+    @GetMapping("/borrowedItem")
+    public BorrowItemDTO getBorrowedItemByItemId(@RequestParam("borrowedItemId") Integer itemId) {
+        return borrowItemService.getBorrowItemByItemId(itemId);
     }
 
     /**
@@ -75,14 +81,14 @@ public class BorrowItemController {
     }
 
     @GetMapping("/borrow")
-    public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestHeader("Authorization") String authorizationHeader, @RequestParam Integer collectionId,
+    public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestParam Integer collectionId,
                                                          @RequestParam Integer numberOfItems) {
-        return borrowItemService.getBorrowItemsByCollectionId(collectionId, numberOfItems, userService.getUserIdFromToken(authorizationHeader));
+        return borrowItemService.getBorrowItemsByCollectionId(collectionId, numberOfItems, userService.getUserIdFromSession());
     }
 
     @PostMapping("/")
-    public ResponseEntity<?> addBorrowItems(@RequestHeader("Authorization") String authorizationHeader,@RequestBody List<BorrowItemDTO> body) {
-        Integer userId = userService.getUserIdFromToken(authorizationHeader);
+    public ResponseEntity<?> addBorrowItems(@RequestBody List<BorrowItemDTO> body) {
+        Integer userId = userService.getUserIdFromSession();
         if (userId == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
         }
@@ -162,8 +168,8 @@ public class BorrowItemController {
      * Update a BorrowItem by its ID.
      */
     @PutMapping("/")
-    public ResponseEntity<?> updateBorrowItems(@RequestHeader("Authorization") String authorizationHeader, @RequestBody List<BorrowItemDTO> body) {
-        Integer userId = userService.getUserIdFromToken(authorizationHeader);
+    public ResponseEntity<?> updateBorrowItems(@RequestBody List<BorrowItemDTO> body) {
+        Integer userId = userService.getUserIdFromSession();
         if (userId == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
         }

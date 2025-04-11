@@ -43,7 +43,8 @@ public class SecurityConfiguration {
                         // default configuration
                         auth.requestMatchers("/api", "/api/error").permitAll()  // no authentication required
                                 .requestMatchers("/api/user/login", "/api/user/signup",
-                                        "/api/user/forgotPassword" ,"/api/user/resetPassword").permitAll()  // endpoints before login
+                                        "/api/user/forgotPassword" ,"/api/user/resetPassword",
+                                        "/api/user/otp/**").permitAll()  // endpoints before login
                                 .requestMatchers("/api/**").authenticated()  // authentication required for all other api endpoints
                                 .anyRequest().permitAll();  // non-api requests (frontend pictures, etc.) are accessible by everyone
                     }

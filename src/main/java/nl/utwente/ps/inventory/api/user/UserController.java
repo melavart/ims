@@ -61,6 +61,7 @@ public class UserController {
     }
 
     @PostMapping("/forgotPassword")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
     void forgotPassword(@RequestBody UserLoginDTO userBody) {
         String token = userService.generateForgotPasswordToken(userBody.getEmail());
         UserDTO user = userService.findUserByEmail(userBody.getEmail());
@@ -99,6 +100,19 @@ public class UserController {
         return user;
     }
 
+    @GetMapping("/otp/request")
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    void requestOtp(@RequestBody UserLoginDTO userBody) {
+        Integer otp = userService.getOneTimePassword(userBody.getEmail());
+        System.out.println(otp.toString());
+        // TODO send email
+    }
+
+    @PostMapping("/otp/login")
+    ResponseEntity<UserService.LoginResponse> loginOtp(@RequestBody UserLoginDTO userBody) {
+        return userService.checkOneTimePassword(userBody);
+    }
+
     @PostMapping("/signup")
     @ResponseStatus(HttpStatus.CREATED)
     UserDTO newUser(@RequestBody UserSignupDTO userBody) {
@@ -117,7 +131,7 @@ public class UserController {
 
     @PostMapping("/login")
     ResponseEntity<UserService.LoginResponse> loginUser(@RequestBody UserLoginDTO userBody) {
-        return userService.validateUserByCredentials(userBody);
+        return userService.checkUserLogin(userBody);
     }
 
     @PostMapping("/logout")
