@@ -1,11 +1,9 @@
 package nl.utwente.ps.inventory.api.user;
 
 import jakarta.servlet.http.HttpServletRequest;
-import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.exception.*;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.database.Role;
-import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.RoleMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.middleware.JwtService;
@@ -120,24 +118,20 @@ public class UserService {
 
     @Transactional
     public ResponseEntity<LoginResponse> checkUserLogin(UserLoginDTO userLoginDTO) {
-        return this.validateUserByCredentials(userLoginDTO);
-    }
-
-    private ResponseEntity<LoginResponse> validateUserByCredentials(UserLoginDTO userLoginDTO) {
         UserDTO user = this.getUserByEmail(userLoginDTO.getEmail());
-        String token = this.generateLoginToken(userLoginDTO);
-        return ResponseEntity.ok(new LoginResponse(user, token));
-    }
-
-    private String generateLoginToken(UserLoginDTO userLoginDTO) {
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(userLoginDTO.getEmail(), userLoginDTO.getPassword()));
-            SecurityContextHolder.getContext().setAuthentication(authentication);
+            return this.generateLoginToken(user, authentication);
         } catch (AuthenticationException e) {
             throw new JwtTokenException("Invalid credentials");
         }
-        return jwtService.generateToken(userLoginDTO.getEmail());
+    }
+
+    private ResponseEntity<LoginResponse> generateLoginToken(UserDTO userDTO, Authentication authentication) {
+        SecurityContextHolder.getContext().setAuthentication(authentication);
+        String token = jwtService.generateToken(userDTO.getEmail());
+        return ResponseEntity.ok(new LoginResponse(userDTO, token));
     }
 
     public Integer getOneTimePassword(String email) {
@@ -187,9 +181,10 @@ public class UserService {
 
         // valid otp, the user can log in
         otpMapping.remove(email);
-        UserLoginDTO user = userMapper.toLoginDTO(userRepository.findByEmail(email)
-                .orElseThrow(() -> getEmailNotFoundResponse(email)));
-        return this.validateUserByCredentials(user);
+        UserDetails userDetails = userDetailsService.loadUserByUsername(email);
+        UsernamePasswordAuthenticationToken otpAuthorizationToken =
+                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+        return this.generateLoginToken(this.getUserByEmail(email), otpAuthorizationToken);
     }
 
     public void clearUserContext(HttpServletRequest request) {
