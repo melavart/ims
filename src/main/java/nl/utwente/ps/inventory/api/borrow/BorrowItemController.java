@@ -39,14 +39,6 @@ public class BorrowItemController {
      * Get a specific BorrowItem by its ID.
      */
     @GetMapping("/borrowedItem")
-    public BorrowItemDTO getBorrowedItem(@RequestParam("borrowedItemId") Integer itemId) {
-        return borrowItemService.getBorrowItemById(itemId);
-    }
-
-    /**
-     * Get a specific BorrowItem by its ID.
-     */
-    @GetMapping("/borrowedItem")
     public BorrowItemDTO getBorrowedItemByItemId(@RequestParam("borrowedItemId") Integer itemId) {
         return borrowItemService.getBorrowItemByItemId(itemId);
     }
