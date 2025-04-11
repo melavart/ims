@@ -45,14 +45,15 @@ public class TypeVarService {
         this.typeVarMapper = typeVarMapper;
         this.variableMapper = variableMapper;
         this.variableService = variableService;
+        this.collectionMapper = collectionMapper;
+        this.categoryService = categoryService;
 
+        // construct the map containing all variable types and their repositories for easy access
         repositories = new EnumMap<>(VariableType.class);
         repositories.put(VariableType.BOOL, boolVarRepository);
         repositories.put(VariableType.INT, intVarRepository);
         repositories.put(VariableType.DOUBLE, doubleVarRepository);
         repositories.put(VariableType.STRING, stringVarRepository);
-        this.collectionMapper = collectionMapper;
-        this.categoryService = categoryService;
     }
 
     /**
@@ -107,32 +108,36 @@ public class TypeVarService {
         return variables;
     }
     @Transactional
-    public TypeVarDTO<?> updateTypeVar(TypeVarIdDTO id, TypeVarDTO<?> variable, CollectionDTO collection) {
+    public TypeVarDTO<?> updateTypeVar(TypeVarIdDTO id, TypeVarDTO<?> typeVarDTO, CollectionDTO collection) {
         TypeVarId entity = typeVarMapper.typeVarIdToEntity(id);
-        TypeVar<?> updatedVariable = typeVarMapper.generalTypeVarToEntity(variable);
-        VariableDTO var = variableService.getVariableById(entity.getVariableId());
-        BaseTypeVarRepository<? extends TypeVar<?>> repository = repositories.get(var.getType());
+        TypeVar<?> updatedVariable = typeVarMapper.generalTypeVarToEntity(typeVarDTO);
+        VariableDTO variableDTO = variableService.getVariableById(entity.getVariableId());
+        BaseTypeVarRepository<? extends TypeVar<?>> repository = repositories.get(variableDTO.getType());
 
         Optional<? extends TypeVar<?>> optionalVar = repository.findById(entity);
 
         TypeVar<?> varToUpdate;
 
         if (optionalVar.isPresent()) {
-            varToUpdate = optionalVar.get();
-            changeValueTypeVar(updatedVariable, varToUpdate);
+            varToUpdate = changeValueTypeVar(updatedVariable, optionalVar.get());
             return typeVarMapper.generalTypeVarToDTO(varToUpdate);
         } else {
             try {
-                categoryService.getVariableById(collection.getCategory().getId(), var.getId());
-                return createTypeVar(collection, var, variable);
+                categoryService.getVariableById(collection.getCategory().getId(), variableDTO.getId());
+                return createTypeVar(collection, variableDTO, typeVarDTO);
             } catch (VariableNotFoundException e) {
                 throw new VariableNotFoundException("Variable you are trying to update does not exist in the collection category");
             }
         }
     }
 
-    @Transactional
-    public void changeValueTypeVar(TypeVar<?> updatedVariable, TypeVar<?> varToUpdate){
+    /**
+     * Update a variable value
+     * @param updatedVariable the variable that has the new value
+     * @param varToUpdate the variable that should be updated
+     * @return varToUpdate
+     */
+    public TypeVar<?> changeValueTypeVar(TypeVar<?> updatedVariable, TypeVar<?> varToUpdate){
 
         switch (updatedVariable) {
             case BoolVar boolVar when varToUpdate instanceof BoolVar toUpdate -> toUpdate.setValue(boolVar.getValue());
@@ -141,6 +146,8 @@ public class TypeVarService {
             case StringVar stringVar when varToUpdate instanceof StringVar toUpdate -> toUpdate.setValue(stringVar.getValue());
             default -> throw new VariableValueTypeMismatchException("Initial variable has type "+ varToUpdate.getClass().getSimpleName()+ " but the provided has type "+ updatedVariable.getClass().getSimpleName());
         }
+
+        return varToUpdate;
     }
     /**
      * Find all variable values by a category.
@@ -148,7 +155,6 @@ public class TypeVarService {
      * @param category the category
      * @return all variable values of the respective category variables
      */
-    @Transactional
     public List<TypeVarDTO<?>> findAllByCategory(BaseCategoryDTO category) {
         List<TypeVarDTO<?>> variableValues = new ArrayList<>();
 
@@ -162,7 +168,6 @@ public class TypeVarService {
         return variableValues;
     }
 
-    @Transactional
     public TypeVarDTO<?> createTypeVar(CollectionDTO collection, VariableDTO variable, TypeVarDTO<?> typeVar) {
         typeVar.setId(new TypeVarIdDTO(collection.getId(), variable.getId()));
 
