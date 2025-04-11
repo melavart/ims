@@ -83,7 +83,7 @@ public class ApiUtils {
     public VariableDTO createVariable(BaseCategoryDTO category, VariableType type) {
         String name = UUID.randomUUID().toString();
         VariableDTO variable = new VariableDTO(null, name, type);
-        return categoryService.addVariable(category, variable);
+        return categoryService.addVariable(category.getId(), variable);
 
     }
 

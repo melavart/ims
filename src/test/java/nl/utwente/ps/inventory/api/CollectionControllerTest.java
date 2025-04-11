@@ -1,7 +1,6 @@
 package nl.utwente.ps.inventory.api;
 
 
-import com.fasterxml.jackson.databind.ObjectMapper;
 import nl.utwente.ps.inventory.api.category.*;
 import nl.utwente.ps.inventory.api.collection.*;
 import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
@@ -67,7 +66,7 @@ class CollectionControllerTest {
     void testCollectionDTO() {
         BaseCategoryDTO category = apiUtils.createCategory();
 
-        ItemCollection collection = apiUtils.createNewItemCollection(categoryMapper.categoryDTOtoCategory(category));
+        ItemCollection collection = apiUtils.createNewItemCollection(categoryMapper.toEntity(category));
         CollectionDTO dto = apiUtils.createNewCollectionDTO(category);
         assertEquals(collection, collectionMapper.collectionToCollectionEntity(dto));
         assertEquals(dto, collectionMapper.collectionToCollectionDTO(collection));

@@ -2,9 +2,7 @@ package nl.utwente.ps.inventory.mappers;
 
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryDTO;
-import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.database.Category;
-import nl.utwente.ps.inventory.database.Variable;
 import org.mapstruct.Mapper;
 import org.mapstruct.Named;
 import org.mapstruct.ReportingPolicy;
@@ -13,11 +11,11 @@ import org.mapstruct.ReportingPolicy;
 public interface CategoryMapper {
 
     @Named("toCategoryDTO")
-    CategoryDTO categoryToCategoryDTO(Category category);
+    CategoryDTO toCategoryDTO(Category category);
 
     @Named("toBaseCategoryDTO")
-    BaseCategoryDTO categoryToBaseCategoryDTO(Category category);
+    BaseCategoryDTO toBaseCategoryDTO(Category category);
 
-    Category categoryDTOtoCategory(BaseCategoryDTO categoryDTO);
+    Category toEntity(BaseCategoryDTO categoryDTO);
 
 }
