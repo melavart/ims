@@ -4,6 +4,7 @@ import jakarta.servlet.http.HttpServletRequest;
 import nl.utwente.ps.inventory.api.exception.*;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.database.Role;
+import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.RoleMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.middleware.JwtService;
@@ -51,24 +52,16 @@ public class UserService {
         return new UserNotFoundException("User with email '" + email + "' does not exist");
     }
 
-    @Transactional
     public List<UserDTO> findAllUsers() {
         return userMapper.toDTOList(userRepository.findAll());
     }
 
-    @Transactional
     public UserDTO findUserById(Integer id) {
         return userMapper.toDTO(userRepository.findById(id).
                 orElseThrow(() -> new UserNotFoundException(id)));
     }
 
-    @Transactional
-    public UserDTO findUserByEmail(String email)
-    {
-        return this.getUserByEmail(email);
-    }
-
-    private UserDTO getUserByEmail(String email) {
+    public UserDTO findUserByEmail(String email) {
         if (email == null) {
             throw new UserNotFoundException("Email not given");
         }
@@ -118,7 +111,7 @@ public class UserService {
 
     @Transactional
     public ResponseEntity<LoginResponse> checkUserLogin(UserLoginDTO userLoginDTO) {
-        UserDTO user = this.getUserByEmail(userLoginDTO.getEmail());
+        UserDTO user = this.findUserByEmail(userLoginDTO.getEmail());
         try {
             Authentication authentication = authenticationManager.authenticate(
                     new UsernamePasswordAuthenticationToken(userLoginDTO.getEmail(), userLoginDTO.getPassword()));
@@ -134,6 +127,7 @@ public class UserService {
         return ResponseEntity.ok(new LoginResponse(userDTO, token));
     }
 
+    @Transactional
     public Integer getOneTimePassword(String email) {
         // check if user exists with the given email
         if (!userRepository.existsByEmail(email)) {
@@ -184,7 +178,7 @@ public class UserService {
         UserDetails userDetails = userDetailsService.loadUserByUsername(email);
         UsernamePasswordAuthenticationToken otpAuthorizationToken =
                 new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
-        return this.generateLoginToken(this.getUserByEmail(email), otpAuthorizationToken);
+        return this.generateLoginToken(this.findUserByEmail(email), otpAuthorizationToken);
     }
 
     public void clearUserContext(HttpServletRequest request) {
@@ -219,7 +213,14 @@ public class UserService {
         userSignupDTO.setUniversityId(universityId);
         userSignupDTO.setPassword(hashPassword(userSignupDTO.getPassword()));
 
-        return userMapper.toDTO(userRepository.save(userMapper.toEntity(userSignupDTO)));
+        User user = userMapper.toEntity(userSignupDTO);
+
+        // the first user in the system will be an admin
+        if (findAllUsers().isEmpty()) {
+            user.setRole(Role.ADMIN);
+        }
+
+        return userMapper.toDTO(userRepository.save(user));
     }
 
     private String hashPassword(String password) {
@@ -230,7 +231,7 @@ public class UserService {
     @Transactional
     public Integer getUserIdFromSession() {
         CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        return this.getUserByEmail(user.getUsername()).getId();
+        return this.findUserByEmail(user.getUsername()).getId();
     }
 
     public record LoginResponse(UserDTO user, String token) { }
