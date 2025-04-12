@@ -1,7 +1,6 @@
 package nl.utwente.ps.inventory.mappers;
 
 import nl.utwente.ps.inventory.api.user.UserDTO;
-import nl.utwente.ps.inventory.api.user.UserLoginDTO;
 import nl.utwente.ps.inventory.api.user.UserSignupDTO;
 import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.database.User;
