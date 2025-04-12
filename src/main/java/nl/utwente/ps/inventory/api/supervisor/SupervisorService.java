@@ -2,21 +2,18 @@ package nl.utwente.ps.inventory.api.supervisor;
 
 import nl.utwente.ps.inventory.api.exception.SupervisorAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.SupervisorNotFoundException;
-import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
+import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.database.ResponseStatus;
 import nl.utwente.ps.inventory.database.Supervisor;
 import nl.utwente.ps.inventory.database.SupervisorId;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.SupervisorMapper;
+import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.repository.SupervisorRepository;
-import nl.utwente.ps.inventory.repository.UserRepository;
 import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.time.LocalDate;
-import java.time.format.DateTimeFormatter;
-import java.util.Date;
 import java.util.List;
 
 @Service
@@ -24,30 +21,32 @@ public class SupervisorService {
 
     private final SupervisorRepository supervisorRepository;
     private final SupervisorMapper supervisorMapper;
-    private final UserRepository userRepository;
+    private final UserService userService;
+    private final UserMapper userMapper;
 
-    public SupervisorService(SupervisorRepository supervisorRepository, SupervisorMapper supervisorMapper, UserRepository userRepository) {
+    public SupervisorService(SupervisorRepository supervisorRepository, SupervisorMapper supervisorMapper, UserService userService, UserMapper userMapper) {
         this.supervisorRepository = supervisorRepository;
         this.supervisorMapper = supervisorMapper;
-        this.userRepository = userRepository;
+        this.userService = userService;
+        this.userMapper = userMapper;
     }
 
     @Transactional
-    public List<SupervisorDTO> findSupervisorsByGuest(Integer userId) {
-        User user = userRepository.findById(userId).orElseThrow(() -> new UserNotFoundException(userId));
-        return supervisorMapper.toDTOList(supervisorRepository.findByGuest(user));
+    public List<SupervisorDTO> findSupervisorsByGuest(Integer guestId) {
+        User guest = userMapper.toEntity(userService.findUserById(guestId));
+        return supervisorMapper.toDTOList(supervisorRepository.findByGuest(guest));
     }
 
     @Transactional
     public List<SupervisorDTO> findSupervisorsByEmployee(Integer employeeId) {
-        User supervisor = userRepository.findById(employeeId).orElseThrow(() -> new UserNotFoundException(employeeId));
-        return supervisorMapper.toDTOList(supervisorRepository.findByEmployee(supervisor));
+        User employee = userMapper.toEntity(userService.findUserById(employeeId));
+        return supervisorMapper.toDTOList(supervisorRepository.findByEmployee(employee));
     }
 
     @Transactional
     public SupervisorDTO findSupervisorByGuestAndEmployee(Integer guestId, Integer employeeId) {
-        User guest = userRepository.findById(guestId).orElseThrow(() -> new UserNotFoundException(guestId));
-        User employee = userRepository.findById(employeeId).orElseThrow(() -> new UserNotFoundException(employeeId));
+        User guest = userMapper.toEntity(userService.findUserById(guestId));
+        User employee = userMapper.toEntity(userService.findUserById(employeeId));
 
         Supervisor supervisor = supervisorRepository.findByGuestAndEmployee(guest, employee)
                 .orElseThrow(() -> new SupervisorNotFoundException("the supervision does not exist"));
@@ -57,12 +56,12 @@ public class SupervisorService {
 
     @Transactional
     public SupervisorDTO createSupervisor(Integer guestId, Integer employeeId, boolean byEmployee) {
-        User guest = userRepository.findById(guestId).orElseThrow(() -> new UserNotFoundException(guestId));
-        User employee = userRepository.findById(employeeId).orElseThrow(() -> new UserNotFoundException(employeeId));
+        User guest = userMapper.toEntity(userService.findUserById(guestId));
+        User employee = userMapper.toEntity(userService.findUserById(employeeId));
 
-        // Check if this employee already supervises the user
+        // Check if this employee already supervises the guest
         if (supervisorRepository.existsByGuestAndEmployee(guest, employee)) {
-            throw new SupervisorAlreadyExistsException("The supervision already exists");
+            throw new SupervisorAlreadyExistsException("The supervision already exists, or a request is already send");
         }
 
         ResponseStatus status = byEmployee ? ResponseStatus.APPROVED : ResponseStatus.PENDING;
@@ -79,8 +78,9 @@ public class SupervisorService {
         supervisorRepository.delete(supervisorMapper.toEntity(supervisorDTO));
     }
 
+    @Transactional
     public List<SupervisorDTO> findSupervisorRequests(Integer employeeId) {
-        User employee = userRepository.findById(employeeId).orElseThrow(() -> new UserNotFoundException(employeeId));
+        User employee = userMapper.toEntity(userService.findUserById(employeeId));
         return supervisorMapper.toDTOList(supervisorRepository.findByEmployeeAndStatus(employee, ResponseStatus.PENDING));
     }
 
