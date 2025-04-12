@@ -50,6 +50,7 @@ public class FilterCollectionService {
 
         Specification<ItemCollection> spec = Specification
                 .where(JpaSpecificationUtil.nameContains(criteria.getName()))
+                .and(JpaSpecificationUtil.typeEquals(criteria.getType()))
                 .and(JpaSpecificationUtil.availableItems(criteria.getAvailableQuantity()))
                 .and(JpaSpecificationUtil.descriptionContains(criteria.getDescription()))
                 .and(JpaSpecificationUtil.vendorContains(criteria.getVendor()))

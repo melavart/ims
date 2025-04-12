@@ -140,7 +140,6 @@ public class CollectionService {
     public List<CollectionVarDTO> checkVariables(Set<CollectionVarDTO> variables){
         List<CollectionVarDTO> vars = new ArrayList<>();
         variables.forEach(collectionVarDTO -> {
-            System.out.println(collectionVarDTO);
             Integer varId = collectionVarDTO.getTypeVar().getId().getVariableId();
             VariableDTO associatedVar = variableService.getVariableById(varId);
             VariableType type = associatedVar.getType();

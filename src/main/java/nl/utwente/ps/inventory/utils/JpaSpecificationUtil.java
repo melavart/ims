@@ -42,19 +42,19 @@ public class JpaSpecificationUtil {
     public static Specification<ItemCollection> descriptionContains(String description) {
         return (root, query, cb) -> {
             if (description == null || description.isBlank()) return null;
-            return cb.like(cb.lower(root.get("description")), "%" + description.toLowerCase() + "%");
+            return  cb.like(cb.lower(root.get("description").as(String.class)), "%" + description.toLowerCase() + "%");
         };
     }
     public static Specification<ItemCollection> availableItems(Integer availableItems) {
         return (root, query, cb) -> {
             if (availableItems == null) return null;
-            return cb.greaterThan(root.get("available_items"), availableItems);
+            return cb.greaterThan(root.get("availableQuantity"), availableItems);
         };
     }
     public static Specification<ItemCollection> projectNameContains(String projectName) {
         return(root, query,cb) -> {
             if (projectName == null || projectName.isBlank()) return null;
-            return cb.like(cb.lower(root.get("project_id").get("name")), "%" + projectName.toLowerCase() + "%");
+            return cb.like(cb.lower(root.get("projectId").get("name")), "%" + projectName.toLowerCase() + "%");
         };
     }
 }
