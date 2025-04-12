@@ -230,8 +230,13 @@ public class UserService {
 
     @Transactional
     public Integer getUserIdFromSession() {
-        CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
-        return this.findUserByEmail(user.getUsername()).getId();
+        try {
+            CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+            return this.findUserByEmail(user.getUsername()).getId();
+        } catch (Exception e) {
+            // in case anything unexpected happens(e.g. the securityContext is not set) return an unauthorized exception
+            throw new JwtTokenException();
+        }
     }
 
     public record LoginResponse(UserDTO user, String token) { }
