@@ -85,7 +85,7 @@ public class FilterCollectionService {
 
 
     public List<CollectionDTO> getCollectionsByCategory(Integer categoryId) {
-        Category category =categoryMapper.categoryDTOtoCategory(categoryService.getCategoryById(categoryId));
+        Category category = categoryMapper.toEntity(categoryService.getCategoryById(categoryId));
         List<ItemCollection> collections = collectionRepository.getCollectionsByCategory(category);
         return collectionMapper.collectionToDTOList(collections);
     }
