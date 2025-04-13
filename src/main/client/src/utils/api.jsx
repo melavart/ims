@@ -91,7 +91,7 @@ class ApiRequestData {
         }
 
         if (this.session.hasSession()) {
-            requestInfo.headers["Authorization"] = this.session.session.token;
+            requestInfo.headers["Authorization"] = `Bearer ${this.session.session.token}`;
         }
 
         // Indicate that we are making a request.
