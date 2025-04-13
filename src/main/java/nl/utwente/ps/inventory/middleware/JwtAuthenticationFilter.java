@@ -1,15 +1,18 @@
 package nl.utwente.ps.inventory.middleware;
 
-import io.jsonwebtoken.JwtException;
 import jakarta.servlet.FilterChain;
 import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import nl.utwente.ps.inventory.api.exception.JwtTokenException;
+import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.core.userdetails.UserDetailsService;
+import org.springframework.security.core.userdetails.UsernameNotFoundException;
 import org.springframework.security.web.authentication.WebAuthenticationDetailsSource;
 import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
@@ -24,6 +27,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
+    private final Environment environment;
+
+    @Value("${security.enabled:true}")
+    private boolean securityEnabled;
 
     private final Set<String> authorizationFreePaths = new HashSet<>(Arrays.asList(
             "/api", "/api/error",
@@ -32,17 +39,18 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/api/user/otp/request", "/api/user/otp/login"
     ));
 
-    public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService, Environment environment) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
+        this.environment = environment;
     }
 
     @Override
-    protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
+    protected void doFilterInternal(@NotNull HttpServletRequest request, @NotNull HttpServletResponse response, @NotNull FilterChain filterChain) throws ServletException, IOException {
 
         // Continue filterChain when the request does not require a token
         String path = request.getRequestURI();
-        if (authorizationFreePaths.contains(path)) {
+        if (!path.startsWith("/api") || authorizationFreePaths.contains(path) || (environment.matchesProfiles("dev", "test") && !securityEnabled)) {
             filterChain.doFilter(request, response);
             return;
         }
@@ -73,8 +81,8 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             }
-        } catch (JwtException e) {
-            throw new JwtTokenException();
+        } catch (UsernameNotFoundException e) {
+            throw new JwtTokenException("Invalid credentials");
         }
 
         // continue through the filter chain

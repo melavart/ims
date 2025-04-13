@@ -2,21 +2,22 @@ package nl.utwente.ps.inventory.api.exception;
 
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.ObjectMapper;
-import com.fasterxml.jackson.databind.node.ArrayNode;
 import com.fasterxml.jackson.databind.node.ObjectNode;
 import jakarta.servlet.RequestDispatcher;
 import jakarta.servlet.http.HttpServletRequest;
+import jakarta.servlet.http.HttpServletResponse;
+import org.jetbrains.annotations.NotNull;
 import org.springframework.context.annotation.Primary;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.validation.BindingResult;
-import org.springframework.validation.FieldError;
-import org.springframework.validation.ObjectError;
-import org.springframework.web.bind.MethodArgumentNotValidException;
+import org.springframework.security.authorization.AuthorizationDeniedException;
 import org.springframework.web.bind.annotation.ControllerAdvice;
 import org.springframework.web.bind.annotation.ExceptionHandler;
 import org.springframework.web.bind.annotation.ResponseStatus;
 import org.springframework.web.servlet.mvc.method.annotation.ResponseEntityExceptionHandler;
+
+import java.io.IOException;
+import java.util.Objects;
 
 /**
  * Controller which handles all exceptions thrown in the api controllers
@@ -44,7 +45,6 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
     @ExceptionHandler(ApiErrorException.class)
     public ResponseEntity<JsonNode> handleApiError(ApiErrorException ex, HttpServletRequest request) {
-
         // parse the status from the request attributes
         Object status = request.getAttribute(RequestDispatcher.ERROR_STATUS_CODE);
         HttpStatus statusCode = status == null ? HttpStatus.INTERNAL_SERVER_ERROR :
@@ -65,6 +65,8 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
         HttpStatus status;
         if (ex instanceof IllegalArgumentException) {
             status = HttpStatus.BAD_REQUEST;
+        } else if (ex instanceof AuthorizationDeniedException) {
+            status = HttpStatus.FORBIDDEN;
         } else if (responseStatusAnnotation == null) {
             status = HttpStatus.INTERNAL_SERVER_ERROR;
         } else {
@@ -96,5 +98,18 @@ public class GlobalExceptionHandler extends ResponseEntityExceptionHandler {
 
 
         return ResponseEntity.status(status).body(responseBody);
+    }
+
+    public void setServletResponse(HttpServletRequest request, @NotNull HttpServletResponse response, Exception exception) {
+        ResponseEntity<JsonNode> responseEntity = handleAllExceptions(exception, request);
+        response.setStatus(responseEntity.getStatusCode().value());
+        response.setContentType("application/json");
+        try {
+            response.getWriter().write(Objects.requireNonNull(responseEntity.getBody()).toString());
+        } catch (NullPointerException ignored) {
+            // if body is null, do not write a body in the response
+        } catch (IOException e) {
+            throw new JwtTokenException("Unexpected error when validating the request");
+        }
     }
 }
