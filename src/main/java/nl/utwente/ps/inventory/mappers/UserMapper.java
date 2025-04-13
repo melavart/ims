@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.mappers;
 
 import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserLoginDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.api.user.UserSignupDTO;
 import nl.utwente.ps.inventory.database.Role;
@@ -16,6 +17,8 @@ import java.util.List;
 public abstract class UserMapper {
 
     public abstract UserDTO toDTO(User user);
+
+    public abstract UserLoginDTO toLoginDTO(User user);
 
     public User toEntity(UserSignupDTO userSignupDTO) {
         User.UserBuilder user = User.builder()

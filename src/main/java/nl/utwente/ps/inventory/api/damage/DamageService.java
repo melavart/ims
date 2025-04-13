@@ -49,7 +49,7 @@ public class DamageService {
     public void updateDamageReport(Integer id, ItemDamageDTO updatedItem) {
         damageMapper.damageToDamageDTO(damageRepository.findById(id)
                 .map(itemDamage -> {
-                    itemDamage.setBorrow(borrowItemMapper.borrowItemDTOToBorrowItem(updatedItem.getBorrow()));
+                    itemDamage.setBorrow(borrowItemMapper.toEntity(updatedItem.getBorrow()));
                     itemDamage.setDamageCondition(updatedItem.getDamageCondition());
                     itemDamage.setQuantity(updatedItem.getQuantity());
                     itemDamage.setDescription(updatedItem.getDescription());

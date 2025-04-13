@@ -24,7 +24,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.IntStream;
 
 /**
  * Service that handles CRUD operations (creating, retrieving, updating and deleting) for collections.
@@ -260,11 +259,10 @@ public class CollectionService {
      * @param id the identifier of the item
      * @param updatedCollection the updated item that should be saved
      */
-    @Transactional
     public void updateCollection(Integer id, CollectionDTO updatedCollection) {
         collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
                 .map(existingCollection -> {
-                    existingCollection.setCategory(categoryMapper.categoryDTOtoCategory(updatedCollection.getCategory()));
+                    existingCollection.setCategory(categoryMapper.toEntity(updatedCollection.getCategory()));
                     existingCollection.setType(updatedCollection.getType());
                     existingCollection.setProject(projectMapper.projectDTOToProject(updatedCollection.getProject()));
                     existingCollection.setName(updatedCollection.getName());
@@ -294,7 +292,6 @@ public class CollectionService {
         return collectionVars;
     }
 
-    @Transactional
     public void updateCollectionAvailableQuantity(Integer collectionId, Integer quantity) {
         CollectionDTO collection = getCollectionById(collectionId);
         collection.setAvailableQuantity(quantity);

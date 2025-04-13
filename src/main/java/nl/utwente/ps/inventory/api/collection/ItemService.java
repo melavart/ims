@@ -2,14 +2,15 @@ package nl.utwente.ps.inventory.api.collection;
 
 import nl.utwente.ps.inventory.api.exception.ItemNotFoundException;
 import nl.utwente.ps.inventory.database.Item;
+import nl.utwente.ps.inventory.database.ItemCollection;
+import nl.utwente.ps.inventory.database.ItemCondition;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
 import nl.utwente.ps.inventory.repository.ItemRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.List;
-import java.util.Optional;
+import java.util.*;
 
 /**
  * The service that deals with operations on each hardware item. It handles creating, deleting and updating
@@ -76,6 +77,21 @@ public class ItemService {
      */
     public List<ItemDTO> getItemsByCollection(CollectionDTO collection) {
         return itemMapper.listToItemDTO(itemRepository.getAllByItemCollection(collectionMapper.collectionToCollectionEntity(collection)));
+    }
+
+    /**
+     * Get all items of a collection mapped by their condition.
+     * @param collection the collection to get the items from
+     * @return a map with the item condition as key and a list of all items with that condition as value
+     */
+    public Map<ItemCondition, List<ItemDTO>> getItemsByCollectionAndCondition(CollectionDTO collection) {
+        // Fetch available items in the collection
+        Map<ItemCondition, List<ItemDTO>> availableItems = new EnumMap<>(ItemCondition.class);
+        for (ItemDTO item : getItemsByCollection(collection)) {
+            availableItems.computeIfAbsent(item.getCondition(), _ -> new ArrayList<>()).add(item);
+        }
+
+        return availableItems;
     }
 
     /**

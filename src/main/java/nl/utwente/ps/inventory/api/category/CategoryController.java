@@ -38,7 +38,7 @@ public class CategoryController {
         // save all variables
         List<VariableDTO> variables = new ArrayList<>();
         for (VariableDTO variableBody : body.getVariables()) {
-            VariableDTO variable = categoryService.addVariable(category, variableBody);
+            VariableDTO variable = categoryService.addVariable(category.getId(), variableBody);
             variables.add(variable);
         }
 
@@ -50,61 +50,48 @@ public class CategoryController {
     @GetMapping("/{id}")
     CategoryDTO getById(@PathVariable Integer id) {
         BaseCategoryDTO dto = categoryService.getCategoryById(id);
-        List<VariableDTO> variables = categoryService.getVariables(dto);
+        List<VariableDTO> variables = categoryService.getVariables(dto.getId());
 
         return new CategoryDTO(dto.getId(), dto.getName(), variables);
 
     }
 
+    @PutMapping("/{id}")
+    BaseCategoryDTO updateCategory(@PathVariable Integer id, @RequestBody BaseCategoryDTO baseCategoryDTO) {
+        baseCategoryDTO.setId(id);
+
+        return categoryService.updateCategory(baseCategoryDTO);
+    }
+
     @DeleteMapping("/{id}")
     void deleteCategory(@PathVariable Integer id) {
-        BaseCategoryDTO category = categoryService.getCategoryById(id);
-        categoryService.deleteCategory(category);
+        categoryService.deleteCategory(id);
     }
 
     @PostMapping("/{id}")
     @ResponseStatus(HttpStatus.CREATED)
     VariableDTO newVariable(@PathVariable Integer id, @RequestBody VariableDTO body) {
-
-        BaseCategoryDTO category = categoryService.getCategoryById(id);
-
-        return categoryService.addVariable(category, body);
+        return categoryService.addVariable(id, body);
     }
 
     @GetMapping("/{id}/{variableId}")
     VariableDTO getVariable(@PathVariable Integer id, @PathVariable Integer variableId) {
-        BaseCategoryDTO category = categoryService.getCategoryById(id);
-
-        return categoryService.getVariableById(category, variableId);
+        return categoryService.getVariableById(id, variableId);
     }
 
     @DeleteMapping("/{id}/{variableId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void deleteVariable(@PathVariable Integer id, @PathVariable Integer variableId) {
-
-        BaseCategoryDTO category = categoryService.getCategoryById(id);
-        VariableDTO variable = categoryService.getVariableById(category, variableId);
-
-        categoryService.deleteVariable(category, variable);
+        categoryService.deleteVariable(id, variableId);
     }
 
     @PutMapping("/{id}/{variableId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void updateVariable(@PathVariable Integer id, @PathVariable Integer variableId, @RequestBody VariableDTO body) {
-        BaseCategoryDTO category = categoryService.getCategoryById(id);
-        VariableDTO variable = categoryService.getVariableById(category, variableId);
-
-        // variable types cannot change
-        if (body.getType() != variable.getType()) {
-            throw new VariableUpdateException(variableId,
-                    String.format("Types cannot be updated. Got: %s, Expected: %s",
-                            body.getType(), variable.getType()
-                    ));
-        }
+        body.setId(variableId);
 
         // update the variable name
-        variable.setName(body.getName());
-        categoryService.updateVariable(category, variable);
+        categoryService.updateVariable(id, body);
     }
 
 }
