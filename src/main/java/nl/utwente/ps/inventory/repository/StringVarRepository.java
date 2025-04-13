@@ -5,6 +5,9 @@ import nl.utwente.ps.inventory.database.StringVar;
 import nl.utwente.ps.inventory.database.TypeVarId;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
+import java.util.Optional;
+
 /**
  * Repository for managing {@link StringVar} entities.
  *
@@ -16,4 +19,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
  * @see TypeVarService
  */
 public interface StringVarRepository extends JpaRepository<StringVar, TypeVarId>, BaseTypeVarRepository<StringVar> {
+    Optional<List<StringVar>> findAllByValue(String value);
 }

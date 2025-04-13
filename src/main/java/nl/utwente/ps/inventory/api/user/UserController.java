@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.user;
 
+import jakarta.servlet.http.HttpServletRequest;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.email.EmailService;
 import nl.utwente.ps.inventory.api.exception.EmailException;
@@ -52,6 +53,10 @@ public class UserController {
     @PutMapping("/{id}/role")
     @PreAuthorize("hasAuthority('Admin')")
     UserDTO changeUserRole(@RequestBody RoleDTO roleBody, @PathVariable Integer id) {
+        if (id == null || userService.getUserIdFromSession().equals(id)) {
+            throw new UserNotFoundException("Invalid user selected");
+        }
+
         UserDTO user = userService.updateUserRole(roleBody, id);
 
         try {
@@ -66,8 +71,8 @@ public class UserController {
     @PostMapping("/forgotPassword")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void forgotPassword(@RequestBody UserLoginDTO userBody) {
-        String token = userService.generateForgotPasswordToken(userBody.getEmail());
         UserDTO user = userService.findUserByEmail(userBody.getEmail());
+        String token = userService.generateForgotPasswordToken(userBody.getEmail());
 
         emailService.sendForgotPassword(user, token);
     }
@@ -91,8 +96,12 @@ public class UserController {
 
     @PutMapping("/update")
     UserDTO updateUser(@RequestBody UserLoginDTO userBody) {
+        String email = userBody.getEmail();
+        if (!userService.getUserIdFromSession().equals(userService.findUserByEmail(email).getId())) {
+            throw new UserNotFoundException("Invalid email or expired token");
+        }
 
-        UserDTO user =  userService.updatePassword(userBody.getEmail(), userBody.getPassword());
+        UserDTO user =  userService.updatePassword(email, userBody.getPassword());
 
         try {
             emailService.sendPasswordChanged(user);
@@ -141,11 +150,12 @@ public class UserController {
 
     @PostMapping("/logout")
     @ResponseStatus(HttpStatus.NO_CONTENT)
-    void logoutUser() {
-        userService.clearUserContext();
+    void logoutUser(HttpServletRequest request) {
+        userService.clearUserContext(request);
     }
 
     @GetMapping("/userWithBorrowedItems")
+    @PreAuthorize("hasAuthority('Admin')")
     List<UserDTO> getAllUsersWithBorrowItems() {
         return borrowItemService.findUsersWithBorrowItems();
     }

@@ -1,19 +1,16 @@
 package nl.utwente.ps.inventory.middleware;
 
-import io.jsonwebtoken.Claims;
 import io.jsonwebtoken.JwtException;
 import io.jsonwebtoken.Jwts;
 import io.jsonwebtoken.security.Keys;
 import jakarta.annotation.PostConstruct;
 import nl.utwente.ps.inventory.api.exception.JwtTokenException;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.security.authentication.AuthenticationCredentialsNotFoundException;
 import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.security.SecureRandom;
 import java.util.*;
-import java.util.concurrent.ConcurrentLinkedQueue;
 
 @Service
 public class JwtService {
@@ -31,7 +28,7 @@ public class JwtService {
     private long keyRotationInterval;
 
     private volatile SecretKey currentKey;
-    private final Queue<SecretKey> oldKeys = new ConcurrentLinkedQueue<>();
+    private volatile SecretKey previousKey;
     private final SecureRandom random = new SecureRandom();
 
     @PostConstruct
@@ -43,15 +40,11 @@ public class JwtService {
     private void rotateKey() {
         SecretKey newKey = generateKey();
         if (currentKey != null) {
-            oldKeys.add(currentKey); // Save previous key
+            previousKey = currentKey; // Save previous key
         }
         currentKey = newKey;
-
-        // Limit old keys storage to avoid memory issues
-        while (oldKeys.size() > 5) { // Keep last 5 keys
-            oldKeys.poll();
-        }
     }
+
     private void scheduleKeyRotation() {
         Timer timer = new Timer(true);
         timer.scheduleAtFixedRate(new TimerTask() {
@@ -59,7 +52,8 @@ public class JwtService {
             public void run() {
                 rotateKey();
             }
-        }, keyRotationInterval, keyRotationInterval);}
+        }, keyRotationInterval, keyRotationInterval);
+    }
 
     private SecretKey generateKey() {
         byte[] keyBytes = new byte[32];
@@ -71,25 +65,34 @@ public class JwtService {
         return currentKey;
     }
 
+    private SecretKey getPreviousKey() {
+        if (previousKey == null) {
+            return currentKey;
+        }
+        return previousKey;
+    }
+
     private Date getExpireDate(long expirationTime) {
         Date currentDate = new Date();
         return new Date(currentDate.getTime() + expirationTime);
     }
 
     public String generateToken(String email) {
-        Date expireDate = getExpireDate(jwtExpiration);
-
-        SecretKey key = getCurrentKey();
-        return Jwts.builder()
-                .subject(email)
-                .issuedAt(new Date())
-                .expiration(expireDate)
-                .signWith(key)
-                .compact();
+        return generateJwtToken(email, jwtExpiration);
     }
 
     public String generateResetPasswordToken(String email) {
-        Date expireDate = getExpireDate(resetPasswordExpiration);
+        return generateJwtToken(email, resetPasswordExpiration);
+    }
+
+    /**
+     * Generates a JWT token, used for user authentication
+     * @param email the email of the user who requests this token
+     * @param expiration the expiration time of the token
+     * @return the generated JWT token
+     */
+    private String generateJwtToken(String email, long expiration) {
+        Date expireDate = getExpireDate(expiration);
 
         SecretKey key = getCurrentKey();
         return Jwts.builder()
@@ -100,6 +103,10 @@ public class JwtService {
                 .compact();
     }
 
+    /**
+     * Generates a 4-digit number, used for one time password login
+     * @return the generated 4-digit one time password
+     */
     public OtpExpirationMapping generateOneTimePassword() {
         Date expireDate = getExpireDate(oneTimePasswordExpiration);
         return new OtpExpirationMapping(random.nextInt(9999), expireDate);
@@ -107,35 +114,37 @@ public class JwtService {
 
     public String getEmailFromJWT(String token) {
         try {
-            Claims claims = getClaimsFromJWT(token);
-            return claims.getSubject();
+            return findEmailInJwtToken(token, getCurrentKey());
         } catch (JwtException e) {
-            throw new JwtTokenException();
-        }
-    }
-
-    private Claims getClaimsFromJWT (String token) {
-        try {
-            return Jwts.parser()
-                    .verifyWith(getCurrentKey())
-                    .build()
-                    .parseSignedClaims(token)
-                    .getPayload();
-        } catch (JwtException e) {
-            for (SecretKey oldKey : oldKeys) {
-                try {
-                    return Jwts.parser()
-                            .verifyWith(oldKey)
-                            .build()
-                            .parseSignedClaims(token)
-                            .getPayload();
-                } catch (JwtException ignored) {
-                }
+            // Try previous key if the current key fails
+            try {
+                return findEmailInJwtToken(token, getPreviousKey());
+            } catch (JwtException ignored) {
+                throw new JwtTokenException();
             }
-            throw e;
         }
     }
 
+    /**
+     * Validates the given token and finds the email of the user
+     * @param token the JWT token
+     * @param key the key to validate the token with
+     * @return the email of the user to whom this token belongs to
+     */
+    private String findEmailInJwtToken(String token, SecretKey key) {
+        return Jwts.parser()
+                .verifyWith(key)
+                .build()
+                .parseSignedClaims(token)
+                .getPayload()
+                .getSubject();
+    }
+
+    /**
+     * Validates the one time password token, by checking if the expiration has expired
+     * @param otpExpirationMapping the expiration mapping containing the expiration date
+     * @return if the one time password token is valid
+     */
     public boolean validateOneTimePassword(OtpExpirationMapping otpExpirationMapping) {
         Date currentDate = new Date();
         return currentDate.before(otpExpirationMapping.expirationDate);
@@ -150,18 +159,20 @@ public class JwtService {
         }
     }
 
+    /**
+     * Parse the JWT token to validate it
+     * @param token the JWT token
+     */
     private void parseToken(String token) {
         try {
-            Jwts.parser().verifyWith(currentKey).build().parseSignedClaims(token).getPayload();
+            Jwts.parser().verifyWith(getCurrentKey()).build().parseSignedClaims(token).getPayload();
         } catch (JwtException e) {
-            // Try old keys if the current key fails
-            for (SecretKey oldKey : oldKeys) {
-                try {
-                    Jwts.parser().verifyWith(oldKey).build().parseSignedClaims(token).getPayload();
-                } catch (JwtException ignored) {
-                }
+            // Try previous key if the current key fails
+            try {
+                Jwts.parser().verifyWith(getPreviousKey()).build().parseSignedClaims(token).getPayload();
+            } catch (JwtException ignored) {
+                throw e;
             }
-            throw e;
         }
     }
 

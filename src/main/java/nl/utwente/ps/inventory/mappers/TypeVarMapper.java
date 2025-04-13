@@ -97,4 +97,20 @@ public interface TypeVarMapper {
     @Mapping(source = "variable.id", target = "id.variableId")
     StringVarDTO typeVarToDTO(StringVar stringVar);
 
+    @Mapping(source = "item.id", target = "id.itemId")
+    @Mapping(source = "variable.id", target = "id.variableId")
+    List<BoolVarDTO> boolTypeVarListToDTO(List<BoolVar> boolVar);
+
+    @Mapping(source = "item.id", target = "id.itemId")
+    @Mapping(source = "variable.id", target = "id.variableId")
+    List<IntVarDTO> intTypeVarListToDTO(List<IntVar> intVar);
+
+    @Mapping(source = "item.id", target = "id.itemId")
+    @Mapping(source = "variable.id", target = "id.variableId")
+    List<DoubleVarDTO> doubleTypeVarListToDTO(List<DoubleVar> boolVar);
+
+    @Mapping(source = "item.id", target = "id.itemId")
+    @Mapping(source = "variable.id", target = "id.variableId")
+    List<StringVarDTO> stringTypeVarListToDTO(List<StringVar> stringVar);
+
 }

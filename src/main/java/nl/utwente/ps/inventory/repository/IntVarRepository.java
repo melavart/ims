@@ -5,6 +5,9 @@ import nl.utwente.ps.inventory.database.IntVar;
 import nl.utwente.ps.inventory.database.TypeVarId;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
+import java.util.Optional;
+
 /**
  * Repository for managing {@link IntVar} entities.
  *
@@ -16,4 +19,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
  * @see TypeVarService
  */
 public interface IntVarRepository extends JpaRepository<IntVar, TypeVarId>, BaseTypeVarRepository<IntVar> {
+    Optional<List<IntVar>> findAllByValue(Integer value);
 }

@@ -13,11 +13,11 @@ import nl.utwente.ps.inventory.api.user.UserSignupDTO;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.middleware.JwtService;
+import nl.utwente.ps.inventory.utils.ApiUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
-import org.springframework.test.annotation.DirtiesContext;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -34,7 +34,6 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 
 @SpringBootTest
 @ActiveProfiles("test")
-@DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class UserControllerTest {
     @Autowired
     private WebApplicationContext webApplicationContext;
@@ -53,10 +52,13 @@ class UserControllerTest {
     private JwtService jwtService;
 
     private static final String API = "/api/user/";
+    @Autowired
+    private ApiUtils apiUtils;
 
     @BeforeEach
     void init() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        apiUtils.deleteAll();
     }
 
     @Test
@@ -92,6 +94,9 @@ class UserControllerTest {
         assertEquals(1, list1.size());
         assertEquals(newUser, list1.getFirst());
 
+        // the first user in the system should automatically be an admin (role value 2)
+        assertEquals(2, newUser.getRole().getValue());
+
         // test findAllUsers
         UserDTO guest = userService.createNewUser(new UserSignupDTO("s.tudent@student.utwente.nl",
                 "s1234567", "sss", "tudent", "passwordS"));
@@ -103,7 +108,8 @@ class UserControllerTest {
 
         //test findUsersByRoleId
         List<UserDTO> list3 = userService.findUsersByRoleId(newUser.getRole().getId());
-        assertIterableEquals(list2, list3);
+        // only the first user should have the admin role
+        assertIterableEquals(List.of(newUser), list3);
 
         // test updateUserRole
         RoleDTO newRole = new RoleDTO(1, "Employee");
