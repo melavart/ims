@@ -3,6 +3,7 @@ package nl.utwente.ps.inventory.api.category;
 
 import nl.utwente.ps.inventory.api.exception.VariableUpdateException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -27,6 +28,7 @@ public class CategoryController {
     @Transactional
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('Employee')")
     public CategoryDTO newCategory(@RequestBody CategoryDTO body) {
 
         // unset the ID, will be auto generated
@@ -57,6 +59,7 @@ public class CategoryController {
     }
 
     @PutMapping("/{id}")
+    @PreAuthorize("hasAuthority('Employee')")
     BaseCategoryDTO updateCategory(@PathVariable Integer id, @RequestBody BaseCategoryDTO baseCategoryDTO) {
         baseCategoryDTO.setId(id);
 
@@ -64,12 +67,14 @@ public class CategoryController {
     }
 
     @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('Employee')")
     void deleteCategory(@PathVariable Integer id) {
         categoryService.deleteCategory(id);
     }
 
     @PostMapping("/{id}")
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('Employee')")
     VariableDTO newVariable(@PathVariable Integer id, @RequestBody VariableDTO body) {
         return categoryService.addVariable(id, body);
     }
@@ -81,12 +86,14 @@ public class CategoryController {
 
     @DeleteMapping("/{id}/{variableId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('Employee')")
     void deleteVariable(@PathVariable Integer id, @PathVariable Integer variableId) {
         categoryService.deleteVariable(id, variableId);
     }
 
     @PutMapping("/{id}/{variableId}")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('Employee')")
     void updateVariable(@PathVariable Integer id, @PathVariable Integer variableId, @RequestBody VariableDTO body) {
         body.setId(variableId);
 

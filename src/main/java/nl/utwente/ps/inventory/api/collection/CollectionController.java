@@ -3,6 +3,7 @@ package nl.utwente.ps.inventory.api.collection;
 import jakarta.validation.Valid;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,6 +45,7 @@ public class CollectionController {
     @Transactional
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
+    @PreAuthorize("hasAuthority('Employee')")
     public CollectionDTO createCollection(@Valid @RequestBody CreateCollectionDTO collection) {
         return collectionsService.createCollection(collection);
     }
@@ -66,12 +68,14 @@ public class CollectionController {
      */
     @Transactional
     @DeleteMapping("/{collectionId}")
+    @PreAuthorize("hasAuthority('Employee')")
     public void deleteCollection(@PathVariable Integer collectionId) {
         collectionsService.deleteCollection(collectionId);
     }
 
     @Transactional
     @PutMapping("/collection/{collectionId}")
+    @PreAuthorize("hasAuthority('Employee')")
     public void updateCollection(@PathVariable Integer collectionId, @RequestBody CollectionDTO collection) {
         collectionsService.updateCollection(collectionId, collection);
     }
@@ -88,6 +92,7 @@ public class CollectionController {
     }
     @Transactional
     @DeleteMapping("/item/{itemId}")
+    @PreAuthorize("hasAuthority('Employee')")
     public void deleteItemsCollection(@PathVariable Integer itemId) {
          collectionsService.deleteItem(itemId);
     }
@@ -100,12 +105,14 @@ public class CollectionController {
      */
     @Transactional
     @PostMapping("/{collectionId}/item/unique")
+    @PreAuthorize("hasAuthority('Employee')")
     public ItemDTO addUniqueItemToCollection(@Valid @RequestBody ItemDTO item, @PathVariable Integer collectionId) {
         return collectionsService.addUniqueItemToCollection(collectionId, item);
     }
 
     @Transactional
     @PutMapping("/{collectionId}/item/bulk")
+    @PreAuthorize("hasAuthority('Employee')")
     public Integer addBulkItemToCollection(@PathVariable Integer collectionId, @RequestBody Integer count) {
         return collectionsService.addBulkItemsToCollection(collectionId, count);
     }
@@ -116,6 +123,7 @@ public class CollectionController {
     }
 
     @PutMapping("/{collectionId}/variable")
+    @PreAuthorize("hasAuthority('Employee')")
     public TypeVarDTO<?> updateVariable(@PathVariable Integer collectionId, @RequestBody TypeVarDTO<?> variable) {
         return collectionsService.updateCollectionVar(collectionId, variable);
     }

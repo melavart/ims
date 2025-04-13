@@ -8,6 +8,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -36,6 +37,7 @@ public class BorrowRequestController {
 
     @Transactional
     @PostMapping("/")
+    @PreAuthorize("hasAuthority('Guest')")
     public ResponseEntity<?> newBorrowRequest(@RequestBody BorrowRequestWithItemsDTO body) {
         Integer userId = userService.getUserIdFromSession();
         if (userId == null) {
@@ -105,6 +107,7 @@ public class BorrowRequestController {
     }
 
     @DeleteMapping("/")
+    @PreAuthorize("hasAuthority('Admin')")
     public ResponseEntity<?> deleteBorrowRequest(@RequestParam("requestId") Integer requestId) {
         Set<String> errorMessages = new HashSet<>(); // Use Set to avoid duplicates
 
@@ -131,7 +134,9 @@ public class BorrowRequestController {
 
 
     @PutMapping("/")
+    @PreAuthorize("hasAuthority('Employee')")
     public ResponseEntity<?> updateBorrowRequest(@RequestParam("requestId") Integer requestId, @RequestBody BorrowRequestDTO body) {
+        // TODO replace this function by a function that can accept/deny the request instead of updating its fields
         Integer userId = userService.getUserIdFromSession();
         if (userId == null) {
             return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");

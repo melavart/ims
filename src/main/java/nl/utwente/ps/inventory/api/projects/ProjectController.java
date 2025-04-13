@@ -4,6 +4,7 @@ import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
 import nl.utwente.ps.inventory.api.damage.ItemDamageDTO;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -44,7 +45,8 @@ public class ProjectController {
     @Transactional
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectDTO createDamageReport(@Valid @RequestBody CreateProjectDTO project) {
+    @PreAuthorize("hasAuthority('Employee')")
+    public ProjectDTO createProject(@Valid @RequestBody CreateProjectDTO project) {
         return projectService.createProject(project);
     }
 
@@ -66,6 +68,7 @@ public class ProjectController {
      */
     @Transactional
     @DeleteMapping("/{projectId}")
+    @PreAuthorize("hasAuthority('Employee')")
     public void deleteProject(@Positive @PathVariable Integer projectId) {
         projectService.deleteProject(projectId);
     }

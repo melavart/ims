@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.api.damage;
 
 import jakarta.validation.Valid;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
@@ -65,6 +66,7 @@ public class DamageController {
      */
     @Transactional
     @DeleteMapping("/{reportId}")
+    @PreAuthorize("hasAuthority('Admin')")
     public void deleteDamageReport(@PathVariable Integer reportId) {
         damageService.deleteDamageReport(reportId);
     }

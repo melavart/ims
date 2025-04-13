@@ -11,6 +11,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.*;
@@ -65,6 +66,7 @@ public class BorrowItemController {
     }
 
     @PostMapping("/")
+    @PreAuthorize("hasAuthority('Employee')")
     public List<BorrowItemDTO> addBorrowItems(@RequestBody List<BorrowItemDTO> body) {
         Integer userId = userService.getUserIdFromSession();
         UserDTO user = userService.findUserById(userId);
@@ -142,6 +144,7 @@ public class BorrowItemController {
      * Remove borrowed items
      */
     @DeleteMapping("/")
+    @PreAuthorize("hasAuthority('Admin')")
     public void deleteBorrowItem(@RequestParam Integer borrowedItemId) {
 
         borrowItemService.deleteBorrowItem(borrowedItemId);
@@ -150,7 +153,7 @@ public class BorrowItemController {
     /**
      * Return the given items
      */
-    @PutMapping("/return")
+    @PostMapping("/return")
     public List<BorrowItemDTO> returnItems(@RequestBody List<BorrowItemDTO> items) {
         if (items.isEmpty()) {
             throw new InvalidBorrowException("List cannot be empty");
