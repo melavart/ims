@@ -1,10 +1,11 @@
 import PropTypes from "prop-types";
 import ApiRequestData from '../../utils/api';
+import { setAlert } from "../../components/Alert";
 
 
 const SendOneTimePassword = ({change}) => {
 
-    const newApiRequest = new ApiRequestData("/api/user/onetimepassword", "POST", true);
+    const newApiRequest = new ApiRequestData("/api/user/otp/request", "POST", true);
 
         const handleSubmit = async (event) => {
 
@@ -16,16 +17,13 @@ const SendOneTimePassword = ({change}) => {
 
         console.log(formValues);
 
-        const {success, status, shownError} = await newApiRequest.request(formValues);
+        const {success, shownError} = await newApiRequest.request(formValues);
 
         if (success) {
-            alert("Signup successful!");
+            setAlert("Info", "OTP is sent to your email.");
         } else if (!shownError) {
-            if (status === 409) {
-                alert("User already exists.");
-            } else {
-                alert("Signup failed. Please try again.");
-            }
+                setAlert("Warning", "OTP request failed. Please try again.");
+            
         }
     }
 
