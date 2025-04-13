@@ -239,6 +239,11 @@ public class UserService {
         }
     }
 
+    @Transactional
+    public void deleteAll() {
+        userRepository.deleteAll();
+    }
+
     public record LoginResponse(UserDTO user, String token) { }
 
 }
