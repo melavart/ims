@@ -16,6 +16,7 @@ import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ProjectMapper;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
+import org.hibernate.validator.internal.util.stereotypes.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
