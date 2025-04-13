@@ -6,6 +6,8 @@ import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import nl.utwente.ps.inventory.api.exception.JwtTokenException;
 import org.jetbrains.annotations.NotNull;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.core.env.Environment;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.core.userdetails.UserDetails;
@@ -25,6 +27,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
+    private final Environment environment;
+
+    @Value("${security.enabled:true}")
+    private boolean securityEnabled;
 
     private final Set<String> authorizationFreePaths = new HashSet<>(Arrays.asList(
             "/api", "/api/error",
@@ -33,9 +39,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             "/api/user/otp/request", "/api/user/otp/login"
     ));
 
-    public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService) {
+    public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService, Environment environment) {
         this.jwtService = jwtService;
         this.userDetailsService = userDetailsService;
+        this.environment = environment;
     }
 
     @Override
@@ -43,7 +50,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // Continue filterChain when the request does not require a token
         String path = request.getRequestURI();
-        if (!path.startsWith("/api") || authorizationFreePaths.contains(path)) {
+        if (!path.startsWith("/api") || authorizationFreePaths.contains(path) || (environment.matchesProfiles("dev", "test") && !securityEnabled)) {
             filterChain.doFilter(request, response);
             return;
         }

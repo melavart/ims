@@ -58,7 +58,7 @@ public class SecurityConfiguration {
                         .accessDeniedPage("/")
                 )
                 .addFilterBefore(new ExceptionHandlerFilter(globalExceptionHandler), UsernamePasswordAuthenticationFilter.class)
-                .addFilterBefore(new JwtAuthenticationFilter(jwtService, customUserDetailsService), UsernamePasswordAuthenticationFilter.class);
+                .addFilterBefore(new JwtAuthenticationFilter(jwtService, customUserDetailsService, environment), UsernamePasswordAuthenticationFilter.class);
         return httpSecurity.build();
     }
 
