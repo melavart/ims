@@ -1,15 +1,13 @@
 package nl.utwente.ps.inventory.api.damage;
 
+import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
+import nl.utwente.ps.inventory.api.collection.CollectionDTO;
+import nl.utwente.ps.inventory.api.collection.CollectionService;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
 import nl.utwente.ps.inventory.api.collection.ItemService;
-import nl.utwente.ps.inventory.api.exception.BorrowItemNotFoundException;
-import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
 import nl.utwente.ps.inventory.api.exception.DamageReportNotFoundException;
-import nl.utwente.ps.inventory.api.user.UserDTO;
-import nl.utwente.ps.inventory.api.user.UserService;
-import nl.utwente.ps.inventory.database.ItemCollection;
-import nl.utwente.ps.inventory.database.ItemDamage;
+import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.mappers.ItemDamageMapper;
 import nl.utwente.ps.inventory.repository.ItemDamageRepository;
@@ -26,12 +24,16 @@ public class DamageService {
     private final ItemDamageMapper damageMapper;
     private final BorrowItemService borrowService;
     private final BorrowItemMapper borrowItemMapper;
+    private final ItemService itemService;
+    private final CollectionService collectionService;
 
-    public DamageService(ItemDamageRepository damageRepository, ItemDamageMapper damageMapper, ItemService itemService, BorrowItemService borrowService, BorrowItemMapper borrowItemMapper) {
+    public DamageService(ItemDamageRepository damageRepository, ItemDamageMapper damageMapper,BorrowItemService borrowService, BorrowItemMapper borrowItemMapper, ItemService itemService, CollectionService collectionService) {
         this.damageRepository = damageRepository;
         this.damageMapper = damageMapper;
         this.borrowService = borrowService;
         this.borrowItemMapper = borrowItemMapper;
+        this.itemService = itemService;
+        this.collectionService = collectionService;
     }
     @Transactional
     public List<ItemDamageDTO> getAllDamageReports(){
@@ -47,7 +49,7 @@ public class DamageService {
     public void updateDamageReport(Integer id, ItemDamageDTO updatedItem) {
         damageMapper.damageToDamageDTO(damageRepository.findById(id)
                 .map(itemDamage -> {
-                    itemDamage.setBorrow(borrowItemMapper.borrowItemDTOToBorrowItem(updatedItem.getBorrow()));
+                    itemDamage.setBorrow(borrowItemMapper.toEntity(updatedItem.getBorrow()));
                     itemDamage.setDamageCondition(updatedItem.getDamageCondition());
                     itemDamage.setQuantity(updatedItem.getQuantity());
                     itemDamage.setDescription(updatedItem.getDescription());
@@ -58,13 +60,35 @@ public class DamageService {
     }
 
     @Transactional
-    public ItemDamageDTO createDamageReport(ItemDamageDTO newDamageReport) {
+    public ItemDamageDTO createDamageReport(CreateItemDamageDTO createDamageReport) {
+
+        ItemDamageDTO newDamageReport = damageMapper.createDamageDTOToItemDamageDTO(createDamageReport);
+        BorrowItemDTO borrow = borrowService.getBorrowItemById(createDamageReport.getBorrowId());
+        newDamageReport.setBorrow(borrow);
+
+        changeItemDamageCondition(borrow,createDamageReport.getDamageCondition().toItemCondition(),createDamageReport );
+
         ItemDamage damageReportEntity = damageMapper.damageToDamageEntity(newDamageReport);
-        if (borrowService.getBorrowItemById(newDamageReport.getBorrow().getId()) != null) {
-            //TODO check if the damage report exists already
-                return damageMapper.damageToDamageDTO(damageRepository.save(damageReportEntity));
+
+        return damageMapper.damageToDamageDTO(damageRepository.save(damageReportEntity));
+    }
+
+
+    @Transactional
+    public void changeItemDamageCondition(BorrowItemDTO borrow, ItemCondition condition, CreateItemDamageDTO createDamageReport) {
+        CollectionDTO  collection = collectionService.getCollectionById(borrow.getItemCollectionId());
+        ItemDTO item = itemService.getItemById(borrow.getItemId());
+        //if the collection is unique change the state of the items
+        if (collection.getType() == ItemCollectionType.UNIQUE){
+           item.setCondition(condition);
+           itemService.updateItem(item.getId(), item);
+           Integer quantity = collection.getAvailableQuantity() - createDamageReport.getQuantity();
+           collectionService.updateCollectionAvailableQuantity(collection.getId(),quantity);
         }
-        else throw new BorrowItemNotFoundException(newDamageReport.getBorrow().getId());
+        //if the collection is bulk make less items available
+        else if(collection.getType() == ItemCollectionType.BULK){
+            collection.setAvailableQuantity(collection.getAvailableQuantity() - createDamageReport.getQuantity());
+        }
     }
 
     @Transactional

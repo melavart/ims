@@ -1,9 +1,7 @@
 package nl.utwente.ps.inventory.api.user;
 
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
-import nl.utwente.ps.inventory.api.exception.RoleNotFoundException;
-import nl.utwente.ps.inventory.api.exception.UserAlreadyExistsException;
-import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
+import nl.utwente.ps.inventory.api.exception.*;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.database.User;
@@ -16,17 +14,18 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.AuthenticationException;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.HashMap;
 import java.util.List;
 
 @Service
 public class UserService {
 
-    private final BorrowItemService borrowItemService;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final RoleMapper roleMapper;
@@ -34,8 +33,10 @@ public class UserService {
     private final PasswordEncoder passwordEncoder;
     private final AuthenticationManager authenticationManager;
 
-    public UserService(BorrowItemService borrowItemService, UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
-        this.borrowItemService = borrowItemService;
+    // <email, <token, expireDate>>
+    private final HashMap<String, JwtService.OtpExpirationMapping> otpMapping = new HashMap<>();
+
+    public UserService(UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.roleMapper = roleMapper;
@@ -44,14 +45,15 @@ public class UserService {
         this.authenticationManager = authenticationManager;
     }
 
-    public record LoginResponse(UserDTO user, String token) { }
+    private UserNotFoundException getEmailNotFoundResponse(String email) {
+        return new UserNotFoundException("User with email '" + email + "' does not exist");
+    }
 
     @Transactional
     public List<UserDTO> findAllUsers() {
         return userMapper.toDTOList(userRepository.findAll());
     }
 
-    @Transactional
     public UserDTO findUserById(Integer id) {
         return userMapper.toDTO(userRepository.findById(id).
                 orElseThrow(() -> new UserNotFoundException(id)));
@@ -68,7 +70,7 @@ public class UserService {
             throw new UserNotFoundException("Email not given");
         }
         return userMapper.toDTO(userRepository.findByEmail(email.toLowerCase())
-                .orElseThrow(() -> new UserNotFoundException("Invalid email address")));
+                .orElseThrow(() -> getEmailNotFoundResponse(email)));
     }
 
     @Transactional
@@ -99,49 +101,94 @@ public class UserService {
                     user.setPassword(hashPassword(newPassword));
                     return userMapper.toDTO(userRepository.save(user));
                 })
-                .orElseThrow(() -> new UserNotFoundException("User with email '" + email + "' does not exist"));
+                .orElseThrow(() -> getEmailNotFoundResponse(email));
     }
 
     @Transactional
     public String generateForgotPasswordToken(String email) {
         // check if user exists with the given email
         if (!userRepository.existsByEmail(email)) {
-            throw new UserNotFoundException("User with email '" + email + "' does not exist");
+            throw getEmailNotFoundResponse(email);
         }
         return jwtService.generateResetPasswordToken(email);
     }
 
     @Transactional
-    public ResponseEntity<LoginResponse> validateUserByCredentials(UserLoginDTO userLoginDTO) {
+    public ResponseEntity<LoginResponse> checkUserLogin(UserLoginDTO userLoginDTO) {
+        return this.validateUserByCredentials(userLoginDTO);
+    }
+
+    private ResponseEntity<LoginResponse> validateUserByCredentials(UserLoginDTO userLoginDTO) {
         UserDTO user = this.getUserByEmail(userLoginDTO.getEmail());
         String token = this.generateLoginToken(userLoginDTO);
         return ResponseEntity.ok(new LoginResponse(user, token));
     }
 
     private String generateLoginToken(UserLoginDTO userLoginDTO) {
-        Authentication authentication = authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(userLoginDTO.getEmail(), userLoginDTO.getPassword()));
-        SecurityContextHolder.getContext().setAuthentication(authentication);
-
+        try {
+            Authentication authentication = authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(userLoginDTO.getEmail(), userLoginDTO.getPassword()));
+            SecurityContextHolder.getContext().setAuthentication(authentication);
+        } catch (AuthenticationException e) {
+            throw new JwtTokenException("Invalid credentials");
+        }
         return jwtService.generateToken(userLoginDTO.getEmail());
+    }
+
+    public Integer getOneTimePassword(String email) {
+        // check if user exists with the given email
+        if (!userRepository.existsByEmail(email)) {
+            throw getEmailNotFoundResponse(email);
+        }
+        // remove any existing otp requests by this user
+        otpMapping.remove(email);
+
+        JwtService.OtpExpirationMapping otpExpirationMapping = jwtService.generateOneTimePassword();
+        otpMapping.put(email, otpExpirationMapping);
+
+        return otpExpirationMapping.otp();
+    }
+
+    @Transactional
+    public ResponseEntity<LoginResponse> checkOneTimePassword(UserLoginDTO userLoginDTO) {
+        String email = userLoginDTO.getEmail();
+        String password = userLoginDTO.getPassword();
+        // check if user exists with the given email
+        if (!userRepository.existsByEmail(email)) {
+            throw getEmailNotFoundResponse(email);
+        }
+        // check if the user has requested a one time password
+        if (!otpMapping.containsKey(email)) {
+            System.err.println("One time password is not requested");
+            throw new OneTimePasswordException();
+        }
+        // check if the entered password is a number, so it can be parsed to an Integer
+        if (!StringUtils.isNumeric(password)) {
+            System.err.println("One time password should be a number");
+            throw new OneTimePasswordException();
+        }
+
+        JwtService.OtpExpirationMapping otpExpirationMapping = otpMapping.get(email);
+        // check if the entered password is correct
+        if (!otpExpirationMapping.otp().equals(Integer.parseInt(password))) {
+            System.err.println("One time password is incorrect");
+            throw new OneTimePasswordException();
+        }
+        // check if the entered password is still valid, it hasn't expired yet
+        if (!jwtService.validateOneTimePassword(otpExpirationMapping)) {
+            System.err.println("One time password has expired");
+            throw new OneTimePasswordException();
+        }
+
+        // valid otp, the user can log in
+        otpMapping.remove(email);
+        UserLoginDTO user = userMapper.toLoginDTO(userRepository.findByEmail(email)
+                .orElseThrow(() -> getEmailNotFoundResponse(email)));
+        return this.validateUserByCredentials(user);
     }
 
     public void clearUserContext() {
         SecurityContextHolder.clearContext();
-    }
-
-    @Transactional
-    public List<UserDTO> findUsersWithBorrowedItems() {
-        // Retrieve all users
-        List<User> allUsers = userRepository.findAll();
-
-        // Filter users who are borrowing items
-        List<User> usersWithBorrowedItems = allUsers.stream()
-                .filter(user -> !borrowItemService.getAllBorrowItemsByUserId(user.getId()).isEmpty())
-                .toList();
-
-        // Map the filtered users to UserDTO
-        return userMapper.toDTOList(usersWithBorrowedItems);
     }
 
     @Transactional
@@ -178,24 +225,13 @@ public class UserService {
         return passwordEncoder.encode(password);
     }
 
-    @Transactional
-    public List<UserDTO> findUsersWithBorrowItems() {
-        // Fetch all users
-        List<User> allUsers = userRepository.findAll();
-
-        // Filter users who have borrowed items using BorrowItemService
-        List<User> usersWithBorrowItems = allUsers.stream()
-                .filter(user -> !borrowItemService.getAllBorrowItemsByUserId(user.getId()).isEmpty())
-                .toList();
-
-        // Map the filtered users to DTOs
-        return userMapper.toDTOList(usersWithBorrowItems);
-    }
 
     @Transactional
-    public Integer getUserIdFromToken(String token) {
-        String email = jwtService.getEmailFromJWT(token);
-        return this.getUserByEmail(email).getId();
+    public Integer getUserIdFromSession() {
+        CustomUserDetails user = (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        return this.getUserByEmail(user.getUsername()).getId();
     }
+
+    public record LoginResponse(UserDTO user, String token) { }
 
 }

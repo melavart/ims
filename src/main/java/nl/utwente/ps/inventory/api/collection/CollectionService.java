@@ -23,7 +23,6 @@ import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 import java.util.Set;
-import java.util.stream.IntStream;
 
 /**
  * Service that handles CRUD operations (creating, retrieving, updating and deleting) for collections.
@@ -126,9 +125,15 @@ public class CollectionService {
     }
 
 
-    public void addItems(CollectionDTO collection, Integer itemCount){
+    public List<ItemDTO> addItems(CollectionDTO collection, Integer itemCount){
+        List<ItemDTO> items = new ArrayList<>();
+
         ItemDTO item = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
-        IntStream.range(0, itemCount).forEach(i -> itemService.createItem(item));
+        for (int i = 0; i < itemCount; i++) {
+            items.add(itemService.createItem(item));
+        }
+
+        return items;
     }
 
     public List<CollectionVarDTO> checkVariables(Set<CollectionVarDTO> variables){
@@ -214,7 +219,7 @@ public class CollectionService {
      * @return the item added
      */
     @Transactional
-    public ItemDTO addItemToCollection(Integer collectionId, ItemDTO item) {
+    public ItemDTO addUniqueItemToCollection(Integer collectionId, ItemDTO item) {
         CollectionDTO collection = getCollectionById(collectionId);
         collection.setTotalQuantity(collection.getTotalQuantity() + 1);
         collection.setAvailableQuantity(collection.getAvailableQuantity() + 1);
@@ -224,6 +229,20 @@ public class CollectionService {
         item.setItemCollection(collection);
 
         return itemService.createItem(item);
+    }
+
+    @Transactional
+    public Integer addBulkItemsToCollection(Integer collectionId,Integer count){
+        CollectionDTO collection = getCollectionById(collectionId);
+        collection.setAvailableQuantity(collection.getAvailableQuantity() + count);
+        collection.setTotalQuantity(collection.getTotalQuantity() + count);
+        updateCollection(collectionId, collection);
+        return collection.getTotalQuantity();
+    }
+
+    @Transactional
+    public void deleteItem(Integer itemId) {
+        itemService.deleteItem(itemId);
     }
 
     /**
@@ -240,11 +259,10 @@ public class CollectionService {
      * @param id the identifier of the item
      * @param updatedCollection the updated item that should be saved
      */
-    @Transactional
     public void updateCollection(Integer id, CollectionDTO updatedCollection) {
         collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
                 .map(existingCollection -> {
-                    existingCollection.setCategory(categoryMapper.categoryDTOtoCategory(updatedCollection.getCategory()));
+                    existingCollection.setCategory(categoryMapper.toEntity(updatedCollection.getCategory()));
                     existingCollection.setType(updatedCollection.getType());
                     existingCollection.setProject(projectMapper.projectDTOToProject(updatedCollection.getProject()));
                     existingCollection.setName(updatedCollection.getName());
@@ -274,7 +292,6 @@ public class CollectionService {
         return collectionVars;
     }
 
-    @Transactional
     public void updateCollectionAvailableQuantity(Integer collectionId, Integer quantity) {
         CollectionDTO collection = getCollectionById(collectionId);
         collection.setAvailableQuantity(quantity);
@@ -282,10 +299,9 @@ public class CollectionService {
     }
 
     @Transactional
-    public void updateCollectionTotalQuantity(Integer collectionId, Integer quantity) {
+    public TypeVarDTO<?> updateCollectionVar(Integer collectionId, TypeVarDTO<?> variable) {
         CollectionDTO collection = getCollectionById(collectionId);
-        collection.setTotalQuantity(quantity);
-        updateCollection(collectionId, collection);
+        return typeVarService.updateTypeVar(variable.getId(), variable, collection);
     }
 
 }

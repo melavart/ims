@@ -27,15 +27,15 @@ public class SupervisorController {
     }
 
     @GetMapping("/user")
-    List<SupervisorDTO> getAllSupervisors(@RequestHeader("Authorization") String token) {
-        Integer userId = userService.getUserIdFromToken(token);
+    List<SupervisorDTO> getAllSupervisors() {
+        Integer userId = userService.getUserIdFromSession();
         return supervisorService.findSupervisorsByGuest(userId);
     }
 
     @PostMapping("/user")
     @ResponseStatus(HttpStatus.CREATED)
-    SupervisorDTO newSupervisor(@RequestHeader("Authorization") String token, @RequestBody UserDTO supervisorBody) {
-        Integer userId = userService.getUserIdFromToken(token);
+    SupervisorDTO newSupervisor(@RequestBody UserDTO supervisorBody) {
+        Integer userId = userService.getUserIdFromSession();
         SupervisorDTO supervisorDTO = supervisorService.createSupervisor(userId, supervisorBody.getId(), false);
 
         try {
@@ -48,14 +48,14 @@ public class SupervisorController {
     }
 
     @GetMapping("/user/{employeeId}")
-    SupervisorDTO getSupervisorGuest(@RequestHeader("Authorization") String token, @PathVariable Integer employeeId) {
-        Integer userId = userService.getUserIdFromToken(token);
+    SupervisorDTO getSupervisorGuest(@PathVariable Integer employeeId) {
+        Integer userId = userService.getUserIdFromSession();
         return supervisorService.findSupervisorByGuestAndEmployee(userId, employeeId);
     }
 
     @DeleteMapping("/user/{employeeId}")
-    void deleteSupervisor(@RequestHeader("Authorization") String token, @PathVariable Integer employeeId) {
-        Integer userId = userService.getUserIdFromToken(token);
+    void deleteSupervisor(@PathVariable Integer employeeId) {
+        Integer userId = userService.getUserIdFromSession();
         SupervisorDTO supervisorDTO = supervisorService.findSupervisorByGuestAndEmployee(userId, employeeId);
         supervisorService.deleteSupervisor(supervisorDTO);
 
@@ -67,15 +67,15 @@ public class SupervisorController {
     }
 
     @GetMapping("/employee")
-    List<SupervisorDTO> getAllSupervised(@RequestHeader("Authorization") String token) {
-        Integer userId = userService.getUserIdFromToken(token);
+    List<SupervisorDTO> getAllSupervised() {
+        Integer userId = userService.getUserIdFromSession();
         return supervisorService.findSupervisorsByEmployee(userId);
     }
 
     @PostMapping("/employee")
     @ResponseStatus(value = HttpStatus.CREATED)
-    SupervisorDTO newSupervised(@RequestHeader("Authorization") String token, @RequestBody UserDTO guestBody) {
-        Integer userId = userService.getUserIdFromToken(token);
+    SupervisorDTO newSupervised(@RequestBody UserDTO guestBody) {
+        Integer userId = userService.getUserIdFromSession();
         SupervisorDTO supervisorDTO = supervisorService.createSupervisor(guestBody.getId(), userId, true);
 
         // by employee its directly approved, so send status change email
@@ -90,14 +90,14 @@ public class SupervisorController {
 
 
     @GetMapping("/employee/{guestId}")
-    SupervisorDTO getSupervisorEmployee(@RequestHeader("Authorization") String token, @PathVariable Integer guestId) {
-        Integer userId = userService.getUserIdFromToken(token);
+    SupervisorDTO getSupervisorEmployee(@PathVariable Integer guestId) {
+        Integer userId = userService.getUserIdFromSession();
         return supervisorService.findSupervisorByGuestAndEmployee(guestId, userId);
     }
 
     @DeleteMapping("/employee/{guestId}")
-    void deleteSupervised(@RequestHeader("Authorization") String token, @PathVariable Integer guestId) {
-        Integer userId = userService.getUserIdFromToken(token);
+    void deleteSupervised(@PathVariable Integer guestId) {
+        Integer userId = userService.getUserIdFromSession();
         SupervisorDTO supervisorDTO = supervisorService.findSupervisorByGuestAndEmployee(guestId, userId);
         supervisorService.deleteSupervisor(supervisorDTO);
 
@@ -109,14 +109,14 @@ public class SupervisorController {
     }
 
     @GetMapping("/employee/request")
-    List<SupervisorDTO> getAllSupervisorRequests(@RequestHeader("Authorization") String token) {
-        Integer userId = userService.getUserIdFromToken(token);
+    List<SupervisorDTO> getAllSupervisorRequests() {
+        Integer userId = userService.getUserIdFromSession();
         return supervisorService.findSupervisorRequests(userId);
     }
 
     @PutMapping("/employee/request/{guestId}/approve")
-    SupervisorDTO approveSupervisorRequest(@RequestHeader("Authorization") String token, @PathVariable Integer guestId) {
-        Integer userId = userService.getUserIdFromToken(token);
+    SupervisorDTO approveSupervisorRequest(@PathVariable Integer guestId) {
+        Integer userId = userService.getUserIdFromSession();
         SupervisorDTO supervisorDTO = supervisorService.findSupervisorByGuestAndEmployee(guestId, userId);
         supervisorDTO = supervisorService.updateSupervisorStatus(supervisorDTO, true);
 
@@ -130,8 +130,8 @@ public class SupervisorController {
     }
 
     @PutMapping("/employee/request/{guestId}/deny")
-    SupervisorDTO denySupervisorRequest(@RequestHeader("Authorization") String token, @PathVariable Integer guestId) {
-        Integer userId = userService.getUserIdFromToken(token);
+    SupervisorDTO denySupervisorRequest(@PathVariable Integer guestId) {
+        Integer userId = userService.getUserIdFromSession();
         SupervisorDTO supervisorDTO = supervisorService.findSupervisorByGuestAndEmployee(guestId, userId);
         supervisorDTO = supervisorService.updateSupervisorStatus(supervisorDTO, false);
 

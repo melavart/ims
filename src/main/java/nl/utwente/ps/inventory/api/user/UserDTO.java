@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.user;
 
+import jakarta.validation.constraints.Email;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
 import lombok.Getter;
@@ -20,6 +21,7 @@ public class UserDTO {
 
     private String lastName;
 
+    @Email
     private String email;
 
     private String universityId;

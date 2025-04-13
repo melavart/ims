@@ -25,4 +25,11 @@ public enum DamageCondition implements BaseValueEnum {
     public Integer getValue() {
         return value;
     }
+
+    public ItemCondition toItemCondition() {
+        return switch (this) {
+            case MINOR, MODERATE -> ItemCondition.DAMAGED;
+            case SEVERE, IRREPARABLE -> ItemCondition.BROKEN;
+        };
+    }
 }

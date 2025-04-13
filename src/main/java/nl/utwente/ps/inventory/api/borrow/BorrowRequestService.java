@@ -9,7 +9,6 @@ import nl.utwente.ps.inventory.database.BorrowRequest;
 import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.BorrowRequestMapper;
-import nl.utwente.ps.inventory.mappers.UserMapperImpl;
 import nl.utwente.ps.inventory.repository.BorrowRequestRepository;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import nl.utwente.ps.inventory.utils.UnixTime;
@@ -26,7 +25,6 @@ public class BorrowRequestService {
     private final BorrowItemService borrowItemService;
     private final BorrowRequestRepository repository;
     private final BorrowRequestMapper borrowRequestMapper;
-    private final UserMapperImpl userMapperImpl;
     private final UserRepository userRepository;
 
     public BorrowRequest convertDtoToEntity(BorrowRequestDTO borrowRequestDTO){

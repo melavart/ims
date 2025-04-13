@@ -59,8 +59,8 @@ class CategoryControllerTest {
         BaseCategoryDTO dto = new BaseCategoryDTO(null, "test");
         Category entity = new Category(null, "test");
 
-        assertEquals(entity, categoryMapper.categoryDTOtoCategory(dto));
-        assertEquals(dto, categoryMapper.categoryToBaseCategoryDTO(entity));
+        assertEquals(entity, categoryMapper.toEntity(dto));
+        assertEquals(dto, categoryMapper.toBaseCategoryDTO(entity));
     }
 
     @Test
@@ -81,7 +81,11 @@ class CategoryControllerTest {
 
         assertIterableEquals(newCategories, categoryService.getAllCategories());
 
-        categoryService.deleteCategory(res);
+        BaseCategoryDTO updatedDto = new BaseCategoryDTO(res.getId(), "updated test");
+        BaseCategoryDTO updatedRes = categoryService.updateCategory(updatedDto);
+        assertEquals(updatedDto, updatedRes);
+
+        categoryService.deleteCategory(res.getId());
         assertIterableEquals(categories, categoryService.getAllCategories());
     }
 
