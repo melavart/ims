@@ -4,7 +4,6 @@ import net.bytebuddy.utility.RandomString;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
-import nl.utwente.ps.inventory.api.category.CategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.*;
@@ -16,7 +15,6 @@ import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.RoleMapper;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
-import org.springframework.transaction.annotation.Transactional;
 
 import java.util.*;
 
@@ -209,6 +207,7 @@ public class ApiUtils {
      * Delete all from the database
      */
     public void deleteAll() {
+        userService.deleteAll();
         borrowItemService.deleteAll();
         itemService.deleteAll();
         typeVarService.deleteAll();

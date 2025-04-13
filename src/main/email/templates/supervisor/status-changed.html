@@ -28,13 +28,13 @@
                             <p>Dear <span th:text="${user.getFullName()}">User</span>,</p>
 
                             <p>
-                                The status of your supervisor request for <span th:text="${employee.getFullName()()}">Supervisor</span> has been updated.
+                                The status of your supervisor request for <span th:text="${employee.getFullName()}">Supervisor</span> has been updated.
                             </p>
 
                             <div>
                                 <div th:if="${request.getStatus().getValue() == 1}">
                                     <p>
-                                        Your request has been <b>approved</b>! <span th:text="${employee.getFullName()()}">Supervisor</span> is now your supervisor,
+                                        Your request has been <b>approved</b>! <span th:text="${employee.getFullName()}">Supervisor</span> is now your supervisor,
                                         and you can start borrowing items. Click on the button below to begin.
                                     </p>
 
