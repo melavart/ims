@@ -6,6 +6,9 @@ import com.fasterxml.jackson.databind.JavaType;
 import com.fasterxml.jackson.databind.jsontype.impl.TypeIdResolverBase;
 import com.fasterxml.jackson.databind.type.TypeFactory;
 
+/**
+ * Helper class for Jackson to properly parse the different type vars provided by JSON requests of the front end
+ */
 public class TypeVarTypeIdResolver extends TypeIdResolverBase {
 
     @Override

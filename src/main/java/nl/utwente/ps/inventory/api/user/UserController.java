@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.user;
 
+import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.email.EmailService;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
@@ -24,11 +25,13 @@ public class UserController {
     private final JwtService jwtService;
 
     private static final Logger logger = LoggerFactory.getLogger(UserController.class);
+    private final BorrowItemService borrowItemService;
 
-    public UserController(UserService userService, EmailService emailService, JwtService jwtService) {
+    public UserController(UserService userService, EmailService emailService, JwtService jwtService, BorrowItemService borrowItemService) {
         this.userService = userService;
         this.emailService = emailService;
         this.jwtService = jwtService;
+        this.borrowItemService = borrowItemService;
     }
 
     @GetMapping("/")
@@ -105,7 +108,9 @@ public class UserController {
     void requestOtp(@RequestBody UserLoginDTO userBody) {
         Integer otp = userService.getOneTimePassword(userBody.getEmail());
         System.out.println(otp.toString());
-        // TODO send email
+
+        UserDTO user = userService.findUserByEmail(userBody.getEmail());
+        emailService.sendLoginCode(user, otp);
     }
 
     @PostMapping("/otp/login")
@@ -142,7 +147,7 @@ public class UserController {
 
     @GetMapping("/userWithBorrowedItems")
     List<UserDTO> getAllUsersWithBorrowItems() {
-        return userService.findUsersWithBorrowItems();
+        return borrowItemService.findUsersWithBorrowItems();
     }
 
 }

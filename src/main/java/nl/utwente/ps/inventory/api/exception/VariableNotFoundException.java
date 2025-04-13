@@ -15,4 +15,8 @@ public class VariableNotFoundException extends RuntimeException {
     public VariableNotFoundException(Integer id) {
         super("Variable '" + id + "' does not exist");
     }
+
+    public VariableNotFoundException(Integer id, Integer categoryId) {
+        super("Variable '" + id + "' does not exist in category '" + categoryId + "'");
+    }
 }

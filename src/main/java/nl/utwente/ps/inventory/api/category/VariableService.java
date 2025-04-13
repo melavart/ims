@@ -19,7 +19,7 @@ public class VariableService {
     }
 
     public VariableDTO getVariableById(Integer id) {
-        Optional<Variable> var = variableRepository.findById(id);
-        return variableMapper.variableToVariableDTO(var.orElseThrow(() -> new VariableNotFoundException(id)));
+        Optional<Variable> variable = variableRepository.findById(id);
+        return variableMapper.variableToVariableDTO(variable.orElseThrow(() -> new VariableNotFoundException(id)));
     }
 }

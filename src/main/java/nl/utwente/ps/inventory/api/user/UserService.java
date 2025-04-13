@@ -26,7 +26,6 @@ import java.util.List;
 @Service
 public class UserService {
 
-    private final BorrowItemService borrowItemService;
     private final UserRepository userRepository;
     private final UserMapper userMapper;
     private final RoleMapper roleMapper;
@@ -37,8 +36,7 @@ public class UserService {
     // <email, <token, expireDate>>
     private final HashMap<String, JwtService.OtpExpirationMapping> otpMapping = new HashMap<>();
 
-    public UserService(BorrowItemService borrowItemService, UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
-        this.borrowItemService = borrowItemService;
+    public UserService(UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.roleMapper = roleMapper;
@@ -56,7 +54,6 @@ public class UserService {
         return userMapper.toDTOList(userRepository.findAll());
     }
 
-    @Transactional
     public UserDTO findUserById(Integer id) {
         return userMapper.toDTO(userRepository.findById(id).
                 orElseThrow(() -> new UserNotFoundException(id)));
@@ -74,20 +71,6 @@ public class UserService {
         }
         return userMapper.toDTO(userRepository.findByEmail(email.toLowerCase())
                 .orElseThrow(() -> getEmailNotFoundResponse(email)));
-    }
-
-    @Transactional
-    public List<UserDTO> findUsersWithBorrowItems() {
-        // Fetch all users
-        List<User> allUsers = userRepository.findAll();
-
-        // Filter users who have borrowed items using BorrowItemService
-        List<User> usersWithBorrowItems = allUsers.stream()
-                .filter(user -> !borrowItemService.getAllBorrowItemsByUserId(user.getId()).isEmpty())
-                .toList();
-
-        // Map the filtered users to DTOs
-        return userMapper.toDTOList(usersWithBorrowItems);
     }
 
     @Transactional

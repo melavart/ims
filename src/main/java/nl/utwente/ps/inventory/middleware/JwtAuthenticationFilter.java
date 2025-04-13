@@ -15,12 +15,22 @@ import org.springframework.stereotype.Component;
 import org.springframework.web.filter.OncePerRequestFilter;
 
 import java.io.IOException;
+import java.util.Arrays;
+import java.util.HashSet;
+import java.util.Set;
 
 @Component
 public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
+
+    private final Set<String> authorizationFreePaths = new HashSet<>(Arrays.asList(
+            "/api", "/api/error",
+            "/api/user/login", "/api/user/signup",
+            "/api/user/forgotPassword" ,"/api/user/resetPassword",
+            "/api/user/otp/request", "/api/user/otp/login"
+    ));
 
     public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService) {
         this.jwtService = jwtService;
@@ -30,11 +40,17 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     @Override
     protected void doFilterInternal(HttpServletRequest request, HttpServletResponse response, FilterChain filterChain) throws ServletException, IOException {
 
+        // Continue filterChain when the request does not require a token
+        String path = request.getRequestURI();
+        if (authorizationFreePaths.contains(path)) {
+            filterChain.doFilter(request, response);
+            return;
+        }
+
         // Extract the JWT token from the Authorization header
         String authHeader = request.getHeader("Authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
-            filterChain.doFilter(request, response);
-            return;
+            throw new JwtTokenException();
         }
 
         String token = authHeader.substring(7); // Remove "Bearer " prefix

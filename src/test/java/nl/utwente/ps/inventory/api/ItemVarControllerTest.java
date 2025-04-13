@@ -122,7 +122,7 @@ class ItemVarControllerTest {
         for (int i = 0; i < item.variables().size(); i++) {
             // get the existing variable and create a new variable
             VariableDTO v1 = item.variables().get(i);
-            VariableDTO v2 = categoryService.addVariable(newCategory, v1);
+            VariableDTO v2 = categoryService.addVariable(newCategory.getId(), v1);
 
             // objects should not be equal, but names should
             assertNotEquals(v1, v2);
