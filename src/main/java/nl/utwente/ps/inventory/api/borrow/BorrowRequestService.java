@@ -35,7 +35,7 @@ public class BorrowRequestService {
     private final UserMapper userMapper;
 
     public BorrowRequest convertDtoToEntity(BorrowRequestDTO borrowRequestDTO){
-        BorrowRequest borrowRequest = borrowRequestMapper.borrowRequestDTOToBorrowRequest(borrowRequestDTO);
+        BorrowRequest borrowRequest = borrowRequestMapper.toEntity(borrowRequestDTO);
         User user = userRepository.findById(borrowRequestDTO.getGuestId()).orElse(null);
         if(user == null) {
             throw new UserNotFoundException(borrowRequestDTO.getGuestId());
@@ -66,12 +66,12 @@ public class BorrowRequestService {
         if (status != null) {
             // get only the requests with the given status
             requests = repository.findAllByGuestIdAndStatus(guestId, status);
-            return borrowRequestMapper.borrowRequestToDTOSet(requests);
+            return borrowRequestMapper.toDTOList(requests);
         }
 
         // get all requests
         requests = repository.findAllByGuestId(guestId);
-        return borrowRequestMapper.borrowRequestToDTOSet(requests);
+        return borrowRequestMapper.toDTOList(requests);
     }
 
     /**
@@ -88,18 +88,18 @@ public class BorrowRequestService {
         if (status != null) {
             // get only the requests with the given status
             requests = repository.findAllByEmployeeIdAndStatus(employeeId, status);
-            return borrowRequestMapper.borrowRequestToDTOSet(requests);
+            return borrowRequestMapper.toDTOList(requests);
         }
 
         // get all requests
         requests = repository.findAllByEmployeeId(employeeId);
-        return borrowRequestMapper.borrowRequestToDTOSet(requests);
+        return borrowRequestMapper.toDTOList(requests);
     }
 
     public BorrowRequestDTO getBorrowRequestById(Integer id) {
         BorrowRequest borrowRequest = repository.findById(id)
                 .orElseThrow(() -> new BorrowRequestNotFoundException(id));
-        return borrowRequestMapper.borrowRequestToBorrowRequestDTO(borrowRequest);
+        return borrowRequestMapper.toDTO(borrowRequest);
     }
 
     public BorrowRequestDTO createBorrowRequest(BorrowRequestDTO borrowRequestDTO) {
@@ -127,7 +127,7 @@ public class BorrowRequestService {
 
         // save and return the request
         BorrowRequest savedBorrowRequest = repository.save(convertDtoToEntity(borrowRequestDTO));
-        return borrowRequestMapper.borrowRequestToBorrowRequestDTO(savedBorrowRequest);
+        return borrowRequestMapper.toDTO(savedBorrowRequest);
     }
 
     public BorrowRequestDTO denyBorrowRequest(Integer requestId, Integer employeeId) {
@@ -176,8 +176,8 @@ public class BorrowRequestService {
         }
 
         // save the request and return the result
-        BorrowRequest savedBorrowRequest = repository.save(borrowRequestMapper.borrowRequestDTOToBorrowRequest(request));
-        return borrowRequestMapper.borrowRequestToBorrowRequestDTO(savedBorrowRequest);
+        BorrowRequest savedBorrowRequest = repository.save(borrowRequestMapper.toEntity(request));
+        return borrowRequestMapper.toDTO(savedBorrowRequest);
     }
 
     /**
