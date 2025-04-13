@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.api.borrow;
 
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import jakarta.annotation.Nonnull;
 import lombok.*;
 import nl.utwente.ps.inventory.database.ResponseStatus;
 
@@ -14,7 +15,9 @@ import nl.utwente.ps.inventory.database.ResponseStatus;
 public class BorrowRequestDTO {
 
     private Integer id;
+    @Nonnull
     private Integer guestId;
+    @Nonnull
     private Integer employeeId;
     private ResponseStatus status;
     private Long requestDate;

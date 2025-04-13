@@ -2,20 +2,20 @@ package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.email.EmailService;
+import nl.utwente.ps.inventory.api.exception.InvalidBorrowItemRequestException;
+import nl.utwente.ps.inventory.api.exception.InvalidBorrowRequestException;
+import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
-import nl.utwente.ps.inventory.database.ResponseStatus;
+import nl.utwente.ps.inventory.database.Role;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
-import java.util.HashSet;
 import java.util.List;
-import java.util.Set;
 
 @RestController
 @RequiredArgsConstructor
@@ -30,149 +30,117 @@ public class BorrowRequestController {
     private static final Logger logger = LoggerFactory.getLogger(BorrowRequestController.class);
     private final EmailService emailService;
 
-    @GetMapping("/")
+    @GetMapping({"/", ""})
     List<BorrowRequestDTO> getAllBorrowRequest() {
-        return borrowRequestService.getAllBorrowRequestsByUserId(userService.getUserIdFromSession());
+        // get the current user
+        Integer userId = userService.getUserIdFromSession();
+        UserDTO user = userService.findUserById(userId);
+
+        if (user.getRole() == Role.GUEST) {
+            // return all the pending requests of the guest
+            return borrowRequestService.getAllByGuest(user.getId(), nl.utwente.ps.inventory.database.ResponseStatus.PENDING);
+        } else {
+            // return all the pending requests of the employee
+            return borrowRequestService.getAllByEmployee(user.getId(), nl.utwente.ps.inventory.database.ResponseStatus.PENDING);
+        }
+    }
+
+    /**
+     * Get all borrow requests
+     * @param status the status the returned requests should have. If null, all requests in the DB are returned.
+     * @return the borrow requests of the user
+     */
+    @GetMapping({"/all"})
+    List<BorrowRequestDTO> getAllBorrowRequest(@RequestParam(required = false) nl.utwente.ps.inventory.database.ResponseStatus status) {
+        // get the current user
+        Integer userId = userService.getUserIdFromSession();
+        UserDTO user = userService.findUserById(userId);
+
+        if (user.getRole() == Role.GUEST) {
+            // return all the pending requests of the guest
+            return borrowRequestService.getAllByGuest(user.getId(), status);
+        } else {
+            // return all the pending requests of the employee
+            return borrowRequestService.getAllByEmployee(user.getId(), status);
+        }
     }
 
     @Transactional
     @PostMapping("/")
     @PreAuthorize("hasAuthority('Guest')")
-    public ResponseEntity<?> newBorrowRequest(@RequestBody BorrowRequestWithItemsDTO body) {
+    public BorrowRequestWithItemsDTO newBorrowRequest(@RequestBody BorrowRequestWithItemsDTO body) {
         Integer userId = userService.getUserIdFromSession();
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
+
+        BorrowRequestDTO borrowRequest = body.getBorrowRequest();
+        List<BorrowItemDTO> borrowItems = body.getBorrowedItems();
+
+        if (borrowItems.isEmpty()) {
+            throw new InvalidBorrowRequestException("Borrow Items cannot be empty");
         }
-        Set<String> errorMessages = new HashSet<>(); // Use Set to avoid duplicates
-        BorrowRequestDTO savedBorrowRequest = null;
 
-        try {
-            BorrowRequestDTO borrowRequest = body.getBorrowRequest();
-            List<BorrowItemDTO> borrowItems = body.getBorrowedItems();
+        // Save the borrow request
+        BorrowRequestDTO savedBorrowRequest = borrowRequestService.createBorrowRequest(borrowRequest);
 
-            // Set the status of the borrow request to PENDING
-            borrowRequest.setStatus(ResponseStatus.PENDING);
+        // Save each borrow item
+        List<BorrowItemDTO> savedBorrowItems = new ArrayList<>();
 
-            // Save the borrow request
-            savedBorrowRequest = borrowRequestService.createBorrowRequest(borrowRequest);
+        for (int i = 0; i < borrowItems.size(); i++) {
+            BorrowItemDTO borrowItem = borrowItems.get(i);
+            // make sure id, user and request are set correctly
+            borrowItem.setId(null);
+            borrowItem.setUserId(userId);
+            borrowItem.setRequestId(savedBorrowRequest.getId());
 
-            if (savedBorrowRequest != null) {
-                // Save each borrow item
-                if (borrowItems != null && !borrowItems.isEmpty()) {
-                    BorrowRequestDTO finalSavedBorrowRequest = savedBorrowRequest;
-                    borrowItems.forEach(borrowItem -> {
-                        borrowItem.setUserId(userId);
-                        borrowItem.setRequestId(finalSavedBorrowRequest.getId()); // Associate the borrow request ID
-                        borrowItemService.createBorrowItem(borrowItem);
-                    });
-                }
-            } else {
-                // If no borrow request was saved, add error message
-                errorMessages.add("Borrow request could not be created because the borrow item list is empty.");
+            // try to create the new item, otherwise remove everything we have created
+            try {
+                BorrowItemDTO savedItem = borrowItemService.createBorrowItem(borrowItem);
+                savedBorrowItems.add(savedItem);
+            } catch (InvalidBorrowRequestException e) {
+                // something went wrong while creating the borrow item
+                // remove the created request, this also removes all already linked items
+                borrowRequestService.deleteBorrowRequest(savedBorrowRequest.getId());
+
+                // throw an exception which includes the exception and the item index
+                throw new InvalidBorrowItemRequestException(i, e);
             }
-        } catch (IllegalArgumentException e) {
-            // Handle invalid arguments and capture the exception message
-            errorMessages.add("Failed to create borrow request: " + e.getMessage());
-        } catch (Exception e) {
-            // Handle other exceptions
-            errorMessages.add("An unexpected error occurred while creating the borrow request: " + e.getMessage());
         }
 
-        // If borrow request creation or item saving failed, return the error messages
-        if (!errorMessages.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ArrayList<>(errorMessages));
-        }
-
-        // Try sending email (if no errors so far)
+        // Try sending email
         try {
             emailService.sendBorrowRequested(savedBorrowRequest, body.getBorrowedItems());
         } catch (Exception e) {
-            logger.error("Failed to send BorrowRequest email: " + e.getMessage(), e);
-            errorMessages.add("Failed to send BorrowRequest email: " + e.getMessage());
+            logger.error(e.getMessage(), e);
         }
 
-        // If there were email sending errors, return those messages
-        if (!errorMessages.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ArrayList<>(errorMessages));
-        }
-
-        // Return the saved borrow request if no errors
-        return ResponseEntity.ok(savedBorrowRequest);
+        // Return the saved borrow request and its items
+        return new BorrowRequestWithItemsDTO(savedBorrowRequest, savedBorrowItems);
     }
 
 
-    @GetMapping("/request")
-    BorrowRequestDTO getBorrowRequestById(@RequestParam("requestId") Integer requestId) {
+    @GetMapping("/{requestId}")
+    BorrowRequestDTO getBorrowRequestById(@PathVariable Integer requestId) {
         return borrowRequestService.getBorrowRequestById(requestId);
     }
 
-    @DeleteMapping("/")
+    @DeleteMapping("/{requestId}")
     @PreAuthorize("hasAuthority('Admin')")
-    public ResponseEntity<?> deleteBorrowRequest(@RequestParam("requestId") Integer requestId) {
-        Set<String> errorMessages = new HashSet<>(); // Use Set to avoid duplicates
-
-        try {
-            borrowRequestService.deleteBorrowRequest(requestId);
-        } catch (IllegalArgumentException e) {
-            // Capture the specific exception message
-            String errorMessage = "Failed to delete BorrowRequest with ID " + requestId + ": " + e.getMessage();
-            errorMessages.add(errorMessage);
-        } catch (Exception e) {
-            // Capture other exceptions
-            String errorMessage = "Failed to delete BorrowRequest with ID " + requestId + ": " + e.getMessage();
-            errorMessages.add(errorMessage);
-        }
-
-        // If errors were encountered, return the error messages
-        if (!errorMessages.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ArrayList<>(errorMessages));
-        }
-
-        // Return a success message if no errors
-        return ResponseEntity.ok("Successfully deleted BorrowRequest with ID " + requestId);
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void deleteBorrowRequest(@PathVariable Integer requestId) {
+        borrowRequestService.deleteBorrowRequest(requestId);
     }
 
-
-    @PutMapping("/")
+    @PostMapping("/{requestId}/approve")
     @PreAuthorize("hasAuthority('Employee')")
-    public ResponseEntity<?> updateBorrowRequest(@RequestParam("requestId") Integer requestId, @RequestBody BorrowRequestDTO body) {
-        // TODO replace this function by a function that can accept/deny the request instead of updating its fields
+    public BorrowRequestDTO approveBorrowRequest(@PathVariable Integer requestId) {
         Integer userId = userService.getUserIdFromSession();
-        if (userId == null) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body("Invalid Authorization header.");
-        }
-        Set<String> errorMessages = new HashSet<>(); // Use Set to avoid duplicates
-        BorrowRequestDTO request = null;
+        return borrowRequestService.approveBorrowRequest(requestId, userId);
+    }
 
-        try {
-            request = borrowRequestService.updateBorrowRequest(requestId, body);
-        } catch (IllegalArgumentException e) {
-            // Capture the specific exception message
-            String errorMessage = "Failed to update BorrowRequest with ID " + requestId + ": " + e.getMessage();
-            errorMessages.add(errorMessage);
-        } catch (Exception e) {
-            // Capture other exceptions
-            String errorMessage = "Failed to update BorrowRequest with ID " + requestId + ": " + e.getMessage();
-            errorMessages.add(errorMessage);
-        }
-
-        // Try sending email (if no errors so far)
-        if (request != null) {
-            try {
-                emailService.sendBorrowRequestStatusChange(request);
-            } catch (Exception e) {
-                logger.error("Failed to send BorrowRequest status change email: " + e.getMessage(), e);
-                errorMessages.add("Failed to send BorrowRequest status change email: " + e.getMessage());
-            }
-        }
-
-        // If errors were encountered, return the error messages
-        if (!errorMessages.isEmpty()) {
-            return ResponseEntity.status(HttpStatus.BAD_REQUEST).body(new ArrayList<>(errorMessages));
-        }
-
-        // Return the updated request if no errors
-        return ResponseEntity.ok(request);
+    @PostMapping("/{requestId}/deny")
+    @PreAuthorize("hasAuthority('Employee')")
+    public BorrowRequestDTO denyBorrowRequest(@PathVariable Integer requestId) {
+        Integer userId = userService.getUserIdFromSession();
+        return borrowRequestService.denyBorrowRequest(requestId, userId);
     }
 
 }
