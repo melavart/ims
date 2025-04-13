@@ -5,6 +5,9 @@ import nl.utwente.ps.inventory.database.BoolVar;
 import nl.utwente.ps.inventory.database.TypeVarId;
 import org.springframework.data.jpa.repository.JpaRepository;
 
+import java.util.List;
+import java.util.Optional;
+
 /**
  * Repository for managing {@link BoolVar} entities.
  *
@@ -16,4 +19,5 @@ import org.springframework.data.jpa.repository.JpaRepository;
  * @see TypeVarService
  */
 public interface BoolVarRepository extends JpaRepository<BoolVar, TypeVarId>, BaseTypeVarRepository<BoolVar> {
+    Optional<List<BoolVar>> findAllByValue(Boolean value);
 }

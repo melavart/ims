@@ -71,7 +71,7 @@ public class CollectionController {
     }
 
     @Transactional
-    @PutMapping("/{collectionId}")
+    @PutMapping("/collection/{collectionId}")
     public void updateCollection(@PathVariable Integer collectionId, @RequestBody CollectionDTO collection) {
         collectionsService.updateCollection(collectionId, collection);
     }
@@ -87,7 +87,7 @@ public class CollectionController {
         return collectionsService.getItemsInCollection(collectionId);
     }
     @Transactional
-    @DeleteMapping("/{itemId}")
+    @DeleteMapping("/item/{itemId}")
     public void deleteItemsCollection(@PathVariable Integer itemId) {
          collectionsService.deleteItem(itemId);
     }

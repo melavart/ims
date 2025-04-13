@@ -4,8 +4,12 @@ import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableService;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
+import nl.utwente.ps.inventory.api.collection.CollectionService;
+import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
+import nl.utwente.ps.inventory.api.exception.InvalidTypeVarException;
 import nl.utwente.ps.inventory.api.exception.VariableNotFoundException;
 import nl.utwente.ps.inventory.api.exception.VariableValueTypeMismatchException;
+import nl.utwente.ps.inventory.api.filtering.FilterVarDTO;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
@@ -16,6 +20,7 @@ import nl.utwente.ps.inventory.repository.*;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.io.Serializable;
 import java.util.*;
 
 /**
@@ -35,17 +40,15 @@ public class TypeVarService {
     private final TypeVarMapper typeVarMapper;
     private final VariableMapper variableMapper;
     private final VariableService variableService;
-    private final CollectionMapper collectionMapper;
     private final CategoryService categoryService;
 
-    public TypeVarService(BoolVarRepository boolVarRepository, IntVarRepository intVarRepository, DoubleVarRepository doubleVarRepository, StringVarRepository stringVarRepository, VariableRepository variableRepository, CollectionMapper itemMapper, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper, VariableMapper variableMapper, VariableService variableService, CollectionMapper collectionMapper, CategoryService categoryService) {
+    public TypeVarService(BoolVarRepository boolVarRepository, IntVarRepository intVarRepository, DoubleVarRepository doubleVarRepository, StringVarRepository stringVarRepository, VariableRepository variableRepository, CollectionMapper itemMapper, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper, VariableMapper variableMapper, VariableService variableService, CategoryService categoryService) {
         this.variableRepository = variableRepository;
         this.itemMapper = itemMapper;
         this.categoryMapper = categoryMapper;
         this.typeVarMapper = typeVarMapper;
         this.variableMapper = variableMapper;
         this.variableService = variableService;
-        this.collectionMapper = collectionMapper;
         this.categoryService = categoryService;
 
         // construct the map containing all variable types and their repositories for easy access
@@ -148,6 +151,34 @@ public class TypeVarService {
         }
 
         return varToUpdate;
+    }
+
+
+    public Set<? extends TypeVarDTO<? extends Serializable>> getTypeVarsByValue(FilterVarDTO filter) {
+        Object rawValue = filter.getValue();
+        switch (rawValue) {
+            case Boolean value -> {
+                BoolVarRepository repo = (BoolVarRepository) repositories.get(VariableType.BOOL);
+                List<BoolVar> entities = repo.findAllByValue(value).orElseThrow( () -> new InvalidTypeVarException("No BoolVar found with value: " + value));
+                return new HashSet<>(typeVarMapper.boolTypeVarListToDTO(entities));
+            }
+            case Integer value -> {
+                IntVarRepository repo = (IntVarRepository) repositories.get(VariableType.INT);
+                List<IntVar> entities = repo.findAllByValue(value).orElseThrow( () -> new InvalidTypeVarException("No IntVar found with value: " + value));
+                return new HashSet<>(typeVarMapper.intTypeVarListToDTO(entities));
+            }
+            case Double value -> {
+                DoubleVarRepository repo = (DoubleVarRepository) repositories.get(VariableType.DOUBLE);
+                List<DoubleVar> entities = repo.findAllByValue(value).orElseThrow( () -> new InvalidTypeVarException("No DoubleVar found with value: " + value));
+                return new HashSet<>(typeVarMapper.doubleTypeVarListToDTO(entities));
+            }
+            case String value -> {
+                StringVarRepository repo = (StringVarRepository) repositories.get(VariableType.STRING);
+                List<StringVar> entities = repo.findAllByValue(value).orElseThrow( () -> new InvalidTypeVarException("No StringVar found with value: " + value));
+                return new HashSet<>(typeVarMapper.stringTypeVarListToDTO(entities));
+            }
+            case null, default -> throw new InvalidTypeVarException("Bad filter value");
+        }
     }
     /**
      * Find all variable values by a category.

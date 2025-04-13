@@ -16,6 +16,7 @@ import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ProjectMapper;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.repository.CollectionRepository;
+import org.hibernate.validator.internal.util.stereotypes.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -139,7 +140,6 @@ public class CollectionService {
     public List<CollectionVarDTO> checkVariables(Set<CollectionVarDTO> variables){
         List<CollectionVarDTO> vars = new ArrayList<>();
         variables.forEach(collectionVarDTO -> {
-            System.out.println(collectionVarDTO);
             Integer varId = collectionVarDTO.getTypeVar().getId().getVariableId();
             VariableDTO associatedVar = variableService.getVariableById(varId);
             VariableType type = associatedVar.getType();
