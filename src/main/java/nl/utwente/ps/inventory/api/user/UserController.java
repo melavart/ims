@@ -152,6 +152,17 @@ public class UserController {
         userService.clearUserContext(request);
     }
 
+    @DeleteMapping("/")
+    void deleteAccount() {
+        userService.deleteUser(userService.getUserIdFromSession());
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('Admin')")
+    void deleteUser(@PathVariable Integer id) {
+        userService.deleteUser(id);
+    }
+
     @GetMapping("/userWithBorrowedItems")
     @PreAuthorize("hasAuthority('Admin')")
     List<UserDTO> getAllUsersWithBorrowItems() {
