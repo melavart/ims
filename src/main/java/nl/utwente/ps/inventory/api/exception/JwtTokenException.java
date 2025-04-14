@@ -9,5 +9,7 @@ public class JwtTokenException extends RuntimeException {
         super(message);
     }
 
-    public JwtTokenException() { super("Invalid or expired JWT token"); }
+    public JwtTokenException() {
+        super("Invalid or expired JWT token");
+    }
 }

@@ -9,5 +9,7 @@ public class OneTimePasswordException extends RuntimeException {
         super(message);
     }
 
-    public OneTimePasswordException() { super("Invalid or expired one time password"); }
+    public OneTimePasswordException() {
+        super("Invalid or expired one time password");
+    }
 }

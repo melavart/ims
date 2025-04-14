@@ -10,6 +10,7 @@ import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserLoginDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.api.user.UserSignupDTO;
+import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.middleware.JwtService;
@@ -18,6 +19,7 @@ import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
 import org.springframework.test.web.servlet.MvcResult;
@@ -35,23 +37,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @ActiveProfiles("test")
 class UserControllerTest {
+    private static final String API = "/api/user/";
     @Autowired
     private WebApplicationContext webApplicationContext;
     private MockMvc mockMvc;
-
     @Autowired
     private ObjectMapper objectMapper;
-
     @Autowired
     private UserService userService;
-
     @Autowired
     private UserMapper userMapper;
-
     @Autowired
     private JwtService jwtService;
-
-    private static final String API = "/api/user/";
     @Autowired
     private ApiUtils apiUtils;
 
@@ -77,6 +74,16 @@ class UserControllerTest {
         assertEquals(entity, mapped);
         assertEquals(dto, userMapper.toDTO(entity));
     }
+
+
+    private HttpHeaders getHeaders() {
+        UserService.LoginResponse userSession = apiUtils.getLoggedInUser(Role.ADMIN);
+
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + userSession.token());
+        return headers;
+    }
+
 
     @Test
     @Transactional
@@ -170,12 +177,13 @@ class UserControllerTest {
 
     private List<UserDTO> getAllUsersFromAPI() throws Exception {
         // test if we get an array, can be empty
-        MvcResult allUsers = mockMvc.perform(get(API))
+        MvcResult allUsers = mockMvc.perform(get(API).headers(getHeaders()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andReturn();
         String jsonResult = allUsers.getResponse().getContentAsString();
 
-        return objectMapper.readValue(jsonResult, new TypeReference<>() {});
+        return objectMapper.readValue(jsonResult, new TypeReference<>() {
+        });
     }
 }

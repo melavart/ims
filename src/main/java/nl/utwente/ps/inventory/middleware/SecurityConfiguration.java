@@ -2,10 +2,10 @@ package nl.utwente.ps.inventory.middleware;
 
 import nl.utwente.ps.inventory.api.exception.GlobalExceptionHandler;
 import nl.utwente.ps.inventory.api.user.CustomUserDetailsService;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
+import org.springframework.http.HttpMethod;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.config.annotation.authentication.builders.AuthenticationManagerBuilder;
 import org.springframework.security.config.annotation.method.configuration.EnableMethodSecurity;
@@ -18,11 +18,11 @@ import org.springframework.security.web.SecurityFilterChain;
 import org.springframework.security.web.authentication.UsernamePasswordAuthenticationFilter;
 import org.springframework.web.servlet.HandlerExceptionResolver;
 import org.springframework.web.servlet.mvc.support.DefaultHandlerExceptionResolver;
-import org.springframework.http.HttpMethod;
 import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 import org.springframework.web.filter.CorsFilter;
 import org.springframework.security.config.Customizer;
+
 
 
 @Configuration
@@ -33,9 +33,6 @@ public class SecurityConfiguration {
     private final JwtService jwtService;
     private final CustomUserDetailsService customUserDetailsService;
     private final GlobalExceptionHandler globalExceptionHandler;
-
-    @Value("${security.enabled:true}")
-    private boolean securityEnabled;
 
     public SecurityConfiguration(JwtService jwtService, CustomUserDetailsService customUserDetailsService, GlobalExceptionHandler globalExceptionHandler) {
         this.jwtService = jwtService;
@@ -62,15 +59,17 @@ public class SecurityConfiguration {
                 .cors(Customizer.withDefaults())
                 .csrf(AbstractHttpConfigurer::disable)
                 .authorizeHttpRequests(auth -> {
-                    if (environment.matchesProfiles("dev", "test") && !securityEnabled) {
+                    // for all api requests, auth is required, except when it is disabled for dev/test profiles
+                    if (environment.matchesProfiles("test")) {
                         auth.anyRequest().permitAll(); // allow all requests
                     } else {
                         // default configuration
                         auth.requestMatchers(HttpMethod.OPTIONS, "/**").permitAll()
                                 .requestMatchers("/api", "/api/error").permitAll()  // no authentication required
                                 .requestMatchers("/api/user/login", "/api/user/signup",
-                                        "/api/user/forgotPassword" ,"/api/user/resetPassword",
+                                        "/api/user/forgotPassword", "/api/user/resetPassword",
                                         "/api/user/otp/**").permitAll()  // endpoints before login
+
                                 .requestMatchers("/api/**").authenticated()  // authentication required for all other api endpoints
                                 .anyRequest().permitAll();  // non-api requests (frontend pictures, etc.) are accessible by everyone
                     }

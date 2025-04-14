@@ -4,28 +4,25 @@ import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
 import nl.utwente.ps.inventory.api.email.EmailService;
 import nl.utwente.ps.inventory.api.exception.InvalidBorrowException;
-import nl.utwente.ps.inventory.api.exception.InvalidBorrowItemRequestException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.*;
+import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/borrowItems")
 public class BorrowItemController {
 
+    private static final Logger logger = LoggerFactory.getLogger(BorrowItemController.class);
     private final BorrowItemService borrowItemService;
     private final EmailService emailService;
     private final UserService userService;
-
-
-    private static final Logger logger = LoggerFactory.getLogger(BorrowItemController.class);
 
     /**
      * Get all BorrowItems for a specific user.
@@ -65,29 +62,13 @@ public class BorrowItemController {
     }
 
     @PostMapping("/")
+    @PreAuthorize("hasAuthority('Employee')")
     public List<BorrowItemDTO> addBorrowItems(@RequestBody List<BorrowItemDTO> body) {
+
         Integer userId = userService.getUserIdFromSession();
         UserDTO user = userService.findUserById(userId);
 
-        List<BorrowItemDTO> successfullyAddedItems = new ArrayList<>();
-
-        for (int i = 0; i < body.size(); i++) {
-            BorrowItemDTO item = body.get(i);
-            try {
-                item.setUserId(userId);
-                BorrowItemDTO createdItem = borrowItemService.createBorrowItem(item);
-                successfullyAddedItems.add(createdItem);
-            } catch (Exception e) {
-
-                // delete all created items
-                for (BorrowItemDTO createdItem : successfullyAddedItems) {
-                    borrowItemService.deleteBorrowItem(createdItem.getId());
-                }
-
-                // throw an exception
-                throw new InvalidBorrowItemRequestException(i, e);
-            }
-        }
+        List<BorrowItemDTO> successfullyAddedItems = borrowItemService.createBorrowItemsWithRequest(userId, body, null);
 
         try {
             emailService.sendBorrowed(user, successfullyAddedItems);
@@ -108,33 +89,9 @@ public class BorrowItemController {
         }
 
         Integer userId = userService.getUserIdFromSession();
-        UserDTO user = userService.findUserById(userId);
 
-        BorrowItemDTO firstItem = body.getFirst();
-        Long borrowDate = firstItem.getBorrowDate();
-        Long borrowedUntil = firstItem.getBorrowedUntil();
-
-        // validate the new borrow date
-        borrowItemService.validateBorrowedUntilDate(firstItem, user);
-
-        // check if all the other items have the same borrowDate and borrowedUntil
-        for (int i = 1; i < body.size(); i++) {
-            BorrowItemDTO item = body.get(i);
-            if (!item.getBorrowDate().equals(borrowDate) || !item.getBorrowedUntil().equals(borrowedUntil)) {
-                throw new InvalidBorrowItemRequestException(i, "BorrowDate and/or BorrowedUntil does not match those of the other items");
-            }
-        }
-
-        List<BorrowItemDTO> updatedItems = new ArrayList<>();
-
-        for (BorrowItemDTO item : body) {
-            item.setUserId(userId);
-            BorrowItemDTO updatedItem = borrowItemService.updateBorrowedUntilDate(item.getId(), item.getBorrowedUntil());
-            updatedItems.add(updatedItem);
-        }
-
-        // Return the updated items if no errors
-        return updatedItems;
+        // Return the updated items if no errors, its transactional so if anything fails all will be restored
+        return borrowItemService.updateBorrowedUntilDates(body, userId);
     }
 
 
@@ -142,6 +99,7 @@ public class BorrowItemController {
      * Remove borrowed items
      */
     @DeleteMapping("/")
+    @PreAuthorize("hasAuthority('Admin')")
     public void deleteBorrowItem(@RequestParam Integer borrowedItemId) {
 
         borrowItemService.deleteBorrowItem(borrowedItemId);
@@ -150,7 +108,7 @@ public class BorrowItemController {
     /**
      * Return the given items
      */
-    @PutMapping("/return")
+    @PostMapping("/return")
     public List<BorrowItemDTO> returnItems(@RequestBody List<BorrowItemDTO> items) {
         if (items.isEmpty()) {
             throw new InvalidBorrowException("List cannot be empty");
@@ -159,15 +117,7 @@ public class BorrowItemController {
         Integer userId = userService.getUserIdFromSession();
         UserDTO user = userService.findUserById(userId);
 
-        List<BorrowItemDTO> returnedItems = new ArrayList<>();
-
-        for (BorrowItemDTO item : items) {
-            try {
-                returnedItems.add(borrowItemService.returnBorrowItem(user, item.getId()));
-            } catch (Exception e) {
-                // some error occurred for this specific item
-            }
-        }
+        List<BorrowItemDTO> returnedItems = borrowItemService.returnBorrowedItems(userId, items);
 
         try {
             // only send the non-null items via email

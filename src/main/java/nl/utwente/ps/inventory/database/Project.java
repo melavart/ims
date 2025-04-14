@@ -17,13 +17,13 @@ public class Project {
     @Column(name = "id", nullable = false)
     private Integer id;
 
-    @Column(name="name", nullable = false)
+    @Column(name = "name", nullable = false)
     private String name;
 
-    @Column(name="start_date", nullable = false)
+    @Column(name = "start_date", nullable = false)
     private Long startDate;
 
-    @Column(name="end_date")
+    @Column(name = "end_date")
     private Long endDate;
 
     @ManyToOne

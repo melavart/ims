@@ -2,17 +2,15 @@ package nl.utwente.ps.inventory.api.typevar;
 
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
+import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.category.VariableService;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
-import nl.utwente.ps.inventory.api.collection.CollectionService;
-import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
 import nl.utwente.ps.inventory.api.exception.InvalidTypeVarException;
 import nl.utwente.ps.inventory.api.exception.VariableNotFoundException;
 import nl.utwente.ps.inventory.api.exception.VariableValueTypeMismatchException;
 import nl.utwente.ps.inventory.api.filtering.FilterVarDTO;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.CategoryMapper;
-import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.TypeVarMapper;
 import nl.utwente.ps.inventory.mappers.VariableMapper;
@@ -110,6 +108,7 @@ public class TypeVarService {
 
         return variables;
     }
+
     @Transactional
     public TypeVarDTO<?> updateTypeVar(TypeVarIdDTO id, TypeVarDTO<?> typeVarDTO, CollectionDTO collection) {
         TypeVarId entity = typeVarMapper.typeVarIdToEntity(id);
@@ -136,18 +135,22 @@ public class TypeVarService {
 
     /**
      * Update a variable value
+     *
      * @param updatedVariable the variable that has the new value
-     * @param varToUpdate the variable that should be updated
+     * @param varToUpdate     the variable that should be updated
      * @return varToUpdate
      */
-    public TypeVar<?> changeValueTypeVar(TypeVar<?> updatedVariable, TypeVar<?> varToUpdate){
+    public TypeVar<?> changeValueTypeVar(TypeVar<?> updatedVariable, TypeVar<?> varToUpdate) {
 
         switch (updatedVariable) {
             case BoolVar boolVar when varToUpdate instanceof BoolVar toUpdate -> toUpdate.setValue(boolVar.getValue());
             case IntVar intVar when varToUpdate instanceof IntVar toUpdate -> toUpdate.setValue(intVar.getValue());
-            case DoubleVar doubleVar when varToUpdate instanceof DoubleVar toUpdate -> toUpdate.setValue(doubleVar.getValue());
-            case StringVar stringVar when varToUpdate instanceof StringVar toUpdate -> toUpdate.setValue(stringVar.getValue());
-            default -> throw new VariableValueTypeMismatchException("Initial variable has type "+ varToUpdate.getClass().getSimpleName()+ " but the provided has type "+ updatedVariable.getClass().getSimpleName());
+            case DoubleVar doubleVar when varToUpdate instanceof DoubleVar toUpdate ->
+                    toUpdate.setValue(doubleVar.getValue());
+            case StringVar stringVar when varToUpdate instanceof StringVar toUpdate ->
+                    toUpdate.setValue(stringVar.getValue());
+            default ->
+                    throw new VariableValueTypeMismatchException("Initial variable has type " + varToUpdate.getClass().getSimpleName() + " but the provided has type " + updatedVariable.getClass().getSimpleName());
         }
 
         return varToUpdate;
@@ -159,27 +162,28 @@ public class TypeVarService {
         switch (rawValue) {
             case Boolean value -> {
                 BoolVarRepository repo = (BoolVarRepository) repositories.get(VariableType.BOOL);
-                List<BoolVar> entities = repo.findAllByValue(value).orElseThrow( () -> new InvalidTypeVarException("No BoolVar found with value: " + value));
+                List<BoolVar> entities = repo.findAllByValue(value).orElseThrow(() -> new InvalidTypeVarException("No BoolVar found with value: " + value));
                 return new HashSet<>(typeVarMapper.boolTypeVarListToDTO(entities));
             }
             case Integer value -> {
                 IntVarRepository repo = (IntVarRepository) repositories.get(VariableType.INT);
-                List<IntVar> entities = repo.findAllByValue(value).orElseThrow( () -> new InvalidTypeVarException("No IntVar found with value: " + value));
+                List<IntVar> entities = repo.findAllByValue(value).orElseThrow(() -> new InvalidTypeVarException("No IntVar found with value: " + value));
                 return new HashSet<>(typeVarMapper.intTypeVarListToDTO(entities));
             }
             case Double value -> {
                 DoubleVarRepository repo = (DoubleVarRepository) repositories.get(VariableType.DOUBLE);
-                List<DoubleVar> entities = repo.findAllByValue(value).orElseThrow( () -> new InvalidTypeVarException("No DoubleVar found with value: " + value));
+                List<DoubleVar> entities = repo.findAllByValue(value).orElseThrow(() -> new InvalidTypeVarException("No DoubleVar found with value: " + value));
                 return new HashSet<>(typeVarMapper.doubleTypeVarListToDTO(entities));
             }
             case String value -> {
                 StringVarRepository repo = (StringVarRepository) repositories.get(VariableType.STRING);
-                List<StringVar> entities = repo.findAllByValue(value).orElseThrow( () -> new InvalidTypeVarException("No StringVar found with value: " + value));
+                List<StringVar> entities = repo.findAllByValue(value).orElseThrow(() -> new InvalidTypeVarException("No StringVar found with value: " + value));
                 return new HashSet<>(typeVarMapper.stringTypeVarListToDTO(entities));
             }
             case null, default -> throw new InvalidTypeVarException("Bad filter value");
         }
     }
+
     /**
      * Find all variable values by a category.
      *

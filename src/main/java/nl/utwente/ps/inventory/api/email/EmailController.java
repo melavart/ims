@@ -1,8 +1,8 @@
 package nl.utwente.ps.inventory.api.email;
 
-import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,17 +19,9 @@ public class EmailController {
 
     @PostMapping("/")
     @ResponseStatus(HttpStatus.NO_CONTENT)
+    @PreAuthorize("hasAuthority('Admin')")
     public void sendEmail(@RequestBody EmailDTO email) {
         emailService.sendEmail(email);
     }
-
-
-    @PostMapping("/welcome")
-    @ResponseStatus(HttpStatus.NO_CONTENT)
-    public void sendWelcome(@RequestParam(name = "user") Integer userId) {
-        UserDTO user = userService.findUserById(userId);
-        emailService.sendWelcome(user);
-    }
-
 
 }

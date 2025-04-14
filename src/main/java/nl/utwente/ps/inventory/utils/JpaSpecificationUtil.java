@@ -15,7 +15,7 @@ public class JpaSpecificationUtil {
     public static Specification<ItemCollection> typeEquals(ItemCollectionType type) {
         return (root, query, cb) -> {
             if (type == null) return null;
-            return cb.equal(root.get("type"),  type);
+            return cb.equal(root.get("type"), type);
         };
     }
 
@@ -32,8 +32,9 @@ public class JpaSpecificationUtil {
             return cb.like(cb.lower(root.get("room")), "%" + room.toLowerCase() + "%");
         };
     }
+
     public static Specification<ItemCollection> positionContains(String position) {
-        return(root,query, cb ) -> {
+        return (root, query, cb) -> {
             if (position == null || position.isBlank()) return null;
             return cb.like(cb.lower(root.get("position")), "%" + position.toLowerCase() + "%");
         };
@@ -42,17 +43,19 @@ public class JpaSpecificationUtil {
     public static Specification<ItemCollection> descriptionContains(String description) {
         return (root, query, cb) -> {
             if (description == null || description.isBlank()) return null;
-            return  cb.like(cb.lower(root.get("description").as(String.class)), "%" + description.toLowerCase() + "%");
+            return cb.like(cb.lower(root.get("description").as(String.class)), "%" + description.toLowerCase() + "%");
         };
     }
+
     public static Specification<ItemCollection> availableItems(Integer availableItems) {
         return (root, query, cb) -> {
             if (availableItems == null) return null;
             return cb.greaterThan(root.get("availableQuantity"), availableItems);
         };
     }
+
     public static Specification<ItemCollection> projectNameContains(String projectName) {
-        return(root, query,cb) -> {
+        return (root, query, cb) -> {
             if (projectName == null || projectName.isBlank()) return null;
             return cb.like(cb.lower(root.get("projectId").get("name")), "%" + projectName.toLowerCase() + "%");
         };

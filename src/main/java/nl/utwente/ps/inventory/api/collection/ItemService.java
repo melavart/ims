@@ -2,7 +2,6 @@ package nl.utwente.ps.inventory.api.collection;
 
 import nl.utwente.ps.inventory.api.exception.ItemNotFoundException;
 import nl.utwente.ps.inventory.database.Item;
-import nl.utwente.ps.inventory.database.ItemCollection;
 import nl.utwente.ps.inventory.database.ItemCondition;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.ItemMapper;
@@ -72,6 +71,7 @@ public class ItemService {
 
     /**
      * Gets a list of items by the collection they are linked to
+     *
      * @param collection collection of the items
      * @return list of items in a collection
      */
@@ -81,6 +81,7 @@ public class ItemService {
 
     /**
      * Get all items of a collection mapped by their condition.
+     *
      * @param collection the collection to get the items from
      * @return a map with the item condition as key and a list of all items with that condition as value
      */
@@ -127,7 +128,7 @@ public class ItemService {
      * Deletes all items in the database.
      */
     @Transactional
-    public void deleteAll(){
+    public void deleteAll() {
         itemRepository.deleteAll();
     }
 

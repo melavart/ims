@@ -124,7 +124,7 @@ function Users() {
 
 
     return (
-        <div>
+        <div className="contents">
             <div className="mt-4 mb-3 d-flex justify-content-center">
             <div className="row mx-2 mx-md-4">
                     <div className="col-9 col-md-6 mb-2">

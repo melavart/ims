@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.api.email;
 
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
+import nl.utwente.ps.inventory.api.borrow.BorrowRequestWithItemsDTO;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.utils.ReturnDueDate;
@@ -69,9 +70,10 @@ public class EmailServiceTestImpl implements EmailService {
     }
 
     @Override
-    public void sendBorrowRequested(BorrowRequestDTO borrowRequest, List<BorrowItemDTO> requestedItems) {
+    public void sendBorrowRequested(BorrowRequestWithItemsDTO borrowRequestWithItems) {
         // ignored
     }
+
 
     @Override
     public void sendBorrowRequestStatusChange(BorrowRequestDTO borrowRequest) {

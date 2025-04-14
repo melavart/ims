@@ -1,13 +1,18 @@
 package nl.utwente.ps.inventory.api;
 
 
-import nl.utwente.ps.inventory.api.category.*;
+import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
+import nl.utwente.ps.inventory.api.category.CategoryService;
+import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.*;
 import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
 import nl.utwente.ps.inventory.api.typevar.BoolVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
-import nl.utwente.ps.inventory.database.*;
+import nl.utwente.ps.inventory.database.ItemCollection;
+import nl.utwente.ps.inventory.database.ItemCondition;
+import nl.utwente.ps.inventory.database.ItemStatus;
+import nl.utwente.ps.inventory.database.VariableType;
 import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.utils.ApiUtils;
@@ -21,7 +26,9 @@ import org.springframework.test.web.servlet.setup.MockMvcBuilders;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.context.WebApplicationContext;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.List;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -29,30 +36,22 @@ import static org.junit.jupiter.api.Assertions.*;
 @ActiveProfiles("test")
 @Transactional
 class CollectionControllerTest {
+    private static final String API = "/api/collection/";
     @Autowired
     private WebApplicationContext webApplicationContext;
     private MockMvc mockMvc;
-
-
     @Autowired
     private CollectionService collectionService;
-
     @Autowired
     private CategoryService categoryService;
-
     @Autowired
     private CollectionMapper collectionMapper;
-
     @Autowired
     private CategoryMapper categoryMapper;
-
     @Autowired
     private TypeVarService typeVarService;
-
     @Autowired
     private ApiUtils apiUtils;
-
-    private static final String API = "/api/collection/";
     @Autowired
     private ItemService itemService;
 
@@ -83,16 +82,16 @@ class CollectionControllerTest {
         CollectionDTO savedCollection = collectionService.createCollection(createCol);
 
         assertNotNull(savedCollection.getId());
-        assertEquals(dto.getName(),savedCollection.getName());
-        assertEquals(dto.getType(),savedCollection.getType());
-        assertEquals(3,savedCollection.getTotalQuantity());
-        assertEquals(3,savedCollection.getAvailableQuantity());
-        assertEquals(dto.getDescription(),savedCollection.getDescription());
-        assertEquals(dto.getVendor(),savedCollection.getVendor());
-        assertEquals(dto.getRoom(),savedCollection.getRoom());
-        assertEquals(dto.getPosition(),savedCollection.getPosition());
+        assertEquals(dto.getName(), savedCollection.getName());
+        assertEquals(dto.getType(), savedCollection.getType());
+        assertEquals(3, savedCollection.getTotalQuantity());
+        assertEquals(3, savedCollection.getAvailableQuantity());
+        assertEquals(dto.getDescription(), savedCollection.getDescription());
+        assertEquals(dto.getVendor(), savedCollection.getVendor());
+        assertEquals(dto.getRoom(), savedCollection.getRoom());
+        assertEquals(dto.getPosition(), savedCollection.getPosition());
 
-        assertEquals(savedCollection,collectionService.getCollectionById(savedCollection.getId()));
+        assertEquals(savedCollection, collectionService.getCollectionById(savedCollection.getId()));
 
     }
 
@@ -111,13 +110,13 @@ class CollectionControllerTest {
     }
 
     @Test
-    void testCollectionItemAdd(){
+    void testCollectionItemAdd() {
         BaseCategoryDTO category = apiUtils.createCategory();
         CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
 
-        ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
-        ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
-        ItemDTO item3 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
+        ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
+        ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
+        ItemDTO item3 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
 
         List<ItemDTO> items = List.of(
                 collectionService.addUniqueItemToCollection(collection.getId(), item1),
@@ -128,14 +127,15 @@ class CollectionControllerTest {
         assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
         assertEquals(3, collection.getTotalQuantity());
     }
+
     @Test
-    void testCollectionItemRemove(){
+    void testCollectionItemRemove() {
         BaseCategoryDTO category = apiUtils.createCategory();
         CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
 
-        ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
-        ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
-        ItemDTO item3 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
+        ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
+        ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
+        ItemDTO item3 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
 
         ItemDTO createdItem1 = collectionService.addUniqueItemToCollection(collection.getId(), item1);
         ItemDTO createdItem2 = collectionService.addUniqueItemToCollection(collection.getId(), item2);
@@ -146,25 +146,27 @@ class CollectionControllerTest {
         assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
 
     }
+
     @Test
-    void testCollectionItemUpdate(){
+    void testCollectionItemUpdate() {
         BaseCategoryDTO category = apiUtils.createCategory();
         CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
 
-        ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD,ItemStatus.AVAILABLE);
+        ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
         ItemDTO createdItem1 = collectionService.addUniqueItemToCollection(collection.getId(), item1);
         List<ItemDTO> items = List.of(createdItem1);
         assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
 
-        ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.BROKEN,ItemStatus.UNAVAILABLE);
+        ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.BROKEN, ItemStatus.UNAVAILABLE);
         itemService.updateItem(createdItem1.getId(), item2);
         item2.setId(createdItem1.getId());
         List<ItemDTO> updated = List.of(item2);
         assertNotEquals(items, collectionService.getItemsInCollection(collection.getId()));
         assertEquals(updated, collectionService.getItemsInCollection(collection.getId()));
     }
+
     @Test
-    void testAddRemoveVariable(){
+    void testAddRemoveVariable() {
         BaseCategoryDTO category = apiUtils.createCategory();
         CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
 

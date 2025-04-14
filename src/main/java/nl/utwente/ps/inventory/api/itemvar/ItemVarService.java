@@ -32,6 +32,7 @@ public class ItemVarService {
 
     /**
      * Get all variables with the given name
+     *
      * @param name the variable name
      * @return all variables with that name
      */
@@ -44,7 +45,8 @@ public class ItemVarService {
 
     /**
      * Get all variables with the given name in the category
-     * @param name the name of the variable
+     *
+     * @param name     the name of the variable
      * @param category the category to search
      * @return all variables that match
      */
@@ -62,7 +64,7 @@ public class ItemVarService {
         itemVar.setName(variableName);
 
         Set<Object> values = new HashSet<>();
-        for(VariableDTO variable : getVariablesByName(variableName)) {
+        for (VariableDTO variable : getVariablesByName(variableName)) {
             typeVarService.findAllByVariable(variable)
                     .forEach(typeVar -> values.add(typeVar.getValue()));
         }
@@ -77,7 +79,7 @@ public class ItemVarService {
         itemVar.setName(variableName);
 
         Set<Object> values = new HashSet<>();
-        for(VariableDTO variable : getVariablesByNameAndCategory(variableName, category)) {
+        for (VariableDTO variable : getVariablesByNameAndCategory(variableName, category)) {
             typeVarService.findAllByVariable(variable)
                     .forEach(typeVar -> values.add(typeVar.getValue()));
         }
@@ -105,7 +107,7 @@ public class ItemVarService {
     }
 
     private void getAllFromCategory(Map<String, ItemVarDTO> itemVars, BaseCategoryDTO category) {
-        for(VariableDTO variable : categoryService.getVariables(category.getId())) {
+        for (VariableDTO variable : categoryService.getVariables(category.getId())) {
             ItemVarDTO itemVar;
             if (itemVars.containsKey(variable.getName())) {
                 itemVar = itemVars.get(variable.getName());

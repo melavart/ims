@@ -80,17 +80,17 @@ const Home = () => {
                 <h2 className="fw-bold mt-5">Pervasive Systems</h2>
                 <h3 className="fw-semibold">Inventory Management</h3>
                 <div className="container mb-5">
-                    <div className="d-flex gap-5 justify-content-center">
-                        {/*<CustomButton text={"Scanning items"} icon={"bi-upc-scan"}*/}
-                        {/*              handleClick={"/scan"}/>*/}
-                        <CustomButton text={"Borrowed items"} icon={"bi-receipt"}
-                                      handleClick={"#borrowed-items"}/>
-                        <CustomButton text={"View inventory"} icon={"bi-inboxes-fill"}
-                                      handleClick={"/inventory"}/>
-
+                    <div className="row gap-5 justify-content-center">
+                        <div className="col-sm-3" style={{maxWidth: "50%"}}>
+                            <CustomButton text={"Borrowed items"} icon={"bi-receipt"}
+                                          handleClick={"#borrowed-items"}/>
+                        </div>
+                        <div className="col-sm-3" style={{maxWidth: "50%"}}>
+                            <CustomButton text={"View inventory"} icon={"bi-inboxes-fill"}
+                                          handleClick={"/inventory"}/>
+                        </div>
                     </div>
                 </div>
-
             </div>
 
             {/*borrowed items */}

@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.borrow;
 
+import jakarta.annotation.Nonnull;
 import lombok.*;
 
 @Getter
@@ -11,14 +12,14 @@ import lombok.*;
 public class BorrowItemDTO {
 
     private Integer id;
-    @NonNull
+    @Nonnull
     private Integer userId;
-    @NonNull
+    @Nonnull
     private Integer itemCollectionId;
     private Integer itemId;
     private String itemName;
     private Integer requestId;
-    @NonNull
+    @Nonnull
     private Integer quantity;
     private Long borrowDate;
     private Long borrowedUntil;

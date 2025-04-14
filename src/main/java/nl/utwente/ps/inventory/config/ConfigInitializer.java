@@ -3,7 +3,6 @@ package nl.utwente.ps.inventory.config;
 import nl.utwente.ps.inventory.InventoryApplication;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.ApplicationContextInitializer;
 import org.springframework.context.ConfigurableApplicationContext;
 import org.springframework.lang.NonNull;

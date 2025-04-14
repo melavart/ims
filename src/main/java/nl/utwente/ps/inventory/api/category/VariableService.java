@@ -1,8 +1,8 @@
 package nl.utwente.ps.inventory.api.category;
 
 import nl.utwente.ps.inventory.api.exception.VariableNotFoundException;
-import nl.utwente.ps.inventory.mappers.VariableMapper;
 import nl.utwente.ps.inventory.database.Variable;
+import nl.utwente.ps.inventory.mappers.VariableMapper;
 import nl.utwente.ps.inventory.repository.VariableRepository;
 import org.springframework.stereotype.Service;
 

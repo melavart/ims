@@ -7,6 +7,7 @@ import org.mapstruct.Mapper;
 @Mapper(componentModel = "spring")
 public interface VariableMapper {
     VariableDTO variableToVariableDTO(Variable variable);
+
     Variable variableDTOToVariable(VariableDTO variable);
 
 }

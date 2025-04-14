@@ -2,16 +2,13 @@ package nl.utwente.ps.inventory.api;
 
 import com.fasterxml.jackson.databind.ObjectMapper;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
-import nl.utwente.ps.inventory.api.category.CategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
-import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.itemvar.ItemVarDTO;
 import nl.utwente.ps.inventory.api.itemvar.ItemVarService;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
-import nl.utwente.ps.inventory.database.TypeVar;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.utils.ApiUtils;
 import org.junit.jupiter.api.BeforeEach;
@@ -67,7 +64,7 @@ class ItemVarControllerTest {
     void testService() {
 
         List<ItemVarDTO> itemVars = new ArrayList<>();
-        for(int i = 0; i < item.variables().size(); i++) {
+        for (int i = 0; i < item.variables().size(); i++) {
             // variable[i] is the variable of value[i], since they are added "simultaneously" to the lists
             VariableDTO variable = item.variables().get(i);
             TypeVarDTO<?> typeVar = item.values().get(i);
@@ -154,7 +151,6 @@ class ItemVarControllerTest {
             assertEquals(itemVar, itemVarService.getByVariableNameAndCategory(v2.getName(), newCategory));
 
         }
-
 
 
     }

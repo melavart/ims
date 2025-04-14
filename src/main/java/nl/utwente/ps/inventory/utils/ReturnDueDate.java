@@ -39,23 +39,12 @@ public enum ReturnDueDate {
     private final String name;
 
     /**
-     *
      * @param lambda Function which converts a ZonedDateTime to a date before which the item is due
-     * @param name the name of the due date when shown in emails
+     * @param name   the name of the due date when shown in emails
      */
-    ReturnDueDate (UnaryOperator<ZonedDateTime> lambda, String name) {
+    ReturnDueDate(UnaryOperator<ZonedDateTime> lambda, String name) {
         this.lambda = lambda;
         this.name = name;
-    }
-
-
-    /**
-     * Get the date before which the return is due
-     * @param date the time which should be converted
-     * @return the converted time as the resulting before date
-     */
-    public ZonedDateTime getBeforeDate(ZonedDateTime date) {
-        return this.lambda.apply(date);
     }
 
     public static Set<ReturnDueDate> getNotificationDueDates() {
@@ -68,6 +57,7 @@ public enum ReturnDueDate {
 
     /**
      * Get the first day of the week the given date is in
+     *
      * @param date the date
      * @return the first date of the week of the given date
      */
@@ -75,6 +65,16 @@ public enum ReturnDueDate {
         DayOfWeek dayOfWeek = date.getDayOfWeek();
         // subtract 1, since monday=1 which is the first day of the week
         return date.minusDays(dayOfWeek.getValue() - 1L);
+    }
+
+    /**
+     * Get the date before which the return is due
+     *
+     * @param date the time which should be converted
+     * @return the converted time as the resulting before date
+     */
+    public ZonedDateTime getBeforeDate(ZonedDateTime date) {
+        return this.lambda.apply(date);
     }
 
 }

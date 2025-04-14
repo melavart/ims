@@ -201,7 +201,7 @@ public class UserService {
         String universityId = userSignupDTO.getUniversityId().toLowerCase();
         // check if the universityId start with s or m
         if (!universityId.startsWith("s") && !universityId.startsWith("m")) {
-            universityId = email.endsWith("@student.utwente.nl")? 's'+universityId : 'm'+universityId;
+            universityId = email.endsWith("@student.utwente.nl") ? 's' + universityId : 'm' + universityId;
         }
         // check if after the s or m, the universityId is followed by a number
         if (!StringUtils.isNumeric(universityId.substring(1))) {
@@ -244,6 +244,7 @@ public class UserService {
         userRepository.deleteAll();
     }
 
-    public record LoginResponse(UserDTO user, String token) { }
+    public record LoginResponse(UserDTO user, String token) {
+    }
 
 }
