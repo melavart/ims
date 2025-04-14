@@ -10,26 +10,24 @@ import org.springframework.stereotype.Service;
 
 import javax.crypto.SecretKey;
 import java.security.SecureRandom;
-import java.util.*;
+import java.util.Date;
+import java.util.Timer;
+import java.util.TimerTask;
 
 @Service
 public class JwtService {
 
+    private final SecureRandom random = new SecureRandom();
     @Value("${security.jwt.expiration-time}")
     private long jwtExpiration;
-
     @Value("${security.jwt.reset-password.expiration-time}")
     private long resetPasswordExpiration;
-
     @Value("${security.jwt.one-time-password.expiration-time}")
     private long oneTimePasswordExpiration;
-
     @Value("${security.jwt.key-rotation-interval}")
     private long keyRotationInterval;
-
     private volatile SecretKey currentKey;
     private volatile SecretKey previousKey;
-    private final SecureRandom random = new SecureRandom();
 
     @PostConstruct
     public void initKey() {
@@ -87,7 +85,8 @@ public class JwtService {
 
     /**
      * Generates a JWT token, used for user authentication
-     * @param email the email of the user who requests this token
+     *
+     * @param email      the email of the user who requests this token
      * @param expiration the expiration time of the token
      * @return the generated JWT token
      */
@@ -105,6 +104,7 @@ public class JwtService {
 
     /**
      * Generates a 4-digit number, used for one time password login
+     *
      * @return the generated 4-digit one time password
      */
     public OtpExpirationMapping generateOneTimePassword() {
@@ -127,8 +127,9 @@ public class JwtService {
 
     /**
      * Validates the given token and finds the email of the user
+     *
      * @param token the JWT token
-     * @param key the key to validate the token with
+     * @param key   the key to validate the token with
      * @return the email of the user to whom this token belongs to
      */
     private String findEmailInJwtToken(String token, SecretKey key) {
@@ -142,6 +143,7 @@ public class JwtService {
 
     /**
      * Validates the one time password token, by checking if the expiration has expired
+     *
      * @param otpExpirationMapping the expiration mapping containing the expiration date
      * @return if the one time password token is valid
      */
@@ -161,6 +163,7 @@ public class JwtService {
 
     /**
      * Parse the JWT token to validate it
+     *
      * @param token the JWT token
      */
     private void parseToken(String token) {
@@ -176,6 +179,7 @@ public class JwtService {
         }
     }
 
-    public record OtpExpirationMapping(Integer otp, Date expirationDate) {}
+    public record OtpExpirationMapping(Integer otp, Date expirationDate) {
+    }
 
 }

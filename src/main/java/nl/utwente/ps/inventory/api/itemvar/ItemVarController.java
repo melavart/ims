@@ -1,16 +1,14 @@
 package nl.utwente.ps.inventory.api.itemvar;
 
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
-import nl.utwente.ps.inventory.api.category.CategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
-import nl.utwente.ps.inventory.api.category.VariableDTO;
-import nl.utwente.ps.inventory.api.exception.ItemVarException;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestParam;
 import org.springframework.web.bind.annotation.RestController;
 
-import java.util.*;
+import java.util.List;
+import java.util.Optional;
 
 @RestController
 @RequestMapping("/api/itemvar")
@@ -25,7 +23,7 @@ public class ItemVarController {
     }
 
     @GetMapping("/")
-    public List<ItemVarDTO> getItemVars(@RequestParam(name="category") Optional<Integer> categoryId, @RequestParam(name="variable") Optional<String> variableName) {
+    public List<ItemVarDTO> getItemVars(@RequestParam(name = "category") Optional<Integer> categoryId, @RequestParam(name = "variable") Optional<String> variableName) {
 
         BaseCategoryDTO category;
 

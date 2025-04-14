@@ -10,8 +10,11 @@ import nl.utwente.ps.inventory.utils.ReturnDueDate;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
-import java.time.*;
+import java.time.Instant;
+import java.time.ZoneId;
+import java.time.ZonedDateTime;
 import java.time.temporal.ChronoUnit;
 import java.util.*;
 
@@ -44,7 +47,7 @@ public class ScheduledReturnReminderTask {
         // get if the current day of the week is the overview day
         boolean isOverviewDay = overviewDay.equals(now.getDayOfWeek().getValue());
 
-        for (UserDTO user: userService.findAllUsers()) {
+        for (UserDTO user : userService.findAllUsers()) {
             Map<ReturnDueDate, List<BorrowItemDTO>> reminderItems = getReminderItemsFromUser(user, now);
 
             // only send email if the reminder items contain at least 1 notifiction due date
@@ -59,6 +62,7 @@ public class ScheduledReturnReminderTask {
 
     /**
      * Checks whether any of the notification due dates is inside the given due dates
+     *
      * @param dueDates the due dates to check
      * @return if there is a due date that is in ReturnDueDate.getNotificationDueDates()
      */
@@ -69,6 +73,7 @@ public class ScheduledReturnReminderTask {
 
     /**
      * Get the current date time in the timezone defined by the settings truncated to days.
+     *
      * @return the current date time
      */
     public ZonedDateTime getCurrentDateTime() {
@@ -77,8 +82,9 @@ public class ScheduledReturnReminderTask {
 
     /**
      * Get the reminder items from the user
+     *
      * @param user the user who has borrowed items
-     * @param now the date to which the borrowed items are compared
+     * @param now  the date to which the borrowed items are compared
      * @return all reminder items mapped by their due date
      */
     public Map<ReturnDueDate, List<BorrowItemDTO>> getReminderItemsFromUser(UserDTO user, ZonedDateTime now) {
@@ -89,7 +95,7 @@ public class ScheduledReturnReminderTask {
         if (items.isEmpty()) return reminderItems;
 
 
-        for (BorrowItemDTO item: items) {
+        for (BorrowItemDTO item : items) {
             // already returned
             if (item.getReturnDate() != null) continue;
 

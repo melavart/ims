@@ -4,7 +4,6 @@ package nl.utwente.ps.inventory.api.filtering;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
-import nl.utwente.ps.inventory.api.itemvar.ItemVarDTO;
 import nl.utwente.ps.inventory.api.itemvar.ItemVarService;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
@@ -16,13 +15,11 @@ import nl.utwente.ps.inventory.repository.CollectionRepository;
 import nl.utwente.ps.inventory.utils.JpaSpecificationUtil;
 import org.springframework.data.jpa.domain.Specification;
 import org.springframework.stereotype.Service;
-import org.springframework.validation.ObjectError;
 
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
 import java.util.Set;
-import java.util.stream.Collectors;
 
 @Service
 public class FilterCollectionService {
@@ -50,7 +47,7 @@ public class FilterCollectionService {
     }
 
     public Set<CollectionDTO> getCollectionsByMultipleVariables(List<FilterVarDTO> variables) {
-        Set<CollectionDTO> collections =new HashSet<>();
+        Set<CollectionDTO> collections = new HashSet<>();
         for (FilterVarDTO filterVarDTO : variables) {
             List<CollectionDTO> varCollections = new ArrayList<>();
             Set<? extends TypeVarDTO<?>> vars = typeVarService.getTypeVarsByValue(filterVarDTO);
@@ -58,9 +55,8 @@ public class FilterCollectionService {
                 varCollections.add(collectionService.getCollectionById(var.getId().getItemId()));
             }
             if (collections.isEmpty()) {
-               collections.addAll(varCollections);
-            }
-            else {
+                collections.addAll(varCollections);
+            } else {
                 collections.retainAll(varCollections);
             }
         }
@@ -81,7 +77,6 @@ public class FilterCollectionService {
 
         return collectionMapper.collectionToDTOList(collectionRepository.findAll(spec));
     }
-
 
 
     public List<CollectionDTO> getCollectionsByCategory(Integer categoryId) {

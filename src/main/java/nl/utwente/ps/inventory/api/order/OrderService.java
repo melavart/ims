@@ -1,16 +1,14 @@
 package nl.utwente.ps.inventory.api.order;
 
-import jakarta.persistence.CollectionTable;
-import jakarta.persistence.metamodel.PluralAttribute;
-import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
-import nl.utwente.ps.inventory.api.projects.ProjectDTO;
 import nl.utwente.ps.inventory.api.projects.ProjectService;
-import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
-import nl.utwente.ps.inventory.database.*;
+import nl.utwente.ps.inventory.database.ItemCollection;
+import nl.utwente.ps.inventory.database.ItemCollectionType;
+import nl.utwente.ps.inventory.database.ItemOrder;
+import nl.utwente.ps.inventory.database.User;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.mappers.OrderMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
@@ -18,7 +16,7 @@ import nl.utwente.ps.inventory.repository.ItemOrderRepository;
 import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
 
-import java.util.*;
+import java.util.List;
 import java.util.stream.Collectors;
 
 @Service
@@ -80,7 +78,6 @@ public class OrderService {
             throw new InvalidOrderException("Quantity must be greater than 0");
         }
         order.setQuantity(updatedOrder.getQuantity());
-
 
 
         return orderMapper.toDTO(itemOrderRepository.save(orderMapper.toEntity(updatedOrder)));

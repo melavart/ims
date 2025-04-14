@@ -2,12 +2,13 @@ package nl.utwente.ps.inventory.api.projects;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
-import nl.utwente.ps.inventory.api.damage.ItemDamageDTO;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
 @RestController
 @RequestMapping("/api/projects")
 public class ProjectController {
@@ -19,6 +20,7 @@ public class ProjectController {
 
     /**
      * Constructor for projects controller
+     *
      * @param projectService service that does the CRUD operations
      */
     public ProjectController(ProjectService projectService) {
@@ -44,7 +46,8 @@ public class ProjectController {
     @Transactional
     @PostMapping("/")
     @ResponseStatus(HttpStatus.CREATED)
-    public ProjectDTO createDamageReport(@Valid @RequestBody CreateProjectDTO project) {
+    @PreAuthorize("hasAuthority('Employee')")
+    public ProjectDTO createProject(@Valid @RequestBody CreateProjectDTO project) {
         return projectService.createProject(project);
     }
 
@@ -55,7 +58,7 @@ public class ProjectController {
      * @return the collection associated with the identifier
      */
     @GetMapping("/{projectId}")
-    public ProjectDTO getProject(@Positive  @PathVariable Integer projectId){
+    public ProjectDTO getProject(@Positive @PathVariable Integer projectId) {
         return projectService.getProjectById(projectId);
     }
 
@@ -66,6 +69,7 @@ public class ProjectController {
      */
     @Transactional
     @DeleteMapping("/{projectId}")
+    @PreAuthorize("hasAuthority('Employee')")
     public void deleteProject(@Positive @PathVariable Integer projectId) {
         projectService.deleteProject(projectId);
     }

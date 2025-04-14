@@ -8,6 +8,6 @@ import lombok.*;
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
-public class CreateItemDamageDTO extends BaseItemDamageDTO{
-   private Integer borrowId;
+public class CreateItemDamageDTO extends BaseItemDamageDTO {
+    private Integer borrowId;
 }

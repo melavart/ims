@@ -7,7 +7,9 @@ import nl.utwente.ps.inventory.api.collection.CollectionService;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
 import nl.utwente.ps.inventory.api.collection.ItemService;
 import nl.utwente.ps.inventory.api.exception.DamageReportNotFoundException;
-import nl.utwente.ps.inventory.database.*;
+import nl.utwente.ps.inventory.database.ItemCollectionType;
+import nl.utwente.ps.inventory.database.ItemCondition;
+import nl.utwente.ps.inventory.database.ItemDamage;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.mappers.ItemDamageMapper;
 import nl.utwente.ps.inventory.repository.ItemDamageRepository;
@@ -27,7 +29,7 @@ public class DamageService {
     private final ItemService itemService;
     private final CollectionService collectionService;
 
-    public DamageService(ItemDamageRepository damageRepository, ItemDamageMapper damageMapper,BorrowItemService borrowService, BorrowItemMapper borrowItemMapper, ItemService itemService, CollectionService collectionService) {
+    public DamageService(ItemDamageRepository damageRepository, ItemDamageMapper damageMapper, BorrowItemService borrowService, BorrowItemMapper borrowItemMapper, ItemService itemService, CollectionService collectionService) {
         this.damageRepository = damageRepository;
         this.damageMapper = damageMapper;
         this.borrowService = borrowService;
@@ -35,12 +37,14 @@ public class DamageService {
         this.itemService = itemService;
         this.collectionService = collectionService;
     }
+
     @Transactional
-    public List<ItemDamageDTO> getAllDamageReports(){
-        return  damageMapper.damageToDTOList(damageRepository.findAll());
+    public List<ItemDamageDTO> getAllDamageReports() {
+        return damageMapper.damageToDTOList(damageRepository.findAll());
     }
+
     @Transactional
-    public ItemDamageDTO getDamageReportById(Integer reportId){
+    public ItemDamageDTO getDamageReportById(Integer reportId) {
         Optional<ItemDamage> damageReport = damageRepository.findById(reportId);
         return damageMapper.damageToDamageDTO(damageReport.orElseThrow(() -> new DamageReportNotFoundException(reportId)));
     }
@@ -66,7 +70,7 @@ public class DamageService {
         BorrowItemDTO borrow = borrowService.getBorrowItemById(createDamageReport.getBorrowId());
         newDamageReport.setBorrow(borrow);
 
-        changeItemDamageCondition(borrow,createDamageReport.getDamageCondition().toItemCondition(),createDamageReport );
+        changeItemDamageCondition(borrow, createDamageReport.getDamageCondition().toItemCondition(), createDamageReport);
 
         ItemDamage damageReportEntity = damageMapper.damageToDamageEntity(newDamageReport);
 
@@ -76,17 +80,17 @@ public class DamageService {
 
     @Transactional
     public void changeItemDamageCondition(BorrowItemDTO borrow, ItemCondition condition, CreateItemDamageDTO createDamageReport) {
-        CollectionDTO  collection = collectionService.getCollectionById(borrow.getItemCollectionId());
+        CollectionDTO collection = collectionService.getCollectionById(borrow.getItemCollectionId());
         ItemDTO item = itemService.getItemById(borrow.getItemId());
         //if the collection is unique change the state of the items
-        if (collection.getType() == ItemCollectionType.UNIQUE){
-           item.setCondition(condition);
-           itemService.updateItem(item.getId(), item);
-           Integer quantity = collection.getAvailableQuantity() - createDamageReport.getQuantity();
-           collectionService.updateCollectionAvailableQuantity(collection.getId(),quantity);
+        if (collection.getType() == ItemCollectionType.UNIQUE) {
+            item.setCondition(condition);
+            itemService.updateItem(item.getId(), item);
+            Integer quantity = collection.getAvailableQuantity() - createDamageReport.getQuantity();
+            collectionService.updateCollectionAvailableQuantity(collection.getId(), quantity);
         }
         //if the collection is bulk make less items available
-        else if(collection.getType() == ItemCollectionType.BULK){
+        else if (collection.getType() == ItemCollectionType.BULK) {
             collection.setAvailableQuantity(collection.getAvailableQuantity() - createDamageReport.getQuantity());
         }
     }

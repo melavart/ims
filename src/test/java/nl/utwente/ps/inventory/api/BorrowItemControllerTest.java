@@ -1,11 +1,10 @@
 package nl.utwente.ps.inventory.api;
+
 import com.fasterxml.jackson.databind.ObjectMapper;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserLoginDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
-import nl.utwente.ps.inventory.api.user.UserSignupDTO;
-import nl.utwente.ps.inventory.database.BorrowItem;
 import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.middleware.JwtService;
 import nl.utwente.ps.inventory.utils.ApiUtils;
@@ -32,21 +31,16 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @DirtiesContext(classMode = DirtiesContext.ClassMode.AFTER_CLASS)
 class BorrowItemControllerTest {
 
+    private static final String API = "/api/borrowedItems/";
     @Autowired
     private WebApplicationContext webApplicationContext;
-
     @Autowired
     private ObjectMapper objectMapper;
-
     @Autowired
     private UserService userService;
-
     @Autowired
     private JwtService jwtService;
-
     private MockMvc mockMvc;
-    private static final String API = "/api/borrowedItems/";
-
     private String token;
     @Autowired
     private ApiUtils apiUtils;

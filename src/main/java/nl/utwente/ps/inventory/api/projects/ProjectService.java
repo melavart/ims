@@ -21,7 +21,7 @@ public class ProjectService {
     private final ProjectMapper projectMapper;
     private final UserService userService;
 
-    public ProjectService(ProjectRepository projectRepository, ProjectMapper projectMapper,@Lazy UserService userService) {
+    public ProjectService(ProjectRepository projectRepository, ProjectMapper projectMapper, @Lazy UserService userService) {
         this.projectRepository = projectRepository;
         this.projectMapper = projectMapper;
         this.userService = userService;
@@ -37,7 +37,7 @@ public class ProjectService {
     }
 
     public ProjectDTO createProject(CreateProjectDTO createProjectDTO) {
-        if (projectRepository.existsByName(createProjectDTO.getName())){
+        if (projectRepository.existsByName(createProjectDTO.getName())) {
             throw new ProjectAlreadyExistsException(createProjectDTO.getName());
         }
         ProjectDTO dto = projectMapper.createProjectDTOToProjectDTO(createProjectDTO);
@@ -48,7 +48,7 @@ public class ProjectService {
         return projectMapper.projectToProjectDTO(project);
     }
 
-    public ProjectDTO updateProject(Integer projectId,ProjectDTO projectDTO) {
+    public ProjectDTO updateProject(Integer projectId, ProjectDTO projectDTO) {
         ProjectDTO project = getProjectById(projectId);
         project.setName(projectDTO.getName());
         project.setStartDate(projectDTO.getStartDate());
@@ -61,6 +61,7 @@ public class ProjectService {
     public void deleteProject(Integer projectId) {
         projectRepository.deleteById(projectId);
     }
+
     public boolean existsProjectByName(String name) {
         return projectRepository.existsByName(name);
     }

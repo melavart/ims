@@ -29,9 +29,6 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final UserDetailsService userDetailsService;
     private final Environment environment;
 
-    @Value("${security.enabled:true}")
-    private boolean securityEnabled;
-
     private final Set<String> authorizationFreePaths = new HashSet<>(Arrays.asList(
             "/api", "/api/error",
             "/api/user/login", "/api/user/signup",
@@ -50,7 +47,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         // Continue filterChain when the request does not require a token
         String path = request.getRequestURI();
-        if (!path.startsWith("/api") || authorizationFreePaths.contains(path) || (environment.matchesProfiles("dev", "test") && !securityEnabled)) {
+        if (!path.startsWith("/api") || authorizationFreePaths.contains(path) || environment.matchesProfiles("test")) {
             filterChain.doFilter(request, response);
             return;
         }

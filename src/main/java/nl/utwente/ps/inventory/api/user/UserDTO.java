@@ -28,6 +28,7 @@ public class UserDTO {
 
     /**
      * Get the full name of the user
+     *
      * @return {firstName} {lastName}
      */
     public String getFullName() {

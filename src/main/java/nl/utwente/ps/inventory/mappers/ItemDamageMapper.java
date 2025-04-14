@@ -10,7 +10,9 @@ import java.util.List;
 @Mapper(componentModel = "spring", uses = {CollectionMapper.class, ItemMapper.class, CategoryMapper.class})
 public interface ItemDamageMapper {
     ItemDamageDTO damageToDamageDTO(ItemDamage itemDamage);
+
     ItemDamageDTO createDamageDTOToItemDamageDTO(CreateItemDamageDTO createItemDamageDTO);
+
     CreateItemDamageDTO damageDTOToItemDamageDTO(ItemDamageDTO createItemDamageDTO);
 
     ItemDamage damageToDamageEntity(ItemDamageDTO itemDamageDTO);
