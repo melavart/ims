@@ -2,7 +2,7 @@ import ApiRequestData from "../../utils/api.jsx";
 import ConfirmationModal from "../modals/ConfirmationModal.jsx";
 import {setAlert} from "../Alert.jsx";
 
-function SupervisorRequestList({request, reload, users}) {
+function SupervisorRequestList({request, reload, supervisors}) {
     let modifyRequestState = new ApiRequestData("/api/supervisor/employee/request", "PUT", true);
 
     if (!request.hasData()) {
@@ -24,15 +24,15 @@ function SupervisorRequestList({request, reload, users}) {
         <tbody>
         {
             request.response().map(x => {
-                if (x.status !== 0 || users[x.guestId] == null) {
+                if (x.status !== 0) {
                     return <></>;
                 }
 
-                return <tr key={x.guestId}>
-                    <td>{users[x.guestId].email}</td>
+                return <tr key={supervisors.getId(x)}>
+                    <td>{supervisors.getEmail(x)}</td>
                     <td>
                         <ConfirmationModal buttonText="Deny request" buttonClasses="btn btn-outline-danger"
-                                           apiHelper={modifyRequestState} pathExtension={"/" + x.guestId + "/deny"}
+                                           apiHelper={modifyRequestState} pathExtension={"/" + supervisors.getId(x) + "/deny"}
                                            onCompleted={() => {
                                                setAlert("success", "Denied the request");
                                                reload();
@@ -44,7 +44,7 @@ function SupervisorRequestList({request, reload, users}) {
                     <td>
                         <ConfirmationModal buttonText="Accept request" buttonClasses="btn btn-outline-success"
                                            apiHelper={modifyRequestState}
-                                           pathExtension={"/" + x.guestId + "/approve"}
+                                           pathExtension={"/" + supervisors.getId(x) + "/approve"}
                                            onCompleted={() => {
                                                setAlert("success", "Accepted the request");
                                                reload();

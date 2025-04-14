@@ -1,7 +1,7 @@
 import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../Alert.jsx";
 
-function SupervisorList({request, isEmployee, reload, users}) {
+function SupervisorList({request, isEmployee, reload, supervisors}) {
     let removeSupervisorRequest;
 
     if (isEmployee) {
@@ -46,16 +46,12 @@ function SupervisorList({request, isEmployee, reload, users}) {
         <tbody>
         {
             request.response().map(x => {
-                if ((!isEmployee && users[x.employeeId] == null) || (isEmployee && users[x.guestId] == null)) {
-                    return <></>;
-                }
-
                 if (x.status === 0) {
                     return <></>;
                 }
 
-                return <tr key={isEmployee ? x.guestId : x.employeeId}>
-                    <td>{isEmployee ? users[x.guestId].email : users[x.employeeId].email}</td>
+                return <tr key={supervisors.getId(x)}>
+                    <td>{supervisors.getEmail(x)}</td>
                     <td>
                         {
                             x.status === 1 ?

@@ -2,7 +2,7 @@ import ApiRequestData from "../../utils/api.jsx";
 import ConfirmationModal from "../modals/ConfirmationModal.jsx";
 import {setAlert} from "../Alert.jsx";
 
-function GuestRequestList({request, reload, users}) {
+function GuestRequestList({request, reload, supervisors}) {
     let removeSupervisorRequest = new ApiRequestData("/api/supervisor/user", "DELETE", true);
 
     if (!request.hasData()) {
@@ -23,15 +23,16 @@ function GuestRequestList({request, reload, users}) {
         <tbody>
         {
             request.response().map(x => {
-                if (x.status !== 0 || users[x.employeeId] == null) {
+                if (x.status !== 0) {
                     return <></>;
                 }
 
-                return <tr key={x.employeeId}>
-                    <td>{users[x.employeeId].email}</td>
+                return <tr key={supervisors.getId(x)}>
+                    <td>{supervisors.getEmail(x)}</td>
                     <td>
                         <ConfirmationModal buttonText="Remove request" buttonClasses="btn btn-outline-danger"
-                                           apiHelper={removeSupervisorRequest} pathExtension={"/" + x.employeeId}
+                                           apiHelper={removeSupervisorRequest}
+                                           pathExtension={"/" + supervisors.getId(x)}
                                            onCompleted={() => {
                                                setAlert("success", "Deleted the request");
                                                reload();
