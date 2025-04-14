@@ -30,7 +30,8 @@ function GroupedTable({collection, reload}) {
                            items: null,
                            count: 1,
                            maxCount: collection.availableQuantity - bagCount,
-                           opened: new Date()
+                           opened: new Date(),
+                           canBorrow: true
                        });
                    }}>
             Add to bag

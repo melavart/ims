@@ -1,4 +1,4 @@
-import {Link, useParams, useSearchParams} from "react-router-dom";
+import {Link, useParams} from "react-router-dom";
 import ErrorPage from "../ErrorPage.jsx";
 import BorrowModal from "../../components/modals/BorrowModal.jsx";
 import IndividualTable from "../../components/inventory/IndividualItemTable.jsx";
@@ -99,7 +99,8 @@ function BulkBorrowForm({apiData, itemData}) {
                 items: items,
                 count: -1,
                 maxCount: -1,
-                opened: new Date()
+                opened: new Date(),
+                canBorrow: true
             });
         } else if (collection.type === 1) {
             let borrowing = Math.min(collection.availableQuantity - bag.getCount(collection.type, collection.id), count);
@@ -113,7 +114,8 @@ function BulkBorrowForm({apiData, itemData}) {
                 items: [],
                 count: borrowing,
                 maxCount: collection.availableQuantity - bag.getCount(collection.type, collection.id),
-                opened: new Date()
+                opened: new Date(),
+                canBorrow: true
             });
         } else if (collection.type === 2) {
             modalContextProvider.getContext("Borrow.Modal").show({
@@ -125,7 +127,8 @@ function BulkBorrowForm({apiData, itemData}) {
                 items: [],
                 count: count,
                 maxCount: 100,
-                opened: new Date()
+                opened: new Date(),
+                canBorrow: true
             });
         }
     }
