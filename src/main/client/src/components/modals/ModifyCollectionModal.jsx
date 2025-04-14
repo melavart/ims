@@ -5,14 +5,20 @@ import createVariableFormRow from "../../utils/VariableRow.jsx";
 import {StateForm} from "../form/StateForm.jsx";
 import {setAlert} from "../Alert.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
+import FormSelect from "../form/FormSelect.jsx";
+import FormInput from "../form/FormInput.jsx";
+import FormTextArea from "../form/FormTextArea.jsx";
 
 function ModifyCollectionModal({collection, currentVars, refresh}) {
+    const projectData = new ApiRequestData("/api/projects/", "GET", false, false);
     const varData = new ApiRequestData("/api/category/" + collection.category.id, "GET", false, false);
     const updateVarData = new ApiRequestData(`/api/collections/${collection.id}/variable`, "PUT", true);
+    const updateCollectionData = new ApiRequestData(`/api/collections/collection/${collection.id}`, "PUT", true);
     const modalContextProvider = useContext(GlobalModalContext);
     const modifyCollectionContext = modalContextProvider.createContext("Collection.Modify.Modal", null);
 
     varData.request(null, null, true);
+    projectData.request(null, null, true);
 
     function variableModifier(variable) {
         const currentVar = currentVars.find(x => x.typeVar.id.variableId === variable.id);
@@ -92,6 +98,37 @@ function ModifyCollectionModal({collection, currentVars, refresh}) {
         </StateForm>
     }
 
+    async function updateCollection({data}) {
+        // TODO: Check with backend
+        if (data.get("project") === "error") {
+            setAlert("danger", "Please wait for the projects to load!");
+            return;
+        }
+
+        const requestBody = {
+            name: data.get("collectionName"),
+            description: data.get("description"),
+            vendor: data.get("vendor"),
+            room: data.get("room"),
+            position: data.get("position"),
+            project: data.get("project") === "null" ? null : {id: data.get("project")}
+        }
+
+        const result = await updateCollectionData.request(requestBody);
+
+        if (!result.success) {
+            if (!result.shownError) {
+                setAlert("danger", `Failed to update information (${result.status})`);
+            }
+
+            return false;
+        }
+
+        setAlert("success", "Updated the collection information");
+        refresh();
+        return true;
+    }
+
     return <div className="modal fade" id="modifyCollection" tabIndex="-1" aria-labelledby="modifyCollection"
                 aria-hidden="true" ref={modifyCollectionContext.modalRef}>
         <div className="modal-dialog">
@@ -103,6 +140,51 @@ function ModifyCollectionModal({collection, currentVars, refresh}) {
                 </div>
                 <div className="modal-body">
                     <h4>Basic information</h4>
+                    <StateForm asyncAction={updateCollection}>
+                        <div className="mb-3">
+                            <label className="form-label">Name</label>
+                            <FormInput className="form-control" defaultValue={collection.name} required={true}
+                                       name="collectionName"/>
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Description</label>
+                            <FormTextArea className="form-control" defaultValue={collection.description}
+                                          name="description" rows="3"></FormTextArea>
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Vendor</label>
+                            <FormInput type="text" defaultValue={collection.vendor} className="form-control"
+                                       name="vendor"/>
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Room</label>
+                            <FormInput type="text" defaultValue={collection.room} className="form-control" name="room"/>
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Position of item within room (for example a shelf
+                                label)</label>
+                            <FormInput type="text" defaultValue={collection.position} className="form-control"
+                                       name="position"/>
+                        </div>
+                        <div className="mb-3">
+                            <label className="form-label">Project</label>
+                            <FormSelect className="form-select"
+                                        defaultValue={collection.project == null ? "null" : collection.project.id}
+                                        required={true}
+                                        name="project">
+                                {
+                                    projectData.hasData() ?
+                                        <>
+                                            <option value="null">No project selected</option>
+                                            {projectData.response().map(x => <option key={x.id}
+                                                                                     value={x.id}>{x.name}</option>)}
+                                        </> :
+                                        <option value="error">Loading projects...</option>
+                                }
+                            </FormSelect>
+                        </div>
+                        <FormSubmitButton text="Apply modifications" apiRequest={updateCollectionData} classes="w-100"/>
+                    </StateForm>
                     <hr/>
                     <h4>Variables</h4>
                     {
