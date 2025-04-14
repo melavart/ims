@@ -40,7 +40,11 @@ function CreateRequests({onComplete}) {
                 setAlert("success", "Created the new request.");
                 onComplete();
             } else if (!response.shownError) {
-                setAlert("danger", `Failed to create the request (${response.status})`);
+                if (response.status === 409) {
+                    setAlert("danger", "Failed to create request, there is already an open request to this supervisor.");
+                } else {
+                    setAlert("danger", `Failed to create the request (${response.status})`);
+                }
             }
         });
     }

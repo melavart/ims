@@ -22,7 +22,7 @@ function CreateItem() {
     const createData = new ApiRequestData("/api/collections/", "POST", true);
     const [collectionType, setCollectionType] = useState("1");
 
-    if (!session.isAdmin()) {
+    if (!session.isEmployee()) {
         return <ErrorPage status={403}/>
     }
 
@@ -212,7 +212,7 @@ function CreateItem() {
         <StateForm asyncAction={createItemCollection}>
             <div className="mb-3">
                 <label className="form-label">Item collection name*</label>
-                <FormInput type="text" className="form-control" name="collectionName" required/>
+                <FormInput type="text" className="form-control" name="collectionName" required={true}/>
             </div>
             <div className="mb-3">
                 <label className="form-label">Description</label>
@@ -257,7 +257,7 @@ function CreateItem() {
             </div>
             <div className="mb-3">
                 <label className="form-label">Project*</label>
-                <FormSelect className="form-select" value={collectionType} required={true} name={"project"}>
+                <FormSelect className="form-select" required={true} name={"project"}>
                     {
                         projectData.hasData() ?
                             <>
