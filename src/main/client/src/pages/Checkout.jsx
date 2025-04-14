@@ -270,7 +270,7 @@ function Checkout() {
         }
 
         const request = {
-            borrowRequest: {supervisorId: supervisor},
+            borrowRequest: {employeeId: supervisor},
             borrowedItems: items
         };
 
