@@ -43,9 +43,12 @@ function CheckoutTable({bag, itemData}) {
         }
 
         return (<tr key={item.collectionId + "|" + item.itemId}>
-            <th scope="row">{item.collectionId}</th>
-            <th scope="row">{item.type === 0 ? item.itemId : <></>}</th>
-            <td>{item.itemName}</td>
+            <td>
+                <Link onClick={() => context.hide()}
+                      to={"/inventory/" + item.collectionId + "?itemId=" + item.itemId}>
+                    {item.itemName} ({item.itemId})
+                </Link>
+            </td>
             <td>{item.count}{error}</td>
             <td>
                 <button type="button" className="btn btn-sm btn-outline-danger text-danger-emphasis"
@@ -74,9 +77,12 @@ function CheckoutTable({bag, itemData}) {
         }
 
         return (<tr key={item.collectionId + "|" + item.itemId}>
-            <th scope="row">{item.collectionId}</th>
-            <th scope="row">{item.type === 0 ? item.itemId : <></>}</th>
-            <td>{item.itemName}</td>
+            <td>
+                <Link to={"/inventory/" + item.collectionId}
+                      onClick={() => context.hide()}>
+                    {item.itemName}
+                </Link>
+            </td>
             <td className="d-flex">
                 {
                     itemData.collections[item.collectionId] == null ?
@@ -98,9 +104,12 @@ function CheckoutTable({bag, itemData}) {
 
     function checkoutRowInfinite(bag, item) {
         return (<tr key={item.collectionId + "|" + item.itemId}>
-            <th scope="row">{item.collectionId}</th>
-            <th scope="row">{item.type === 0 ? item.itemId : <></>}</th>
-            <td>{item.itemName}</td>
+            <td>
+                <Link to={"/inventory/" + item.collectionId}
+                      onClick={() => context.hide()}>
+                    {item.itemName}
+                </Link>
+            </td>
             <td>
                 <FormInput className="form-control" type="number" defaultValue={item.count} min={1} max={100}
                            name={item.itemName} onChange={x => bag.setItems(item.type, item.collectionId, x)}/>
