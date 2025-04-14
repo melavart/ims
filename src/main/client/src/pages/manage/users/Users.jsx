@@ -38,8 +38,8 @@ function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInf
             </td>
             <td colSpan="2">
                 <form>
-                    <div className="input-group mb-2">
-                        <select className="form-select" id={`role-select-${userId}`} aria-label="change role">
+                    <div className="input-group flex-column flex-md-row">
+                        <select className="form-select mb-2 mb-md-0" id={`role-select-${userId}`} aria-label="change role">
                             <option value={JSON.stringify(opt1Value)}>{opt1}</option>
                             <option value={JSON.stringify(opt2Value)}>{opt2}</option>
                             <option value={JSON.stringify(opt3Value)}>{opt3}</option>
@@ -126,33 +126,38 @@ function Users() {
     return (
         <div>
             <div className="mt-4 mb-3 d-flex justify-content-center">
-                <div className="input-group px-2" style={{width: "30%"}}> 
-                    <span className="input-group-text">
-                        <i className="bi bi-funnel"/>
-                    </span>
-                    <input type="text" placeholder="Filter by name.." className="form-control"
-                           value={searchName} onChange={(event) => setSearchName(event.target.value)}/>
-                </div>
-                <div className="input-group" style={{width: "30%"}}>
-                    <div className="dropdown">
-                        <button className="btn btn-primary dropdown-toggle" type="button"
-                                data-bs-toggle="dropdown" aria-expanded="false" style={{minWidth: "280px"}}>
-                            {!showOnlyBorrowed ? "Show all users" : "Only users with borrowed items"}
-                        </button>
-                        <ul className="dropdown-menu">
-                            <li><a className="dropdown-item" href="#"
-                                   onClick={() => setShowOnlyBorrowed(false)}>
-                                Show all users</a></li>
-                            <li><a className="dropdown-item" href="#"
-                                   onClick={() => {setShowOnlyBorrowed(true)
-                                    fetchBorrowedUsers();}
-                                   }>
-                                Only users with borrowed items</a></li>
-                        </ul>
+            <div className="row mx-2 mx-md-4">
+                    <div className="col-9 col-md-6 mb-2">
+                        <div className="input-group"> 
+                            <span className="input-group-text">
+                                <i className="bi bi-funnel"/>
+                            </span>
+                            <input type="text" placeholder="Filter by name.." className="form-control"
+                                value={searchName} onChange={(event) => setSearchName(event.target.value)}/>
+                        </div>
+                    </div>
+                    <div className="input-group" style={{width: "30%"}}>
+                        <div className="dropdown">
+                            <button className="btn btn-primary dropdown-toggle" type="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false" style={{minWidth: "280px"}}>
+                                {!showOnlyBorrowed ? "Show all users" : "Only users with borrowed items"}
+                            </button>
+                            <ul className="dropdown-menu">
+                                <li><a className="dropdown-item" href="#"
+                                    onClick={() => setShowOnlyBorrowed(false)}>
+                                    Show all users</a></li>
+                                <li><a className="dropdown-item" href="#"
+                                    onClick={() => {setShowOnlyBorrowed(true)
+                                        fetchBorrowedUsers();}
+                                    }>
+                                    Only users with borrowed items</a></li>
+                            </ul>
+                        </div>
                     </div>
                 </div>
             </div>
-            <table className="table table-striped table-hover body-secondary mx-auto"
+            <div className="table-responsive">
+            <table className="table table-striped table-hover body-secondary mx-auto px-2"
                    style={{width: "85%"}}>
                 <thead>
                 <tr>
@@ -194,6 +199,7 @@ function Users() {
                         )}
                 </tbody>
             </table>
+            </div>
             <UserModal name={modalUserInfo.name} userID={modalUserInfo.userID} mail={modalUserInfo.mail} id={modalUserInfo.id}/>
         </div>
     );

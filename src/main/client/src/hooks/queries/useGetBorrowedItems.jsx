@@ -3,12 +3,15 @@ import {setAlert} from "../../components/Alert";
 import {GlobalContext} from "../../pages/Layout.jsx";
 
 
+
 const useGetBorrowedItems = () => {
     const {session} = useContext(GlobalContext);
     const [jsonBorrows, setJsonBorrows] = useState([]);
     const [loadingBorrows, setLoadingBorrows] = useState(false);
 
-    const fetchBorrowedItems = async (id) => {
+    const fetchBorrowedItems = async () => {
+        console.log(session.session.account.id);
+        const id = session.session.account.id;
         if (id) {
             setLoadingBorrows(true);
             try {
@@ -17,7 +20,7 @@ const useGetBorrowedItems = () => {
                     method: "GET",
                     headers: {
                         "Content-Type": "application/json",
-                        "Authentication": session.session.token
+                        "Authorization": "Bearer " + session.session.token
                     }
                 });
 
@@ -47,6 +50,7 @@ export default useGetBorrowedItems;
 const useGetUsersWithBorrowedItems = () => {
     const [jsonBorrowedUsers, setJsonBorrowedUsers] = useState([]);
     const [loadingBorrowedUsers, setLoadingBorrowedUsers] = useState(false);
+    const {session} = useContext(GlobalContext);
 
     const fetchBorrowedUsers = async () => {
   
@@ -56,6 +60,7 @@ const useGetUsersWithBorrowedItems = () => {
                     method: "GET",
                     headers: {
                         "Content-Type": "application/json",
+                        "Authorization": "Bearer " + session.session.token
                     }
                 });
 
