@@ -401,7 +401,6 @@ public class BorrowItemService {
         }
     }
 
-
     @Transactional
     public List<UserDTO> findUsersWithBorrowItems() {
 

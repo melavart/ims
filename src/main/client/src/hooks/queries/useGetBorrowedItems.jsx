@@ -17,7 +17,7 @@ const useGetBorrowedItems = () => {
                     method: "GET",
                     headers: {
                         "Content-Type": "application/json",
-                        "Authentication": session.session.token
+                        "Authorization": `Bearer ${session.session.token}`
                     }
                 });
 
@@ -49,37 +49,36 @@ const useGetUsersWithBorrowedItems = () => {
     const [loadingBorrowedUsers, setLoadingBorrowedUsers] = useState(false);
 
     const fetchBorrowedUsers = async () => {
-  
-            setLoadingBorrowedUsers(true);
-            try {
-                const response = await fetch(`http://localhost:8080/api/user/userWithBorrowedItems`, {
-                    method: "GET",
-                    headers: {
-                        "Content-Type": "application/json",
-                    }
-                });
 
-                if (!response.ok) {
-                    const errorMessage = await response.text();
-                    setAlert(`Failed to fetch borrowed users. Details: ${response.status} and ${errorMessage}`);
-                    setLoadingBorrowedUsers(false);
-                    return;
+        setLoadingBorrowedUsers(true);
+        try {
+            const response = await fetch(`http://localhost:8080/api/user/userWithBorrowedItems`, {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
                 }
+            });
+
+            if (!response.ok) {
+                const errorMessage = await response.text();
+                setAlert(`Failed to fetch borrowed users. Details: ${response.status} and ${errorMessage}`);
+                setLoadingBorrowedUsers(false);
+                return;
+            }
             const data = await response.json();
             setJsonBorrowedUsers(data);
-            } catch (error) {
-                setAlert("error", `An unexpected error occurred. Details: ${error}`);
-            } finally {
-                setLoadingBorrowedUsers(false);
-            }
+        } catch (error) {
+            setAlert("error", `An unexpected error occurred. Details: ${error}`);
+        } finally {
+            setLoadingBorrowedUsers(false);
         }
-    
+    }
 
-    
+
     return {jsonBorrowedUsers, fetchBorrowedUsers, loadingBorrowedUsers}
 }
 
-export { useGetUsersWithBorrowedItems };
+export {useGetUsersWithBorrowedItems};
 
 
 

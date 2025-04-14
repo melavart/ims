@@ -9,30 +9,32 @@ function GroupedTable({collection, reload}) {
 
     function GroupedButton() {
         if (collection.availableQuantity === 0) {
-            return <button className="btn btn-outline-primary" type="button" disabled>Add to bag</button>;
+            return (<span className="badge text-bg-danger text-light rounded-pill mb-2">
+                Unavailable
+            </span>);
         }
 
         const bagCount = bag.getCount(collection.type, collection.id)
         if (collection.availableQuantity <= bagCount) {
-            return <button className="btn btn-outline-primary" type="button" disabled>Already added to bag</button>;
+            return <span className="badge text-bg-warning text-light rounded-pill mb-2">
+                    Already added
+                </span>;
         }
 
-        return (<button className="btn btn-outline-primary" type="button"
-                        onClick={() => {
-                            modalContextProvider.getContext("Borrow.Modal").show({
-                                collection: {
-                                    id: collection.id,
-                                    name: collection.name,
-                                    type: collection.type
-                                },
-                                items: null,
-                                count: 1,
-                                maxCount: collection.availableQuantity - bagCount,
-                                opened: new Date()
-                            });
-                        }}>
+        return (<a className="badge text-bg-primary text-light rounded-pill mb-2" type="button"
+                   onClick={() => {
+                       modalContextProvider.getContext("Borrow.Modal").show({
+                           collection: {
+                               id: collection.id, name: collection.name, type: collection.type
+                           },
+                           items: null,
+                           count: 1,
+                           maxCount: collection.availableQuantity - bagCount,
+                           opened: new Date()
+                       });
+                   }}>
             Add to bag
-        </button>);
+        </a>);
     }
 
     function ManageGroupButton() {
@@ -41,38 +43,28 @@ function GroupedTable({collection, reload}) {
         }
 
         return <>
-            <td>
-                <button className="btn btn-outline-primary" type="button" onClick={() => {
-                    modalContextProvider.getContext("Manage.Collection.Group.Modal").show({id: collection.id});
-                }}>
-                    Manage
-                </button>
-            </td>
+            <a className="badge text-bg-primary text-light rounded-pill mb-2" type="button" onClick={() => {
+                modalContextProvider.getContext("Manage.Collection.Group.Modal").show({id: collection.id});
+            }}>
+                Manage
+            </a>
         </>;
     }
 
     return (<>
         <ManageGroupModal reload={reload}/>
-        <table className="table table-hover text-start table-transparent table-body">
-            <thead>
-            <tr>
-                <th scope="col">Total</th>
-                <th scope="col">Stock</th>
-                <th scope="col"></th>
-                {session.isAdmin() ? <th></th> : <></>}
-            </tr>
-            </thead>
-            <tbody>
-            <tr>
-                <td>{collection.totalQuantity}</td>
-                <td>{collection.availableQuantity}</td>
-                <td>
+        <ul className="list-group mt-5">
+            <li className="list-group-item d-flex justify-content-between align-items-start">
+                <div className="ms-2 me-auto">
+                    <div className="fw-bold">Available: {collection.availableQuantity}</div>
+                    Total: {collection.totalQuantity}
+                </div>
+                <div className="d-flex justify-content-end flex-column">
                     <GroupedButton/>
-                </td>
-                <ManageGroupButton/>
-            </tr>
-            </tbody>
-        </table>
+                    <ManageGroupButton/>
+                </div>
+            </li>
+        </ul>
     </>);
 }
 

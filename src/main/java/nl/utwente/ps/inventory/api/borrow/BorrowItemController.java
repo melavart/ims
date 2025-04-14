@@ -61,6 +61,17 @@ public class BorrowItemController {
         return borrowItemService.getBorrowItemsByCollection(collectionId, numberOfItems, userService.getUserIdFromSession());
     }
 
+    @PostMapping("/findByUser")
+    @PreAuthorize("hasAuthority('Admin')")
+    public List<BorrowItemDTO> findBorrowRequestsByUserId(@RequestBody Integer userId) {
+        // Optional: Validate user exists
+        UserDTO user = userService.findUserById(userId);
+        if (user == null) {
+            throw new IllegalArgumentException("User not found");
+        }
+        return borrowItemService.getAllBorrowItemsByUserId(userId);
+    }
+
     @PostMapping("/")
     @PreAuthorize("hasAuthority('Employee')")
     public List<BorrowItemDTO> addBorrowItems(@RequestBody List<BorrowItemDTO> body) {

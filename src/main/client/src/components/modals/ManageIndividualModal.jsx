@@ -71,10 +71,6 @@ function ManageIndividualModal({reload}) {
                 <div className="modal-footer">
                     <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">Close
                     </button>
-                    <button type="submit" className="btn btn-outline-primary" data-bs-dismiss="modal"
-                            onSubmit={ev => ev.preventDefault()}>
-                        Add to bag
-                    </button>
                 </div>
             </div>
         </div>

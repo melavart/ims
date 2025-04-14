@@ -11,6 +11,8 @@ import GroupedTable from "../../components/inventory/GroupedItemTable.jsx";
 import QrModal from "../../components/modals/QrModal.jsx";
 import QrButton from "../../components/QrButton.jsx";
 import {getFullUrl} from "../../utils/qr.jsx";
+import ToolTip from "../../components/ToolTip.jsx";
+import ModifyCollectionModal from "../../components/modals/ModifyCollectionModal.jsx";
 
 function createItemTable(collection, items, reload) {
     if (collection.type === 0) {
@@ -47,6 +49,16 @@ function maxBorrowCount(bag, collection, stock) {
     return 0;
 }
 
+function compareStates(a, b) {
+    if (a.condition < b.condition) {
+        return -1;
+    }
+    if (a.condition > b.condition) {
+        return 1;
+    }
+    return 0;
+}
+
 function BulkBorrowForm({apiData, itemData}) {
     const {bag} = useContext(GlobalContext);
     const modalContextProvider = useContext(GlobalModalContext);
@@ -67,9 +79,9 @@ function BulkBorrowForm({apiData, itemData}) {
 
         if (collection.type === 0) {
             let items = [];
-            for (const item of itemData.response()) {
-                if (item.status === 0 && item.condition !== 2) {
-                    items.push({id: item.id, state: item.condition});
+            for (const item of [...itemData.response()].sort(compareStates)) {
+                if (item.status === 0 && item.condition !== 2 && bag.getCount(0, item.id) === 0) {
+                    items.push({id: item.id, status: item.condition});
                     count--;
                 }
 
@@ -128,6 +140,7 @@ function BulkBorrowForm({apiData, itemData}) {
 }
 
 function InventoryItem() {
+    const {session} = useContext(GlobalContext);
     const params = useParams();
     const apiData = new ApiRequestData("/api/collections/", "GET", false, false);
     const variableData = new ApiRequestData("/api/collections/", "GET", false, false);
@@ -184,18 +197,48 @@ function InventoryItem() {
         return <ErrorPage status={apiData.status()} returnUrl="/inventory"/>;
     }
 
+    if (apiData.hasData() && variableData.hasData()) {
+        console.log("Drawing modal");
+    } else {
+        console.log("Not drawing modal");
+    }
+
+    const modalContext = new ModalContextProvider();
     return (
-        <GlobalModalContext.Provider value={new ModalContextProvider()}>
+        <GlobalModalContext.Provider value={modalContext}>
             <div className="d-flex flex-column text-center contents">
                 <BorrowModal/>
                 <QrModal/>
-                <div className="d-flex flex-row mb-3">
-                    <Link className="btn btn-outline-primary align-self-center" to="/inventory">
-                        <i className="bi bi-arrow-left-circle me-2"></i>
-                        Return
-                    </Link>
-                    <div className="align-self-center ms-2">
-                        <QrButton value={getFullUrl()} hint="QR code for collection"/>
+                {
+                    apiData.hasData() && variableData.hasData() ?
+                        <ModifyCollectionModal collection={collectionData} currentVars={variableData.response()}
+                                               refresh={() => {
+                                                   makeRequest(true);
+                                               }}/> :
+                        <></>
+                }
+                <div className="d-flex flex-column-reverse flex-md-row mb-3">
+                    <div className="d-flex flex-row">
+                        <Link className="btn btn-outline-primary align-self-center" to="/inventory">
+                            <i className="bi bi-arrow-left-circle me-2"></i>
+                            Return
+                        </Link>
+                        <div className="align-self-center ms-2">
+                            <QrButton value={getFullUrl()} hint="QR code for collection"/>
+                        </div>
+                        <div className="align-self-center ms-2">
+                            {
+                                session.isAdmin() ?
+                                    <ToolTip title="Modify collection details">
+                                        <button className="btn btn-outline-primary" type="button" onClick={() => {
+                                            modalContext.getContext("Collection.Modify.Modal").show();
+                                        }}>
+                                            <i className="bi bi-pencil"></i>
+                                        </button>
+                                    </ToolTip> :
+                                    <></>
+                            }
+                        </div>
                     </div>
                     <h1 className="fw-bold mx-auto">
                         {
@@ -208,51 +251,54 @@ function InventoryItem() {
                         }
                     </h1>
                 </div>
-                <div className="d-flex flex-row text-start justify-content-between">
-                    <p>
-                        {
-                            apiData.hasData() ?
-                                <b>{collectionData.description}</b> :
-                                <>
-                                    <span className="spinner-border text-primary me-2" role="status"></span>
-                                    <span role="status">Loading information...</span>
-                                </>
-                        }
-                        <br/>
-                        <br/>
-                        {
-                            variableData.hasData() ?
-                                variableData.response().map(variable => {
-                                    if (variable.typeVar.value == null) {
-                                        return <></>;
-                                    }
+                <div className="row text-start">
+                    <div className="col-12 col-md-6">
+                        <p>
+                            {
+                                apiData.hasData() ?
+                                    <b>{collectionData.description}</b> :
+                                    <>
+                                        <span className="spinner-border text-primary me-2" role="status"></span>
+                                        <span role="status">Loading information...</span>
+                                    </>
+                            }
+                            <br/>
+                            <br/>
+                            {
+                                variableData.hasData() ?
+                                    variableData.response().map(variable => {
+                                        if (variable.typeVar.value == null) {
+                                            return <></>;
+                                        }
 
-                                    return (<Fragment key={variable.typeVar.id.variableId}>
-                                        {variable.name}: {variable.typeVar.value.toString()}
-                                        <br/>
-                                    </Fragment>);
-                                }) :
-                                <>
-                                    <span className="spinner-border text-primary me-2" role="status"></span>
-                                    <span role="status">Loading information...</span>
-                                </>
-                        }
-                    </p>
-                    <div>
-                        {
-                            apiData.hasData() ?
-                                <p>
-                                    Vendor: {collectionData.vendor == null ? "No vendor given" : collectionData.vendor}<br/>
-                                    Room: {collectionData.room == null ? "No room given" : collectionData.room}<br/>
-                                    Position: {collectionData.position == null ? "No position given" : collectionData.position}
-                                </p> :
-                                <>
-                                    <div className="spinner-border text-primary me-2" role="status"></div>
-                                    <span role="status">Loading information...</span>
-                                </>
-                        }
-
-                        <BulkBorrowForm apiData={apiData} itemData={itemData}/>
+                                        return (<Fragment key={variable.typeVar.id.variableId}>
+                                            {variable.name}: {variable.typeVar.value.toString()}
+                                            <br/>
+                                        </Fragment>);
+                                    }) :
+                                    <>
+                                        <span className="spinner-border text-primary me-2" role="status"></span>
+                                        <span role="status">Loading information...</span>
+                                    </>
+                            }
+                        </p>
+                    </div>
+                    <div className="col-12 col-md-6 d-flex">
+                        <div className="ms-md-auto">
+                            {
+                                apiData.hasData() ?
+                                    <p>
+                                        Vendor: {collectionData.vendor ? collectionData.vendor : "No vendor given"}<br/>
+                                        Room: {collectionData.room ? collectionData.room : "No room given"}<br/>
+                                        Position: {collectionData.position ? collectionData.position : "No position given"}
+                                    </p> :
+                                    <>
+                                        <div className="spinner-border text-primary me-2" role="status"></div>
+                                        <span role="status">Loading information...</span>
+                                    </>
+                            }
+                            <BulkBorrowForm apiData={apiData} itemData={itemData}/>
+                        </div>
                     </div>
                 </div>
                 {apiData.hasData() ? createItemTable(apiData.response(), itemData.response(), () => makeRequest(true)) : <></>}
