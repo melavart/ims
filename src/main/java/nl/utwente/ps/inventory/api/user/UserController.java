@@ -112,7 +112,7 @@ public class UserController {
         return user;
     }
 
-    @GetMapping("/otp/request")
+    @PostMapping("/otp/request")
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void requestOtp(@RequestBody UserLoginDTO userBody) {
         Integer otp = userService.getOneTimePassword(userBody.getEmail());
