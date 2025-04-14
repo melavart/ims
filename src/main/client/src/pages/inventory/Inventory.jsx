@@ -201,7 +201,7 @@ function Inventory() {
             return;
         }
 
-        fetch(getApiUrl("/api/collections/" + item.id + "/item"), {headers: {"Authentication": session.session.token}}).then(result => {
+        fetch(getApiUrl("/api/collections/" + item.id + "/item"), {headers: {"Authorization": `Bearer ${session.session.token}`}}).then(result => {
             if (result.ok) {
                 result.json().then(json => { // Update the loaded info, causing a refresh
                     let data = loadedStock.data;
