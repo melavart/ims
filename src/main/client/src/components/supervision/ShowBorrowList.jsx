@@ -1,0 +1,43 @@
+import {UnixToString} from "../../utils/date.jsx";
+import ShowModalButton from "../modals/ShowModal.jsx";
+
+function ShowBorrowList({request, supervisors}) {
+    if (!request.hasData()) {
+        return <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
+        </div>;
+    }
+
+    if (request.response().length === 0) {
+        return <><h5>No information to show</h5><p>You have not made any borrow requests yet.</p></>;
+    }
+
+    return <table className="table table-hover">
+        <thead>
+        <tr>
+            <th scope="col">User</th>
+            <th scope="col">Requested on</th>
+            <th scope="col"></th>
+        </tr>
+        </thead>
+        <tbody>
+        {
+            request.response().map(x => {
+                if (x.status !== 0) {
+                    return <></>;
+                }
+
+                return <tr key={x.id}>
+                    <td>{supervisors.getEmail(x)}</td>
+                    <td>{UnixToString(x.requestDate)}</td>
+                    <td>
+                        <ShowModalButton text="View" modalId="Borrow.Request.View" data={x.id}/>
+                    </td>
+                </tr>
+            })
+        }
+        </tbody>
+    </table>;
+}
+
+export default ShowBorrowList;

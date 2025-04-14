@@ -6,11 +6,13 @@ function GuestRequestList({request, reload, supervisors}) {
     let removeSupervisorRequest = new ApiRequestData("/api/supervisor/user", "DELETE", true);
 
     if (!request.hasData()) {
-        return <h5>No information to show</h5>;
+        return <div className="spinner-border text-primary" role="status">
+            <span className="visually-hidden">Loading...</span>
+        </div>;
     }
 
     if (request.response().length === 0) {
-        return <><h5>No information to show</h5><p>You have not made any requests yet.</p></>;
+        return <><h5>No information to show</h5><p>You have not made any supervisor requests yet.</p></>;
     }
 
     return <table className="table table-hover">
