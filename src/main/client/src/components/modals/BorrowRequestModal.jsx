@@ -4,11 +4,15 @@ import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../Alert.jsx";
 import {UnixToString} from "../../utils/date.jsx";
 import {Link} from "react-router-dom";
+import {GlobalContext} from "../../pages/Layout.jsx";
+import ApiButton from "../ApiButton.jsx";
 
 function BorrowRequestModal({reload}) {
     const modalContextProvider = useContext(GlobalModalContext);
+    const {session} = useContext(GlobalContext);
     const context = modalContextProvider.createContext("Borrow.Request.View", -1);
     const additionalInfoRequest = new ApiRequestData("/api/borrowItems/request?requestId=", "GET", true);
+    const modifyRequestData = new ApiRequestData("/api/borrowRequest/", "POST", true);
     const [currentId, setCurrentId] = useState(-1);
 
     if (currentId !== context.data) {
@@ -36,8 +40,6 @@ function BorrowRequestModal({reload}) {
                             <table className="table table-hover">
                                 <thead>
                                 <tr>
-                                    <th scope="col">Collection ID</th>
-                                    <th scope="col">Item ID</th>
                                     <th scope="col">Name</th>
                                     <th scope="col">Amount</th>
                                     <th scope="col">Until</th>
@@ -47,7 +49,19 @@ function BorrowRequestModal({reload}) {
                                 {
                                     additionalInfoRequest.response().map(x => {
                                         return <tr>
-                                            <td><Link to={}>{x.itemName}</Link></td>
+                                            <td>
+                                                {
+                                                    x.itemId == null ?
+                                                        <Link to={"/inventory/" + x.itemCollectionId}
+                                                              onClick={() => context.hide()}>
+                                                            {x.itemName}
+                                                        </Link> :
+                                                        <Link onClick={() => context.hide()}
+                                                              to={"/inventory/" + x.itemCollectionId + "?itemId=" + x.itemId}>
+                                                            {x.itemName} ({x.itemId})
+                                                        </Link>
+                                                }
+                                            </td>
                                             <td>{x.quantity}</td>
                                             <td>{UnixToString(x.borrowedUntil)}</td>
                                         </tr>;
@@ -62,6 +76,28 @@ function BorrowRequestModal({reload}) {
                     <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
                         Close
                     </button>
+                    {
+                        session.isEmployee() ?
+                            <>
+                                <ApiButton classes="btn btn-outline-danger"
+                                           apiRequest={modifyRequestData} pathExtension={currentId + "/deny"}
+                                           onCompleted={() => {
+                                               setAlert("success", "Denied the request.");
+                                               reload();
+                                           }}>
+                                    Deny request
+                                </ApiButton>
+                                <ApiButton apiRequest={modifyRequestData} pathExtension={currentId + "/approve"}
+                                           classes="btn btn-outline-success"
+                                           onCompleted={() => {
+                                               setAlert("success", "Accepted the request.");
+                                               reload();
+                                           }}>
+                                    Accept request
+                                </ApiButton>
+                            </> :
+                            <></>
+                    }
                 </div>
             </div>
         </div>

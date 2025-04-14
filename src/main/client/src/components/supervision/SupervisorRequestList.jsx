@@ -34,7 +34,7 @@ function SupervisorRequestList({request, reload, supervisors}) {
                         <ConfirmationModal buttonText="Deny request" buttonClasses="btn btn-outline-danger"
                                            apiHelper={modifyRequestState} pathExtension={"/" + supervisors.getId(x) + "/deny"}
                                            onCompleted={() => {
-                                               setAlert("success", "Denied the request");
+                                               setAlert("success", "Denied the request.");
                                                reload();
                                            }}>
                             Denying the request will remove the request from your list.
@@ -46,7 +46,7 @@ function SupervisorRequestList({request, reload, supervisors}) {
                                            apiHelper={modifyRequestState}
                                            pathExtension={"/" + supervisors.getId(x) + "/approve"}
                                            onCompleted={() => {
-                                               setAlert("success", "Accepted the request");
+                                               setAlert("success", "Accepted the request.");
                                                reload();
                                            }}>
                             Accepting the request will allow the user to send you approval requests.
