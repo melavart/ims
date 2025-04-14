@@ -63,6 +63,10 @@ public class EmailServiceImpl implements EmailService {
     );
     @Value("${security.jwt.reset-password.expiration-time}")
     private long resetPasswordExpiration;
+
+    @Value("${security.jwt.one-time-password.expiration-time}")
+    private long otpPasswordExpiration;
+
     @Value("${web.address}")
     private String webAddress;
 
@@ -434,13 +438,16 @@ public class EmailServiceImpl implements EmailService {
             code /= 10;
         }
 
+        System.out.println(loginCode);
+
 
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
                 "Your login code",
                 "user/login-code",
                 Map.of(
-                        "code", loginCode.stream().toList()
+                        "code", loginCode.stream().toList(),
+                        "expirationTime", otpPasswordExpiration / 60000
                 )
         );
         sendTemplateEmail(email);

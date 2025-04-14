@@ -7,7 +7,9 @@ import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.database.Role;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.PermissionDeniedDataAccessException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -26,8 +28,16 @@ public class BorrowRequestController {
 
     @GetMapping({"/", ""})
     List<BorrowRequestDTO> getAllBorrowRequest(@RequestParam(required = false) Integer userId) {
+
+        UserDTO requestUser = userService.findUserById(userService.getUserIdFromSession());
+
+
         // if no user is given, use the current user
-        if (userId == null) userId = userService.getUserIdFromSession();
+        if (userId == null) userId = requestUser.getId();
+        else if (requestUser.getRole() != Role.ADMIN) {
+            // only admins can request data from other users
+            throw new AccessDeniedException("You do not have permission to access this resource");
+        }
 
         UserDTO user = userService.findUserById(userId);
 
