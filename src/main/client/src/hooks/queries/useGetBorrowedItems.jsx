@@ -9,14 +9,13 @@ const useGetBorrowedItems = () => {
     const [jsonBorrows, setJsonBorrows] = useState([]);
     const [loadingBorrows, setLoadingBorrows] = useState(false);
 
-    const fetchBorrowedItems = async () => {
-        console.log(session.session.account.id);
-        const id = session.session.account.id;
+    const fetchBorrowedItems = async (id) => {
+
         if (id) {
             setLoadingBorrows(true);
             try {
                 // TODO: Remove userId query parameter as it should be the current user
-                const response = await fetch(`http://localhost:8080/api/borrowedItems/?userId=${id}`, {
+                const response = await fetch(`http://localhost:8080/api/borrowItems/?userId=${id}`, {
                     method: "GET",
                     headers: {
                         "Content-Type": "application/json",

@@ -1,13 +1,9 @@
 import ApiRequestData from '../../utils/api';
+import { setAlert } from '../../components/Alert';
 
 const Signup = ({change}) => {
 
-    // const token = localStorage.getItem("jwt");
     const newApiRequest = new ApiRequestData("/api/user/signup".trim(), "POST", true);
-    // const newApiRequest = new ApiRequestData("/api/user/signup".trim(), "POST", true, {
-    //     Authorization: `Bearer ${token}`
-    // });
-
     const handleSubmit = async (event) => {
 
         event.preventDefault();
@@ -22,11 +18,12 @@ const Signup = ({change}) => {
 
         if (success) {
             alert("Signup successful!");
+            change("login");
         } else if (!shownError) {
             if (status === 409) {
-                alert("User already exists.");
+                setAlert("User already exists.");
             } else {
-                alert("Signup failed. Please try again.");
+                setAlert("Signup failed. Please try again.");
             }
         }
     }

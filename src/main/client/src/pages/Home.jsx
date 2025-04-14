@@ -4,12 +4,14 @@ import ReturnModal from "../components/modals/ReturnModal.jsx";
 import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems.jsx";
 import {useContext, useEffect} from "react";
 import {UnixToString} from "../utils/date.jsx";
+import { GlobalContext } from "./Layout.jsx";
 
 const Home = () => {
+    const {session} = useContext(GlobalContext);
     const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetBorrowedItems();
 
     useEffect(() => {
-        fetchBorrowedItems();
+        fetchBorrowedItems(session.session.account.id);
     }, []);
 
     function GeneratedTable() {
