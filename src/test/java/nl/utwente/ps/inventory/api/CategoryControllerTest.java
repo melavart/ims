@@ -60,6 +60,7 @@ class CategoryControllerTest {
 
     @BeforeEach
     void init() {
+        apiUtils.deleteAll();
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
         userSession = apiUtils.getLoggedInUser(Role.ADMIN);
     }
