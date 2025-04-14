@@ -109,7 +109,7 @@ public class JwtService {
      */
     public OtpExpirationMapping generateOneTimePassword() {
         Date expireDate = getExpireDate(oneTimePasswordExpiration);
-        return new OtpExpirationMapping(random.nextInt(9999), expireDate);
+        return new OtpExpirationMapping(random.nextInt(1000,9999), expireDate);
     }
 
     public String getEmailFromJWT(String token) {
