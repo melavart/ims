@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.api.borrow;
 
 import jakarta.annotation.Nonnull;
 import lombok.*;
+
 import java.util.List;
 
 @Getter

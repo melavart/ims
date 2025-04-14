@@ -2,8 +2,6 @@ package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.email.EmailService;
-import nl.utwente.ps.inventory.api.exception.InvalidBorrowItemException;
-import nl.utwente.ps.inventory.api.exception.InvalidBorrowRequestException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.database.Role;
@@ -14,7 +12,6 @@ import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @RestController
@@ -22,11 +19,9 @@ import java.util.List;
 @RequestMapping("/api/borrowRequest")
 public class BorrowRequestController {
 
+    private static final Logger logger = LoggerFactory.getLogger(BorrowRequestController.class);
     private final BorrowRequestService borrowRequestService;
     private final UserService userService;
-
-
-    private static final Logger logger = LoggerFactory.getLogger(BorrowRequestController.class);
     private final EmailService emailService;
 
     @GetMapping({"/", ""})
@@ -47,6 +42,7 @@ public class BorrowRequestController {
 
     /**
      * Get all borrow requests
+     *
      * @param status the status the returned requests should have. If null, all requests in the DB are returned.
      * @return the borrow requests of the user
      */

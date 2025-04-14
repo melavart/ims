@@ -1,7 +1,10 @@
 package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
-import nl.utwente.ps.inventory.api.exception.*;
+import nl.utwente.ps.inventory.api.exception.BorrowRequestNotFoundException;
+import nl.utwente.ps.inventory.api.exception.InvalidBorrowException;
+import nl.utwente.ps.inventory.api.exception.InvalidBorrowRequestException;
+import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorService;
 import nl.utwente.ps.inventory.api.user.UserDTO;
@@ -18,7 +21,6 @@ import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -33,17 +35,17 @@ public class BorrowRequestService {
     private final SupervisorService supervisorService;
     private final UserMapper userMapper;
 
-    public BorrowRequest convertDtoToEntity(BorrowRequestDTO borrowRequestDTO){
+    public BorrowRequest convertDtoToEntity(BorrowRequestDTO borrowRequestDTO) {
         BorrowRequest borrowRequest = borrowRequestMapper.toEntity(borrowRequestDTO);
         User user = userRepository.findById(borrowRequestDTO.getGuestId()).orElse(null);
-        if(user == null) {
+        if (user == null) {
             throw new UserNotFoundException(borrowRequestDTO.getGuestId());
         }
         borrowRequest.setGuest(user);
         User supervisor = userRepository.findById(borrowRequestDTO.getEmployeeId()).orElse(null);
-        if(supervisor == null) {
+        if (supervisor == null) {
             throw new UserNotFoundException(borrowRequestDTO.getGuestId());
-        }else if(supervisor.getRole() == Role.GUEST) {
+        } else if (supervisor.getRole() == Role.GUEST) {
             throw new IllegalArgumentException("Supervisor must have the role 'employee' or 'admin'.");
         }
         borrowRequest.setEmployee(supervisor);
@@ -53,8 +55,9 @@ public class BorrowRequestService {
 
     /**
      * Get all borrow requests from the given guest with the provided status
+     *
      * @param guestId the guest to get the requests from
-     * @param status the status the requests should have, if status=null all requests ever created will be returned
+     * @param status  the status the requests should have, if status=null all requests ever created will be returned
      * @return the list of requests of the guest matching the status
      */
     @Transactional
@@ -76,8 +79,9 @@ public class BorrowRequestService {
 
     /**
      * Get all borrow requests from the given employeeId with the provided status
+     *
      * @param employeeId the employeeId to get the requests from
-     * @param status the status the requests should have, if status=null all requests ever created will be returned
+     * @param status     the status the requests should have, if status=null all requests ever created will be returned
      * @return the list of requests of the employeeId matching the status
      */
     @Transactional
@@ -163,9 +167,10 @@ public class BorrowRequestService {
 
     /**
      * Change the status of a borrow request
-     * @param requestId the ID of the borrow request to change
+     *
+     * @param requestId  the ID of the borrow request to change
      * @param employeeId the employee who changed the status
-     * @param status the new request status
+     * @param status     the new request status
      * @return the updated borrow request
      */
     private BorrowRequestDTO changeBorrowRequestStatus(Integer requestId, Integer employeeId, ResponseStatus status) {
@@ -203,6 +208,7 @@ public class BorrowRequestService {
 
     /**
      * Delete a borrow request and all its associated items
+     *
      * @param id the id of the request to remove
      */
     @Transactional
@@ -214,6 +220,7 @@ public class BorrowRequestService {
 
     /**
      * Non-transactional method to delete a borrow request
+     *
      * @param request the request to delete
      */
     private void deleteBorrowRequestInternal(BorrowRequestDTO request) {
