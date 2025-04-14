@@ -174,7 +174,7 @@ class Bag {
      * Remove all items from the bag. Should only be used after checkout.
      */
     clear() {
-        this._updateBag({});
+        this._updateBag([]);
     }
 }
 
