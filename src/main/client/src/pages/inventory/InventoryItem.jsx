@@ -13,6 +13,8 @@ import QrButton from "../../components/QrButton.jsx";
 import {getFullUrl} from "../../utils/qr.jsx";
 import ToolTip from "../../components/ToolTip.jsx";
 import ModifyCollectionModal from "../../components/modals/ModifyCollectionModal.jsx";
+import CreateIndividualItemModal from "../../components/modals/CreateIndividualItemModal.jsx";
+import ShowModal from "../../components/modals/ShowModal.jsx";
 
 function createItemTable(collection, items, reload) {
     if (collection.type === 0) {
@@ -214,10 +216,15 @@ function InventoryItem() {
                 <QrModal/>
                 {
                     apiData.hasData() && variableData.hasData() ?
-                        <ModifyCollectionModal collection={collectionData} currentVars={variableData.response()}
-                                               refresh={() => {
-                                                   makeRequest(true);
-                                               }}/> :
+                        <>
+                            <ModifyCollectionModal collection={collectionData} currentVars={variableData.response()}
+                                                   refresh={() => {
+                                                       makeRequest(true);
+                                                   }}/>
+                            <CreateIndividualItemModal collection={collectionData} reload={() => {
+                                makeRequest(true);
+                            }}/>
+                        </> :
                         <></>
                 }
                 <div className="d-flex flex-column-reverse flex-md-row mb-3">
@@ -231,14 +238,21 @@ function InventoryItem() {
                         </div>
                         <div className="align-self-center ms-2">
                             {
-                                session.isAdmin() ?
-                                    <ToolTip title="Modify collection details">
-                                        <button className="btn btn-outline-primary" type="button" onClick={() => {
-                                            modalContext.getContext("Collection.Modify.Modal").show();
-                                        }}>
-                                            <i className="bi bi-pencil"></i>
-                                        </button>
-                                    </ToolTip> :
+                                session.isAdmin() && apiData.hasData() ?
+                                    <>
+                                        <ToolTip title="Modify collection details">
+                                            <ShowModal text={<i className="bi bi-pencil"></i>}
+                                                       modalId="Collection.Modify.Modal"/>
+                                        </ToolTip>
+                                        {
+                                            collectionData.type === 0 ?
+                                                <ToolTip title="Add additional items" className="ms-2">
+                                                    <ShowModal text={<i className="bi bi-pencil"></i>}
+                                                               modalId="Manage.Collection.Create.Modal"/>
+                                                </ToolTip> :
+                                                <></>
+                                        }
+                                    </> :
                                     <></>
                             }
                         </div>
