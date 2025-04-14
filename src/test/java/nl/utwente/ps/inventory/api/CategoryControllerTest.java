@@ -5,13 +5,17 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryDTO;
+import nl.utwente.ps.inventory.api.user.UserService;
+import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.database.Category;
+import nl.utwente.ps.inventory.utils.ApiUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
+import org.springframework.http.HttpHeaders;
 import org.springframework.http.MediaType;
 import org.springframework.test.context.ActiveProfiles;
 import org.springframework.test.web.servlet.MockMvc;
@@ -49,9 +53,15 @@ class CategoryControllerTest {
 
     private static final String API = "/api/category/";
 
+    private  UserService.LoginResponse userSession;
+    @Autowired
+    private ApiUtils apiUtils;
+
+
     @BeforeEach
     void init() {
         mockMvc = MockMvcBuilders.webAppContextSetup(webApplicationContext).build();
+        userSession = apiUtils.getLoggedInUser(Role.ADMIN);
     }
 
     @Test
@@ -89,13 +99,19 @@ class CategoryControllerTest {
         assertIterableEquals(categories, categoryService.getAllCategories());
     }
 
+    private HttpHeaders getHeaders() {
+        HttpHeaders headers = new HttpHeaders();
+        headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + userSession.token());
+        return headers;
+    }
+
 
     /**
      * Helper function to get all the categories from the API
      */
     List<CategoryDTO> getAllCategoriesFromAPI() throws Exception {
         // test if we get an array, can be empty
-        MvcResult getAll = mockMvc.perform(get(API))
+        MvcResult getAll = mockMvc.perform(get(API).headers(getHeaders()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$").isArray())
                 .andReturn();
@@ -114,7 +130,7 @@ class CategoryControllerTest {
         String categoryName = UUID.randomUUID().toString();
         BaseCategoryDTO categoryDTO = new BaseCategoryDTO(null, categoryName);
         String requestBody = objectMapper.writeValueAsString(categoryDTO);
-        MvcResult response = mockMvc.perform(post(API)
+        MvcResult response = mockMvc.perform(post(API).headers(getHeaders())
                         .contentType(MediaType.APPLICATION_JSON)
                         .content(requestBody))
                 .andExpect(status().isCreated())
@@ -132,7 +148,7 @@ class CategoryControllerTest {
         assertEquals(categoriesBefore.size() + 1, categoriesAfterAdd.size());
 
         // Validate the category information
-        mockMvc.perform(get(API + categoryId))
+        mockMvc.perform(get(API + categoryId).headers(getHeaders()))
                 .andExpect(status().isOk())
                 .andExpect(jsonPath("$.id").value(categoryId))
                 .andExpect(jsonPath("$.name").value(categoryName))
@@ -140,7 +156,7 @@ class CategoryControllerTest {
                 .andReturn();
 
         // remove the category
-        mockMvc.perform(delete(API + categoryId))
+        mockMvc.perform(delete(API + categoryId).headers(getHeaders()))
                 .andExpect(status().isOk())
                 .andReturn();
 

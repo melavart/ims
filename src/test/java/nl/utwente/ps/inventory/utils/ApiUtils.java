@@ -9,6 +9,7 @@ import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.*;
 import nl.utwente.ps.inventory.api.typevar.*;
 import nl.utwente.ps.inventory.api.user.UserDTO;
+import nl.utwente.ps.inventory.api.user.UserLoginDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.api.user.UserSignupDTO;
 import nl.utwente.ps.inventory.database.*;
@@ -182,6 +183,13 @@ public class ApiUtils {
 
         UserDTO user = userService.createNewUser(signup);
         return userService.updateUserRole(roleMapper.toDTO(role), user.getId());
+    }
+
+    public UserService.LoginResponse getLoggedInUser(Role role) {
+        UserDTO user = createUser(role);
+        UserLoginDTO login = new UserLoginDTO(user.getEmail(), user.getFirstName());
+
+        return userService.checkUserLogin(login).getBody();
     }
 
     public BorrowItemDTO createBorrowItemFromCollection(UserDTO user, BaseCollectionDTO collection, Long borrowedUntil) {
