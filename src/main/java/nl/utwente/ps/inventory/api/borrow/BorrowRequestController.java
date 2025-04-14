@@ -22,7 +22,6 @@ import java.util.List;
 @RequestMapping("/api/borrowRequest")
 public class BorrowRequestController {
 
-    private final BorrowItemService borrowItemService;
     private final BorrowRequestService borrowRequestService;
     private final UserService userService;
 
@@ -31,9 +30,10 @@ public class BorrowRequestController {
     private final EmailService emailService;
 
     @GetMapping({"/", ""})
-    List<BorrowRequestDTO> getAllBorrowRequest() {
-        // get the current user
-        Integer userId = userService.getUserIdFromSession();
+    List<BorrowRequestDTO> getAllBorrowRequest(@RequestParam(required = false) Integer userId) {
+        // if no user is given, use the current user
+        if (userId == null) userId = userService.getUserIdFromSession();
+
         UserDTO user = userService.findUserById(userId);
 
         if (user.getRole() == Role.GUEST) {

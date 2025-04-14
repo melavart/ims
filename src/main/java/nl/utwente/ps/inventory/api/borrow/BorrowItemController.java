@@ -119,15 +119,7 @@ public class BorrowItemController {
         Integer userId = userService.getUserIdFromSession();
         UserDTO user = userService.findUserById(userId);
 
-        List<BorrowItemDTO> returnedItems = new ArrayList<>();
-
-        for (BorrowItemDTO item : items) {
-            try {
-                returnedItems.add(borrowItemService.returnBorrowItem(user, item.getId()));
-            } catch (Exception e) {
-                // some error occurred for this specific item
-            }
-        }
+        List<BorrowItemDTO> returnedItems = borrowItemService.returnBorrowedItems(userId, items);
 
         try {
             // only send the non-null items via email

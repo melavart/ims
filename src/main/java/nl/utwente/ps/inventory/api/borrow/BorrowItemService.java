@@ -224,13 +224,29 @@ public class BorrowItemService {
         }
     }
 
+    @Transactional
+    public List<BorrowItemDTO> returnBorrowedItems(Integer userId, List<BorrowItemDTO> borrowedItems) {
+        UserDTO user = userService.findUserById(userId);
+
+        List<BorrowItemDTO> returnedItems = new ArrayList<>();
+        for (BorrowItemDTO item : borrowedItems) {
+            try {
+                returnedItems.add(returnBorrowItem(user, item.getId()));
+            } catch (Exception e) {
+                // some error occurred for this specific item
+            }
+        }
+
+        return returnedItems;
+    }
+
     /**
      * Return a borrow item in the system
      * @param user the user who returned the item
      * @param borrowItemId the ID of the borrowed item
      * @return the borrow item with its return date
      */
-    public BorrowItemDTO returnBorrowItem(UserDTO user, Integer borrowItemId) {
+    private BorrowItemDTO returnBorrowItem(UserDTO user, Integer borrowItemId) {
         BorrowItemDTO borrowItem = getBorrowItemById(borrowItemId);
 
         // validate the user
