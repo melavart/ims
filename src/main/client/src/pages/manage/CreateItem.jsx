@@ -22,7 +22,7 @@ function CreateItem() {
     const createData = new ApiRequestData("/api/collections/", "POST", true);
     const [collectionType, setCollectionType] = useState("1");
 
-    if (!session.isAdmin()) {
+    if (!session.isEmployee()) {
         return <ErrorPage status={403}/>
     }
 
