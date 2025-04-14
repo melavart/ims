@@ -32,7 +32,7 @@ function ManageGroupModal({reload, collection}) {
                 setAlert("success", "Updated the item state");
                 reload();
             } else if (!response.shownError) {
-                if (response.status === 409) {
+                if (response.status === 409) { // TODO: Check after backend update
                     setAlert("danger", `The available items cannot go into the negative!`);
                 } else {
                     setAlert("danger", `Failed to update the item state (${response.status})`);
