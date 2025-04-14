@@ -84,6 +84,7 @@ function BorrowRequestModal({reload}) {
                                            onCompleted={() => {
                                                setAlert("success", "Denied the request.");
                                                reload();
+                                               context.hide();
                                            }}>
                                     Deny request
                                 </ApiButton>
@@ -92,6 +93,7 @@ function BorrowRequestModal({reload}) {
                                            onCompleted={() => {
                                                setAlert("success", "Accepted the request.");
                                                reload();
+                                               context.hide();
                                            }}>
                                     Accept request
                                 </ApiButton>
