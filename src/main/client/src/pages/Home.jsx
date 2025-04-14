@@ -8,9 +8,8 @@ import {UnixToString} from "../utils/date.jsx";
 const Home = () => {
     const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetBorrowedItems();
 
-    //to be replaced by the id of the logged in user after authentication
     useEffect(() => {
-        fetchBorrowedItems(4);
+        fetchBorrowedItems();
     }, []);
 
     function GeneratedTable() {

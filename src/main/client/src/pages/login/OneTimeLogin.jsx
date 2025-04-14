@@ -6,10 +6,13 @@ import { setAlert } from "../../components/Alert.jsx";
 
 const OneTimeLogin = ({change}) => {
     const {session} = useContext(GlobalContext);
-    const loginRequest = new ApiRequestData("/api/user/login", "POST", true);
+    const loginRequest = new ApiRequestData("/api/user/otp/login", "POST", true);
 
-    function handleSubmit(loginData) {
-        const loginValues = Object.fromEntries(loginData);
+    function handleSubmit(event) {
+        event.preventDefault();
+
+        const loginData = new FormData(event.target);
+        const loginValues = Object.fromEntries(loginData.entries());
         console.log(loginValues);
 
         loginRequest.request(loginValues, null, true).then(response => {
@@ -19,7 +22,7 @@ const OneTimeLogin = ({change}) => {
                 const role = (user.role == 2) ? "admin" : (user.role == 1) ? "employee" : "guest"; 
                 session.createSession(user, response.data.token, Date.now() + 3 * 60 * 60 * 1000, role);
             } else {
-                setAlert("warning", "Invalid credentials.")
+                setAlert("warning", "Invalid OTP, please request a new one.")
             }
         }
         );
@@ -45,14 +48,14 @@ const OneTimeLogin = ({change}) => {
                                placeholder="One Time Password" required/>
                     </div>
                     <div className="d-flex justify-content-center">
-                        <button type="submit" className="btn btn-primary px-5" onSubmit={ev => ev.preventDefault()}>
+                        <button type="submit" className="btn btn-primary px-5">
                             Log in
                         </button>
                     </div>
                 </form>
                 <div className="text-center mt-3">
-                    Forgot your <a href="#" onClick={() => change("reset")}
-                                   className="text-decoration-underline">password</a>?
+                   Request a new <a href="#" onClick={() => change("getonetimepassword")}
+                                   className="text-decoration-underline">OTP</a>.
                     <br/>
                     Or, create a <a href="#" onClick={() => change("signup")} className="text-decoration-underline">
                     new account
