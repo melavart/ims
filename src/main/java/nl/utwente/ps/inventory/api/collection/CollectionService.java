@@ -268,16 +268,11 @@ public class CollectionService {
     public void updateCollection(Integer id, CollectionDTO updatedCollection) {
         collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
                 .map(existingCollection -> {
-                    existingCollection.setCategory(categoryMapper.toEntity(updatedCollection.getCategory()));
-                    existingCollection.setType(updatedCollection.getType());
                     existingCollection.setProject(projectMapper.projectDTOToProject(updatedCollection.getProject()));
                     existingCollection.setName(updatedCollection.getName());
-                    existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
                     existingCollection.setPosition(updatedCollection.getPosition());
                     existingCollection.setRoom(updatedCollection.getRoom());
                     existingCollection.setVendor(updatedCollection.getVendor());
-                    existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
-                    existingCollection.setAvailableQuantity(updatedCollection.getAvailableQuantity());
                     existingCollection.setDescription(updatedCollection.getDescription());
                     return collectionRepository.save(existingCollection);
                 })
