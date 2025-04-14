@@ -169,6 +169,13 @@ class Bag {
         this.bag.contents.splice(itemIndex, 1);
         this._updateBag(this.bag.contents);
     }
+
+    /**
+     * Remove all items from the bag. Should only be used after checkout.
+     */
+    clear() {
+        this._updateBag({});
+    }
 }
 
 export default Bag;

@@ -10,6 +10,7 @@ import FormInput from "../components/form/FormInput.jsx";
 import FormSelect from "../components/form/FormSelect.jsx";
 import {setAlert} from "../components/Alert.jsx";
 import {DateToUnix, StringDateToUnix} from "../utils/date.jsx";
+import Supervisors from "../utils/supervisors.jsx";
 
 function CheckoutTable({bag, itemData}) {
     function checkoutRowIndividual(bag, item) {
@@ -157,6 +158,7 @@ function CheckoutTable({bag, itemData}) {
 function Checkout() {
     const {bag, session} = useContext(GlobalContext);
     const borrowRequest = new ApiRequestData("/api/", "POST", true);
+    const supervisors = new Supervisors(true);
     const [itemData, setItemData] = new useState({update: 0, collections: {}, items: {}, requested: false})
 
     function loadItemInfo(collectionId) {
@@ -253,6 +255,7 @@ function Checkout() {
 
         if (response.success) {
             setAlert("success", "Borrowed all items");
+            bag.clear();
             return true;
         }
 
@@ -275,6 +278,7 @@ function Checkout() {
 
         if (response.success) {
             setAlert("success", "Borrow request has been made.");
+            bag.clear();
             return true;
         }
 
@@ -326,8 +330,23 @@ function Checkout() {
                             <div className="mb-3">
                                 <label className="form-label">Supervisor</label>
                                 <FormSelect className="form-select" required={true} name="supervisor">
-                                    <option value="null">Select your supervisor</option>
-                                    {/* TODO: Get the supervisors for this guest */}
+                                    {
+                                        supervisors.supervisorsRequest.hasData() ?
+                                            <>
+                                                <option value="null">Select your supervisor</option>
+                                                {
+                                                    supervisors.supervisorsRequest.response().map(x => {
+                                                        if (x.status !== 1) {
+                                                            return <></>;
+                                                        }
+
+                                                        return <option
+                                                            value={supervisors.getId(x)}>{supervisors.getEmail(x)}</option>;
+                                                    })
+                                                }
+                                            </> :
+                                            <option value="null">Loading supervisors...</option>
+                                    }
                                 </FormSelect>
                             </div>
                     }
