@@ -220,8 +220,13 @@ function Checkout() {
                 itemCollectionId: item.collectionId,
                 itemId: item.type === 0 ? item.itemId : null,
                 quantity: item.count,
-                returnDate: endDate
+                borrowedUntil: endDate
             });
+        }
+
+        if (items.length === 0) {
+            setAlert("warning", "You don't have any items in your bag.");
+            return false;
         }
 
         if (session.isEmployee()) {
@@ -231,23 +236,27 @@ function Checkout() {
         }
     }
 
-    async function borrowItemsEmployee(items) {
-        const response = await borrowRequest.request(items, "borrowedItems/");
-
-        if (response.success) {
-            setAlert("success", "Borrowed all items");
-            return true;
-        }
-
+    function handleError(response) {
         if (!response.shownError) {
             if (response.status === 400) {
                 setAlert("error", "Something went wrong, make sure all items are still available!");
                 setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
             } else {
                 setAlert("error", `Something unexpected went wrong (${response.status})`);
+                setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
             }
         }
+    }
 
+    async function borrowItemsEmployee(items) {
+        const response = await borrowRequest.request(items, "borrowItems/");
+
+        if (response.success) {
+            setAlert("success", "Borrowed all items");
+            return true;
+        }
+
+        handleError(response);
         return false;
     }
 
@@ -269,15 +278,7 @@ function Checkout() {
             return true;
         }
 
-        if (!response.shownError) {
-            if (response.status === 400) {
-                setAlert("error", "Something went wrong, make sure all items are still available!");
-                setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
-            } else {
-                setAlert("error", `Something unexpected went wrong (${response.status})`);
-            }
-        }
-
+        handleError(response);
         return false;
     }
 
@@ -304,8 +305,6 @@ function Checkout() {
             requested: true
         });
     }
-
-    const currentDate = new Date();
 
     return (<div className="d-flex flex-column contents">
         <StateForm asyncAction={borrowItems}>
@@ -334,7 +333,7 @@ function Checkout() {
                     }
                     <FormSubmitButton classes="w-100" apiRequest={borrowRequest}
                                       text={session.isEmployee() ? "Borrow all items" : "Create borrow request"}/>
-                    <button type="submit" className="btn btn-outline-primary w-100 mt-2"
+                    <button type="button" className="btn btn-outline-primary w-100 mt-2"
                             onClick={() => setItemData({
                                 update: 0,
                                 collections: [],
