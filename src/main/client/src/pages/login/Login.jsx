@@ -12,15 +12,12 @@ const Login = ({change}) => {
         event.preventDefault();
         const loginData = new FormData(event.target);
         const loginValues = Object.fromEntries(loginData.entries());
-        console.log(loginValues);
 
         loginRequest.request(loginValues, null, true).then(response => {
             if (response.success) {
-                console.log(response)
                 const user = response.data.user
                 const role = (user.role == 2) ? "admin" : (user.role == 1) ? "employee" : "guest"; 
-                session.createSession(user, response.data.token, Date.now() + 3 * 60 * 60 * 1000, "admin");
-                console.log('token is ', response.data.token);
+                session.createSession(user, response.data.token, Date.now() + 3 * 60 * 60 * 1000, role);
             } else {
                 setAlert("warning", "Invalid credentials.")
             }
