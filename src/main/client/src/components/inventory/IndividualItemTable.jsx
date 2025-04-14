@@ -16,8 +16,7 @@ function IndividualTable({collection, items, reload}) {
     const [searchParams, _] = useSearchParams();
     const [opened, setOpened] = useState(false);
 
-    // TODO: Implement delete request (waiting for back-end)
-    const deleteItemRequest = new ApiRequestData("", "DELETE", true);
+    const deleteItemRequest = new ApiRequestData("/api/collections/item/", "DELETE", true);
 
     // Try to show the borrow modal for a specific item if the query parameter is set
     function tryShowItem() {

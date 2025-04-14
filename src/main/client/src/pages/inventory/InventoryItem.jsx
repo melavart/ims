@@ -161,7 +161,7 @@ function InventoryItem() {
     }
 
     function requestItems() {
-        itemData.request(null, id + "/item", true).then(response => {
+        itemData.request(null, id + "/item", true, true).then(response => {
             if (!response.success && response.status >= -1 && !response.shownError) {
                 setAlert("error", `Failed to load the item information (${response.status}). 
                 Refresh the page to try again.`);
