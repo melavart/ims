@@ -1,12 +1,12 @@
 package nl.utwente.ps.inventory.api.email;
 
-import jakarta.mail.MessagingException;
 import jakarta.mail.internet.MimeMessage;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowRequestWithItemsDTO;
 import nl.utwente.ps.inventory.api.exception.EmailException;
+import nl.utwente.ps.inventory.api.exception.EmailTemplateException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
@@ -88,8 +88,8 @@ public class EmailServiceImpl implements EmailService {
             helper.setText(htmlBody, true);
 
             emailSender.send(message);
-        } catch (MessagingException e) {
-            throw new EmailException(e.getMessage());
+        } catch (Exception e) {
+            throw new EmailException("Something went wrong while sending the email.", e);
         }
     }
 
@@ -154,7 +154,11 @@ public class EmailServiceImpl implements EmailService {
         context.setVariable("address", webAddress);
 
 
-        return templateEngine.process(email.getTemplate(), context);
+        try {
+            return templateEngine.process(email.getTemplate(), context);
+        } catch (Exception e) {
+            throw new EmailTemplateException(email.getTemplate(), e);
+        }
     }
 
     /**

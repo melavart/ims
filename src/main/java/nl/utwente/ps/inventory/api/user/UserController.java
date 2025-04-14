@@ -3,7 +3,6 @@ package nl.utwente.ps.inventory.api.user;
 import jakarta.servlet.http.HttpServletRequest;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.email.EmailService;
-import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.middleware.JwtService;
@@ -85,7 +84,7 @@ public class UserController {
 
         try {
             emailService.sendPasswordChanged(user);
-        } catch (EmailException e) {
+        } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
 
