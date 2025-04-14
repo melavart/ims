@@ -57,6 +57,9 @@ public class UserService {
     }
 
     public UserDTO findUserById(Integer id) {
+        if (id == null) {
+            throw new UserNotFoundException("User id not given");
+        }
         return userMapper.toDTO(userRepository.findById(id).
                 orElseThrow(() -> new UserNotFoundException(id)));
     }
@@ -191,7 +194,7 @@ public class UserService {
         String email = userSignupDTO.getEmail().toLowerCase();
         // check if email is a UT email address
         if (!email.endsWith("@student.utwente.nl") && !email.endsWith("@utwente.nl")) {
-            throw new UserNotFoundException("Invalid email address, should be an existing UT email");
+            throw new InvalidCredentialsException("Invalid email address, should be an existing UT email");
         }
         // check if there already exists a user with that email
         if (userRepository.existsByEmail(email)) {
@@ -205,7 +208,12 @@ public class UserService {
         }
         // check if after the s or m, the universityId is followed by a number
         if (!StringUtils.isNumeric(universityId.substring(1))) {
-            throw new UserNotFoundException("Invalid university ID, should be 's' or 'm' followed by a number");
+            throw new InvalidCredentialsException("Invalid university ID, should be 's' or 'm' followed by a number");
+        }
+
+        String password = userSignupDTO.getPassword();
+        if (password.length() < 8) {
+            throw new InvalidCredentialsException("Invalid password, a password should be at least 8 characters long");
         }
 
         // set lowercased email and possibly altered universityId and hashed password in the user DTO
@@ -237,6 +245,12 @@ public class UserService {
             // in case anything unexpected happens(e.g. the securityContext is not set) return an unauthorized exception
             throw new JwtTokenException();
         }
+    }
+
+    @Transactional
+    public void deleteUser(Integer userId) {
+        UserDTO user = findUserById(userId);
+        userRepository.delete(userMapper.toEntity(user));
     }
 
     @Transactional
