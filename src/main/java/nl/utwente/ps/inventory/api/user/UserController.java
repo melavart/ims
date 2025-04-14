@@ -114,7 +114,6 @@ public class UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void requestOtp(@RequestBody UserLoginDTO userBody) {
         Integer otp = userService.getOneTimePassword(userBody.getEmail());
-        System.out.println(otp.toString());
 
         UserDTO user = userService.findUserByEmail(userBody.getEmail());
         emailService.sendLoginCode(user, otp);
