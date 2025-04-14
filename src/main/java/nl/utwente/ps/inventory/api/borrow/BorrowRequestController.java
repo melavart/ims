@@ -27,18 +27,9 @@ public class BorrowRequestController {
     private final EmailService emailService;
 
     @GetMapping({"/", ""})
-    List<BorrowRequestDTO> getAllBorrowRequest(@RequestParam(required = false) Integer userId) {
+    List<BorrowRequestDTO> getAllBorrowRequest() {
 
-        UserDTO requestUser = userService.findUserById(userService.getUserIdFromSession());
-
-
-        // if no user is given, use the current user
-        if (userId == null) userId = requestUser.getId();
-        else if (requestUser.getRole() != Role.ADMIN) {
-            // only admins can request data from other users
-            throw new AccessDeniedException("You do not have permission to access this resource");
-        }
-
+        Integer userId = userService.getUserIdFromSession();
         UserDTO user = userService.findUserById(userId);
 
         if (user.getRole() == Role.GUEST) {
@@ -47,6 +38,21 @@ public class BorrowRequestController {
         } else {
             // return all the pending requests of the employee
             return borrowRequestService.getAllByEmployee(user.getId(), nl.utwente.ps.inventory.database.ResponseStatus.PENDING);
+        }
+    }
+
+    @GetMapping("/findByUser")
+    @PreAuthorize("hasAuthority('Admin')")
+    public List<BorrowRequestDTO> findBorrowRequestsByUserId(@RequestParam Integer userId, @RequestParam(required = false) nl.utwente.ps.inventory.database.ResponseStatus status) {
+        // Optional: Validate user exists
+        UserDTO user = userService.findUserById(userId);
+
+        if (user.getRole() == Role.GUEST) {
+            // return all the pending requests of the guest
+            return borrowRequestService.getAllByGuest(user.getId(), status);
+        } else {
+            // return all the pending requests of the employee
+            return borrowRequestService.getAllByEmployee(user.getId(), status);
         }
     }
 
