@@ -9,7 +9,7 @@ function ShowBorrowList({request, supervisors}) {
     }
 
     if (request.response().length === 0) {
-        return <><h5>No information to show</h5><p>You have not made any borrow requests yet.</p></>;
+        return <p>You have not made any borrow requests yet.</p>;
     }
 
     return <table className="table table-hover">

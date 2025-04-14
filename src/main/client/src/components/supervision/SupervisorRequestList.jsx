@@ -9,8 +9,8 @@ function SupervisorRequestList({request, reload, supervisors}) {
         return <h5>No information to show</h5>;
     }
 
-    if (request.response().length === 0) {
-        return <><h5>No information to show</h5><p>You have not received any requests yet.</p></>;
+    if (request.response().filter(x => x.status === 0).length === 0) {
+        return <p>You have not received any requests yet.</p>;
     }
 
     return <table className="table table-hover">
@@ -32,7 +32,8 @@ function SupervisorRequestList({request, reload, supervisors}) {
                     <td>{supervisors.getEmail(x)}</td>
                     <td>
                         <ConfirmationModal buttonText="Deny request" buttonClasses="btn btn-outline-danger"
-                                           apiHelper={modifyRequestState} pathExtension={"/" + supervisors.getId(x) + "/deny"}
+                                           apiHelper={modifyRequestState}
+                                           pathExtension={"/" + supervisors.getId(x) + "/deny"}
                                            onCompleted={() => {
                                                setAlert("success", "Denied the request.");
                                                reload();

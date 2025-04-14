@@ -11,8 +11,8 @@ function GuestRequestList({request, reload, supervisors}) {
         </div>;
     }
 
-    if (request.response().length === 0) {
-        return <><h5>No information to show</h5><p>You have not made any supervisor requests yet.</p></>;
+    if (request.response().filter(x => x.status === 0).length === 0) {
+        return <p>You have not made any supervisor requests yet.</p>;
     }
 
     return <table className="table table-hover">
