@@ -12,13 +12,13 @@ public interface BorrowRequestMapper {
 
     @Mapping(target = "guestId", source = "guest.id")
     @Mapping(target = "employeeId", source = "employee.id")
-    BorrowRequestDTO borrowRequestToBorrowRequestDTO(BorrowRequest borrowRequest);
+    BorrowRequestDTO toDTO(BorrowRequest borrowRequest);
 
     @Mapping(target = "guest.id", source = "guestId")
     @Mapping(target = "employee.id", source = "employeeId")
-    BorrowRequest borrowRequestDTOToBorrowRequest(BorrowRequestDTO borrowRequestDTO);
+    BorrowRequest toEntity(BorrowRequestDTO borrowRequestDTO);
 
-    List<BorrowRequestDTO> borrowRequestToDTOSet(List<BorrowRequest> borrowRequests);
+    List<BorrowRequestDTO> toDTOList(List<BorrowRequest> borrowRequests);
 
-    List<BorrowRequest> borrowRequestToEntitySet(List<BorrowRequestDTO> borrowRequestDTOs);
+    List<BorrowRequest> toEntityList(List<BorrowRequestDTO> borrowRequestDTOs);
 }
