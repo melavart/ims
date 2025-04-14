@@ -35,10 +35,12 @@ public class BorrowItemService {
         return borrowItemMapper.toEntity(dto);
     }
 
+    @Transactional
     public List<BorrowItemDTO> getAllBorrowItemsByUserId(Integer userId) {
         return borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserId(userId));
     }
 
+    @Transactional
     public List<BorrowItemDTO> getAllBorrowItemsByRequestId(Integer requestId) {
         return borrowItemMapper.toDTOList(borrowItemRepository.findAllByRequestId(requestId));
     }
