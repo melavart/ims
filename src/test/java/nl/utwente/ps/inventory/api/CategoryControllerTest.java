@@ -5,11 +5,11 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import com.jayway.jsonpath.JsonPath;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryDTO;
+import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.user.UserService;
+import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.mappers.CategoryMapper;
-import nl.utwente.ps.inventory.api.category.CategoryService;
-import nl.utwente.ps.inventory.database.Category;
 import nl.utwente.ps.inventory.utils.ApiUtils;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -28,32 +28,26 @@ import java.util.List;
 import java.util.UUID;
 
 import static org.junit.jupiter.api.Assertions.*;
-import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;  // For GET requests
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;  // To check the HTTP status
-import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;  // To check JSON responses
+import static org.springframework.test.web.servlet.request.MockMvcRequestBuilders.*;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.jsonPath;
+import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.status;
 
 
 @SpringBootTest
 @ActiveProfiles("test")
 class CategoryControllerTest {
 
+    private static final String API = "/api/category/";
     @Autowired
     private WebApplicationContext webApplicationContext;
-
     private MockMvc mockMvc;
-
     @Autowired
     private ObjectMapper objectMapper;  // For converting objects to JSON
-
     @Autowired
     private CategoryService categoryService;
-
     @Autowired
     private CategoryMapper categoryMapper;
-
-    private static final String API = "/api/category/";
-
-    private  UserService.LoginResponse userSession;
+    private UserService.LoginResponse userSession;
     @Autowired
     private ApiUtils apiUtils;
 
@@ -118,7 +112,8 @@ class CategoryControllerTest {
                 .andReturn();
         String jsonResult = getAll.getResponse().getContentAsString();
 
-        return objectMapper.readValue(jsonResult, new TypeReference<>() {});
+        return objectMapper.readValue(jsonResult, new TypeReference<>() {
+        });
     }
 
     @Test

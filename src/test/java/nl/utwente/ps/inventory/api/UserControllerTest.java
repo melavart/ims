@@ -37,23 +37,18 @@ import static org.springframework.test.web.servlet.result.MockMvcResultMatchers.
 @SpringBootTest
 @ActiveProfiles("test")
 class UserControllerTest {
+    private static final String API = "/api/user/";
     @Autowired
     private WebApplicationContext webApplicationContext;
     private MockMvc mockMvc;
-
     @Autowired
     private ObjectMapper objectMapper;
-
     @Autowired
     private UserService userService;
-
     @Autowired
     private UserMapper userMapper;
-
     @Autowired
     private JwtService jwtService;
-
-    private static final String API = "/api/user/";
     @Autowired
     private ApiUtils apiUtils;
 
@@ -88,7 +83,6 @@ class UserControllerTest {
         headers.add(HttpHeaders.AUTHORIZATION, "Bearer " + userSession.token());
         return headers;
     }
-
 
 
     @Test
@@ -189,6 +183,7 @@ class UserControllerTest {
                 .andReturn();
         String jsonResult = allUsers.getResponse().getContentAsString();
 
-        return objectMapper.readValue(jsonResult, new TypeReference<>() {});
+        return objectMapper.readValue(jsonResult, new TypeReference<>() {
+        });
     }
 }

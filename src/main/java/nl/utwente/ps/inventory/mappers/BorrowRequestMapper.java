@@ -4,10 +4,8 @@ import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
 import nl.utwente.ps.inventory.database.BorrowRequest;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
-import org.mapstruct.Mappings;
 
 import java.util.List;
-import java.util.Set;
 
 @Mapper(componentModel = "spring")
 public interface BorrowRequestMapper {

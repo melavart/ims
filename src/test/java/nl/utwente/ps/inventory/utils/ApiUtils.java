@@ -15,7 +15,6 @@ import nl.utwente.ps.inventory.api.user.UserSignupDTO;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.RoleMapper;
 import org.springframework.beans.factory.annotation.Autowired;
-import org.springframework.http.HttpHeaders;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
@@ -49,6 +48,7 @@ public class ApiUtils {
 
     /**
      * Create a category to use in tests
+     *
      * @return a new category
      */
     public BaseCategoryDTO createCategory() {
@@ -61,6 +61,7 @@ public class ApiUtils {
 
     /**
      * Create an item collection to use in tests
+     *
      * @return a new item collection
      */
     public CollectionDTO createItemCollectionDTO(BaseCategoryDTO category) {
@@ -68,6 +69,7 @@ public class ApiUtils {
         CreateCollectionDTO collection = new CreateCollectionDTO(name, category.getId(), ItemCollectionType.BULK, 3, 3, null, "A Test Collection", "Tester", "Test 5", "Table 1", new HashSet<>());
         return collectionService.createCollection(collection);
     }
+
     public CollectionDTO createNewCollectionDTO(BaseCategoryDTO category) {
         return new CollectionDTO(null, "Battery", category, ItemCollectionType.BULK, 3, 3, null, "a collection of batteries", "Strukton", "Zilverling 1024", "");
     }
@@ -78,6 +80,7 @@ public class ApiUtils {
 
     /**
      * Create a variable to use in tests
+     *
      * @return a new variable
      */
     public VariableDTO createVariable(BaseCategoryDTO category, VariableType type) {
@@ -89,8 +92,9 @@ public class ApiUtils {
 
     /**
      * Create a TypeVar for a collection and variable
+     *
      * @param itemCollection the item collection
-     * @param variable the variable to receive a value
+     * @param variable       the variable to receive a value
      * @return a new TypeVar
      */
     public TypeVarDTO<?> createTypeVar(CollectionDTO itemCollection, VariableDTO variable) {
@@ -112,8 +116,9 @@ public class ApiUtils {
     /**
      * Create everything that relates to a BULK item collection.
      * <p>
-     *     Can be used to simulate a item collection with initialized variables
+     * Can be used to simulate a item collection with initialized variables
      * </p>
+     *
      * @return a InitializedItemCollection record holding all the created objects
      */
     public InitializedItemCollection initializeItemCollection() {
@@ -146,13 +151,14 @@ public class ApiUtils {
 
     /**
      * Initialize all type vars for the given category and item collection
+     *
      * @param itemCollection the item collection to assing the type vars to
-     * @param variables the list of variables to initialize
+     * @param variables      the list of variables to initialize
      * @return the list of created TypeVars
      */
     public List<TypeVarDTO<?>> initializeTypeVars(CollectionDTO itemCollection, List<VariableDTO> variables) {
         List<TypeVarDTO<?>> typeVars = new ArrayList<>();
-        for(VariableDTO variable : variables) {
+        for (VariableDTO variable : variables) {
             typeVars.add(createTypeVar(itemCollection, variable));
         }
         return typeVars;
@@ -160,6 +166,7 @@ public class ApiUtils {
 
     /**
      * Create a user with a specific role
+     *
      * @param role the role to assign to the user
      * @return the user with the assigned role
      */
@@ -176,7 +183,7 @@ public class ApiUtils {
 
         UserSignupDTO signup = new UserSignupDTO(
                 name + "@utwente.nl",
-                "m"+universityId,
+                "m" + universityId,
                 name,
                 name,
                 name
@@ -204,15 +211,6 @@ public class ApiUtils {
     }
 
     /**
-     * A record storing every object created by ApiUtils::initializeItemCollection()
-     * @param category the created category
-     * @param itemCollection the created item collection
-     * @param variables the created variables
-     * @param values the created values for the ItemCollection
-     */
-    public record InitializedItemCollection(BaseCategoryDTO category, CollectionDTO itemCollection, List<VariableDTO> variables, List<TypeVarDTO<?>> values) {}
-
-    /**
      * Delete all from the database
      */
     public void deleteAll() {
@@ -222,5 +220,17 @@ public class ApiUtils {
         typeVarService.deleteAll();
         collectionService.deleteAll();
         categoryService.deleteAll();
+    }
+
+    /**
+     * A record storing every object created by ApiUtils::initializeItemCollection()
+     *
+     * @param category       the created category
+     * @param itemCollection the created item collection
+     * @param variables      the created variables
+     * @param values         the created values for the ItemCollection
+     */
+    public record InitializedItemCollection(BaseCategoryDTO category, CollectionDTO itemCollection,
+                                            List<VariableDTO> variables, List<TypeVarDTO<?>> values) {
     }
 }

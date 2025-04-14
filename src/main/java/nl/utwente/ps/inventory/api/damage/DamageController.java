@@ -19,6 +19,7 @@ public class DamageController {
 
     /**
      * Constructor for damage report controller
+     *
      * @param damageService service that does the CRUD operations
      */
     public DamageController(DamageService damageService) {
@@ -55,7 +56,7 @@ public class DamageController {
      * @return the collection associated with the identifier
      */
     @GetMapping("/{reportId}")
-    public ItemDamageDTO getDamageReport(@PathVariable Integer reportId){
+    public ItemDamageDTO getDamageReport(@PathVariable Integer reportId) {
         return damageService.getDamageReportById(reportId);
     }
 

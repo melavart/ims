@@ -4,7 +4,6 @@ import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
 import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
-import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
 
 import java.util.List;

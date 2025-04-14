@@ -2,13 +2,13 @@ package nl.utwente.ps.inventory.api.projects;
 
 import jakarta.validation.Valid;
 import jakarta.validation.constraints.Positive;
-import nl.utwente.ps.inventory.api.damage.ItemDamageDTO;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
+
 @RestController
 @RequestMapping("/api/projects")
 public class ProjectController {
@@ -20,6 +20,7 @@ public class ProjectController {
 
     /**
      * Constructor for projects controller
+     *
      * @param projectService service that does the CRUD operations
      */
     public ProjectController(ProjectService projectService) {
@@ -57,7 +58,7 @@ public class ProjectController {
      * @return the collection associated with the identifier
      */
     @GetMapping("/{projectId}")
-    public ProjectDTO getProject(@Positive  @PathVariable Integer projectId){
+    public ProjectDTO getProject(@Positive @PathVariable Integer projectId) {
         return projectService.getProjectById(projectId);
     }
 

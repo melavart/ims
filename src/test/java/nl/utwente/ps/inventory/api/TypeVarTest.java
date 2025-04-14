@@ -5,7 +5,6 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 import net.bytebuddy.utility.RandomString;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
-import nl.utwente.ps.inventory.api.collection.BaseCollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.typevar.*;
 import nl.utwente.ps.inventory.database.*;
@@ -19,7 +18,6 @@ import org.springframework.test.context.ActiveProfiles;
 import java.util.List;
 import java.util.Random;
 
-import static java.lang.Math.abs;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 @SpringBootTest
@@ -164,7 +162,6 @@ class TypeVarTest {
         assertEquals(entity, typeVarMapper.generalTypeVarToEntity(dto));
         assertEquals(dto, typeVarMapper.generalTypeVarToDTO(entity));
     }
-
 
 
     @Test

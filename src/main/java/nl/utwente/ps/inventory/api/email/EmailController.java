@@ -1,6 +1,5 @@
 package nl.utwente.ps.inventory.api.email;
 
-import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;

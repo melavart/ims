@@ -15,10 +15,12 @@ public class UnixTime {
 
     public static final Long MONTH = 31 * 24 * 60 * 60L;
 
-    private UnixTime(){}
+    private UnixTime() {
+    }
 
     /**
      * Get the current Unix timestamp
+     *
      * @return the unix timestamp
      */
     public static Long getCurrentTime() {
@@ -28,6 +30,7 @@ public class UnixTime {
 
     /**
      * Get the Unix timestamp from the provided date
+     *
      * @param date the date to get the unix timestamp from
      * @return the unix timestamp
      */
@@ -37,6 +40,7 @@ public class UnixTime {
 
     /**
      * Convert a unix timestamp to a Date
+     *
      * @param currentTime the unix timestamp
      * @return the date
      */
@@ -46,8 +50,9 @@ public class UnixTime {
 
     /**
      * Format a UNIX timestamp to a string with the given pattern
+     *
      * @param timestamp the UNIX timestamp
-     * @param pattern a SimpleDateFormat pattern
+     * @param pattern   a SimpleDateFormat pattern
      * @return the formatted date
      */
     public static String formatTimestamp(Long timestamp, String pattern) {
@@ -59,6 +64,7 @@ public class UnixTime {
 
     /**
      * Get the date from the unix timestamp
+     *
      * @param timestamp the unix timestamp
      * @return the timestamp formatted as 'dd-MM-yyyy'
      */
@@ -68,6 +74,7 @@ public class UnixTime {
 
     /**
      * Get the date and time from the unix timestamp
+     *
      * @param timestamp the unix timestamp
      * @return the timestamp formatted as 'dd-MM-yyyy HH:mm'
      */

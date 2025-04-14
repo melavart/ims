@@ -7,7 +7,6 @@ public enum ItemCollectionType implements BaseValueEnum {
     UNIQUE(0),
     BULK(1),
     INFINITE(2);
-    ;
 
     private final Integer value;
 

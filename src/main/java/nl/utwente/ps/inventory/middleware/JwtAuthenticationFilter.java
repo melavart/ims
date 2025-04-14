@@ -28,16 +28,14 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final JwtService jwtService;
     private final UserDetailsService userDetailsService;
     private final Environment environment;
-
-    @Value("${security.enabled:true}")
-    private boolean securityEnabled;
-
     private final Set<String> authorizationFreePaths = new HashSet<>(Arrays.asList(
             "/api", "/api/error",
             "/api/user/login", "/api/user/signup",
-            "/api/user/forgotPassword" ,"/api/user/resetPassword",
+            "/api/user/forgotPassword", "/api/user/resetPassword",
             "/api/user/otp/request", "/api/user/otp/login"
     ));
+    @Value("${security.enabled:true}")
+    private boolean securityEnabled;
 
     public JwtAuthenticationFilter(JwtService jwtService, UserDetailsService userDetailsService, Environment environment) {
         this.jwtService = jwtService;

@@ -27,23 +27,24 @@ public class BorrowRequestService {
     private final BorrowRequestMapper borrowRequestMapper;
     private final UserRepository userRepository;
 
-    public BorrowRequest convertDtoToEntity(BorrowRequestDTO borrowRequestDTO){
+    public BorrowRequest convertDtoToEntity(BorrowRequestDTO borrowRequestDTO) {
         BorrowRequest borrowRequest = borrowRequestMapper.borrowRequestDTOToBorrowRequest(borrowRequestDTO);
         User user = userRepository.findById(borrowRequestDTO.getGuestId()).orElse(null);
-        if(user == null) {
+        if (user == null) {
             throw new UserNotFoundException(borrowRequestDTO.getGuestId());
         }
         borrowRequest.setGuest(user);
         User supervisor = userRepository.findById(borrowRequestDTO.getEmployeeId()).orElse(null);
-        if(supervisor == null) {
+        if (supervisor == null) {
             throw new UserNotFoundException(borrowRequestDTO.getGuestId());
-        }else if(supervisor.getRole() == Role.GUEST) {
+        } else if (supervisor.getRole() == Role.GUEST) {
             throw new IllegalArgumentException("Supervisor must have the role 'employee' or 'admin'.");
         }
         borrowRequest.setEmployee(supervisor);
 
         return borrowRequest;
     }
+
     public List<BorrowRequestDTO> getAllBorrowRequests() {
         return repository.findAll()
                 .stream()
@@ -68,7 +69,7 @@ public class BorrowRequestService {
         System.out.println("U: " + borrowRequestDTO.getGuestId() + " S: " + borrowRequestDTO.getEmployeeId());
 
         // Validate that the supervisorId belongs to a user with the role 'admin'
-        UserDTO supervisor= userService.findUserById(borrowRequestDTO.getEmployeeId());
+        UserDTO supervisor = userService.findUserById(borrowRequestDTO.getEmployeeId());
         if (supervisor != null && (supervisor.getRole() == Role.GUEST)) {
             throw new IllegalArgumentException("Supervisor must have the role 'employee' or 'admin'.");
         }

@@ -44,14 +44,6 @@ public class EmailServiceImpl implements EmailService {
 
     private final UserService userService;
     private final BorrowItemService borrowItemService;
-
-    @Value("${security.jwt.reset-password.expiration-time}")
-    private long resetPasswordExpiration;
-
-    @Value("${web.address}")
-    private String webAddress;
-
-
     /**
      * Map containing all the available email assets
      * TODO change the URL's to those of our site
@@ -68,6 +60,10 @@ public class EmailServiceImpl implements EmailService {
             "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "/logo.png", "image/png"),
             "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "/logo_text.png", "image/png")
     );
+    @Value("${security.jwt.reset-password.expiration-time}")
+    private long resetPasswordExpiration;
+    @Value("${web.address}")
+    private String webAddress;
 
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -128,8 +124,8 @@ public class EmailServiceImpl implements EmailService {
     /**
      * Internal processing of a template unique to this implementation
      *
-     * @param email the template email
-     * @param isEmail   if the template should be rendered for email or for a web browser
+     * @param email   the template email
+     * @param isEmail if the template should be rendered for email or for a web browser
      * @return the processed template
      */
     private String getProcessedTemplateInternal(UserDTO user, TemplateEmailDTO email, boolean isEmail) {
@@ -289,7 +285,6 @@ public class EmailServiceImpl implements EmailService {
         UserDTO employee = userService.findUserById(borrowRequest.getEmployeeId());
 
         String requestDate = UnixTime.getFormattedDate(borrowRequest.getRequestDate());
-
 
 
         // should not be empty

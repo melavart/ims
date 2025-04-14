@@ -15,11 +15,10 @@ import java.util.List;
 @RequestMapping("/api/supervisor")
 public class SupervisorController {
 
+    private static final Logger logger = LoggerFactory.getLogger(SupervisorController.class);
     private final SupervisorService supervisorService;
     private final UserService userService;
     private final EmailService emailService;
-
-    private static final Logger logger = LoggerFactory.getLogger(SupervisorController.class);
 
     public SupervisorController(SupervisorService supervisorService, UserService userService, EmailService emailService) {
         this.supervisorService = supervisorService;

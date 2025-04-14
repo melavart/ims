@@ -12,17 +12,18 @@ public class FilterCollectionController {
 
     private final FilterCollectionService filterCollectionService;
 
-   FilterCollectionController(FilterCollectionService filterCollectionService) {
+    FilterCollectionController(FilterCollectionService filterCollectionService) {
         this.filterCollectionService = filterCollectionService;
-   }
+    }
 
     @GetMapping("/fullSearch")
     List<CollectionDTO> getAllCollectionsByKeyword(@RequestBody String keyword) {
         return filterCollectionService.getCollectionsByKeywordSearch(keyword);
-   }
+    }
+
     @GetMapping("/criteria")
     List<CollectionDTO> getAllCollectionsByFields(@RequestBody CollectionSearchCriteriaDTO criteria) {
-       return filterCollectionService.searchCollectionsByFields(criteria);
+        return filterCollectionService.searchCollectionsByFields(criteria);
     }
 
     @GetMapping("/variables")
@@ -32,6 +33,6 @@ public class FilterCollectionController {
 
     @GetMapping("/{categoryId}")
     List<CollectionDTO> getAllCollectionsByCategory(@PathVariable Integer categoryId) {
-       return filterCollectionService.getCollectionsByCategory(categoryId);
+        return filterCollectionService.getCollectionsByCategory(categoryId);
     }
 }

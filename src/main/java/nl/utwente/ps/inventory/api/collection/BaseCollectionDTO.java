@@ -1,14 +1,9 @@
 package nl.utwente.ps.inventory.api.collection;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
-import jakarta.validation.Valid;
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.NotBlank;
-import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.PositiveOrZero;
 import lombok.*;
-import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
-import nl.utwente.ps.inventory.api.projects.ProjectDTO;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
 
 /**
@@ -38,14 +33,15 @@ public abstract class BaseCollectionDTO {
 
     /**
      * Constructor with required parameters
-     * @param name name of the collection
-     * @param type type of collection (BULK or UNIQUE)
-     * @param totalQuantity total number of items in the collection
+     *
+     * @param name              name of the collection
+     * @param type              type of collection (BULK or UNIQUE)
+     * @param totalQuantity     total number of items in the collection
      * @param availableQuantity number of available items in the collection
-     * @param description the description for the collection
-     * @param vendor the vendor of the collection
-     * @param room the room where the collection is located
-     * @param position the exact position of the collection in the room
+     * @param description       the description for the collection
+     * @param vendor            the vendor of the collection
+     * @param room              the room where the collection is located
+     * @param position          the exact position of the collection in the room
      */
     public BaseCollectionDTO(String name, ItemCollectionType type, Integer totalQuantity, Integer availableQuantity, String description, String vendor, String room, String position) {
         this.name = name;

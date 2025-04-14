@@ -7,7 +7,7 @@ import org.springframework.web.bind.annotation.ResponseStatus;
 public class VariableUpdateException extends RuntimeException {
 
     public VariableUpdateException(Integer id, String message) {
-        super("Could not update variable '"+id+"'. " + message);
+        super("Could not update variable '" + id + "'. " + message);
     }
 
 }

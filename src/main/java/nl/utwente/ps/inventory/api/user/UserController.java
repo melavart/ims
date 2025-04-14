@@ -20,12 +20,10 @@ import java.util.List;
 @RequestMapping("/api/user")
 public class UserController {
 
+    private static final Logger logger = LoggerFactory.getLogger(UserController.class);
     private final UserService userService;
-
     private final EmailService emailService;
     private final JwtService jwtService;
-
-    private static final Logger logger = LoggerFactory.getLogger(UserController.class);
     private final BorrowItemService borrowItemService;
 
     public UserController(UserService userService, EmailService emailService, JwtService jwtService, BorrowItemService borrowItemService) {
@@ -101,7 +99,7 @@ public class UserController {
             throw new UserNotFoundException("Invalid email or expired token");
         }
 
-        UserDTO user =  userService.updatePassword(email, userBody.getPassword());
+        UserDTO user = userService.updatePassword(email, userBody.getPassword());
 
         try {
             emailService.sendPasswordChanged(user);

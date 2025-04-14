@@ -6,6 +6,7 @@ import nl.utwente.ps.inventory.api.collection.CreateCollectionDTO;
 import nl.utwente.ps.inventory.database.ItemCollection;
 import org.mapstruct.Mapper;
 import org.mapstruct.Mapping;
+
 import java.util.List;
 
 

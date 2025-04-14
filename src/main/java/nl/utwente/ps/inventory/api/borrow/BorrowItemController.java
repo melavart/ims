@@ -9,24 +9,22 @@ import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Objects;
 
 @RestController
 @RequiredArgsConstructor
 @RequestMapping("/api/borrowItems")
 public class BorrowItemController {
 
+    private static final Logger logger = LoggerFactory.getLogger(BorrowItemController.class);
     private final BorrowItemService borrowItemService;
     private final EmailService emailService;
     private final UserService userService;
-
-
-    private static final Logger logger = LoggerFactory.getLogger(BorrowItemController.class);
 
     /**
      * Get all BorrowItems for a specific user.

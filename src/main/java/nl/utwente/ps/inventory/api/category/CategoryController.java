@@ -1,7 +1,6 @@
 package nl.utwente.ps.inventory.api.category;
 
 
-import nl.utwente.ps.inventory.api.exception.VariableUpdateException;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;

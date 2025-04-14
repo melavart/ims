@@ -1,7 +1,6 @@
 package nl.utwente.ps.inventory.mappers;
 
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
-import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
 import nl.utwente.ps.inventory.database.BorrowItem;
 import nl.utwente.ps.inventory.database.BorrowRequest;
 import nl.utwente.ps.inventory.database.Item;
@@ -23,7 +22,7 @@ public interface BorrowItemMapper {
     @Mapping(target = "requestId", source = "request")
     BorrowItemDTO toDTO(BorrowItem borrowItem);
 
-    @Mapping(target = "user.id", source="userId")
+    @Mapping(target = "user.id", source = "userId")
     @Mapping(target = "itemCollection.id", source = "itemCollectionId")
     @Mapping(target = "itemCollection.name", source = "itemName")
     @Mapping(target = "item", source = "itemId")

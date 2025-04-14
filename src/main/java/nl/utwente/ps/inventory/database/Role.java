@@ -3,7 +3,6 @@ package nl.utwente.ps.inventory.database;
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonValue;
 import lombok.Getter;
-import nl.utwente.ps.inventory.api.role.RoleDTO;
 
 @Getter
 public enum Role implements BaseValueEnum {

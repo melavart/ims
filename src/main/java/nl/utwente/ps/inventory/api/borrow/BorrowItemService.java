@@ -9,12 +9,14 @@ import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
-import nl.utwente.ps.inventory.repository.*;
+import nl.utwente.ps.inventory.repository.BorrowItemRepository;
 import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 @Service
 @RequiredArgsConstructor
@@ -119,8 +121,9 @@ public class BorrowItemService {
 
     /**
      * Validates the borrowedUntil date in the given borrowItemDTO
+     *
      * @param borrowItemDTO the item to validate
-     * @param user the user who borrowed the item
+     * @param user          the user who borrowed the item
      * @throws InvalidBorrowException if the borrowed until date is not valid
      */
     public void validateBorrowedUntilDate(BorrowItemDTO borrowItemDTO, UserDTO user) throws InvalidBorrowException {
@@ -134,7 +137,7 @@ public class BorrowItemService {
         }
 
         // guests max 3 months, employee and admin max of 6 months
-        if ((user.getRole() == Role.GUEST && borrowDuration > UnixTime.MONTH*3) || borrowDuration > UnixTime.MONTH*6) {
+        if ((user.getRole() == Role.GUEST && borrowDuration > UnixTime.MONTH * 3) || borrowDuration > UnixTime.MONTH * 6) {
             throw new InvalidBorrowException("The borrow duration is longer than the maximum allowed borrow time");
         }
     }
@@ -150,6 +153,7 @@ public class BorrowItemService {
 
     /**
      * Returns the given borrow item to its collection
+     *
      * @param borrowItem the item to return
      */
     private void returnBorrowItemInCollection(BorrowItemDTO borrowItem) {
@@ -169,7 +173,8 @@ public class BorrowItemService {
 
     /**
      * Return a borrow item in the system
-     * @param user the user who returned the item
+     *
+     * @param user         the user who returned the item
      * @param borrowItemId the ID of the borrowed item
      * @return the borrow item with its return date
      */
@@ -209,8 +214,8 @@ public class BorrowItemService {
             throw new InvalidBorrowException("Number of items must be greater than 0");
         }
 
-        if(collection.getType() != ItemCollectionType.INFINITE && quantity >= collection.getAvailableQuantity()) {
-            throw new InvalidBorrowException("Collection with ID" + collectionId +" does not have enough available Items");
+        if (collection.getType() != ItemCollectionType.INFINITE && quantity >= collection.getAvailableQuantity()) {
+            throw new InvalidBorrowException("Collection with ID" + collectionId + " does not have enough available Items");
         }
 
         Long borrowDate = UnixTime.getCurrentTime();
@@ -244,23 +249,23 @@ public class BorrowItemService {
                     borrowedItems.add(borrowItemDTO);
 
                     // Stop if the requested number of items is fulfilled
-                    if(borrowedItems.size() >= quantity) break;
+                    if (borrowedItems.size() >= quantity) break;
                 }
-                if(borrowedItems.size() >= quantity) break;
+                if (borrowedItems.size() >= quantity) break;
             }
         } else {
 
             borrowItemDTO = new BorrowItemDTO(
-                null,
-                user.getId(),
-                collection.getId(),
-                null,
-                collection.getName(),
-                null,
-                quantity,
-                borrowDate,
-                null,
-                null
+                    null,
+                    user.getId(),
+                    collection.getId(),
+                    null,
+                    collection.getName(),
+                    null,
+                    quantity,
+                    borrowDate,
+                    null,
+                    null
             );
             borrowedItems.add(borrowItemDTO);
         }

@@ -12,9 +12,14 @@ import java.util.List;
 
 public interface ProjectMapper {
     ProjectDTO projectToProjectDTO(Project project);
+
     ProjectDTO createProjectDTOToProjectDTO(CreateProjectDTO createProjectDTO);
+
     CreateProjectDTO projectDTOToCreateProjectDTO(ProjectDTO projectDTO);
+
     Project projectDTOToProject(ProjectDTO projectDTO);
+
     List<ProjectDTO> projectsToProjectDTOs(List<Project> projects);
+
     List<Project> projectDTOsToProjects(List<ProjectDTO> projectDTOs);
 }

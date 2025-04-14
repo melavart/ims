@@ -20,6 +20,7 @@ public class CollectionController {
 
     /**
      * Constructor for collection controller
+     *
      * @param collectionsService service that does the CRUD operations
      */
     public CollectionController(CollectionService collectionsService) {
@@ -57,7 +58,7 @@ public class CollectionController {
      * @return the collection associated with the identifier
      */
     @GetMapping("/{collectionId}")
-    public CollectionDTO getCollection(@Valid @PathVariable Integer collectionId){
+    public CollectionDTO getCollection(@Valid @PathVariable Integer collectionId) {
         return collectionsService.getCollectionById(collectionId);
     }
 
@@ -90,12 +91,14 @@ public class CollectionController {
     public List<ItemDTO> getItemsCollection(@PathVariable Integer collectionId) {
         return collectionsService.getItemsInCollection(collectionId);
     }
+
     @Transactional
     @DeleteMapping("/item/{itemId}")
     @PreAuthorize("hasAuthority('Employee')")
     public void deleteItemsCollection(@PathVariable Integer itemId) {
-         collectionsService.deleteItem(itemId);
+        collectionsService.deleteItem(itemId);
     }
+
     /**
      * Adds an item to the collection
      *
