@@ -1,10 +1,7 @@
 package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
-import nl.utwente.ps.inventory.api.exception.BorrowRequestNotFoundException;
-import nl.utwente.ps.inventory.api.exception.InvalidBorrowException;
-import nl.utwente.ps.inventory.api.exception.InvalidBorrowRequestException;
-import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
+import nl.utwente.ps.inventory.api.exception.*;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorService;
 import nl.utwente.ps.inventory.api.user.UserDTO;
@@ -19,7 +16,9 @@ import nl.utwente.ps.inventory.repository.BorrowRequestRepository;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 
 @Service
@@ -58,6 +57,7 @@ public class BorrowRequestService {
      * @param status the status the requests should have, if status=null all requests ever created will be returned
      * @return the list of requests of the guest matching the status
      */
+    @Transactional
     public List<BorrowRequestDTO> getAllByGuest(Integer guestId, ResponseStatus status) {
         // check if the provided user even exists
         userService.findUserById(guestId);
@@ -80,6 +80,7 @@ public class BorrowRequestService {
      * @param status the status the requests should have, if status=null all requests ever created will be returned
      * @return the list of requests of the employeeId matching the status
      */
+    @Transactional
     public List<BorrowRequestDTO> getAllByEmployee(Integer employeeId, ResponseStatus status) {
         // check if the provided user even exists
         userService.findUserById(employeeId);
@@ -102,7 +103,26 @@ public class BorrowRequestService {
         return borrowRequestMapper.toDTO(borrowRequest);
     }
 
-    public BorrowRequestDTO createBorrowRequest(BorrowRequestDTO borrowRequestDTO) {
+    @Transactional
+    public BorrowRequestWithItemsDTO createBorrowRequestWithItems(Integer userId, BorrowRequestWithItemsDTO request) {
+        UserDTO user = userService.findUserById(userId);
+
+        // make sure the guest is set correctly
+        BorrowRequestDTO borrowRequest = request.getBorrowRequest();
+        borrowRequest.setGuestId(user.getId());
+
+        // create the request
+        borrowRequest = createBorrowRequest(borrowRequest);
+
+        // add all items
+        List<BorrowItemDTO> borrowItems = request.getBorrowedItems();
+        List<BorrowItemDTO> savedBorrowItems = borrowItemService.createBorrowItemsWithRequest(user.getId(), borrowItems, borrowRequest);
+
+        // return the result
+        return new BorrowRequestWithItemsDTO(borrowRequest, savedBorrowItems);
+    }
+
+    private BorrowRequestDTO createBorrowRequest(BorrowRequestDTO borrowRequestDTO) {
         // make sure the ID is not set
         borrowRequestDTO.setId(null);
         // its just created, so make sure the status is pending
@@ -126,18 +146,19 @@ public class BorrowRequestService {
         }
 
         // save and return the request
-        BorrowRequest savedBorrowRequest = repository.save(convertDtoToEntity(borrowRequestDTO));
+        BorrowRequest savedBorrowRequest = repository.save(borrowRequestMapper.toEntity(borrowRequestDTO));
         return borrowRequestMapper.toDTO(savedBorrowRequest);
     }
 
+    @Transactional
     public BorrowRequestDTO denyBorrowRequest(Integer requestId, Integer employeeId) {
         return changeBorrowRequestStatus(requestId, employeeId, ResponseStatus.REJECTED);
     }
 
+    @Transactional
     public BorrowRequestDTO approveBorrowRequest(Integer requestId, Integer employeeId) {
         // try to change the status of the borrow request, throws an exception when not possible
         return changeBorrowRequestStatus(requestId, employeeId, ResponseStatus.APPROVED);
-        // TODO should we do something with the items associated with the request??
     }
 
     /**
@@ -162,7 +183,7 @@ public class BorrowRequestService {
         } catch (Exception e) {
             // guest or employee has been removed but somehow this request is still available
             // remove the request and throw an error
-            deleteBorrowRequest(requestId);
+            deleteBorrowRequestInternal(request);
             throw new InvalidBorrowRequestException("This borrow request is no longer available: " + e.getMessage());
         }
 
@@ -172,7 +193,7 @@ public class BorrowRequestService {
 
         // validate response date
         if (request.getRequestDate() > request.getResponseDate()) {
-            throw new InvalidBorrowRequestException("It is not possible to respond to a request before it has been requested.");
+            throw new InvalidBorrowRequestException("It is not possible to respond to a request before the request date.");
         }
 
         // save the request and return the result
@@ -184,11 +205,18 @@ public class BorrowRequestService {
      * Delete a borrow request and all its associated items
      * @param id the id of the request to remove
      */
+    @Transactional
     public void deleteBorrowRequest(Integer id) {
         // validate if the request even exists
         BorrowRequestDTO request = getBorrowRequestById(id);
+        deleteBorrowRequestInternal(request);
+    }
 
-
+    /**
+     * Non-transactional method to delete a borrow request
+     * @param request the request to delete
+     */
+    private void deleteBorrowRequestInternal(BorrowRequestDTO request) {
         // Delete all BorrowItems associated with the given request ID
         borrowItemService.deleteAllByRequestId(request.getId());
 

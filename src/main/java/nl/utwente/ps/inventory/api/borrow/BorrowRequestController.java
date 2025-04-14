@@ -2,7 +2,7 @@ package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.email.EmailService;
-import nl.utwente.ps.inventory.api.exception.InvalidBorrowItemRequestException;
+import nl.utwente.ps.inventory.api.exception.InvalidBorrowItemException;
 import nl.utwente.ps.inventory.api.exception.InvalidBorrowRequestException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
@@ -71,49 +71,18 @@ public class BorrowRequestController {
     public BorrowRequestWithItemsDTO newBorrowRequest(@RequestBody BorrowRequestWithItemsDTO body) {
         Integer userId = userService.getUserIdFromSession();
 
-        BorrowRequestDTO borrowRequest = body.getBorrowRequest();
-        List<BorrowItemDTO> borrowItems = body.getBorrowedItems();
-
-        if (borrowItems.isEmpty()) {
-            throw new InvalidBorrowRequestException("Borrow Items cannot be empty");
-        }
-
-        // Save the borrow request
-        BorrowRequestDTO savedBorrowRequest = borrowRequestService.createBorrowRequest(borrowRequest);
-
-        // Save each borrow item
-        List<BorrowItemDTO> savedBorrowItems = new ArrayList<>();
-
-        for (int i = 0; i < borrowItems.size(); i++) {
-            BorrowItemDTO borrowItem = borrowItems.get(i);
-            // make sure id, user and request are set correctly
-            borrowItem.setId(null);
-            borrowItem.setUserId(userId);
-            borrowItem.setRequestId(savedBorrowRequest.getId());
-
-            // try to create the new item, otherwise remove everything we have created
-            try {
-                BorrowItemDTO savedItem = borrowItemService.createBorrowItem(borrowItem);
-                savedBorrowItems.add(savedItem);
-            } catch (InvalidBorrowRequestException e) {
-                // something went wrong while creating the borrow item
-                // remove the created request, this also removes all already linked items
-                borrowRequestService.deleteBorrowRequest(savedBorrowRequest.getId());
-
-                // throw an exception which includes the exception and the item index
-                throw new InvalidBorrowItemRequestException(i, e);
-            }
-        }
+        // Save the body with transactional method
+        BorrowRequestWithItemsDTO savedBorrowRequest = borrowRequestService.createBorrowRequestWithItems(userId, body);
 
         // Try sending email
         try {
-            emailService.sendBorrowRequested(savedBorrowRequest, body.getBorrowedItems());
+            emailService.sendBorrowRequested(savedBorrowRequest);
         } catch (Exception e) {
             logger.error(e.getMessage(), e);
         }
 
         // Return the saved borrow request and its items
-        return new BorrowRequestWithItemsDTO(savedBorrowRequest, savedBorrowItems);
+        return savedBorrowRequest;
     }
 
 

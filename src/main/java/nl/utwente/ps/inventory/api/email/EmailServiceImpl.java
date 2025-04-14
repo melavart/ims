@@ -5,6 +5,7 @@ import jakarta.mail.internet.MimeMessage;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
+import nl.utwente.ps.inventory.api.borrow.BorrowRequestWithItemsDTO;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
@@ -284,7 +285,8 @@ public class EmailServiceImpl implements EmailService {
 
 
     @Override
-    public void sendBorrowRequested(BorrowRequestDTO borrowRequest, List<BorrowItemDTO> requestedItems) {
+    public void sendBorrowRequested(BorrowRequestWithItemsDTO borrowRequestWithItems) {
+        BorrowRequestDTO borrowRequest = borrowRequestWithItems.getBorrowRequest();
         UserDTO guest = userService.findUserById(borrowRequest.getGuestId());
         UserDTO employee = userService.findUserById(borrowRequest.getEmployeeId());
 
@@ -293,6 +295,7 @@ public class EmailServiceImpl implements EmailService {
 
 
         // should not be empty
+        List<BorrowItemDTO> requestedItems = borrowRequestWithItems.getBorrowedItems();
         if (requestedItems.isEmpty()) return;
         BorrowItemDTO requestedItem = requestedItems.getFirst();
         String returnDate = UnixTime.getFormattedDate(requestedItem.getReturnDate());

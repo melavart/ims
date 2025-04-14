@@ -190,8 +190,8 @@ public class ApiUtils {
 
         BorrowItemDTO borrow = new BorrowItemDTO(null, user.getId(), collection.getId(), null, collection.getName(), null, borrowQuantity, null, borrowedUntil, null);
 
-        borrow = borrowItemService.createBorrowItem(borrow);
-        return borrow;
+        List<BorrowItemDTO> result = borrowItemService.createBorrowItemsWithRequest(user.getId(), List.of(borrow), null);
+        return result.getFirst();
     }
 
     /**

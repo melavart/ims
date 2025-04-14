@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.api.email;
 
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
+import nl.utwente.ps.inventory.api.borrow.BorrowRequestWithItemsDTO;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.utils.ReturnDueDate;
@@ -87,10 +88,9 @@ public interface EmailService {
 
     /**
      * Send the user and supervisor a message that a new borrow has been requested
-     * @param borrowRequest the borrow request
-     * @param requestedItems the items that are requested to be borrowed
+     * @param borrowRequestWithItems the created request
      */
-    void sendBorrowRequested(BorrowRequestDTO borrowRequest,  List<BorrowItemDTO> requestedItems);
+    void sendBorrowRequested(BorrowRequestWithItemsDTO borrowRequestWithItems);
 
     /**
      * Send a message to the user that their borrow request status has been changed
