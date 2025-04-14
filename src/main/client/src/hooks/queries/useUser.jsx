@@ -29,12 +29,13 @@ function useUser() {
 export default useUser;
 
 
-const changeRole = async (userId, newRole) => {
+const changeRole = async (userId, newRole, token) => {
     try {
         const response = await fetch(`http://localhost:8080/api/user/${userId}/role`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
             },
             body: newRole,
         });
