@@ -1,0 +1,50 @@
+import ApiRequestData from "../../utils/api.jsx";
+import ConfirmationModal from "../modals/ConfirmationModal.jsx";
+import {setAlert} from "../Alert.jsx";
+
+function GuestRequestList({request, reload, users}) {
+    let removeSupervisorRequest = new ApiRequestData("/api/supervisor/user", "DELETE", true);
+
+    if (!request.hasData()) {
+        return <h5>No information to show</h5>;
+    }
+
+    if (request.response().length === 0) {
+        return <><h5>No information to show</h5><p>You have not made any requests yet.</p></>;
+    }
+
+    return <table className="table table-hover">
+        <thead>
+        <tr>
+            <th scope="col">User</th>
+            <th scope="col"></th>
+        </tr>
+        </thead>
+        <tbody>
+        {
+            request.response().map(x => {
+                if (x.status !== 0 || users[x.employeeId] == null) {
+                    return <></>;
+                }
+
+                return <tr key={x.employeeId}>
+                    <td>{users[x.employeeId].email}</td>
+                    <td>
+                        <ConfirmationModal buttonText="Remove request" buttonClasses="btn btn-outline-danger"
+                                           apiHelper={removeSupervisorRequest} pathExtension={"/" + x.employeeId}
+                                           onCompleted={() => {
+                                               setAlert("success", "Deleted the request");
+                                               reload();
+                                           }}>
+                            Are you sure you want to remove this request?
+                            You will always be able to create new request to the same supervisor.
+                        </ConfirmationModal>
+                    </td>
+                </tr>
+            })
+        }
+        </tbody>
+    </table>;
+}
+
+export default GuestRequestList;
