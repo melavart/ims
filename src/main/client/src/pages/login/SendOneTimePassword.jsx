@@ -3,6 +3,7 @@ import ApiRequestData from '../../utils/api';
 import { setAlert } from "../../components/Alert";
 
 
+
 const SendOneTimePassword = ({change}) => {
 
     const newApiRequest = new ApiRequestData("/api/user/otp/request", "POST", true);
@@ -15,12 +16,13 @@ const SendOneTimePassword = ({change}) => {
         const formData = new FormData(event.target);
         const formValues = Object.fromEntries(formData.entries());
 
-        console.log(formValues);
 
         const {success, shownError} = await newApiRequest.request(formValues);
 
         if (success) {
             setAlert("Info", "OTP is sent to your email.");
+            change("onetimelogin", formValues.email)
+
         } else if (!shownError) {
                 setAlert("Warning", "OTP request failed. Please try again.");
             
@@ -49,8 +51,8 @@ const SendOneTimePassword = ({change}) => {
                     </div>
                 </form>
                 <div className="text-center">
-                    <a href="#" onClick={() => change("onetimelogin")} className="text-decoration-underline">
-                       One time login
+                    Or <a href="#" onClick={() => change("login")} className="text-decoration-underline">
+                       login without OTP.
                     </a>
                 </div>
             </div>

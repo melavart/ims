@@ -4,7 +4,7 @@ import {useContext} from "react";
 import {GlobalContext} from "../Layout.jsx";
 import { setAlert } from "../../components/Alert.jsx";
 
-const OneTimeLogin = ({change}) => {
+const OneTimeLogin = ({change, email}) => {
     const {session} = useContext(GlobalContext);
     const loginRequest = new ApiRequestData("/api/user/otp/login", "POST", true);
 
@@ -41,7 +41,7 @@ const OneTimeLogin = ({change}) => {
                 <form onSubmit={handleSubmit}>
                     <div className="mb-2">
                         <input type="email" className="form-control" id="email" name="email"
-                               aria-describedby="emailHelp" placeholder="Email address" required/>
+                               aria-describedby="emailHelp" defaultValue={email} required/>
                     </div>
                     <div className="mb-3">
                         <input type="password" className="form-control" id="password" name="password"
@@ -70,4 +70,5 @@ export default OneTimeLogin;
 
 OneTimeLogin.propTypes = {
     change: PropTypes.func.isRequired,
+    email: PropTypes.string
 };

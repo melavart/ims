@@ -1,0 +1,74 @@
+import PropTypes from "prop-types";
+import ApiRequestData from "../../utils/api";
+import {useContext} from "react";
+import {GlobalContext} from "../Layout.jsx";
+import { setAlert } from "../../components/Alert.jsx";
+
+const SetNewPassword = ({change, email}) => {
+    const {session} = useContext(GlobalContext);
+    const loginRequest = new ApiRequestData("/api/user/resetPassword", "POST", true);
+
+    function handleSubmit(event) {
+        event.preventDefault();
+
+        const loginData = new FormData(event.target);
+        const loginValues = Object.fromEntries(loginData.entries());
+        console.log(loginValues);
+
+        loginRequest.request(loginValues, null, true).then(response => {
+            if (response.success) {
+                console.log(response)
+                const user = response.data.user
+                const role = (user.role == 2) ? "admin" : (user.role == 1) ? "employee" : "guest"; 
+                session.createSession(user, response.data.token, Date.now() + 3 * 60 * 60 * 1000, role);
+            } else {
+                setAlert("warning", "Invalid OTP, please request a new one.")
+            }
+        }
+        );
+
+    }
+
+    return (
+        <div className="d-flex flex-column justify-content-center align-items-center mt-4">
+
+            <div className="card p-4 shadow-lg">
+                <div className="text-center mb-3">
+                    <img className="img-fluid" src="/logo_text.png" style={{maxWidth: "300px"}} alt="logo"/>
+                    <h4 className="fw-bold ">Inventory System</h4>
+                    <h5 className="fw-semibold">Please enter a new password.</h5>
+                </div>
+                <form onSubmit={handleSubmit}>
+                    <div className="mb-2">
+                        <input type="email" className="form-control" id="email" name="email"
+                               aria-describedby="emailHelp" defaultValue={email} required/>
+                    </div>
+                    <div className="mb-3">
+                        <input type="password" className="form-control" id="password" name="password"
+                               placeholder="One Time Password" required/>
+                    </div>
+                    <div className="d-flex justify-content-center">
+                        <button type="submit" className="btn btn-primary px-5">
+                            Log in
+                        </button>
+                    </div>
+                </form>
+                <div className="text-center mt-3">
+                   <a href="#" onClick={() => change("login")}
+                                   className="text-decoration-underline">Login</a>.
+                    <br/>
+                    Or, create a <a href="#" onClick={() => change("signup")} className="text-decoration-underline">
+                    new account
+                </a>
+                </div>
+            </div>
+        </div>
+    );
+};
+
+export default SetNewPassword;
+
+SetNewPassword.propTypes = {
+    change: PropTypes.func.isRequired,
+    email: PropTypes.string
+};
