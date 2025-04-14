@@ -4,25 +4,39 @@ import ApiRequestData from "../../utils/api.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
 import {setAlert} from "../Alert.jsx";
 
-function ManageGroupModal({reload}) {
+function ManageGroupModal({reload, collection}) {
     const modalContextProvider = useContext(GlobalModalContext);
     const manageModalContext = modalContextProvider.createContext("Manage.Collection.Group.Modal", {
         id: 0
     });
 
     // TODO: Implement update request (waiting for back-end)
-    const updateStateRequest = new ApiRequestData("", "PUT", true);
+    const updateStateRequest = new ApiRequestData(`/api/collections/${collection.id}/item/bulk`, "PUT", true);
 
     function submitState(data) {
         const modification = data.get("modification");
 
-        // TODO: Implement update request (waiting for back-end)
-        updateStateRequest.request({id: manageModalContext.data.id, modification}).then(response => {
+        const count = Number.parseInt(modification);
+        if (Number.isNaN(count)) {
+            setAlert("warning", "The given modification is not a number.");
+            return;
+        }
+
+        if (Math.abs(count) > 50) {
+            setAlert("danger", "You are attempting to make a change bigger than 50! As an error prevention attempt, you can only change the count with 50 at a time.");
+            return;
+        }
+
+        updateStateRequest.request(modification).then(response => {
             if (response.success) {
                 setAlert("success", "Updated the item state");
                 reload();
             } else if (!response.shownError) {
-                setAlert("danger", `Failed to update the item state (${response.status})`);
+                if (response.status === 409) {
+                    setAlert("danger", `The available items cannot go into the negative!`);
+                } else {
+                    setAlert("danger", `Failed to update the item state (${response.status})`);
+                }
             }
         });
     }
