@@ -1,5 +1,8 @@
 import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../../utils/alert.jsx";
+import PropTypes from "prop-types";
+import {UserDTO} from "../../propTypes/Users.jsx";
+import GuestRequestList from "./GuestRequestList.jsx";
 
 function SupervisorList({request, isEmployee, reload, supervisors}) {
     let removeSupervisorRequest;
@@ -69,6 +72,13 @@ function SupervisorList({request, isEmployee, reload, supervisors}) {
         }
         </tbody>
     </table>;
+}
+
+SupervisorList.propTypes = {
+    request: PropTypes.instanceOf(ApiRequestData).isRequired,
+    isEmployee: PropTypes.bool.isRequired,
+    reload: PropTypes.func.isRequired,
+    supervisors: PropTypes.arrayOf(PropTypes.shape(UserDTO)).isRequired
 }
 
 export default SupervisorList;
