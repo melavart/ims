@@ -113,11 +113,15 @@ function Users() {
     }, [searchName, jsonUsers])
 
     useEffect(() => {
+        fetchBorrowedUsers();
         if (!jsonUsers) return;
             if (showOnlyBorrowed) {
-                setSearchedUsers(jsonBorrowedUsers ? jsonUsers.filter(user =>
-                jsonBorrowedUsers.includes(user.id) 
-            ) : []);}
+                setSearchedUsers(jsonBorrowedUsers && jsonBorrowedUsers.length > 0 ?
+                     jsonUsers.filter(user => {
+                    const hasBorrowed = jsonBorrowedUsers.some(borrowedUser =>{ 
+                    return borrowedUser.id === user.id}) 
+            return hasBorrowed}) : []);
+            }
             else {
                 setSearchedUsers(jsonUsers);
             }
