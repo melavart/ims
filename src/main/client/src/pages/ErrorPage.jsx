@@ -1,4 +1,5 @@
 import {Link} from "react-router-dom";
+import PropTypes from "prop-types";
 
 const ErrorPage = ({status, returnUrl = null}) => {
     let message;
@@ -51,5 +52,10 @@ const ErrorPage = ({status, returnUrl = null}) => {
         </div>
     </div>);
 };
+
+ErrorPage.propTypes = {
+    status: PropTypes.number.isRequired,
+    returnUrl: PropTypes.string
+}
 
 export default ErrorPage;

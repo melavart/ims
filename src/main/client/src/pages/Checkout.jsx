@@ -9,8 +9,11 @@ import ApiRequestData from "../utils/api.jsx";
 import FormInput from "../components/form/FormInput.jsx";
 import FormSelect from "../components/form/FormSelect.jsx";
 import {DateToUnix} from "../utils/date.jsx";
-import Supervisors from "../utils/supervisors.jsx";
+import {Supervisors} from "../utils/supervisors.jsx";
 import {setAlert} from "../utils/alert.jsx";
+import PropTypes from "prop-types";
+import {ItemDTO} from "../propTypes/Collection.jsx";
+import Bag from "../utils/bag.jsx";
 
 function CheckoutTable({bag, itemData}) {
     function checkoutRowIndividual(bag, item) {
@@ -160,6 +163,11 @@ function CheckoutTable({bag, itemData}) {
         {bag.list().map(item => checkoutRow(bag, item))}
         </tbody>
     </table>);
+}
+
+CheckoutTable.propTypes = {
+    bag: PropTypes.instanceOf(Bag).isRequired,
+    itemData: PropTypes.arrayOf(PropTypes.shape(ItemDTO)).isRequired
 }
 
 function Checkout() {
@@ -347,8 +355,10 @@ function Checkout() {
                                                             return <></>;
                                                         }
 
-                                                        return <option
-                                                            value={supervisors.getId(x)}>{supervisors.getEmail(x)}</option>;
+                                                        return <option value={supervisors.getId(x)}
+                                                                       key={supervisors.getId(x)}>
+                                                            {supervisors.getEmail(x)}
+                                                        </option>;
                                                     })
                                                 }
                                             </> :

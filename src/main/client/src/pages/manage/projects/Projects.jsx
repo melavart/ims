@@ -8,6 +8,7 @@ import {Link} from "react-router-dom";
 import CreateProjectModal from "../../../components/modals/CreateProjectModal.jsx";
 import {UnixToString} from "../../../utils/date.jsx";
 import {setAlert} from "../../../utils/alert.jsx";
+import PropTypes from "prop-types";
 
 function showProject(project) {
     const targetUrl = "/manage/projects/" + project.id;
@@ -74,6 +75,11 @@ function ProjectsTable({apiData, search}) {
             Failed to load the page information, refresh the page to try again.
         </p>
     </div>);
+}
+
+ProjectsTable.propTypes = {
+    apiData: PropTypes.instanceOf(ApiRequestData).isRequired,
+    search: PropTypes.string
 }
 
 function Projects() {

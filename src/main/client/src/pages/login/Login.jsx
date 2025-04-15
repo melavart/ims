@@ -2,7 +2,7 @@ import PropTypes from "prop-types";
 import ApiRequestData from "../../utils/api";
 import {useContext} from "react";
 import {GlobalContext} from "../Layout.jsx";
-import { setAlert } from "../../components/Alert.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 const Login = ({change}) => {
     const {session} = useContext(GlobalContext);
@@ -16,7 +16,7 @@ const Login = ({change}) => {
         loginRequest.request(loginValues, null, true).then(response => {
             if (response.success) {
                 const user = response.data.user
-                const role = (user.role == 2) ? "admin" : (user.role == 1) ? "employee" : "guest"; 
+                const role = (user.role == 2) ? "admin" : (user.role == 1) ? "employee" : "guest";
                 session.createSession(user, response.data.token, Date.now() + 3 * 60 * 60 * 1000, role);
             } else {
                 setAlert("warning", "Invalid credentials.")
@@ -54,7 +54,7 @@ const Login = ({change}) => {
                 <div className="text-center mt-3">
                     Forgot your <a href="#" onClick={() => change("reset")}
                                    className="text-decoration-underline">password</a>?
-                    <br/>                    
+                    <br/>
                     Request a <a href="#" onClick={() => change("getonetimepassword")}
                                    className="text-decoration-underline">one time password</a>
                     <br/>
@@ -67,9 +67,8 @@ const Login = ({change}) => {
     );
 };
 
-export default Login;
-
-
 Login.propTypes = {
-    change: PropTypes.func.isRequired,
-};
+    change: PropTypes.func.isRequired
+}
+
+export default Login;

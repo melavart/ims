@@ -2,11 +2,11 @@ import PropTypes from "prop-types";
 import UserModal from "../.././../components/UserModal";
 import {useState, useEffect, useContext} from "react";
 import useUser from "../../../hooks/queries/useUser";
-import { setAlert } from "../../../components/Alert.jsx";
+import { setAlert } from "../../../utils/alert.jsx";
 import useGetBorrowedItems, {useGetUsersWithBorrowedItems} from "../../../hooks/queries/useGetBorrowedItems.jsx";
 import {GlobalContext} from "../../Layout.jsx";
 import { changeRole } from "../../../hooks/queries/useUser";
-
+import ErrorPage from "../../ErrorPage.jsx";
 
 
 function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInfo}) {
@@ -29,7 +29,7 @@ function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInf
             <td>{id}</td>
             <td>{mail}</td>
             <td>
-                <button type="button" className="btn btn-outline-primary" 
+                <button type="button" className="btn btn-outline-primary"
                 data-bs-toggle="modal" data-bs-target="#userModal"
                         onClick={() => {
                             setModalUserInfo({name,userID: id,mail, id: userId})
@@ -45,7 +45,7 @@ function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInf
                             <option value={JSON.stringify(opt2Value)}>{opt2}</option>
                             <option value={JSON.stringify(opt3Value)}>{opt3}</option>
                         </select>
-                        <button className="btn btn-primary" type="button" 
+                        <button className="btn btn-primary" type="button"
                         onClick={() => {
                             const selectedElement = document.getElementById(`role-select-${userId}`);
                             const newRole = selectedElement.value;
@@ -118,8 +118,8 @@ function Users() {
             if (showOnlyBorrowed) {
                 setSearchedUsers(jsonBorrowedUsers && jsonBorrowedUsers.length > 0 ?
                      jsonUsers.filter(user => {
-                    const hasBorrowed = jsonBorrowedUsers.some(borrowedUser =>{ 
-                    return borrowedUser.id === user.id}) 
+                    const hasBorrowed = jsonBorrowedUsers.some(borrowedUser =>{
+                    return borrowedUser.id === user.id})
             return hasBorrowed}) : []);
             }
             else {
@@ -134,7 +134,7 @@ function Users() {
             <div className="mt-4 mb-3 d-flex justify-content-center">
             <div className="row mx-2 mx-md-4">
                     <div className="col-9 col-md-6 mb-2">
-                        <div className="input-group"> 
+                        <div className="input-group">
                             <span className="input-group-text">
                                 <i className="bi bi-funnel"/>
                             </span>
@@ -186,7 +186,7 @@ function Users() {
                                 currentRoleId={user.role} setModalUserInfo={setModalUserInfo}
                             />
                             ))
-                        ) : 
+                        ) :
                         (
                             <tr>
                             <td colSpan="7" className="text-center">

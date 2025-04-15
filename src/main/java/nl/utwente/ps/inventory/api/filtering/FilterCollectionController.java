@@ -16,17 +16,17 @@ public class FilterCollectionController {
         this.filterCollectionService = filterCollectionService;
     }
 
-    @GetMapping("/fullSearch")
+    @PostMapping("/fullSearch")
     List<CollectionDTO> getAllCollectionsByKeyword(@RequestBody String keyword) {
         return filterCollectionService.getCollectionsByKeywordSearch(keyword);
     }
 
-    @GetMapping("/criteria")
+    @PostMapping("/criteria")
     List<CollectionDTO> getAllCollectionsByFields(@RequestBody CollectionSearchCriteriaDTO criteria) {
         return filterCollectionService.searchCollectionsByFields(criteria);
     }
 
-    @GetMapping("/variables")
+    @PostMapping("/variables")
     Set<CollectionDTO> getAllCollectionByMultipleVariables(@RequestBody List<FilterVarDTO> variables) {
         return filterCollectionService.getCollectionsByMultipleVariables(variables);
     }

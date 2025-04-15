@@ -10,6 +10,7 @@ import StateForm from "../../../components/form/StateForm.jsx";
 import FormSelect from "../../../components/form/FormSelect.jsx";
 import FormInput from "../../../components/form/FormInput.jsx";
 import {setAlert} from "../../../utils/alert.jsx";
+import PropTypes from "prop-types";
 
 function Variables({categoryId, apiData, retrieve}) {
     const deleteVarRequest = new ApiRequestData("/api/category/" + categoryId, "DELETE", true);
@@ -69,6 +70,11 @@ function Variables({categoryId, apiData, retrieve}) {
     return (<></>);
 }
 
+Variables.propTypes = {
+    categoryId: PropTypes.number.isRequired,
+    apiData: PropTypes.instanceOf(ApiRequestData).isRequired,
+    retrieve: PropTypes.func.isRequired
+}
 
 function ViewCategory() {
     const session = useContext(GlobalContext).session;

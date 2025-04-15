@@ -185,7 +185,7 @@ function IndividualTable({collection, items, reload}) {
 
 IndividualTable.propTypes = {
     collection: PropTypes.shape(CollectionDTO).isRequired,
-    items: PropTypes.shape(ItemDTO).isRequired,
+    items: PropTypes.arrayOf(PropTypes.shape(ItemDTO)).isRequired,
     reload: PropTypes.func.isRequired
 }
 

@@ -7,6 +7,7 @@ import ShowModal from "../../../components/modals/ShowModal.jsx";
 import {GlobalContext} from "../../Layout.jsx";
 import ErrorPage from "../../ErrorPage.jsx";
 import {setAlert} from "../../../utils/alert.jsx";
+import PropTypes from "prop-types";
 
 function showCategory(category) {
     const targetUrl = "/manage/categories/" + category.id;
@@ -71,6 +72,11 @@ function Categories({apiData, search}) {
             Failed to load the page information, refresh the page to try again.
         </p>
     </div>);
+}
+
+Categories.propTypes = {
+    apiData: PropTypes.instanceOf(ApiRequestData).isRequired,
+    search: PropTypes.string
 }
 
 function Category() {
