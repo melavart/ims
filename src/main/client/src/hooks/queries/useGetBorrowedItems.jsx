@@ -14,12 +14,13 @@ const useGetBorrowedItems = () => {
         if (id) {
             setLoadingBorrows(true);
             try {
-                const response = await fetch(`http://localhost:8080/api/borrowItems/findByUser/?userId=${id}`, {
-                    method: "GET",
+                const response = await fetch(`http://localhost:8080/api/borrowItems/findByUser`, {
+                    method: "POST",
                     headers: {
                         "Content-Type": "application/json",
                         "Authorization": "Bearer " + session.session.token
-                    }
+                    },
+                    body: JSON.stringify(id),
                 });
 
                 if (!response.ok) {

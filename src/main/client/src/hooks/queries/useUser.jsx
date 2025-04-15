@@ -42,7 +42,7 @@ const changeRole = async (userId, newRole, token) => {
 
         if (!response.ok) {
             const errorMessage = await response.text();
-            setAlert(`Update role failed. Details: ${response.status} and ${errorMessage}`);
+            setAlert('Info',`Update role failed. Details: ${response.status} and ${errorMessage}`);
         }
 
         if (response.ok) {
