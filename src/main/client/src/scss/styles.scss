@@ -36,13 +36,6 @@
   }
 }
 
-.contents {
-  background-color: $light;
-  margin: 2% 6%;
-  padding: 2%;
-  border-radius: 15px;
-}
-
 // Navbar SCSS //
 
 .navbar .nav-item {
@@ -124,5 +117,54 @@
       color: $light;
       opacity: 0.6;
     }
+  }
+}
+
+// Auto swapping text colors
+
+@include color-mode(light) {
+  .text-auto-dark {
+    color: $dark;
+  }
+
+  .text-auto-light {
+    color: $light;
+  }
+
+  .root {
+    background-color: white;
+    height: 100%;
+    padding-bottom: 10px;
+  }
+
+  .contents {
+    background-color: $light;
+    margin: 2% 6%;
+    padding: 2%;
+    border-radius: 15px;
+  }
+}
+
+@include color-mode(dark) {
+  .text-auto-dark {
+    color: $light;
+  }
+
+  .text-auto-light {
+    color: $dark;
+  }
+
+  .root {
+    background-color: #343a40;
+    height: 100%;
+    padding-bottom: 10px;
+  }
+
+  .contents {
+    background-color: $dark;
+    color: $light;
+    margin: 2% 6%;
+    padding: 2%;
+    border-radius: 15px;
   }
 }
