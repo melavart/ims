@@ -2,13 +2,14 @@ import ApiRequestData from "../../utils/api.jsx";
 import {useContext, useState} from "react";
 import {GlobalContext} from "../Layout.jsx";
 import getApiUrl from "../../utils/dev.jsx";
-import {setAlert} from "../../utils/alert.jsx";
 import CollectionsList from "../../components/inventory/CollectionsList.jsx";
 import CollectionFilter from "../../components/inventory/CollectionFilter.jsx";
 
 function Inventory() {
     const {session} = useContext(GlobalContext);
     const apiData = new ApiRequestData("/api/collections/", "GET", false, false);
+    const variableApiData = new ApiRequestData("/api/collections/filter/variables", "POST", false, false);
+    const categoryApiData = new ApiRequestData("/api/collections/filter/", "GET", false, false);
     const [loadedStock, setLoadedStock] = useState({update: 0, data: {}});
     const [search, setSearch] = useState("");
 
@@ -31,21 +32,6 @@ function Inventory() {
         })
     }
 
-    function makeRequest(force = false) {
-        apiData.request(null, null, true, force).then(
-            response => {
-                if (response.success) {
-                    for (const item of response.data) {
-                        requestStock(item);
-                    }
-                } else if (response.status >= -1 && !response.shownError) {
-                    setAlert("error", `Failed to load the page information (${response.status}). 
-                Refresh the page to try again.`);
-                }
-            }
-        );
-    }
-
     function submitSearch(data) {
         const newSearch = data.get("search");
 
@@ -56,11 +42,19 @@ function Inventory() {
         }
     }
 
-    makeRequest()
+    let dataToUse = apiData;
+    if (categoryApiData.hasData()) {
+        dataToUse = categoryApiData;
+    }
+
+    if (variableApiData.hasData()) {
+        dataToUse = variableApiData;
+    }
 
     return (
         <div className="contents">
-            <CollectionFilter/>
+            <CollectionFilter apiData={apiData} variableApiData={variableApiData} categoryApiData={categoryApiData}
+                              requestStock={requestStock}/>
             {/*Desktop form for searching and filter button*/}
             <form className="d-none d-sm-flex mt-2 mx-2" action={submitSearch}>
                 <div className="input-group mb-3">
@@ -96,7 +90,7 @@ function Inventory() {
                 </div>
             </form>
             <ul className="list-group list-group-flush">
-                {<CollectionsList apiData={apiData} search={search} stocks={loadedStock.data}/>}
+                {<CollectionsList apiData={dataToUse} search={search} stocks={loadedStock.data}/>}
             </ul>
         </div>
     );
