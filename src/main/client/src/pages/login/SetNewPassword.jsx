@@ -3,18 +3,12 @@ import { setAlert } from "../../components/Alert.jsx";
 import { useSearchParams } from "react-router-dom";
 import { useEffect } from "react";
 //maybe send only the token via email and make it copiable, and the paste it to your input. get the input and guide the user to the page of resetting?
-const SetNewPassword = () => {
+const SetNewPassword = ({change}) => {
 
     const [searchParams] = useSearchParams();
     const token = searchParams.get("token");
     const email = searchParams.get("email");
 
-    console.log(`the token is ${token}, the email is ${email}`)
-    useEffect(() => {
-        if (token) {
-            console.log('token is ', token)
-        }
-    }, [token]);
 
     const loginRequest = new ApiRequestData(`/api/user/resetPassword?token=${token}`, "PUT", true);
 
@@ -52,25 +46,21 @@ const SetNewPassword = () => {
                     </div>
                     <div className="mb-3">
                         <input type="password" className="form-control" id="password" name="password"
-                               placeholder="One Time Password" required/>
+                               placeholder="New Password" required/>
                     </div>
                     <div className="d-flex justify-content-center">
                         <button type="submit" className="btn btn-primary px-5">
-                            Log in
+                            Set new password
                         </button>
                     </div>
                 </form>
-                <div className="text-center mt-3">
-                   <a href="#" onClick={() => change("login")}
-                                   className="text-decoration-underline">Login</a>.
-                    <br/>
-                    Or, create a <a href="#" onClick={() => change("signup")} className="text-decoration-underline">
-                    new account
-                </a>
-                </div>
             </div>
         </div>
     );
 };
 
 export default SetNewPassword;
+
+SetNewPassword.propTypes = {
+    change: SetNewPassword.func,
+};

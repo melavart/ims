@@ -4,9 +4,14 @@ import OneTimeLogin from "./OneTimeLogin.jsx";
 import Signup from "./Signup.jsx";
 import ResetPassword from "./ResetPassword.jsx";
 import SendOneTimePassword from "./SendOneTimePassword.jsx";
+import SetNewPassword from "./SetNewPassword.jsx";
+import { useSearchParams } from "react-router-dom";
 
 
 function LoginCombined() {
+    const [searchParams] = useSearchParams();
+    const token = searchParams.get("token");
+    const mail = searchParams.get("email");
     const [menu, setMenu] = useState("login");
     const [email, setEmail] = useState("");
 
@@ -17,6 +22,10 @@ function LoginCombined() {
         setMenu(nextMenu);
     };
 
+    if (mail && token) {
+        console.log(change)
+        return <SetNewPassword change={change}/>
+    }
     if (menu === "reset") {
         return <ResetPassword change={change}/>
     }  else if (menu === "signup") {
