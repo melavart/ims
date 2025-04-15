@@ -158,7 +158,7 @@ function ViewCategory() {
 
     return (<div className="contents">
         <div className="d-flex flex-row">
-            <Link className="btn btn-outline-primary align-self-center" to="/manage/categories">
+            <Link className="btn btn-outline-primary align-self-center me-4" to="/manage/categories">
                 <i className="bi bi-arrow-left-circle me-2"></i>
                 Return
             </Link>
@@ -170,8 +170,8 @@ function ViewCategory() {
                 </h1>
             }
         </div>
-        <div className="d-flex justify-content-center py-4">
-            <div className="col-4 mx-3 mb-3">
+        <div className="d-flex justify-content-center flex-column flex-md-row py-4">
+            <div className="col-10 col-md-4 mx-3 mb-3">
                 <StateForm asyncAction={createVar}>
                     <div className="mb-3">
                         <label htmlFor="categoryName" className="form-label">Variable name</label>
@@ -198,8 +198,8 @@ function ViewCategory() {
                     This will unlink <i>all</i> item groups from this category.
                 </ConfirmationModal>
             </div>
-            <div className="vr"></div>
-            <div className="col-6 mx-3 mb-3">
+            <div className="vr d-none d-md-block"></div>
+            <div className="col-10 col-md-6 mx-3 mb-3">
                 <table className="table table-hover">
                     <thead>
                     <tr>
