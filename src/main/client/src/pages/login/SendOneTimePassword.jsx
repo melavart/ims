@@ -1,8 +1,6 @@
 import PropTypes from "prop-types";
 import ApiRequestData from '../../utils/api';
-import { setAlert } from "../../components/Alert";
-
-
+import { setAlert } from "../../utils/alert";
 
 const SendOneTimePassword = ({change}) => {
 
