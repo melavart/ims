@@ -18,6 +18,7 @@ function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInf
     const opt3 = currentRoleId == 2 ? "Guest" : "Admin";
     const opt3Value = currentRoleId == 2 ? {"id":0,"name":"Guest"} : {"id":2,"name":"Admin"};
     const {fetchBorrowedItems} = useGetBorrowedItems();
+    const session = useContext(GlobalContext).session;
 
 
 
@@ -50,7 +51,7 @@ function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInf
                             const newRole = selectedElement.value;
                             const newRoleId = JSON.parse(newRole).id;
                             if (roleId != newRoleId) {
-                                changeRole(userId, newRole)
+                                changeRole(userId, newRole, session.session.token)
                                 setRoleId(newRoleId);}
                             else {
                                 setAlert("Info", "User already has the selected role.");
@@ -83,6 +84,7 @@ function Users() {
     const [showOnlyBorrowed, setShowOnlyBorrowed] = useState(false);
     const [loadingUsers, setLoadingUsers] = useState(true);
     const {jsonBorrowedUsers, fetchBorrowedUsers} = useGetUsersWithBorrowedItems();
+
 
     if (!session.isAdmin()) {
         return <ErrorPage status={403}/>
