@@ -114,7 +114,6 @@ public class UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void requestOtp(@RequestBody UserLoginDTO userBody) {
         Integer otp = userService.getOneTimePassword(userBody.getEmail());
-        System.out.println(otp.toString());
 
         UserDTO user = userService.findUserByEmail(userBody.getEmail());
         emailService.sendLoginCode(user, otp);
@@ -150,6 +149,17 @@ public class UserController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     void logoutUser(HttpServletRequest request) {
         userService.clearUserContext(request);
+    }
+
+    @DeleteMapping("/")
+    void deleteAccount() {
+        userService.deleteUser(userService.getUserIdFromSession());
+    }
+
+    @DeleteMapping("/{id}")
+    @PreAuthorize("hasAuthority('Admin')")
+    void deleteUser(@PathVariable Integer id) {
+        userService.deleteUser(id);
     }
 
     @GetMapping("/userWithBorrowedItems")

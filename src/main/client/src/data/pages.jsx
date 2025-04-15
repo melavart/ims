@@ -28,24 +28,28 @@ export const pages = [
             {
                 url: '/manage/create-item',
                 text: 'Create item',
-                additional: []
+                additional: [],
+                required: null
             },
             {
                 url: '/manage/categories',
                 text: 'Manage categories',
-                additional: ['/manage/categories/*']
+                additional: ['/manage/categories/*'],
+                required: "admin"
             },
             {
                 url: '/manage/projects',
                 text: 'Manage projects',
-                additional: ['/manage/projects/*']
+                additional: ['/manage/projects/*'],
+                required: null
             },
             {
                 url: '/manage/users',
                 text: 'Manage users',
-                additional: ['/manage/users/*']
+                additional: ['/manage/users/*'],
+                required: "admin"
             }
         ],
-        required: "admin"
+        required: "employee"
     }
 ];

@@ -11,7 +11,7 @@ function ViewProject() {
     const params = useParams();
     const navigate = useNavigate();
 
-    if (!session.isAdmin()) {
+    if (!session.isEmployee()) {
         return <ErrorPage status={403}/>
     }
 

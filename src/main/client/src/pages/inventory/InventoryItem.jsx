@@ -1,4 +1,4 @@
-import {Link, useParams, useSearchParams} from "react-router-dom";
+import {Link, useParams} from "react-router-dom";
 import ErrorPage from "../ErrorPage.jsx";
 import BorrowModal from "../../components/modals/BorrowModal.jsx";
 import IndividualTable from "../../components/inventory/IndividualItemTable.jsx";
@@ -13,6 +13,8 @@ import QrButton from "../../components/QrButton.jsx";
 import {getFullUrl} from "../../utils/qr.jsx";
 import ToolTip from "../../components/ToolTip.jsx";
 import ModifyCollectionModal from "../../components/modals/ModifyCollectionModal.jsx";
+import CreateIndividualItemModal from "../../components/modals/CreateIndividualItemModal.jsx";
+import ShowModal from "../../components/modals/ShowModal.jsx";
 
 function createItemTable(collection, items, reload) {
     if (collection.type === 0) {
@@ -99,7 +101,8 @@ function BulkBorrowForm({apiData, itemData}) {
                 items: items,
                 count: -1,
                 maxCount: -1,
-                opened: new Date()
+                opened: new Date(),
+                canBorrow: true
             });
         } else if (collection.type === 1) {
             let borrowing = Math.min(collection.availableQuantity - bag.getCount(collection.type, collection.id), count);
@@ -113,7 +116,8 @@ function BulkBorrowForm({apiData, itemData}) {
                 items: [],
                 count: borrowing,
                 maxCount: collection.availableQuantity - bag.getCount(collection.type, collection.id),
-                opened: new Date()
+                opened: new Date(),
+                canBorrow: true
             });
         } else if (collection.type === 2) {
             modalContextProvider.getContext("Borrow.Modal").show({
@@ -125,7 +129,8 @@ function BulkBorrowForm({apiData, itemData}) {
                 items: [],
                 count: count,
                 maxCount: 100,
-                opened: new Date()
+                opened: new Date(),
+                canBorrow: true
             });
         }
     }
@@ -158,7 +163,7 @@ function InventoryItem() {
     }
 
     function requestItems() {
-        itemData.request(null, id + "/item", true).then(response => {
+        itemData.request(null, id + "/item", true, true).then(response => {
             if (!response.success && response.status >= -1 && !response.shownError) {
                 setAlert("error", `Failed to load the item information (${response.status}). 
                 Refresh the page to try again.`);
@@ -211,10 +216,15 @@ function InventoryItem() {
                 <QrModal/>
                 {
                     apiData.hasData() && variableData.hasData() ?
-                        <ModifyCollectionModal collection={collectionData} currentVars={variableData.response()}
-                                               refresh={() => {
-                                                   makeRequest(true);
-                                               }}/> :
+                        <>
+                            <ModifyCollectionModal collection={collectionData} currentVars={variableData.response()}
+                                                   refresh={() => {
+                                                       makeRequest(true);
+                                                   }}/>
+                            <CreateIndividualItemModal collection={collectionData} reload={() => {
+                                makeRequest(true);
+                            }}/>
+                        </> :
                         <></>
                 }
                 <div className="d-flex flex-column-reverse flex-md-row mb-3">
@@ -228,14 +238,21 @@ function InventoryItem() {
                         </div>
                         <div className="align-self-center ms-2">
                             {
-                                session.isAdmin() ?
-                                    <ToolTip title="Modify collection details">
-                                        <button className="btn btn-outline-primary" type="button" onClick={() => {
-                                            modalContext.getContext("Collection.Modify.Modal").show();
-                                        }}>
-                                            <i className="bi bi-pencil"></i>
-                                        </button>
-                                    </ToolTip> :
+                                session.isAdmin() && apiData.hasData() ?
+                                    <>
+                                        <ToolTip title="Modify collection details">
+                                            <ShowModal text={<i className="bi bi-pencil"></i>}
+                                                       modalId="Collection.Modify.Modal"/>
+                                        </ToolTip>
+                                        {
+                                            collectionData.type === 0 ?
+                                                <ToolTip title="Add additional items" className="ms-2">
+                                                    <ShowModal text={<i className="bi bi-pencil"></i>}
+                                                               modalId="Manage.Collection.Create.Modal"/>
+                                                </ToolTip> :
+                                                <></>
+                                        }
+                                    </> :
                                     <></>
                             }
                         </div>

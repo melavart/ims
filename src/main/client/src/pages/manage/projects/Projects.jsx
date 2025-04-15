@@ -81,7 +81,7 @@ function Projects() {
     const apiData = new ApiRequestData("/api/projects/", "GET", false, false);
     const [search, setSearch] = useState("");
 
-    if (!session.isAdmin()) {
+    if (!session.isEmployee()) {
         return <ErrorPage status={403}/>
     }
 

@@ -50,7 +50,7 @@ function ManageIndividualModal({reload}) {
                     <form action={submitState}>
                         <h4>Modify item state</h4>
                         <div className="mb-3">
-                            <label htmlFor="itemStateInput" className="form-label">Return state</label>
+                            <label htmlFor="itemStateInput" className="form-label">New state</label>
                             <select className="form-select" aria-label="Default select example"
                                     defaultValue={manageModalContext.data.condition} id="itemStateInput"
                                     name="itemStateInput">

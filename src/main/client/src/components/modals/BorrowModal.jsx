@@ -4,6 +4,7 @@ import {getHtmlState} from "../../utils/enums.jsx";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 import {StateForm, StateFormContext} from "../form/StateForm.jsx";
 import FormInput from "../form/FormInput.jsx";
+import ToolTip from "../ToolTip.jsx";
 
 function BorrowModal() {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -17,7 +18,9 @@ function BorrowModal() {
         items: [],
         count: 0,
         maxCount: 0,
-        opened: new Date()
+        opened: new Date(),
+        canBorrow: true,
+        disabledReason: null
     });
     const {bag} = useContext(GlobalContext);
 
@@ -87,10 +90,19 @@ function BorrowModal() {
                         <div className="modal-footer">
                             <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">Close
                             </button>
-                            <button type="submit" className="btn btn-outline-primary" data-bs-dismiss="modal"
-                                    onSubmit={ev => ev.preventDefault()}>
-                                Add to bag
-                            </button>
+                            {
+                                borrowModalContext.data.canBorrow ?
+                                    <button type="submit" className="btn btn-outline-primary" data-bs-dismiss="modal"
+                                            onSubmit={ev => ev.preventDefault()}>
+                                        Add to bag
+                                    </button> :
+                                    <ToolTip
+                                        title={borrowModalContext.data.disabledReason}>
+                                        <button type="button" className="btn btn-outline-primary" disabled>
+                                            Add to bag
+                                        </button>
+                                    </ToolTip>
+                            }
                         </div>
                     </div>
                 </div>

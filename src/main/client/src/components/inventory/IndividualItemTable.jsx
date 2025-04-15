@@ -16,8 +16,7 @@ function IndividualTable({collection, items, reload}) {
     const [searchParams, _] = useSearchParams();
     const [opened, setOpened] = useState(false);
 
-    // TODO: Implement delete request (waiting for back-end)
-    const deleteItemRequest = new ApiRequestData("", "DELETE", true);
+    const deleteItemRequest = new ApiRequestData("/api/collections/item/", "DELETE", true);
 
     // Try to show the borrow modal for a specific item if the query parameter is set
     function tryShowItem() {
@@ -45,9 +44,17 @@ function IndividualTable({collection, items, reload}) {
             return;
         }
 
+        let available = true;
+        let reason = null;
         if (item.status !== 0) {
             setAlert("danger", "The scanned item is not available. If you think this is a mistake, contact your system administrator.");
-            return;
+            available = false;
+            reason = "Item is unavailable";
+        }
+
+        if (bag.getCount(0, item.id)) {
+            available = false;
+            reason = "Already in bag";
         }
 
         // Delay this so it is executed after rendering
@@ -61,7 +68,9 @@ function IndividualTable({collection, items, reload}) {
                 items: [{id: item.id, status: item.condition}],
                 count: -1,
                 maxCount: -1,
-                opened: new Date()
+                opened: new Date(),
+                canBorrow: available,
+                disabledReason: reason
             });
         }, 10);
     }
@@ -94,7 +103,8 @@ function IndividualTable({collection, items, reload}) {
                                items: [{id: item.id, status: item.condition}],
                                count: -1,
                                maxCount: -1,
-                               opened: new Date()
+                               opened: new Date(),
+                               canBorrow: true
                            });
                        }}>
                 Add to bag
