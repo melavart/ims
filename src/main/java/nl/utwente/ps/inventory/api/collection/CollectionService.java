@@ -116,8 +116,28 @@ public class CollectionService {
         setQuantities(collectionDTO, saved, itemCount);
         addVariableList(saved, vars);
         collectionDTO.setId(saved.getId());
-        updateCollection(saved.getId(), collectionDTO);
+        updateEntireCollection(saved.getId(), collectionDTO);
         return collectionDTO;
+    }
+
+    public void updateEntireCollection(Integer id, CollectionDTO updatedCollection) {
+        collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
+                .map(existingCollection -> {
+                    existingCollection.setCategory(categoryMapper.toEntity(updatedCollection.getCategory()));
+                    existingCollection.setType(updatedCollection.getType());
+                    existingCollection.setProject(projectMapper.projectDTOToProject(updatedCollection.getProject()));
+                    existingCollection.setName(updatedCollection.getName());
+                    existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
+                    existingCollection.setPosition(updatedCollection.getPosition());
+                    existingCollection.setRoom(updatedCollection.getRoom());
+                    existingCollection.setVendor(updatedCollection.getVendor());
+                    existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
+                    existingCollection.setAvailableQuantity(updatedCollection.getAvailableQuantity());
+                    existingCollection.setDescription(updatedCollection.getDescription());
+                    return collectionRepository.save(existingCollection);
+                })
+                .orElseThrow(() -> new CollectionNotFoundException("Collection with ID " + id + " not found")));
+
     }
 
     public CollectionDTO buildCollection(CreateCollectionDTO collectionWithVars) {
@@ -268,16 +288,11 @@ public class CollectionService {
     public void updateCollection(Integer id, CollectionDTO updatedCollection) {
         collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
                 .map(existingCollection -> {
-                    existingCollection.setCategory(categoryMapper.toEntity(updatedCollection.getCategory()));
-                    existingCollection.setType(updatedCollection.getType());
                     existingCollection.setProject(projectMapper.projectDTOToProject(updatedCollection.getProject()));
                     existingCollection.setName(updatedCollection.getName());
-                    existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
                     existingCollection.setPosition(updatedCollection.getPosition());
                     existingCollection.setRoom(updatedCollection.getRoom());
                     existingCollection.setVendor(updatedCollection.getVendor());
-                    existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
-                    existingCollection.setAvailableQuantity(updatedCollection.getAvailableQuantity());
                     existingCollection.setDescription(updatedCollection.getDescription());
                     return collectionRepository.save(existingCollection);
                 })

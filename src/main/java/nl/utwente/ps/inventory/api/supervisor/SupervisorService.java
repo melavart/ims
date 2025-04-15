@@ -1,12 +1,10 @@
 package nl.utwente.ps.inventory.api.supervisor;
 
+import nl.utwente.ps.inventory.api.exception.InvalidCredentialsException;
 import nl.utwente.ps.inventory.api.exception.SupervisorAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.SupervisorNotFoundException;
 import nl.utwente.ps.inventory.api.user.UserService;
-import nl.utwente.ps.inventory.database.ResponseStatus;
-import nl.utwente.ps.inventory.database.Supervisor;
-import nl.utwente.ps.inventory.database.SupervisorId;
-import nl.utwente.ps.inventory.database.User;
+import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.SupervisorMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.repository.SupervisorRepository;
@@ -53,6 +51,9 @@ public class SupervisorService {
     public SupervisorDTO findSupervisorByGuestAndEmployee(Integer guestId, Integer employeeId) {
         User guest = userMapper.toEntity(userService.findUserById(guestId));
         User employee = userMapper.toEntity(userService.findUserById(employeeId));
+        if (!guest.getRole().equals(Role.GUEST) || employee.getRole().equals(Role.GUEST)) {
+            throw new InvalidCredentialsException("The other user does not have the required role");
+        }
 
         Supervisor supervisor = supervisorRepository.findByGuestAndEmployee(guest, employee)
                 .orElseThrow(() -> new SupervisorNotFoundException("the supervision does not exist"));
@@ -64,6 +65,9 @@ public class SupervisorService {
     public SupervisorDTO createSupervisor(Integer guestId, Integer employeeId, boolean byEmployee) {
         User guest = userMapper.toEntity(userService.findUserById(guestId));
         User employee = userMapper.toEntity(userService.findUserById(employeeId));
+        if (!guest.getRole().equals(Role.GUEST) || employee.getRole().equals(Role.GUEST)) {
+            throw new InvalidCredentialsException("The other user does not have the required role");
+        }
 
         // Check if this employee already supervises the guest
         if (supervisorRepository.existsByGuestAndEmployee(guest, employee)) {

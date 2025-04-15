@@ -32,25 +32,21 @@
                                 You can enter the code below:
                             </p>
 
-                            <div class="login-code">
-                                <!--/*@thymesVar id="code" type="java.util.List<java.lang.Integer>"*/-->
-
-                                <table hidden th:hidden="false">
-                                    <tr>
-                                        <td th:each="c : ${code}"></td>
-                                    </tr>
-                                </table>
-
-                                <table th:hidden="true">
-                                    <tr>
-                                        <td><strong>1</strong></td>
-                                        <td><strong>2</strong></td>
-                                        <td><strong>3</strong></td>
-                                        <td><strong>4</strong></td>
-                                    </tr>
-
-                                </table>
-                            </div>
+                            <table align="center" role="presentation" border="0" cellpadding="0" cellspacing="0" class="login-code">
+                                <tbody>
+                                <tr>
+                                    <td align="auto">
+                                        <table align="center" role="presentation" border="0" cellpadding="0" cellspacing="0">
+                                            <tbody>
+                                            <tr>
+                                                <td th:each="c : ${code}"> <strong th:text="${c}"></strong></td>
+                                            </tr>
+                                            </tbody>
+                                        </table>
+                                    </td>
+                                </tr>
+                                </tbody>
+                            </table>
                             <br>
 
                             <p>

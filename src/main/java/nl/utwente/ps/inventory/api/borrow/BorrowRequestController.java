@@ -7,7 +7,9 @@ import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.database.Role;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.dao.PermissionDeniedDataAccessException;
 import org.springframework.http.HttpStatus;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -25,10 +27,9 @@ public class BorrowRequestController {
     private final EmailService emailService;
 
     @GetMapping({"/", ""})
-    List<BorrowRequestDTO> getAllBorrowRequest(@RequestParam(required = false) Integer userId) {
-        // if no user is given, use the current user
-        if (userId == null) userId = userService.getUserIdFromSession();
+    List<BorrowRequestDTO> getAllBorrowRequest() {
 
+        Integer userId = userService.getUserIdFromSession();
         UserDTO user = userService.findUserById(userId);
 
         if (user.getRole() == Role.GUEST) {
@@ -37,6 +38,21 @@ public class BorrowRequestController {
         } else {
             // return all the pending requests of the employee
             return borrowRequestService.getAllByEmployee(user.getId(), nl.utwente.ps.inventory.database.ResponseStatus.PENDING);
+        }
+    }
+
+    @GetMapping("/findByUser")
+    @PreAuthorize("hasAuthority('Admin')")
+    public List<BorrowRequestDTO> findBorrowRequestsByUserId(@RequestParam Integer userId, @RequestParam(required = false) nl.utwente.ps.inventory.database.ResponseStatus status) {
+        // Optional: Validate user exists
+        UserDTO user = userService.findUserById(userId);
+
+        if (user.getRole() == Role.GUEST) {
+            // return all the pending requests of the guest
+            return borrowRequestService.getAllByGuest(user.getId(), status);
+        } else {
+            // return all the pending requests of the employee
+            return borrowRequestService.getAllByEmployee(user.getId(), status);
         }
     }
 
