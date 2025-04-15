@@ -320,12 +320,12 @@ function Checkout() {
     return (<div className="d-flex flex-column contents">
         <StateForm asyncAction={borrowItems}>
             <h1 className="fw-bold text-center">Borrow items</h1>
-            <div className="d-flex justify-content-center py-4">
-                <div className="col-5 mx-3 mb-3">
+            <div className="d-flex justify-content-center flex-column flex-md-row py-4">
+                <div className="col-10 col-md-5 mx-3 mb-3">
                     <CheckoutTable bag={bag} itemData={itemData}/>
                 </div>
-                <div className="vr"></div>
-                <div className="col-3 mx-3 mb-3">
+                <div className="vr d-none d-md-block"></div>
+                <div className="col-10 col-md-3 mx-3 mb-3">
                     <h2 className="mb-5">Borrow {bag.bagCount()} item(s)</h2>
                     <div className="form-floating mb-3">
                         <FormInput required={true} type="date" name="endDate"/>
