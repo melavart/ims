@@ -111,8 +111,15 @@ class ApiRequestData {
 
         if (response.ok) {
             if (!expectData) {
-                this._setLoaded(null);
-                return {success: true, status: response.status, shownError: false};
+                let json = null;
+                try {
+                    json = await response.json()
+                } catch {
+                    // Ignore any errors
+                }
+
+                this._setLoaded(json);
+                return {success: true, status: response.status, data: json, shownError: false};
             }
 
             try {

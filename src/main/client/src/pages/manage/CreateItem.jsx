@@ -13,6 +13,7 @@ import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
 import CollectionTypeInfoModal from "../../components/modals/CollectionTypeInfoModal.jsx";
 import createVariableFormRow from "../../utils/VariableRow.jsx";
 import {setAlert} from "../../utils/alert.jsx";
+import {Link} from "react-router-dom";
 
 function CreateItem() {
     const session = useContext(GlobalContext).session;
@@ -136,7 +137,13 @@ function CreateItem() {
         const response = await createData.request(requestBody);
 
         if (response.success) {
-            setAlert("success", `Created the new item collection: ${collectionName}`);
+            console.log(response);
+            if (response.data == null) {
+                setAlert("success", `Created the new item collection: ${collectionName}`);
+            } else {
+                setAlert("success", <>Created the new item collection:
+                    <Link to={"/inventory/" + response.data.id} className="ms-1">{collectionName}</Link></>);
+            }
             return true;
         }
 
