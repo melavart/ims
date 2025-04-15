@@ -1,7 +1,6 @@
-import {createContext, useContext} from "react";
-import {Toast} from 'bootstrap';
-
-const AlertContext = createContext(null);
+import {useContext} from "react";
+import PropTypes from "prop-types";
+import {AlertContext, createAlertSetter} from "../utils/alert.jsx";
 
 function AlertLevel({level}) {
     if (level === "error" || level === "danger") {
@@ -19,8 +18,12 @@ function AlertLevel({level}) {
     return <span className="text-info-emphasis"><i className="bi bi-info-circle me-2"></i>Info</span>
 }
 
+AlertLevel.propTypes = {
+    level: PropTypes.oneOf(["error", "danger", "warning", "success"]).isRequired
+}
+
 function Alert({alertRef, alert}) {
-    createAlertSetter();
+    createAlertSetter(useContext(AlertContext));
 
     if (alert == null) {
         alert = {
@@ -40,35 +43,10 @@ function Alert({alertRef, alert}) {
     </div>);
 }
 
-class AlertSetter {
-    constructor() {
-        const {setAlert, alertRef} = useContext(AlertContext);
-        this.setAlert = setAlert;
-        this.alertRef = alertRef;
-    }
-
-    createAlert(level, content) {
-        this.setAlert({level, content})
-        Toast.getOrCreateInstance(this.alertRef.current).show();
-    }
+Alert.propTypes = {
+    alertRef: PropTypes.shape({current: PropTypes.instanceOf(Element)}).isRequired,
+    alert: PropTypes.exact({level: PropTypes.string.isRequired, content: PropTypes.string.isRequired}).isRequired
 }
 
-let alertSetter; // Use it as a singleton. This allows us to reference it from anywhere without creating a new context reference.
 
-function createAlertSetter() {
-    if (alertSetter == null) {
-        console.log("Created new alert setter!");
-        alertSetter = new AlertSetter();
-    }
-}
-
-function setAlert(level, contents) {
-    if (alertSetter == null) {
-        console.error("No alert setter created!");
-        return;
-    }
-
-    alertSetter.createAlert(level, contents);
-}
-
-export {AlertContext, setAlert, Alert};
+export default Alert;
