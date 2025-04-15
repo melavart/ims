@@ -73,7 +73,8 @@ public class BorrowItemController {
 
         Integer userId = userService.getUserIdFromSession();
 
-        // Return the updated items if no errors, its transactional so if anything fails all will be restored
+        // Return the updated items if no errors, its transactional so if anything fails
+        // all will be restored
         return borrowItemService.updateBorrowedUntilDates(body, userId);
     }
 
@@ -100,13 +101,13 @@ public class BorrowItemController {
 
     @GetMapping("/borrow")
     public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestParam Integer collectionId,
-                                                         @RequestParam Integer numberOfItems) {
+            @RequestParam Integer numberOfItems) {
 
-
-        return borrowItemService.getBorrowItemsByCollection(collectionId, numberOfItems, userService.getUserIdFromSession());
+        return borrowItemService.getBorrowItemsByCollection(collectionId, numberOfItems,
+                userService.getUserIdFromSession());
     }
 
-    @GetMapping("/findByUser")
+    @PostMapping("/findByUser")
     @PreAuthorize("hasAuthority('Admin')")
     public List<BorrowItemDTO> getBorrowedItemsByUser(@RequestBody Integer userId) {
         // Optional: Validate user exists
@@ -146,7 +147,6 @@ public class BorrowItemController {
 
         return returnedItems;
     }
-
 
     /**
      * Remove borrowed item
