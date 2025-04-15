@@ -61,7 +61,7 @@ public class BorrowItemController {
         return borrowItemService.getBorrowItemsByCollection(collectionId, numberOfItems, userService.getUserIdFromSession());
     }
 
-    @GetMapping("/findByUser")
+    @PostMapping("/findByUser")
     @PreAuthorize("hasAuthority('Admin')")
     public List<BorrowItemDTO> findBorrowRequestsByUserId(@RequestBody Integer userId) {
         // Optional: Validate user exists
