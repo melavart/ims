@@ -2,7 +2,7 @@ import {useContext, useState} from "react";
 import ApiRequestData from "./api.jsx";
 import {GlobalContext} from "../pages/Layout.jsx";
 import getApiUrl from "./dev.jsx";
-import {setAlert} from "../components/Alert.jsx";
+import {setAlert} from "./alert.jsx";
 
 class Supervisors {
     constructor(onlyGuests = false) {

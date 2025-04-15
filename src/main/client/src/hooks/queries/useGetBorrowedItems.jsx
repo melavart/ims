@@ -1,7 +1,6 @@
 import {useContext, useState} from "react";
-import {setAlert} from "../../components/Alert";
 import {GlobalContext} from "../../pages/Layout.jsx";
-
+import {setAlert} from "../../utils/alert.jsx";
 
 const useGetBorrowedItems = () => {
     const {session} = useContext(GlobalContext);

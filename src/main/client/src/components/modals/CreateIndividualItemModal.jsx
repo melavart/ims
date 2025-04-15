@@ -3,7 +3,7 @@ import {useContext} from "react";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
 import {StateForm} from "../form/StateForm.jsx";
-import {setAlert} from "../Alert.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function CreateIndividualItemModal({reload, collection}) {
     const modalContextProvider = useContext(GlobalModalContext);

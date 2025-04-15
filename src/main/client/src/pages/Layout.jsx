@@ -2,10 +2,11 @@ import {Outlet} from "react-router-dom";
 import {createContext, useRef, useState} from "react";
 import Account from "./Account";
 import Navbar from "../components/Navbar";
-import {Alert, AlertContext} from "../components/Alert.jsx";
 import Bag from "../utils/bag.jsx";
 import Session from "../utils/session.jsx";
 import LoginCombined from "./login/LoginCombined.jsx";
+import {AlertContext} from "../utils/alert.jsx";
+import Alert from "../components/Alert.jsx";
 
 const GlobalContext = createContext(null);
 

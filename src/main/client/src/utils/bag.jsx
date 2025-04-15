@@ -1,5 +1,5 @@
 import {useState} from "react";
-import {setAlert} from "../components/Alert.jsx";
+import {setAlert} from "./alert.jsx";
 
 /**
  * Represents the bag for the user.

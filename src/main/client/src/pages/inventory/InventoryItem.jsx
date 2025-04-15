@@ -6,7 +6,6 @@ import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
 import {GlobalContext} from "../Layout.jsx";
 import {Fragment, useContext} from "react";
 import ApiRequestData from "../../utils/api.jsx";
-import {setAlert} from "../../components/Alert.jsx";
 import GroupedTable from "../../components/inventory/GroupedItemTable.jsx";
 import QrModal from "../../components/modals/QrModal.jsx";
 import QrButton from "../../components/QrButton.jsx";
@@ -15,6 +14,7 @@ import ToolTip from "../../components/ToolTip.jsx";
 import ModifyCollectionModal from "../../components/modals/ModifyCollectionModal.jsx";
 import CreateIndividualItemModal from "../../components/modals/CreateIndividualItemModal.jsx";
 import ShowModal from "../../components/modals/ShowModal.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function createItemTable(collection, items, reload) {
     if (collection.type === 0) {

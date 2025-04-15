@@ -1,7 +1,6 @@
 import {Link, useLocation} from "react-router-dom";
 import {pages} from "../data/pages";
 import logo from "/logo.png";
-import DarkModeToggle from "./DarkModeToggle.jsx";
 import LocationSelected from "../utils/navigation.jsx";
 import {useContext} from "react";
 import {GlobalContext} from "../pages/Layout.jsx";

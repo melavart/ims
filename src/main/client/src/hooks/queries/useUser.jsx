@@ -1,11 +1,8 @@
 import ApiRequestData from "../../utils/api";
-import { useEffect } from "react";
-import { setAlert } from "../../components/Alert";
-
+import {useEffect} from "react";
+import {setAlert} from "../../utils/alert.jsx";
 
 function useUser() {
-
-
     const apiData = new ApiRequestData("/api/user/", "GET", false, false);
     useEffect(() => {
         const fetchData = async () => {
@@ -16,14 +13,13 @@ function useUser() {
         };
         fetchData();
     }, []);
-    
+
     if (!apiData.hasData()) {
         console.log("no data found");
     }
     const jsonUsers = apiData.response();
 
-    return { jsonUsers }
-
+    return {jsonUsers}
 }
 
 export default useUser;
@@ -51,5 +47,6 @@ const changeRole = async (userId, newRole) => {
         setAlert("error", `An unexpected error occurred. Details: ${error}`);
     }
 
-}; export {changeRole}
+};
+export {changeRole}
 

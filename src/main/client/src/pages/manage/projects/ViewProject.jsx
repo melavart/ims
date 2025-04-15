@@ -4,7 +4,7 @@ import {Link, useNavigate, useParams} from "react-router-dom";
 import ErrorPage from "../../ErrorPage.jsx";
 import ConfirmationModal from "../../../components/modals/ConfirmationModal.jsx";
 import ApiRequestData from "../../../utils/api.jsx";
-import {setAlert} from "../../../components/Alert.jsx";
+import {setAlert} from "../../../utils/alert.jsx";
 
 function ViewProject() {
     const session = useContext(GlobalContext).session;

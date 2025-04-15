@@ -1,7 +1,6 @@
 import {Link} from "react-router-dom";
 import countStock from "../../utils/inventory.jsx";
 import ApiRequestData from "../../utils/api.jsx";
-import {setAlert} from "../../components/Alert.jsx";
 import {useContext, useState} from "react";
 import {GlobalContext} from "../Layout.jsx";
 import CategorySelector from "../../utils/category.jsx";
@@ -9,6 +8,7 @@ import FormInput from "../../components/form/FormInput.jsx";
 import {StateForm} from "../../components/form/StateForm.jsx";
 import CheckFormInput from "../../components/form/CheckFormInput.jsx";
 import getApiUrl from "../../utils/dev.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function showFilter(variable) {
     // TODO: add all constraints

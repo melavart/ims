@@ -1,6 +1,5 @@
 import {Link, useNavigate, useParams} from "react-router-dom";
 import ApiRequestData from "../../../utils/api.jsx";
-import {setAlert} from "../../../components/Alert.jsx";
 import {getVariableTypeText} from "../../../utils/enums.jsx";
 import FormSubmitButton from "../../../components/FormSubmitButton.jsx";
 import ErrorPage from "../../ErrorPage.jsx";
@@ -10,6 +9,7 @@ import {GlobalContext} from "../../Layout.jsx";
 import {StateForm} from "../../../components/form/StateForm.jsx";
 import FormSelect from "../../../components/form/FormSelect.jsx";
 import FormInput from "../../../components/form/FormInput.jsx";
+import {setAlert} from "../../../utils/alert.jsx";
 
 function Variables({categoryId, apiData, retrieve}) {
     const deleteVarRequest = new ApiRequestData("/api/category/" + categoryId, "DELETE", true);

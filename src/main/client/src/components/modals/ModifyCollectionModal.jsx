@@ -3,11 +3,11 @@ import {GlobalModalContext} from "../../utils/modal.jsx";
 import ApiRequestData from "../../utils/api.jsx";
 import createVariableFormRow from "../../utils/VariableRow.jsx";
 import {StateForm} from "../form/StateForm.jsx";
-import {setAlert} from "../Alert.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
 import FormSelect from "../form/FormSelect.jsx";
 import FormInput from "../form/FormInput.jsx";
 import FormTextArea from "../form/FormTextArea.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function ModifyCollectionModal({collection, currentVars, refresh}) {
     const projectData = new ApiRequestData("/api/projects/", "GET", false, false);

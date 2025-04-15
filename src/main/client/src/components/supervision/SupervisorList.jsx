@@ -1,5 +1,5 @@
 import ApiRequestData from "../../utils/api.jsx";
-import {setAlert} from "../Alert.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function SupervisorList({request, isEmployee, reload, supervisors}) {
     let removeSupervisorRequest;

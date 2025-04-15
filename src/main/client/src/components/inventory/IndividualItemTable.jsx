@@ -1,14 +1,14 @@
 import {getHtmlBorrowed, getHtmlState} from "../../utils/enums.jsx";
 import {useContext, useState} from "react";
 import {GlobalContext} from "../../pages/Layout.jsx";
-import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
+import {GlobalModalContext} from "../../utils/modal.jsx";
 import ManageIndividualModal from "../modals/ManageIndividualModal.jsx";
 import ConfirmationModal from "../modals/ConfirmationModal.jsx";
-import {setAlert} from "../Alert.jsx";
 import ApiRequestData from "../../utils/api.jsx";
 import {useSearchParams} from "react-router-dom";
 import QrButton from "../QrButton.jsx";
 import {getFullUrl} from "../../utils/qr.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function IndividualTable({collection, items, reload}) {
     const modalContextProvider = useContext(GlobalModalContext);

@@ -2,7 +2,7 @@ import {useContext} from "react";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 import ApiRequestData from "../../utils/api.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
-import {setAlert} from "../Alert.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function ManageGroupModal({reload, collection}) {
     const modalContextProvider = useContext(GlobalModalContext);

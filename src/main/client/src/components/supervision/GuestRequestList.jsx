@@ -1,6 +1,6 @@
 import ApiRequestData from "../../utils/api.jsx";
 import ConfirmationModal from "../modals/ConfirmationModal.jsx";
-import {setAlert} from "../Alert.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function GuestRequestList({request, reload, supervisors}) {
     let removeSupervisorRequest = new ApiRequestData("/api/supervisor/user", "DELETE", true);

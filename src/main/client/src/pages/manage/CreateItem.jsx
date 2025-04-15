@@ -1,6 +1,5 @@
 import {useContext, useState} from "react";
 import ApiRequestData from "../../utils/api.jsx";
-import {setAlert} from "../../components/Alert.jsx";
 import {GlobalContext} from "../Layout.jsx";
 import ErrorPage from "../ErrorPage.jsx";
 import FormSubmitButton from "../../components/FormSubmitButton.jsx";
@@ -13,6 +12,7 @@ import ToolTip from "../../components/ToolTip.jsx";
 import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
 import CollectionTypeInfoModal from "../../components/modals/CollectionTypeInfoModal.jsx";
 import createVariableFormRow from "../../utils/VariableRow.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function CreateItem() {
     const session = useContext(GlobalContext).session;

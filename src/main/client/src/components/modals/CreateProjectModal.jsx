@@ -1,13 +1,12 @@
-import {useContext, useRef, useState} from "react";
+import {useContext} from "react";
 import ApiRequestData from "../../utils/api.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
-import {setAlert} from "../Alert.jsx";
-import {getVariableTypeText} from "../../utils/enums.jsx";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 import {StateForm} from "../form/StateForm.jsx";
 import FormInput from "../form/FormInput.jsx";
 import FormSelect from "../form/FormSelect.jsx";
 import {StringDateToUnix} from "../../utils/date.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function CreateProjectModal({created}) {
     const context = useContext(GlobalModalContext).createContext("Create.Project.Modal", null);

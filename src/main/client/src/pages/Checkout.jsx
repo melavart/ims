@@ -8,9 +8,9 @@ import FormSubmitButton from "../components/FormSubmitButton.jsx";
 import ApiRequestData from "../utils/api.jsx";
 import FormInput from "../components/form/FormInput.jsx";
 import FormSelect from "../components/form/FormSelect.jsx";
-import {setAlert} from "../components/Alert.jsx";
-import {DateToUnix, StringDateToUnix} from "../utils/date.jsx";
+import {DateToUnix} from "../utils/date.jsx";
 import Supervisors from "../utils/supervisors.jsx";
+import {setAlert} from "../utils/alert.jsx";
 
 function CheckoutTable({bag, itemData}) {
     function checkoutRowIndividual(bag, item) {

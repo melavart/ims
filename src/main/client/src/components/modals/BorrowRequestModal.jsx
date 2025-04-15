@@ -1,11 +1,11 @@
 import {useContext, useState} from "react";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 import ApiRequestData from "../../utils/api.jsx";
-import {setAlert} from "../Alert.jsx";
 import {UnixToString} from "../../utils/date.jsx";
 import {Link} from "react-router-dom";
 import {GlobalContext} from "../../pages/Layout.jsx";
 import ApiButton from "../ApiButton.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function BorrowRequestModal({reload}) {
     const modalContextProvider = useContext(GlobalModalContext);

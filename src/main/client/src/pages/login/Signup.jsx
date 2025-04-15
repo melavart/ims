@@ -1,9 +1,10 @@
 import ApiRequestData from '../../utils/api';
+import {setAlert} from "../../utils/alert.jsx";
 
 const Signup = ({change}) => {
 
     // const token = localStorage.getItem("jwt");
-    const newApiRequest = new ApiRequestData("/api/user/signup".trim(), "POST", true);
+    const newApiRequest = new ApiRequestData("/api/user/signup", "POST", true);
     // const newApiRequest = new ApiRequestData("/api/user/signup".trim(), "POST", true, {
     //     Authorization: `Bearer ${token}`
     // });
@@ -21,12 +22,12 @@ const Signup = ({change}) => {
         const {success, status, shownError} = await newApiRequest.request(formValues);
 
         if (success) {
-            alert("Signup successful!");
+            setAlert("success", "Signup successful!");
         } else if (!shownError) {
             if (status === 409) {
-                alert("User already exists.");
+                setAlert("danger", "User already exists.");
             } else {
-                alert("Signup failed. Please try again.");
+                setAlert("danger", `Signup failed. Please try again. (${status})`);
             }
         }
     }

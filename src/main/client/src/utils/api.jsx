@@ -1,7 +1,7 @@
 import {useContext, useState} from "react";
-import {setAlert} from "../components/Alert.jsx";
 import getApiUrl from "./dev.jsx";
 import {GlobalContext} from "../pages/Layout.jsx";
+import {setAlert} from "./alert.jsx";
 
 /**
  * Helper class to help with API calls. Makes sure the API doesn't get repeatedly called when re-rendering the page

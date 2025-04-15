@@ -1,6 +1,6 @@
 import FormSubmitButton from "../../components/FormSubmitButton.jsx";
 import ApiRequestData from "../../utils/api.jsx";
-import {setAlert} from "../../components/Alert.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function CreateRequests({onComplete}) {
     const createRequestApi = new ApiRequestData("/api/supervisor/user", "POST", true);

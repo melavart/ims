@@ -1,6 +1,6 @@
 import ApiRequestData from "../../utils/api.jsx";
 import ConfirmationModal from "../modals/ConfirmationModal.jsx";
-import {setAlert} from "../Alert.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function SupervisorRequestList({request, reload, supervisors}) {
     let modifyRequestState = new ApiRequestData("/api/supervisor/employee/request", "PUT", true);

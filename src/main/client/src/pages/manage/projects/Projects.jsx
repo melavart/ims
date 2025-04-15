@@ -2,12 +2,12 @@ import {useContext, useState} from "react";
 import {GlobalContext} from "../../Layout.jsx";
 import ApiRequestData from "../../../utils/api.jsx";
 import ErrorPage from "../../ErrorPage.jsx";
-import {setAlert} from "../../../components/Alert.jsx";
 import {GlobalModalContext, ModalContextProvider} from "../../../utils/modal.jsx";
 import ShowModal from "../../../components/modals/ShowModal.jsx";
 import {Link} from "react-router-dom";
 import CreateProjectModal from "../../../components/modals/CreateProjectModal.jsx";
 import {UnixToString} from "../../../utils/date.jsx";
+import {setAlert} from "../../../utils/alert.jsx";
 
 function showProject(project) {
     const targetUrl = "/manage/projects/" + project.id;

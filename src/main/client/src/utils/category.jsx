@@ -1,6 +1,6 @@
-import {setAlert} from "../components/Alert.jsx";
 import ApiRequestData from "./api.jsx";
 import {useState} from "react";
+import {setAlert} from "./alert.jsx";
 
 /**
  * Selector for categories. Loads the variable data for the selected category after selecting it.

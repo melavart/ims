@@ -1,8 +1,7 @@
-import {useContext, useState} from "react";
+import {useContext} from "react";
 import {GlobalContext} from "../Layout.jsx";
 import CreateRequests from "./CreateRequests.jsx";
 import ApiRequestData from "../../utils/api.jsx";
-import {setAlert} from "../../components/Alert.jsx";
 import SupervisorRequestList from "../../components/supervision/SupervisorRequestList.jsx";
 import SupervisorList from "../../components/supervision/SupervisorList.jsx";
 import GuestRequestList from "../../components/supervision/GuestRequestList.jsx";
@@ -10,6 +9,7 @@ import Supervisors from "../../utils/supervisors.jsx";
 import ShowBorrowList from "../../components/supervision/ShowBorrowList.jsx";
 import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
 import BorrowRequestModal from "../../components/modals/BorrowRequestModal.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 
 function SupervisionPage() {
     const session = useContext(GlobalContext).session;
