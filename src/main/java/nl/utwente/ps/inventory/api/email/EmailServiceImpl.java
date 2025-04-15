@@ -140,11 +140,9 @@ public class EmailServiceImpl implements EmailService {
         }
         context.setVariable("isEmail", isEmail);
 
-        //
         Map<String, String> assets = new HashMap<>();
         for (Map.Entry<String, EmailAsset> entry : emailAssets.entrySet()) {
-            if (isEmail) assets.put(entry.getKey(), entry.getValue().emailUrl());
-            else assets.put(entry.getKey(), entry.getValue().webUrl());
+            assets.put(entry.getKey(), entry.getValue().emailUrl());
         }
 
         context.setVariable("assets", assets);
@@ -164,6 +162,8 @@ public class EmailServiceImpl implements EmailService {
      * Check if the user's email is valid.
      */
     private boolean hasValidEmail(UserDTO user) {
+        // TODO REMOVE THIS
+
         return validEmails.contains(user.getEmail().toLowerCase());
     }
 
@@ -442,9 +442,6 @@ public class EmailServiceImpl implements EmailService {
             code /= 10;
         }
 
-        System.out.println(loginCode);
-
-
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
                 "Your login code",
@@ -458,4 +455,8 @@ public class EmailServiceImpl implements EmailService {
 
     }
 
+
+    private void ical() {
+
+    }
 }
