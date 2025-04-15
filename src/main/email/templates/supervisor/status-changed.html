@@ -32,7 +32,7 @@
                             </p>
 
                             <div>
-                                <div th:if="${request.getStatus().getValue() == 1}">
+                                <div th:if="${request.getStatus().getValue().equals(1)}">
                                     <p>
                                         Your request has been <b>approved</b>! <span th:text="${employee.getFullName()}">Supervisor</span> is now your supervisor,
                                         and you can start borrowing items. Click on the button below to begin.
@@ -55,7 +55,7 @@
                                     </table>
                                 </div>
 
-                                <div th:if="${request.getStatus().getValue() == 2}">
+                                <div th:if="${request.getStatus().getValue().equals(2)}">
                                     <p>
                                         Unfortunately, your request has been <b>denied</b>.
                                         If you'd like to request a different supervisor, click the button below.
@@ -76,6 +76,12 @@
                                         </tr>
                                         </tbody>
                                     </table>
+                                </div>
+
+                                <div th:if="${request.getStatus().getValue().equals(0)}">
+                                    <p>
+                                        Your request has been created and sent to your requested supervisor.
+                                    </p>
                                 </div>
                             </div>
 

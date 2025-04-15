@@ -156,7 +156,7 @@ public class BorrowRequestService {
 
     @Transactional
     public BorrowRequestDTO denyBorrowRequest(Integer requestId, Integer employeeId) {
-        BorrowRequestDTO request =  changeBorrowRequestStatus(requestId, employeeId, ResponseStatus.REJECTED);
+        BorrowRequestDTO request = changeBorrowRequestStatus(requestId, employeeId, ResponseStatus.REJECTED);
 
         // only get the non returned items
         List<BorrowItemDTO> borrowedItems = getAllNonReturnedBorrowItemsByRequestId(requestId);

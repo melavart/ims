@@ -55,8 +55,8 @@ public class EmailServiceImpl implements EmailService {
      * </ul>
      */
     private final Map<String, EmailAsset> emailAssets = Map.of(
-            "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "/logo.png", "image/png"),
-            "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "/logo_text.png", "image/png")
+            "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "image/png"),
+            "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "image/png")
     );
     private final BorrowRequestService borrowRequestService;
     @Value("${security.jwt.reset-password.expiration-time}")
@@ -386,7 +386,8 @@ public class EmailServiceImpl implements EmailService {
                 "Update on Your Supervisor Request Status",
                 "supervisor/status-changed",
                 Map.of(
-                        "employee", employee
+                        "employee", employee,
+                        "request", supervisor
                 )
         );
         sendTemplateEmail(email);

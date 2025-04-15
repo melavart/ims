@@ -7,9 +7,7 @@ import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.database.Role;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
-import org.springframework.dao.PermissionDeniedDataAccessException;
 import org.springframework.http.HttpStatus;
-import org.springframework.security.access.AccessDeniedException;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
@@ -114,14 +112,30 @@ public class BorrowRequestController {
     @PreAuthorize("hasAuthority('Employee')")
     public BorrowRequestDTO approveBorrowRequest(@PathVariable Integer requestId) {
         Integer userId = userService.getUserIdFromSession();
-        return borrowRequestService.approveBorrowRequest(requestId, userId);
+        BorrowRequestDTO borrowRequest = borrowRequestService.approveBorrowRequest(requestId, userId);
+
+        try {
+            emailService.sendBorrowRequestStatusChange(borrowRequest);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return borrowRequest;
     }
 
     @PostMapping("/{requestId}/deny")
     @PreAuthorize("hasAuthority('Employee')")
     public BorrowRequestDTO denyBorrowRequest(@PathVariable Integer requestId) {
         Integer userId = userService.getUserIdFromSession();
-        return borrowRequestService.denyBorrowRequest(requestId, userId);
+        BorrowRequestDTO borrowRequest = borrowRequestService.denyBorrowRequest(requestId, userId);
+
+        try {
+            emailService.sendBorrowRequestStatusChange(borrowRequest);
+        } catch (Exception e) {
+            logger.error(e.getMessage(), e);
+        }
+
+        return borrowRequest;
     }
 
 }
