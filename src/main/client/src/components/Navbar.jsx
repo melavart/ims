@@ -4,7 +4,6 @@ import logo from "/logo.png";
 import LocationSelected from "../utils/navigation.jsx";
 import {useContext} from "react";
 import {GlobalContext} from "../pages/Layout.jsx";
-import DarkModeToggle from "./DarkModeToggle.jsx";
 
 function checkPermissions(element, session) {
     if (element.required === "admin" && !session.isAdmin()) {
@@ -96,9 +95,6 @@ function Navbar() {
                                                data-bs-target="#staticBackdrop">
                                             Account
                                         </a></li>
-                                        <li>
-                                            <DarkModeToggle styleClasses={"dropdown-item"}/>
-                                        </li>
                                         <li>
                                             <hr className="dropdown-divider"/>
                                         </li>
