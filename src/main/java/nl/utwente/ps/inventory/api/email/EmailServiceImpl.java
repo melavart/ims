@@ -366,7 +366,7 @@ public class EmailServiceImpl implements EmailService {
 
         TemplateEmailDTO email = new TemplateEmailDTO(
                 supervisor.getEmployeeId(),
-                "You have returned borrowed items",
+                "You have received a new supervisor request",
                 "supervisor/requested",
                 Map.of(
                         "guest", requester
