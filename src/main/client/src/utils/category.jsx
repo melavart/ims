@@ -32,14 +32,22 @@ class CategorySelector {
      * @param ev `onChange` event
      */
     _selectCategory(ev) {
-        if (ev.target.value === "null") { // When deselecting, just remove the data
+        this.selectCategory(ev.target.value);
+    }
+
+    /**
+     * Change the selected category and the associated information.
+     * @param value The new selected category
+     */
+    selectCategory(value) {
+        if (value === "null") { // When deselecting, just remove the data
             this.setCategorySelected("null");
             this.variableData.clear();
             return;
         }
 
         // Request the data for this category
-        this.variableData.request(null, ev.target.value, true).then(response => {
+        this.variableData.request(null, value, true).then(response => {
             if (!response.success && response.status > 0 && !response.shownError) {
                 if (!this.categoryData.hasData()) {
                     setAlert("error", `Failed to load information for the category (${response.status})`)
@@ -55,7 +63,7 @@ class CategorySelector {
             }
         });
 
-        this.setCategorySelected(ev.target.value)
+        this.setCategorySelected(value)
     }
 
     /**

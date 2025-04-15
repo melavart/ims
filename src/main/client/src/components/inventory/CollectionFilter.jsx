@@ -1,8 +1,27 @@
 import StateForm from "../form/StateForm.jsx";
 import FilterVariables from "./FilterVariables.jsx";
 import CategorySelector from "../../utils/category.jsx";
-import {useState} from "react";
+import {useContext, useState} from "react";
 import {setAlert} from "../../utils/alert.jsx";
+import {StateFormContext} from "../../utils/forms.jsx";
+import PropTypes from "prop-types";
+import ApiRequestData from "../../utils/api.jsx";
+
+function ClearFormButton({categorySelector}) {
+    const context = useContext(StateFormContext);
+
+    return <button className="btn btn-warning w-75 mx-auto" type="submit"
+                   data-bs-dismiss="offcanvas" onClick={() => {
+        categorySelector.selectCategory("null");
+        context.reset()
+    }}>
+        Clear all filters
+    </button>;
+}
+
+ClearFormButton.propTypes = {
+    categorySelector: PropTypes.instanceOf(CategorySelector).isRequired
+}
 
 function CollectionFilter({apiData, variableApiData, categoryApiData, requestStock}) {
     const categorySelector = new CategorySelector();
@@ -43,8 +62,14 @@ function CollectionFilter({apiData, variableApiData, categoryApiData, requestSto
     }
 
     function applyFilter({data}) {
-        console.log("Applying filters");
+        setAlert("success", "Applying new filters.");
         let currentVars = []
+
+        if (!categorySelector.variableData.hasData()) {
+            setCurrentFilter({enabled: false, vars: [], refresh: true});
+            return;
+        }
+
         for (const variable of categorySelector.variableData.response().variables) {
             if (!data.get(variable.name + "-enabled")) {
                 continue;
@@ -97,13 +122,21 @@ function CollectionFilter({apiData, variableApiData, categoryApiData, requestSto
                     {categorySelector.selectorDropdown()}
                 </div>
                 <FilterVariables categorySelector={categorySelector}/>
-                <button className="btn btn-primary w-75 mt-auto mx-auto" type="submit"
+                <button className="btn btn-primary w-75 mt-auto mx-auto mb-2" type="submit"
                         data-bs-dismiss="offcanvas">
                     Apply filters
                 </button>
+                <ClearFormButton categorySelector={categorySelector}/>
             </div>
         </div>
     </StateForm>
+}
+
+CollectionFilter.propTypes = {
+    apiData: PropTypes.instanceOf(ApiRequestData).isRequired,
+    variableApiData: PropTypes.instanceOf(ApiRequestData).isRequired,
+    categoryApiData: PropTypes.instanceOf(ApiRequestData).isRequired,
+    requestStock: PropTypes.func.isRequired
 }
 
 export default CollectionFilter;
