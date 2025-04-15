@@ -135,7 +135,7 @@ function CreateCategoryModal({created}) {
                             <hr/>
                             <div className="mb-3">
                                 <label htmlFor="categoryName" className="form-label">Variable name</label>
-                                <input type="text" id="categoryName" ref={varNameRef}/>
+                                <input className="form-control" type="text" id="categoryName" ref={varNameRef}/>
                             </div>
                             <div className="mb-3">
                                 <label htmlFor="categoryName" className="form-label">Variable type</label>
