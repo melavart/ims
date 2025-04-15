@@ -36,13 +36,17 @@ public class BorrowItemService {
     }
 
     @Transactional
-    public List<BorrowItemDTO> getAllBorrowItemsByUserId(Integer userId) {
-        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserId(userId));
+    public List<BorrowItemDTO> getBorrowedItemsByUser(Integer userId) {
+        UserDTO user = userService.findUserById(userId);
+        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserIdAndReturnDateIsNull(user.getId()));
+
     }
 
     @Transactional
-    public List<BorrowItemDTO> getAllBorrowItemsByRequestId(Integer requestId) {
-        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByRequestId(requestId));
+    public List<BorrowItemDTO> getReturnedItemsByUser(Integer userId) {
+        UserDTO user = userService.findUserById(userId);
+        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserIdAndReturnDateIsNotNull(user.getId()));
+
     }
 
     public BorrowItemDTO getBorrowItemById(Integer id) {

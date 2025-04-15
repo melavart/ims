@@ -1,10 +1,7 @@
 package nl.utwente.ps.inventory.api.email;
 
 import jakarta.mail.internet.MimeMessage;
-import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
-import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
-import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
-import nl.utwente.ps.inventory.api.borrow.BorrowRequestWithItemsDTO;
+import nl.utwente.ps.inventory.api.borrow.*;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.EmailTemplateException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
@@ -61,6 +58,7 @@ public class EmailServiceImpl implements EmailService {
             "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "/logo.png", "image/png"),
             "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "/logo_text.png", "image/png")
     );
+    private final BorrowRequestService borrowRequestService;
     @Value("${security.jwt.reset-password.expiration-time}")
     private long resetPasswordExpiration;
 
@@ -72,11 +70,12 @@ public class EmailServiceImpl implements EmailService {
 
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService, BorrowItemService borrowItemService) {
+    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService, BorrowItemService borrowItemService, BorrowRequestService borrowRequestService) {
         this.emailSender = emailSender;
         this.templateEngine = templateEngine;
         this.userService = userService;
         this.borrowItemService = borrowItemService;
+        this.borrowRequestService = borrowRequestService;
     }
 
     private void sendHtmlMessage(UserDTO to, String subject, String htmlBody) {
@@ -338,7 +337,7 @@ public class EmailServiceImpl implements EmailService {
         String requestDate = UnixTime.getFormattedDate(borrowRequest.getRequestDate());
         String responseDate = UnixTime.getFormattedDate(borrowRequest.getResponseDate());
 
-        List<BorrowItemDTO> requestedItems = borrowItemService.getAllBorrowItemsByRequestId(borrowRequest.getId());
+        List<BorrowItemDTO> requestedItems = borrowRequestService.getAllBorrowItemsByRequestId(borrowRequest.getId());
         if (requestedItems.isEmpty()) return;
         BorrowItemDTO requestedItem = requestedItems.getFirst();
         String returnDate = UnixTime.getFormattedDate(requestedItem.getReturnDate());
