@@ -4,7 +4,7 @@ import OneTimeLogin from "./OneTimeLogin.jsx";
 import Signup from "./Signup.jsx";
 import ResetPassword from "./ResetPassword.jsx";
 import SendOneTimePassword from "./SendOneTimePassword.jsx";
-import SetNewPassword from "./SetNewPassword.jsx"
+
 
 function LoginCombined() {
     const [menu, setMenu] = useState("login");
@@ -19,9 +19,7 @@ function LoginCombined() {
 
     if (menu === "reset") {
         return <ResetPassword change={change}/>
-    } else if (menu === "resetPassword") {
-        return <SetNewPassword change={change}/>
-    } else if (menu === "signup") {
+    }  else if (menu === "signup") {
         return <Signup change={change}/>
     } else if (menu === "getonetimepassword") {
         return <SendOneTimePassword change={change}/>
