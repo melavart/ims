@@ -2,6 +2,7 @@ import FormSubmitButton from "../../components/FormSubmitButton.jsx";
 import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../../utils/alert.jsx";
 import {loadAllSupervisors} from "../../utils/supervisors.jsx";
+import PropTypes from "prop-types";
 
 function CreateRequests({onComplete}) {
     const createRequestApi = new ApiRequestData("/api/supervisor/user", "POST", true);
@@ -51,6 +52,10 @@ function CreateRequests({onComplete}) {
             </form>
         </div>
     );
+}
+
+CreateRequests.propTypes = {
+    onComplete: PropTypes.func.isRequired
 }
 
 export default CreateRequests;

@@ -1,3 +1,6 @@
+import PropTypes from "prop-types";
+import Login from "./Login.jsx";
+
 const ResetPassword = ({change}) => {
     return (
         <div className="d-flex flex-column justify-content-center align-items-center mt-4">
@@ -27,5 +30,9 @@ const ResetPassword = ({change}) => {
         </div>
     );
 };
+
+ResetPassword.propTypes = {
+    change: PropTypes.func.isRequired
+}
 
 export default ResetPassword;

@@ -134,7 +134,7 @@ function InventoryItem() {
                                             collectionData.type === 0 ?
                                                 <ToolTip title="Add additional items" className="ms-2">
                                                     <ShowModal modalId="Manage.Collection.Create.Modal">
-                                                        <i class="bi bi-plus-circle"></i>
+                                                        <i className="bi bi-plus-circle"></i>
                                                     </ShowModal>
                                                 </ToolTip> :
                                                 <></>

@@ -2,6 +2,7 @@ import ApiRequestData from "../../utils/api";
 import {setAlert} from "../../utils/alert.jsx";
 import {useContext} from "react";
 import {GlobalContext} from "../Layout.jsx";
+import PropTypes from "prop-types";
 
 const Login = ({change}) => {
     const {session} = useContext(GlobalContext);
@@ -67,5 +68,9 @@ const Login = ({change}) => {
         </div>
     );
 };
+
+Login.propTypes = {
+    change: PropTypes.func.isRequired
+}
 
 export default Login;

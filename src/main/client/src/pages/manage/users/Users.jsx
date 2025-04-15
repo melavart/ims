@@ -6,6 +6,7 @@ import useGetBorrowedItems, {useGetUsersWithBorrowedItems} from "../../../hooks/
 import {GlobalContext} from "../../Layout.jsx";
 import {changeRole} from "../../../hooks/queries/useUser";
 import {setAlert} from "../../../utils/alert.jsx";
+import ErrorPage from "../../ErrorPage.jsx";
 
 
 function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInfo}) {

@@ -1,6 +1,8 @@
 import ApiRequestData from "../../utils/api";
 import {useContext} from "react";
 import {GlobalContext} from "../Layout.jsx";
+import PropTypes from "prop-types";
+import Login from "./Login.jsx";
 
 const OneTimeLogin = ({change}) => {
     const context = useContext(GlobalContext);
@@ -57,5 +59,9 @@ const OneTimeLogin = ({change}) => {
         </div>
     );
 };
+
+OneTimeLogin.propTypes = {
+    change: PropTypes.func.isRequired
+}
 
 export default OneTimeLogin;

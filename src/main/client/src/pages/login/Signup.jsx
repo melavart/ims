@@ -1,5 +1,7 @@
 import ApiRequestData from '../../utils/api';
 import {setAlert} from "../../utils/alert.jsx";
+import PropTypes from "prop-types";
+import Login from "./Login.jsx";
 
 const Signup = ({change}) => {
 
@@ -75,5 +77,9 @@ const Signup = ({change}) => {
         </div>
     );
 };
+
+Signup.propTypes = {
+    change: PropTypes.func.isRequired
+}
 
 export default Signup;
