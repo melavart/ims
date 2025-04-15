@@ -1,16 +1,17 @@
 import HomeButton from "../components/HomeButton.jsx";
 import {ModalContextProvider, GlobalModalContext} from "../utils/modal.jsx";
 import ReturnModal from "../components/modals/ReturnModal.jsx";
-import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems.jsx";
+import {useGetOwnBorrowedItems} from "../hooks/queries/useGetBorrowedItems.jsx";
 import {useContext, useEffect} from "react";
 import {UnixToString} from "../utils/date.jsx";
+import { GlobalContext } from "./Layout.jsx";
 
 const Home = () => {
-    const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetBorrowedItems();
+    const {session} = useContext(GlobalContext);
+    const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetOwnBorrowedItems();
 
-    //to be replaced by the id of the logged in user after authentication
     useEffect(() => {
-        fetchBorrowedItems(4);
+        fetchBorrowedItems(session.session.account.id);
     }, []);
 
     function GeneratedTable() {

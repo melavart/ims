@@ -1,10 +1,7 @@
 package nl.utwente.ps.inventory.api.email;
 
 import jakarta.mail.internet.MimeMessage;
-import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
-import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
-import nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO;
-import nl.utwente.ps.inventory.api.borrow.BorrowRequestWithItemsDTO;
+import nl.utwente.ps.inventory.api.borrow.*;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.EmailTemplateException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
@@ -58,9 +55,10 @@ public class EmailServiceImpl implements EmailService {
      * </ul>
      */
     private final Map<String, EmailAsset> emailAssets = Map.of(
-            "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "/logo.png", "image/png"),
-            "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "/logo_text.png", "image/png")
+            "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "image/png"),
+            "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "image/png")
     );
+    private final BorrowRequestService borrowRequestService;
     @Value("${security.jwt.reset-password.expiration-time}")
     private long resetPasswordExpiration;
 
@@ -72,11 +70,12 @@ public class EmailServiceImpl implements EmailService {
 
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService, BorrowItemService borrowItemService) {
+    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService, BorrowItemService borrowItemService, BorrowRequestService borrowRequestService) {
         this.emailSender = emailSender;
         this.templateEngine = templateEngine;
         this.userService = userService;
         this.borrowItemService = borrowItemService;
+        this.borrowRequestService = borrowRequestService;
     }
 
     private void sendHtmlMessage(UserDTO to, String subject, String htmlBody) {
@@ -141,11 +140,9 @@ public class EmailServiceImpl implements EmailService {
         }
         context.setVariable("isEmail", isEmail);
 
-        //
         Map<String, String> assets = new HashMap<>();
         for (Map.Entry<String, EmailAsset> entry : emailAssets.entrySet()) {
-            if (isEmail) assets.put(entry.getKey(), entry.getValue().emailUrl());
-            else assets.put(entry.getKey(), entry.getValue().webUrl());
+            assets.put(entry.getKey(), entry.getValue().emailUrl());
         }
 
         context.setVariable("assets", assets);
@@ -165,6 +162,8 @@ public class EmailServiceImpl implements EmailService {
      * Check if the user's email is valid.
      */
     private boolean hasValidEmail(UserDTO user) {
+        // TODO REMOVE THIS
+
         return validEmails.contains(user.getEmail().toLowerCase());
     }
 
@@ -338,7 +337,7 @@ public class EmailServiceImpl implements EmailService {
         String requestDate = UnixTime.getFormattedDate(borrowRequest.getRequestDate());
         String responseDate = UnixTime.getFormattedDate(borrowRequest.getResponseDate());
 
-        List<BorrowItemDTO> requestedItems = borrowItemService.getAllBorrowItemsByRequestId(borrowRequest.getId());
+        List<BorrowItemDTO> requestedItems = borrowRequestService.getAllBorrowItemsByRequestId(borrowRequest.getId());
         if (requestedItems.isEmpty()) return;
         BorrowItemDTO requestedItem = requestedItems.getFirst();
         String returnDate = UnixTime.getFormattedDate(requestedItem.getReturnDate());
@@ -366,7 +365,7 @@ public class EmailServiceImpl implements EmailService {
 
         TemplateEmailDTO email = new TemplateEmailDTO(
                 supervisor.getEmployeeId(),
-                "You have returned borrowed items",
+                "You have received a new supervisor request",
                 "supervisor/requested",
                 Map.of(
                         "guest", requester
@@ -387,7 +386,8 @@ public class EmailServiceImpl implements EmailService {
                 "Update on Your Supervisor Request Status",
                 "supervisor/status-changed",
                 Map.of(
-                        "employee", employee
+                        "employee", employee,
+                        "request", supervisor
                 )
         );
         sendTemplateEmail(email);
@@ -442,9 +442,6 @@ public class EmailServiceImpl implements EmailService {
             code /= 10;
         }
 
-        System.out.println(loginCode);
-
-
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
                 "Your login code",
@@ -458,4 +455,8 @@ public class EmailServiceImpl implements EmailService {
 
     }
 
+
+    private void ical() {
+
+    }
 }

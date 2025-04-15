@@ -1,9 +1,34 @@
 import PropTypes from "prop-types";
+import { setAlert } from "../../utils/alert";
+import ApiRequestData from "../../utils/api";
 import Login from "./Login.jsx";
 
 const ResetPassword = ({change}) => {
+
+    const newApiRequest = new ApiRequestData("/api/user/forgotPassword", "POST", true);
+
+    const handleSubmit = async (event) => {
+
+    event.preventDefault();
+
+
+    const formData = new FormData(event.target);
+    const formValues = Object.fromEntries(formData.entries());
+
+    const {success, shownError} = await newApiRequest.request(formValues);
+
+    if (success) {
+        setAlert("Info", "Reset instructions are sent to your email.");
+    } else if (!shownError) {
+            setAlert("Warning", "Reset request failed. Please try again.");
+
+    }
+}
+
+
+
     return (
-        <div className="d-flex flex-column justify-content-center align-items-center mt-4">
+        <div className="d-flex flex-column justify-content-center align-items-center mt-4 px-3 py-2">
 
             <div className="card p-4 shadow-lg">
                 <div className="text-center mb-3">
@@ -11,10 +36,10 @@ const ResetPassword = ({change}) => {
                     <h4 className="fw-bold ">Inventory System</h4>
                     <h5 className="fw-semibold">Forgot password</h5>
                 </div>
-                <form>
+                <form onSubmit={handleSubmit}>
                     <div className="mb-2">
                         <input type="email" className="form-control" id="inputEmail1" aria-describedby="emailHelp"
-                               placeholder="Email address"/>
+                               name="email" placeholder="Email address"/>
                         <div id="emailHelp" className="form-text">Please enter your email to reset your password.</div>
                     </div>
                     <div className="d-flex justify-content-center">
@@ -31,8 +56,9 @@ const ResetPassword = ({change}) => {
     );
 };
 
-ResetPassword.propTypes = {
-    change: PropTypes.func.isRequired
-}
-
 export default ResetPassword;
+
+
+ResetPassword.propTypes = {
+    change: PropTypes.func.isRequired,
+};

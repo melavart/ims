@@ -71,7 +71,6 @@ CREATE TABLE IF NOT EXISTS Item (
     CONSTRAINT fk_item_collection FOREIGN KEY (item_collection_id) REFERENCES ItemCollection(id) ON DELETE CASCADE,
     CONSTRAINT fk_item_project FOREIGN KEY (project_id) REFERENCES Project(id) ON DELETE SET NULL
 ) ENGINE=InnoDB;
-
 -- Item Category Variables
 CREATE TABLE IF NOT EXISTS Variable(
     id INT AUTO_INCREMENT PRIMARY KEY,

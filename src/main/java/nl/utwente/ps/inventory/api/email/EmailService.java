@@ -142,9 +142,6 @@ public interface EmailService {
      * @param emailUrl    the URL of the asset
      * @param contentType the content type of the asset
      */
-    record EmailAsset(String emailUrl, String webUrl, String contentType) {
-        public EmailAsset(String emailUrl, String contentType) {
-            this(emailUrl, emailUrl, contentType);
-        }
+    record EmailAsset(String emailUrl, String contentType) {
     }
 }
