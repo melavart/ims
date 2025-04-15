@@ -59,6 +59,7 @@ function ConfirmationModal({
                                confirm = () => {
                                },
                                buttonClasses = "btn btn-outline-primary",
+                               linkButton = false,
                                apiHelper,
                                requestData,
                                pathExtension,
@@ -72,7 +73,7 @@ function ConfirmationModal({
                pathExtension={pathExtension} onCompleted={onCompleted}>
             {children}
         </Modal>
-        <ShowModalButton modalId="Confirmation.Modal" classes={buttonClasses} onClick={opened}>
+        <ShowModalButton modalId="Confirmation.Modal" classes={buttonClasses} onClick={opened} useLink={linkButton}>
             {buttonText}
         </ShowModalButton>
     </GlobalModalContext.Provider>);
@@ -82,6 +83,7 @@ ConfirmationModal.propTypes = {
     buttonText: PropTypes.element.isRequired,
     confirm: PropTypes.func,
     buttonClasses: PropTypes.string,
+    linkButton: PropTypes.bool,
     apiHelper: PropTypes.instanceOf(ApiRequestData),
     requestData: PropTypes.any,
     pathExtension: PropTypes.string,

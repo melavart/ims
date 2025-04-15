@@ -7,9 +7,22 @@ function ShowModalButton({
                              modalId,
                              data = null,
                              classes = "btn btn-outline-primary",
-                             onClick = null
+                             onClick = null,
+                             useLink = false
                          }) {
     const modalContextProvider = useContext(GlobalModalContext);
+
+    if (useLink) {
+        return (<a className={classes} type="button"
+                        onClick={() => {
+                            modalContextProvider.getContext(modalId).show(data);
+                            if (onClick != null) {
+                                onClick();
+                            }
+                        }}>
+            {children}
+        </a>);
+    }
 
     return (<button className={classes} type="button"
                     onClick={() => {
@@ -27,7 +40,8 @@ ShowModalButton.propTypes = {
     modalId: PropTypes.string.isRequired,
     data: PropTypes.any,
     classes: PropTypes.string,
-    onClick: PropTypes.func
+    onClick: PropTypes.func,
+    useLink: PropTypes.bool
 }
 
 export default ShowModalButton;

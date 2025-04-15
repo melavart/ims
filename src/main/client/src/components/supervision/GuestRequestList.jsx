@@ -34,7 +34,9 @@ function GuestRequestList({request, reload, supervisors}) {
                 return <tr key={supervisors.getId(x)}>
                     <td>{supervisors.getEmail(x)}</td>
                     <td>
-                        <ConfirmationModal buttonText="Remove request" buttonClasses="btn btn-outline-danger"
+                        <ConfirmationModal buttonText="Remove"
+                                           buttonClasses="badge text-bg-danger text-light rounded-pill mb-2"
+                                           linkButton={true}
                                            apiHelper={removeSupervisorRequest}
                                            pathExtension={"/" + supervisors.getId(x)}
                                            onCompleted={() => {

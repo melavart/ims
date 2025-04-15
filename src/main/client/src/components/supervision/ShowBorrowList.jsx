@@ -34,7 +34,8 @@ function ShowBorrowList({request, supervisors}) {
                     <td>{supervisors.getEmail(x)}</td>
                     <td>{UnixToString(x.requestDate)}</td>
                     <td>
-                        <ShowModalButton modalId="Borrow.Request.View" data={x.id}>
+                        <ShowModalButton classes="badge text-bg-primary text-light rounded-pill mb-2"
+                                         modalId="Borrow.Request.View" data={x.id} useLink={true}>
                             View
                         </ShowModalButton>
                     </td>

@@ -49,7 +49,7 @@ function CreateRequests({onComplete}) {
         });
     }
 
-    return (<div className="col-6 mx-3 mb-3">
+    return (<div className="col-11 col-md-6 mx-3 mb-3">
             <h2>Create a new supervisor request</h2>
             <form action={createRequest}>
                 <div className="mb-3">

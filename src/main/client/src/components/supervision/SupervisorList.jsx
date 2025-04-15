@@ -61,10 +61,10 @@ function SupervisorList({request, isEmployee, reload, supervisors}) {
                         }
                     </td>
                     <td>
-                        <button type="button" className="btn btn-outline-danger"
-                                onClick={() => removeSupervisor(x)}>
+                        <a type="button" className="badge text-bg-danger text-light rounded-pill mb-2"
+                           onClick={() => removeSupervisor(x)}>
                             Remove
-                        </button>
+                        </a>
                     </td>
                 </tr>
             })

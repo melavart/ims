@@ -20,7 +20,6 @@ function SupervisorRequestList({request, reload, supervisors}) {
         <tr>
             <th scope="col">User</th>
             <th scope="col"></th>
-            <th scope="col"></th>
         </tr>
         </thead>
         <tbody>
@@ -33,7 +32,9 @@ function SupervisorRequestList({request, reload, supervisors}) {
                 return <tr key={supervisors.getId(x)}>
                     <td>{supervisors.getEmail(x)}</td>
                     <td>
-                        <ConfirmationModal buttonText="Deny request" buttonClasses="btn btn-outline-danger"
+                        <ConfirmationModal buttonText="Deny request"
+                                           buttonClasses="badge text-bg-danger text-light rounded-pill mb-2"
+                                           linkButton={true}
                                            apiHelper={modifyRequestState}
                                            pathExtension={"/" + supervisors.getId(x) + "/deny"}
                                            onCompleted={() => {
@@ -43,9 +44,9 @@ function SupervisorRequestList({request, reload, supervisors}) {
                             Denying the request will remove the request from your list.
                             The user will still be able to request you as their supervisor.
                         </ConfirmationModal>
-                    </td>
-                    <td>
-                        <ConfirmationModal buttonText="Accept request" buttonClasses="btn btn-outline-success"
+                        <ConfirmationModal buttonText="Accept request"
+                                           buttonClasses="badge text-bg-success text-light rounded-pill mb-2"
+                                           linkButton={true}
                                            apiHelper={modifyRequestState}
                                            pathExtension={"/" + supervisors.getId(x) + "/approve"}
                                            onCompleted={() => {

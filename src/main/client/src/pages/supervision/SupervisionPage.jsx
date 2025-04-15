@@ -32,7 +32,7 @@ function SupervisionPage() {
                 supervisors.request(true);
                 request(true);
             }}/>
-            <div className="d-flex justify-content-center py-4">
+            <div className="d-flex justify-content-center flex-column flex-md-row py-4">
                 {
                     session.isEmployee() ?
                         <></> :
@@ -41,8 +41,8 @@ function SupervisionPage() {
                             request(true);
                         }}/>
                 }
-
-                <div className="col-6 mx-3 mb-3">
+                <br className="d-block d-md-none mb-5"/>
+                <div className="col-11 col-md-6 mx-3 mb-3">
                     {
                         supervisors.supervisorsRequest.hasFailed() ?
                             <>
@@ -57,7 +57,7 @@ function SupervisionPage() {
                         supervisors.request(true);
                         request(true);
                     }}/>
-                    <h2>Open requests</h2>
+                    <h2 className="mt-5">Open requests</h2>
                     <h5>Supervisor requests</h5>
                     {
                         session.isEmployee() ?
@@ -73,7 +73,7 @@ function SupervisionPage() {
                                                   request(true);
                                               }}/>
                     }
-                    <h5>Borrow requests</h5>
+                    <h5 className="mt-3">Borrow requests</h5>
                     <ShowBorrowList request={openBorrowRequests} supervisors={supervisors}/>
                 </div>
             </div>
