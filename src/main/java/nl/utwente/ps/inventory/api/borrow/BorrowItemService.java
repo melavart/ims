@@ -392,4 +392,9 @@ public class BorrowItemService {
         // Map the filtered users to DTOs
         return userMapper.toDTOList(borrowItemRepository.findAllUsersWithBorrowedItems());
     }
+
+    @Transactional
+    public void deleteAll() {
+        borrowItemRepository.deleteAll();
+    }
 }

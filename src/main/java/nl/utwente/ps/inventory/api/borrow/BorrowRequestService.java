@@ -28,11 +28,10 @@ public class BorrowRequestService {
 
     private final UserService userService;
     private final BorrowItemService borrowItemService;
-    private final BorrowRequestRepository repository;
+    private final BorrowRequestRepository borrowRequestRepository;
     private final BorrowRequestMapper borrowRequestMapper;
     private final UserRepository userRepository;
     private final SupervisorService supervisorService;
-    private final UserMapper userMapper;
     private final BorrowItemMapper borrowItemMapper;
     private final BorrowItemRepository borrowItemRepository;
 
@@ -69,12 +68,12 @@ public class BorrowRequestService {
         List<BorrowRequest> requests;
         if (status != null) {
             // get only the requests with the given status
-            requests = repository.findAllByGuestIdAndStatus(guestId, status);
+            requests = borrowRequestRepository.findAllByGuestIdAndStatus(guestId, status);
             return borrowRequestMapper.toDTOList(requests);
         }
 
         // get all requests
-        requests = repository.findAllByGuestId(guestId);
+        requests = borrowRequestRepository.findAllByGuestId(guestId);
         return borrowRequestMapper.toDTOList(requests);
     }
 
@@ -93,17 +92,17 @@ public class BorrowRequestService {
         List<BorrowRequest> requests;
         if (status != null) {
             // get only the requests with the given status
-            requests = repository.findAllByEmployeeIdAndStatus(employeeId, status);
+            requests = borrowRequestRepository.findAllByEmployeeIdAndStatus(employeeId, status);
             return borrowRequestMapper.toDTOList(requests);
         }
 
         // get all requests
-        requests = repository.findAllByEmployeeId(employeeId);
+        requests = borrowRequestRepository.findAllByEmployeeId(employeeId);
         return borrowRequestMapper.toDTOList(requests);
     }
 
     public BorrowRequestDTO getBorrowRequestById(Integer id) {
-        BorrowRequest borrowRequest = repository.findById(id)
+        BorrowRequest borrowRequest = borrowRequestRepository.findById(id)
                 .orElseThrow(() -> new BorrowRequestNotFoundException(id));
         return borrowRequestMapper.toDTO(borrowRequest);
     }
@@ -151,7 +150,7 @@ public class BorrowRequestService {
         }
 
         // save and return the request
-        BorrowRequest savedBorrowRequest = repository.save(borrowRequestMapper.toEntity(borrowRequestDTO));
+        BorrowRequest savedBorrowRequest = borrowRequestRepository.save(borrowRequestMapper.toEntity(borrowRequestDTO));
         return borrowRequestMapper.toDTO(savedBorrowRequest);
     }
 
@@ -209,7 +208,7 @@ public class BorrowRequestService {
         }
 
         // save the request and return the result
-        BorrowRequest savedBorrowRequest = repository.save(borrowRequestMapper.toEntity(request));
+        BorrowRequest savedBorrowRequest = borrowRequestRepository.save(borrowRequestMapper.toEntity(request));
         return borrowRequestMapper.toDTO(savedBorrowRequest);
     }
 
@@ -235,7 +234,7 @@ public class BorrowRequestService {
         deleteBorrowItemsByRequest(request);
 
         // Delete the BorrowRequest itself
-        repository.deleteById(request.getId());
+        borrowRequestRepository.deleteById(request.getId());
     }
 
     /**
@@ -263,5 +262,10 @@ public class BorrowRequestService {
         for (BorrowItemDTO borrowItem : borrowItems) {
             borrowItemService.deleteBorrowItem(borrowItem.getId());
         }
+    }
+
+    @Transactional
+    public void deleteAll() {
+        borrowRequestRepository.deleteAll();
     }
 }
