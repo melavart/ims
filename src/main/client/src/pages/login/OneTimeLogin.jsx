@@ -1,53 +1,61 @@
+import PropTypes from "prop-types";
 import ApiRequestData from "../../utils/api";
 import {useContext} from "react";
 import {GlobalContext} from "../Layout.jsx";
+import { setAlert } from "../../components/Alert.jsx";
 
-const OneTimeLogin = ({change}) => {
-    const context = useContext(GlobalContext);
-    const loginRequest = new ApiRequestData("/api/user/login", "POST", true);
+const OneTimeLogin = ({change, email}) => {
+    const {session} = useContext(GlobalContext);
+    const loginRequest = new ApiRequestData("/api/user/otp/login", "POST", true);
 
-    function handleSubmit(loginData) {
-        const loginValues = Object.fromEntries(loginData);
+    function handleSubmit(event) {
+        event.preventDefault();
+
+        const loginData = new FormData(event.target);
+        const loginValues = Object.fromEntries(loginData.entries());
         console.log(loginValues);
 
-        loginRequest.request(loginValues, null, true).then(response =>
-            console.log(response)
+        loginRequest.request(loginValues, null, true).then(response => {
+            if (response.success) {
+                console.log(response)
+                const user = response.data.user
+                const role = (user.role == 2) ? "admin" : (user.role == 1) ? "employee" : "guest"; 
+                session.createSession(user, response.data.token, Date.now() + 3 * 60 * 60 * 1000, role);
+            } else {
+                setAlert("warning", "Invalid OTP, please request a new one.")
+            }
+        }
         );
 
-        context.session.createSession({}, "TOKEN", Date.now() + 60 * 60 * 1000, "admin");
     }
 
     return (
-        <div className="d-flex flex-column justify-content-center align-items-center mt-4">
+        <div className="d-flex flex-column justify-content-center align-items-center mt-4 px-3 py-2">
 
             <div className="card p-4 shadow-lg">
                 <div className="text-center mb-3">
                     <img className="img-fluid" src="/logo_text.png" style={{maxWidth: "300px"}} alt="logo"/>
                     <h4 className="fw-bold ">Inventory System</h4>
-                    <h5 className="fw-semibold">Please enter your one time password</h5>
+                    <h5 className="fw-semibold">Login with one time password</h5>
                 </div>
-                <form action={handleSubmit}>
+                <form onSubmit={handleSubmit}>
                     <div className="mb-2">
                         <input type="email" className="form-control" id="email" name="email"
-                               aria-describedby="emailHelp" placeholder="Email address" required/>
+                               aria-describedby="emailHelp" defaultValue={email} required/>
                     </div>
                     <div className="mb-3">
                         <input type="password" className="form-control" id="password" name="password"
-                               placeholder="Password" required/>
-                    </div>
-                    <div className="mb-3 form-check">
-                        <input type="checkbox" className="form-check-input" id="check" name="remember"/>
-                        <label className="form-check-label" htmlFor="check">Remember me</label>
+                               placeholder="One Time Password" required/>
                     </div>
                     <div className="d-flex justify-content-center">
-                        <button type="submit" className="btn btn-primary px-5" onSubmit={ev => ev.preventDefault()}>
+                        <button type="submit" className="btn btn-primary px-5">
                             Log in
                         </button>
                     </div>
                 </form>
                 <div className="text-center mt-3">
-                    Forgot your <a href="#" onClick={() => change("reset")}
-                                   className="text-decoration-underline">password</a>?
+                   Request a new <a href="#" onClick={() => change("getonetimepassword")}
+                                   className="text-decoration-underline">OTP</a>.
                     <br/>
                     Or, create a <a href="#" onClick={() => change("signup")} className="text-decoration-underline">
                     new account
@@ -59,3 +67,8 @@ const OneTimeLogin = ({change}) => {
 };
 
 export default OneTimeLogin;
+
+OneTimeLogin.propTypes = {
+    change: PropTypes.func.isRequired,
+    email: PropTypes.string
+};

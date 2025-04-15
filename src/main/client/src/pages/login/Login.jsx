@@ -1,7 +1,8 @@
+import PropTypes from "prop-types";
 import ApiRequestData from "../../utils/api";
-import {setAlert} from "../../utils/alert.jsx";
 import {useContext} from "react";
 import {GlobalContext} from "../Layout.jsx";
+import { setAlert } from "../../components/Alert.jsx";
 
 const Login = ({change}) => {
     const {session} = useContext(GlobalContext);
@@ -11,24 +12,22 @@ const Login = ({change}) => {
         event.preventDefault();
         const loginData = new FormData(event.target);
         const loginValues = Object.fromEntries(loginData.entries());
-        console.log(loginValues);
 
         loginRequest.request(loginValues, null, true).then(response => {
-                if (response.success) {
-                    console.log(response)
-                    const user = response.data.user
-                    const role = (user.role == 2) ? "admin" : (user.role == 1) ? "employee" : "guest";
-                    session.createSession(user, response.data.token, Date.now() + 3 * 60 * 60 * 1000, role);
-                } else {
-                    setAlert("warning", "Invalid credentials.")
-                }
+            if (response.success) {
+                const user = response.data.user
+                const role = (user.role == 2) ? "admin" : (user.role == 1) ? "employee" : "guest"; 
+                session.createSession(user, response.data.token, Date.now() + 3 * 60 * 60 * 1000, role);
+            } else {
+                setAlert("warning", "Invalid credentials.")
             }
+        }
         );
 
     }
 
     return (
-        <div className="d-flex flex-column justify-content-center align-items-center mt-4">
+        <div className="d-flex flex-column justify-content-center align-items-center mt-4 px-3 py-2">
 
             <div className="card p-4 shadow-lg">
                 <div className="text-center mb-3">
@@ -45,10 +44,7 @@ const Login = ({change}) => {
                         <input type="password" className="form-control" id="password" name="password"
                                placeholder="Password" required/>
                     </div>
-                    <div className="mb-3 form-check">
-                        <input type="checkbox" className="form-check-input" id="check" name="remember"/>
-                        <label className="form-check-label" htmlFor="check">Remember me</label>
-                    </div>
+                    <br/>
                     <div className="d-flex justify-content-center">
                         <button type="submit" className="btn btn-primary px-5" onSubmit={ev => ev.preventDefault()}>
                             Log in
@@ -58,6 +54,9 @@ const Login = ({change}) => {
                 <div className="text-center mt-3">
                     Forgot your <a href="#" onClick={() => change("reset")}
                                    className="text-decoration-underline">password</a>?
+                    <br/>                    
+                    Request a <a href="#" onClick={() => change("getonetimepassword")}
+                                   className="text-decoration-underline">one time password</a>
                     <br/>
                     Or, create a <a href="#" onClick={() => change("signup")} className="text-decoration-underline">
                     new account
@@ -69,3 +68,8 @@ const Login = ({change}) => {
 };
 
 export default Login;
+
+
+Login.propTypes = {
+    change: PropTypes.func.isRequired,
+};

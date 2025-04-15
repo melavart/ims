@@ -1,14 +1,9 @@
 import ApiRequestData from '../../utils/api';
-import {setAlert} from "../../utils/alert.jsx";
+import { setAlert } from '../../components/Alert';
 
 const Signup = ({change}) => {
 
-    // const token = localStorage.getItem("jwt");
-    const newApiRequest = new ApiRequestData("/api/user/signup", "POST", true);
-    // const newApiRequest = new ApiRequestData("/api/user/signup".trim(), "POST", true, {
-    //     Authorization: `Bearer ${token}`
-    // });
-
+    const newApiRequest = new ApiRequestData("/api/user/signup".trim(), "POST", true);
     const handleSubmit = async (event) => {
 
         event.preventDefault();
@@ -22,19 +17,20 @@ const Signup = ({change}) => {
         const {success, status, shownError} = await newApiRequest.request(formValues);
 
         if (success) {
-            setAlert("success", "Signup successful!");
+            alert("Signup successful!");
+            change("login");
         } else if (!shownError) {
             if (status === 409) {
-                setAlert("danger", "User already exists.");
+                setAlert("User already exists.");
             } else {
-                setAlert("danger", `Signup failed. Please try again. (${status})`);
+                setAlert("Signup failed. Please try again.");
             }
         }
     }
 
 
     return (
-        <div className="d-flex flex-column justify-content-center align-items-center mt-4">
+        <div className="d-flex flex-column justify-content-center align-items-center mt-4 px-3 py-2">
 
             <div className="card p-4 shadow-lg">
                 <div className="text-center mb-3">
