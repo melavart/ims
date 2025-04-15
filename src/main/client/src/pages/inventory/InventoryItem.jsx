@@ -194,7 +194,16 @@ function InventoryItem() {
                                     <p>
                                         Vendor: {collectionData.vendor ? collectionData.vendor : "No vendor given"}<br/>
                                         Room: {collectionData.room ? collectionData.room : "No room given"}<br/>
-                                        Position: {collectionData.position ? collectionData.position : "No position given"}
+                                        Position: {collectionData.position ? collectionData.position : "No position given"}<br/>
+                                        Project: {
+                                        collectionData.project ?
+                                            session.isEmployee() ?
+                                                <Link to={"/manage/projects/" + collectionData.project.id}>
+                                                    {collectionData.project.name}
+                                                </Link> :
+                                                collectionData.project.name :
+                                            "No project"
+                                    }
                                     </p> :
                                     <>
                                         <div className="spinner-border text-primary me-2" role="status"></div>
