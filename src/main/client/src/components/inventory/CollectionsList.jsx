@@ -10,10 +10,10 @@ function showItem(itemGroup, stock) {
     const targetUrl = "/inventory/" + itemGroup.id;
     return (
         <li className="list-group-item d-flex justify-content-between align-items-start" key={itemGroup.id}>
-            <div className="ms-2 me-auto">
+            <Link className="ms-2 me-auto link-underline link-underline-opacity-0 text-dark" to={targetUrl}>
                 <div className="fw-bold">{itemGroup.name}</div>
                 Room: {itemGroup.room ? itemGroup.room : "Unknown room"}
-            </div>
+            </Link>
             <div className="d-flex justify-content-end flex-column">
                 <span className="badge text-bg-primary text-light rounded-pill mb-2">
                    Available: {countStock(itemGroup, stock)}
