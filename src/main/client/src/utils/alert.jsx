@@ -30,6 +30,11 @@ function setAlert(level, contents) {
         return;
     }
 
+    if (contents == null) {
+        console.error("Contents of an alert cannot be empty");
+        return;
+    }
+
     alertSetter.createAlert(level, contents);
 }
 
