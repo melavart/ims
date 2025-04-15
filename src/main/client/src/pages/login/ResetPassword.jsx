@@ -14,13 +14,10 @@ const ResetPassword = ({change}) => {
     const formData = new FormData(event.target);
     const formValues = Object.fromEntries(formData.entries());
 
-    console.log(formValues);
-
     const {success, shownError} = await newApiRequest.request(formValues);
 
     if (success) {
         setAlert("Info", "Reset instructions are sent to your email.");
-        console.log('the sent email is ', formValues.email)
     } else if (!shownError) {
             setAlert("Warning", "Reset request failed. Please try again.");
         

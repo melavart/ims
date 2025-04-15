@@ -9,12 +9,6 @@ const SetNewPassword = ({change}) => {
     const token = searchParams.get("token");
     const email = searchParams.get("email");
 
-    console.log(`the token is ${token}, the email is ${email}`)
-    useEffect(() => {
-        if (token) {
-            console.log('token is ', token)
-        }
-    }, [token]);
 
     const loginRequest = new ApiRequestData(`/api/user/resetPassword?token=${token}`, "PUT", true);
 
@@ -60,14 +54,6 @@ const SetNewPassword = ({change}) => {
                         </button>
                     </div>
                 </form>
-                <div className="text-center mt-3">
-                   <a href="#" onClick={() => change("login")}
-                                   className="text-decoration-underline">Login</a>.
-                    <br/>
-                    Or, create a <a href="#" onClick={() => change("signup")} className="text-decoration-underline">
-                    new account
-                </a>
-                </div>
             </div>
         </div>
     );

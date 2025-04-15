@@ -23,6 +23,7 @@ function LoginCombined() {
     };
 
     if (mail && token) {
+        console.log(change)
         return <SetNewPassword change={change}/>
     }
     if (menu === "reset") {
