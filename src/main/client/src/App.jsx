@@ -6,6 +6,7 @@ import Signup from "./pages/login/Signup.jsx";
 import ResetPassword from "./pages/login/ResetPassword.jsx";
 import OneTimeLogin from "./pages/login/OneTimeLogin.jsx";
 import SendOneTimePassword from "./pages/login/SendOneTimePassword.jsx";
+import SetNewPassword from "./pages/login/SetNewPassword.jsx";
 import Inventory from "./pages/inventory/Inventory.jsx";
 import InventoryItem from "./pages/inventory/InventoryItem.jsx";
 import Checkout from "./pages/Checkout.jsx";
@@ -30,6 +31,7 @@ function App() {
                     <Route path="/forgotpassword" element={<ResetPassword/>}/>
                     <Route path="/onetimelogin" element={<OneTimeLogin/>}/>
                     <Route path="/requestonetimepassword" element={<SendOneTimePassword/>}/>
+                    <Route path="/resetPassword" element={<SetNewPassword/>}/>
                     <Route path="/supervision" element={<SupervisionPage/>}/>
                     <Route path="/manage/create-item" element={<CreateItem/>}/>
                     <Route path="/manage/categories" element={<Category/>}/>

@@ -1,28 +1,35 @@
-import PropTypes from "prop-types";
 import ApiRequestData from "../../utils/api";
-import {useContext} from "react";
-import {GlobalContext} from "../Layout.jsx";
 import { setAlert } from "../../components/Alert.jsx";
+import { useSearchParams } from "react-router-dom";
+import { useEffect } from "react";
+//maybe send only the token via email and make it copiable, and the paste it to your input. get the input and guide the user to the page of resetting?
+const SetNewPassword = () => {
 
-const SetNewPassword = ({change, email}) => {
-    const {session} = useContext(GlobalContext);
-    const loginRequest = new ApiRequestData("/api/user/resetPassword", "POST", true);
+    const [searchParams] = useSearchParams();
+    const token = searchParams.get("token");
+    const email = searchParams.get("email");
+
+    console.log(`the token is ${token}, the email is ${email}`)
+    useEffect(() => {
+        if (token) {
+            console.log('token is ', token)
+        }
+    }, [token]);
+
+    const loginRequest = new ApiRequestData(`/api/user/resetPassword?token=${token}`, "PUT", true);
 
     function handleSubmit(event) {
         event.preventDefault();
 
         const loginData = new FormData(event.target);
         const loginValues = Object.fromEntries(loginData.entries());
-        console.log(loginValues);
+
 
         loginRequest.request(loginValues, null, true).then(response => {
             if (response.success) {
-                console.log(response)
-                const user = response.data.user
-                const role = (user.role == 2) ? "admin" : (user.role == 1) ? "employee" : "guest"; 
-                session.createSession(user, response.data.token, Date.now() + 3 * 60 * 60 * 1000, role);
+                setAlert("Info", "Password change successful")
             } else {
-                setAlert("warning", "Invalid OTP, please request a new one.")
+                setAlert("warning", "Something went wrong when changing the password.")
             }
         }
         );
@@ -67,8 +74,3 @@ const SetNewPassword = ({change, email}) => {
 };
 
 export default SetNewPassword;
-
-SetNewPassword.propTypes = {
-    change: PropTypes.func.isRequired,
-    email: PropTypes.string
-};

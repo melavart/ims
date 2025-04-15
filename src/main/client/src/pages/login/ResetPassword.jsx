@@ -19,8 +19,8 @@ const ResetPassword = ({change}) => {
     const {success, shownError} = await newApiRequest.request(formValues);
 
     if (success) {
-        setAlert("Info", "An email is sent to your email.");
-        change("resetPassword", formValues.email)
+        setAlert("Info", "Reset instructions are sent to your email.");
+        console.log('the sent email is ', formValues.email)
     } else if (!shownError) {
             setAlert("Warning", "Reset request failed. Please try again.");
         
