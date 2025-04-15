@@ -3,7 +3,7 @@ import { setAlert } from "../../components/Alert.jsx";
 import { useSearchParams } from "react-router-dom";
 import { useEffect } from "react";
 //maybe send only the token via email and make it copiable, and the paste it to your input. get the input and guide the user to the page of resetting?
-const SetNewPassword = () => {
+const SetNewPassword = ({change}) => {
 
     const [searchParams] = useSearchParams();
     const token = searchParams.get("token");
@@ -74,3 +74,7 @@ const SetNewPassword = () => {
 };
 
 export default SetNewPassword;
+
+SetNewPassword.propTypes = {
+    change: SetNewPassword.func,
+};
