@@ -72,9 +72,11 @@ public class UserService {
                 .orElseThrow(() -> getEmailNotFoundResponse(email)));
     }
 
-    @Transactional
     public List<UserDTO> findUsersByRoleId(Integer roleId) {
         Role role;
+        if (roleId == null) {
+            throw new RoleNotFoundException("Role not given");
+        }
         try {
             role = Role.fromValue(roleId);
         } catch (IllegalArgumentException e) {
@@ -191,6 +193,12 @@ public class UserService {
 
     @Transactional
     public UserDTO createNewUser(UserSignupDTO userSignupDTO) {
+        if (userSignupDTO.getFirstName() == null || userSignupDTO.getLastName() == null ||
+                userSignupDTO.getEmail() == null || userSignupDTO.getPassword() == null ||
+                userSignupDTO.getUniversityId() == null) {
+            throw new InvalidCredentialsException("Invalid credentials, no input field is optional");
+        }
+
         String email = userSignupDTO.getEmail().toLowerCase();
         // check if email is a UT email address
         if (!email.endsWith("@student.utwente.nl") && !email.endsWith("@utwente.nl")) {
@@ -198,7 +206,7 @@ public class UserService {
         }
         // check if there already exists a user with that email
         if (userRepository.existsByEmail(email)) {
-            throw new UserAlreadyExistsException(email);
+            throw new UserAlreadyExistsException("User with email '" + email + "' does already exist");
         }
 
         String universityId = userSignupDTO.getUniversityId().toLowerCase();
@@ -250,6 +258,9 @@ public class UserService {
     @Transactional
     public void deleteUser(Integer userId) {
         UserDTO user = findUserById(userId);
+        if (user.getRole().equals(Role.ADMIN) && findUsersByRoleId(Role.ADMIN.getValue()).size() <= 1)  {
+            throw new UserAlreadyExistsException("You are the last remaining admin, theres should be at least one admin");
+        }
         userRepository.delete(userMapper.toEntity(user));
     }
 
