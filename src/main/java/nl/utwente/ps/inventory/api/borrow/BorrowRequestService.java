@@ -9,12 +9,11 @@ import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorService;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
-import nl.utwente.ps.inventory.database.BorrowRequest;
-import nl.utwente.ps.inventory.database.ResponseStatus;
-import nl.utwente.ps.inventory.database.Role;
-import nl.utwente.ps.inventory.database.User;
+import nl.utwente.ps.inventory.database.*;
+import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.mappers.BorrowRequestMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
+import nl.utwente.ps.inventory.repository.BorrowItemRepository;
 import nl.utwente.ps.inventory.repository.BorrowRequestRepository;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import nl.utwente.ps.inventory.utils.UnixTime;
@@ -34,6 +33,8 @@ public class BorrowRequestService {
     private final UserRepository userRepository;
     private final SupervisorService supervisorService;
     private final UserMapper userMapper;
+    private final BorrowItemMapper borrowItemMapper;
+    private final BorrowItemRepository borrowItemRepository;
 
     public BorrowRequest convertDtoToEntity(BorrowRequestDTO borrowRequestDTO) {
         BorrowRequest borrowRequest = borrowRequestMapper.toEntity(borrowRequestDTO);
@@ -156,7 +157,13 @@ public class BorrowRequestService {
 
     @Transactional
     public BorrowRequestDTO denyBorrowRequest(Integer requestId, Integer employeeId) {
-        return changeBorrowRequestStatus(requestId, employeeId, ResponseStatus.REJECTED);
+        BorrowRequestDTO request =  changeBorrowRequestStatus(requestId, employeeId, ResponseStatus.REJECTED);
+
+        // only get the non returned items
+        List<BorrowItemDTO> borrowedItems = getAllNonReturnedBorrowItemsByRequestId(requestId);
+        borrowItemService.returnBorrowedItems(employeeId, borrowedItems);
+
+        return request;
     }
 
     @Transactional
@@ -225,9 +232,36 @@ public class BorrowRequestService {
      */
     private void deleteBorrowRequestInternal(BorrowRequestDTO request) {
         // Delete all BorrowItems associated with the given request ID
-        borrowItemService.deleteAllByRequestId(request.getId());
+        deleteBorrowItemsByRequest(request);
 
         // Delete the BorrowRequest itself
         repository.deleteById(request.getId());
+    }
+
+    /**
+     * Get a list of all the requested items
+     * @param requestId the request
+     * @return the list of requested items
+     */
+    public List<BorrowItemDTO> getAllBorrowItemsByRequestId(Integer requestId) {
+        BorrowRequestDTO request = getBorrowRequestById(requestId);
+        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByRequestId(request.getId()));
+    }
+
+    /**
+     * Get all not yet returned items linked to a request
+     * @param requestId the request
+     * @return the non returned items
+     */
+    public List<BorrowItemDTO> getAllNonReturnedBorrowItemsByRequestId(Integer requestId) {
+        BorrowRequestDTO request = getBorrowRequestById(requestId);
+        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByRequestIdAndReturnDateIsNull(request.getId()));
+    }
+
+    private void deleteBorrowItemsByRequest(BorrowRequestDTO request) {
+        List<BorrowItemDTO> borrowItems = getAllBorrowItemsByRequestId(request.getId());
+        for (BorrowItemDTO borrowItem : borrowItems) {
+            borrowItemService.deleteBorrowItem(borrowItem.getId());
+        }
     }
 }

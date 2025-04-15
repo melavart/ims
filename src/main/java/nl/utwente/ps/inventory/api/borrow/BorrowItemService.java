@@ -236,11 +236,13 @@ public class BorrowItemService {
         UserDTO user = userService.findUserById(userId);
 
         List<BorrowItemDTO> returnedItems = new ArrayList<>();
-        for (BorrowItemDTO item : borrowedItems) {
+        for (int i = 0; i < borrowedItems.size(); i++) {
             try {
+                BorrowItemDTO item = borrowedItems.get(i);
                 returnedItems.add(returnBorrowItem(user, item.getId()));
             } catch (Exception e) {
                 // some error occurred for this specific item
+                throw new InvalidBorrowItemException(i, e);
             }
         }
 
@@ -263,7 +265,7 @@ public class BorrowItemService {
         }
 
         if (borrowItem.getReturnDate() != null) {
-            throw new InvalidBorrowException("The borrow item has already be returned");
+            throw new InvalidBorrowException("The borrow item has already been returned");
         }
 
         Long currentTime = UnixTime.getCurrentTime();
@@ -378,27 +380,6 @@ public class BorrowItemService {
         }
 
         return availableItems;
-    }
-
-    @Transactional
-    public void deleteAll() {
-        List<BorrowItem> allBorrowItems = borrowItemRepository.findAll();
-        for (BorrowItem borrowItem : allBorrowItems) {
-            deleteBorrowItem(borrowItem.getId());
-        }
-    }
-
-    /**
-     * Deletes all items associated with a specific request ID.
-     *
-     * @param requestId the ID of the request
-     */
-    @Transactional
-    public void deleteAllByRequestId(Integer requestId) {
-        List<BorrowItemDTO> borrowItems = getAllBorrowItemsByRequestId(requestId);
-        for (BorrowItemDTO borrowItem : borrowItems) {
-            deleteBorrowItemInternal(borrowItem);
-        }
     }
 
     @Transactional

@@ -12,6 +12,13 @@ import java.util.List;
 public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer> {
     List<BorrowItem> findAllByRequestId(Integer requestId);
 
+    /**
+     * Get all non returned borrow items a request
+     * @param requestId the request
+     * @return the not returned items
+     */
+    List<BorrowItem> findAllByRequestIdAndReturnDateIsNull(Integer requestId);
+
     List<BorrowItem> findAllByUserId(Integer userId);
 
     BorrowItem findBorrowItemByItemId(Integer itemId);
