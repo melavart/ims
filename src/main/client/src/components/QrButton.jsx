@@ -1,6 +1,7 @@
 import {useContext} from "react";
 import {GlobalModalContext} from "../utils/modal.jsx";
 import ToolTip from "./ToolTip.jsx";
+import PropTypes from "prop-types";
 
 function QrButton({value, hint}) {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -13,6 +14,11 @@ function QrButton({value, hint}) {
             <i className="bi bi-qr-code"></i>
         </button>
     </ToolTip>
+}
+
+QrButton.propTypes = {
+    value: PropTypes.string.isRequired,
+    hint: PropTypes.string.isRequired
 }
 
 export default QrButton;
