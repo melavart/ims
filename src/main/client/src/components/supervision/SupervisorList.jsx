@@ -2,7 +2,6 @@ import ApiRequestData from "../../utils/api.jsx";
 import {setAlert} from "../../utils/alert.jsx";
 import PropTypes from "prop-types";
 import {UserDTO} from "../../propTypes/Users.jsx";
-import GuestRequestList from "./GuestRequestList.jsx";
 
 function SupervisorList({request, isEmployee, reload, supervisors}) {
     let removeSupervisorRequest;
@@ -21,7 +20,7 @@ function SupervisorList({request, isEmployee, reload, supervisors}) {
         if (isEmployee) {
             return <><h5>No information to show</h5><p>You are not supervising anyone.</p></>;
         } else {
-            return <><h5>No information to show</h5><p>You don't have any supervisors yet.</p></>;
+            return <><h5>No information to show</h5><p>You don&apos;t have any supervisors yet.</p></>;
         }
     }
 

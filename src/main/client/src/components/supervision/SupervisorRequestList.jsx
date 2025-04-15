@@ -3,7 +3,6 @@ import ConfirmationModal from "../modals/ConfirmationModal.jsx";
 import {setAlert} from "../../utils/alert.jsx";
 import PropTypes from "prop-types";
 import {UserDTO} from "../../propTypes/Users.jsx";
-import GuestRequestList from "./GuestRequestList.jsx";
 
 function SupervisorRequestList({request, reload, supervisors}) {
     let modifyRequestState = new ApiRequestData("/api/supervisor/employee/request", "PUT", true);

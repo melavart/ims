@@ -3,7 +3,6 @@ import ShowModalButton from "../modals/ShowModal.jsx";
 import PropTypes from "prop-types";
 import ApiRequestData from "../../utils/api.jsx";
 import {UserDTO} from "../../propTypes/Users.jsx";
-import GuestRequestList from "./GuestRequestList.jsx";
 
 function ShowBorrowList({request, supervisors}) {
     if (!request.hasData()) {

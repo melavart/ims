@@ -17,14 +17,14 @@ function CollectionTypeInfoModal() {
                     </div>
                     <div className="modal-body">
                         <p>
-                            In a 'unique collection' each item will get their own item ID and their own condition
+                            In a &apos;unique collection&apos; each item will get their own item ID and their own condition
                             tracked.
                             <br/>
                             <br/>
-                            In a 'bulk collection' all items will be pooled and shown as a single counter.
+                            In a &apos;bulk collection&apos; all items will be pooled and shown as a single counter.
                             <br/>
                             <br/>
-                            In a 'infinite collection' there is no item count tracked at all. The assumption is made
+                            In a &apos;infinite collection&apos; there is no item count tracked at all. The assumption is made
                             there is always stock.
                         </p>
                     </div>

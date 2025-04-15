@@ -49,7 +49,7 @@ function BorrowRequestModal({reload}) {
                                 <tbody>
                                 {
                                     additionalInfoRequest.response().map(x => {
-                                        return <tr>
+                                        return <tr key={x.itemId + " " + x.itemCollectionId}>
                                             <td>
                                                 {
                                                     x.itemId == null ?

@@ -180,7 +180,7 @@ function CreateCategoryModal({created}) {
 }
 
 CreateCategoryModal.propTypes = {
-    create: PropTypes.func.isRequired
+    created: PropTypes.func.isRequired
 }
 
 export default CreateCategoryModal;

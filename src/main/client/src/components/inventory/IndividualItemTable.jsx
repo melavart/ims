@@ -15,7 +15,7 @@ import PropTypes from "prop-types";
 function IndividualTable({collection, items, reload}) {
     const modalContextProvider = useContext(GlobalModalContext);
     const {bag, session} = useContext(GlobalContext);
-    const [searchParams, _] = useSearchParams();
+    const [searchParams] = useSearchParams();
     const [opened, setOpened] = useState(false);
 
     const deleteItemRequest = new ApiRequestData("/api/collections/item/", "DELETE", true);
@@ -118,6 +118,10 @@ function IndividualTable({collection, items, reload}) {
         </span>;
     }
 
+    IndividualButton.propTypes = {
+        item: PropTypes.shape(ItemDTO).isRequired
+    }
+
     function ManageIndividualButton({item}) {
         if (!session.isAdmin()) {
             return <></>;
@@ -139,6 +143,10 @@ function IndividualTable({collection, items, reload}) {
                 </ConfirmationModal>
             </div>
         </>;
+    }
+
+    ManageIndividualButton.propTypes = {
+        item: PropTypes.shape(ItemDTO).isRequired
     }
 
     tryShowItem();

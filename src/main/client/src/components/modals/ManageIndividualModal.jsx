@@ -4,7 +4,6 @@ import ApiRequestData from "../../utils/api.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
 import {setAlert} from "../../utils/alert.jsx";
 import PropTypes from "prop-types";
-import {CollectionDTO} from "../../propTypes/Collection.jsx";
 
 function ManageIndividualModal({reload}) {
     const modalContextProvider = useContext(GlobalModalContext);
