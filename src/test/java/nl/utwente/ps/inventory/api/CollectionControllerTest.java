@@ -90,8 +90,8 @@ class CollectionControllerTest {
         assertEquals(dto.getVendor(), savedCollection.getVendor());
         assertEquals(dto.getRoom(), savedCollection.getRoom());
         assertEquals(dto.getPosition(), savedCollection.getPosition());
-
-        assertEquals(savedCollection, collectionService.getCollectionById(savedCollection.getId()));
+        CollectionDTO actualCollection = collectionService.getCollectionById(savedCollection.getId());
+        assertEquals(savedCollection,actualCollection );
 
     }
 

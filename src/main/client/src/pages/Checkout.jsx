@@ -151,8 +151,6 @@ function CheckoutTable({bag, itemData}) {
     return (<table className="table table-hover text-start table-transparent table-body">
         <thead>
         <tr>
-            <th scope="col">Collection ID</th>
-            <th scope="col">Item ID</th>
             <th scope="col">Name</th>
             <th scope="col">Count</th>
             <th></th>
