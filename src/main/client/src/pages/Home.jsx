@@ -1,4 +1,4 @@
-import CustomButton from "../components/CustomButton";
+import HomeButton from "../components/HomeButton.jsx";
 import {ModalContextProvider, GlobalModalContext} from "../utils/modal.jsx";
 import ReturnModal from "../components/modals/ReturnModal.jsx";
 import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems.jsx";
@@ -81,12 +81,12 @@ const Home = () => {
                 <div className="container mb-5">
                     <div className="row gap-5 justify-content-center">
                         <div className="col-sm-3" style={{maxWidth: "50%"}}>
-                            <CustomButton text={"Borrowed items"} icon={"bi-receipt"}
-                                          handleClick={"#borrowed-items"}/>
+                            <HomeButton text={"Borrowed items"} icon={"bi-receipt"}
+                                        handleClick={"#borrowed-items"}/>
                         </div>
                         <div className="col-sm-3" style={{maxWidth: "50%"}}>
-                            <CustomButton text={"View inventory"} icon={"bi-inboxes-fill"}
-                                          handleClick={"/inventory"}/>
+                            <HomeButton text={"View inventory"} icon={"bi-inboxes-fill"}
+                                        handleClick={"/inventory"}/>
                         </div>
                     </div>
                 </div>
