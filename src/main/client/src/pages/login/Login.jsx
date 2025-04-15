@@ -27,7 +27,7 @@ const Login = ({change}) => {
     }
 
     return (
-        <div className="d-flex flex-column justify-content-center align-items-center mt-4 px-3 py-4">
+        <div className="d-flex flex-column justify-content-center align-items-center mt-4 px-3 py-2">
 
             <div className="card p-4 shadow-lg">
                 <div className="text-center mb-3">
