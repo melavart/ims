@@ -2,6 +2,8 @@ import {useContext} from "react";
 import {GlobalContext} from "../../pages/Layout.jsx";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 import ManageGroupModal from "../modals/ManageGroupModal.jsx";
+import {CollectionDTO} from "../../propTypes/Collection.jsx";
+import PropTypes from "prop-types";
 
 function GroupedTable({collection, reload}) {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -67,6 +69,11 @@ function GroupedTable({collection, reload}) {
             </li>
         </ul>
     </>);
+}
+
+GroupedTable.propTypes = {
+    collection: PropTypes.shape(CollectionDTO).isRequired,
+    reload: PropTypes.func.isRequired
 }
 
 export default GroupedTable;

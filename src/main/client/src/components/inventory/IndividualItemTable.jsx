@@ -9,6 +9,8 @@ import {useSearchParams} from "react-router-dom";
 import QrButton from "../QrButton.jsx";
 import {getFullUrl} from "../../utils/qr.jsx";
 import {setAlert} from "../../utils/alert.jsx";
+import {CollectionDTO, ItemDTO} from "../../propTypes/Collection.jsx";
+import PropTypes from "prop-types";
 
 function IndividualTable({collection, items, reload}) {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -171,6 +173,12 @@ function IndividualTable({collection, items, reload}) {
             }
         </ul>
     </>);
+}
+
+IndividualTable.propTypes = {
+    collection: PropTypes.shape(CollectionDTO).isRequired,
+    items: PropTypes.shape(ItemDTO).isRequired,
+    reload: PropTypes.func.isRequired
 }
 
 export default IndividualTable;
