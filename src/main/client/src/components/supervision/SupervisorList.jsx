@@ -28,9 +28,8 @@ function SupervisorList({request, isEmployee, reload, supervisors}) {
             if (response.success) {
                 setAlert("success", "Removed the user from your supervisor list.");
                 reload();
-            } else (!response.shownError && response.status > 0)
-            {
-                setAlert("danger", `Failed ot remove the user from your supervisor list ${response.status}.`)
+            } else if (!response.shownError && response.status > 0) {
+                setAlert("danger", `Failed to remove the user from your supervisor list ${response.status}.`)
             }
         });
     }
