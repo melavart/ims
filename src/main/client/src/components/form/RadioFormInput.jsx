@@ -10,6 +10,7 @@ function RadioFormInput({
                             type = "radio",
                             className = "form-check-input",
                             defaultChecked = false,
+                            onChange
                         }) {
     const context = useContext(StateFormContext);
 
@@ -21,7 +22,13 @@ function RadioFormInput({
 
     return <input type={type} className={className} id={id} name={name} required={required} value={value}
                   checked={(currentVal == null && defaultChecked) || currentVal === value}
-                  onChange={() => context.setValue(name, value)}/>
+                  onChange={() => {
+                      context.setValue(name, value)
+
+                      if (onChange != null) {
+                          onChange(value, context);
+                      }
+                  }}/>
 }
 
 RadioFormInput.propTypes = {
@@ -31,7 +38,8 @@ RadioFormInput.propTypes = {
     required: PropTypes.bool,
     type: PropTypes.string,
     className: PropTypes.string,
-    defaultChecked: PropTypes.bool
+    defaultChecked: PropTypes.bool,
+    onChange: PropTypes.func
 }
 
 export default RadioFormInput;

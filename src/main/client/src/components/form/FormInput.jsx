@@ -41,7 +41,7 @@ function FormInput({
 
         context.setValue(name, val)
         if (onChange != null) {
-            onChange(val);
+            onChange(val, context);
         }
     }
 
