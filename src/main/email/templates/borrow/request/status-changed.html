@@ -31,7 +31,7 @@
 
                             <div>
                                 <!--/*@thymesVar id="request" type="nl.utwente.ps.inventory.api.borrow.BorrowRequestDTO"*/-->
-                                <div th:if="${request.getStatus().getValue() == 1}">
+                                <div th:if="${request.getStatus().getValue().equals(1)}">
                                     <p>Your request has been accepted. See the details of your borrowed items below:</p>
 
                                     <p>
@@ -114,7 +114,7 @@
 
                                 </div>
 
-                                <div th:if="${request.getStatus().getValue() == 2}">
+                                <div th:if="${request.getStatus().getValue().equals(2)}">
                                     <p>
                                         Your request has been rejected.
                                         You may contact your supervisor for further clarification,
@@ -136,6 +136,12 @@
                                         </tr>
                                         </tbody>
                                     </table>
+                                </div>
+
+                                <div th:if="${request.getStatus().getValue().equals(0)}">
+                                    <p>
+                                        Your request has been created and sent to your requested supervisor.
+                                    </p>
                                 </div>
                             </div>
 
