@@ -6,12 +6,16 @@ import LocationSelected from "../utils/navigation.jsx";
 import {useContext} from "react";
 import {GlobalContext} from "../pages/Layout.jsx";
 
-function createNavigation(element, path, session) {
+function checkPermissions(element, session) {
     if (element.required === "admin" && !session.isAdmin()) {
-        return <></>
+        return false;
     }
 
-    if (element.required === "employee" && !session.isEmployee()) {
+    return !(element.required === "employee" && !session.isEmployee());
+}
+
+function createNavigation(element, path, session) {
+    if (!checkPermissions(element, session)) {
         return <></>
     }
 
@@ -32,6 +36,10 @@ function createNavigation(element, path, session) {
                 </a>
                 <ul className="dropdown-menu">
                     {element.subPages.map(subElement => {
+                        if (!checkPermissions(subElement, session)) {
+                            return <></>
+                        }
+
                         return (<li key={subElement.url}>
                             <Link className="dropdown-item" to={subElement.url}>{subElement.text}</Link>
                         </li>)

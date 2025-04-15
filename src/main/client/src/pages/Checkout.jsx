@@ -10,6 +10,7 @@ import FormInput from "../components/form/FormInput.jsx";
 import FormSelect from "../components/form/FormSelect.jsx";
 import {setAlert} from "../components/Alert.jsx";
 import {DateToUnix, StringDateToUnix} from "../utils/date.jsx";
+import Supervisors from "../utils/supervisors.jsx";
 
 function CheckoutTable({bag, itemData}) {
     function checkoutRowIndividual(bag, item) {
@@ -42,9 +43,12 @@ function CheckoutTable({bag, itemData}) {
         }
 
         return (<tr key={item.collectionId + "|" + item.itemId}>
-            <th scope="row">{item.collectionId}</th>
-            <th scope="row">{item.type === 0 ? item.itemId : <></>}</th>
-            <td>{item.itemName}</td>
+            <td>
+                <Link onClick={() => context.hide()}
+                      to={"/inventory/" + item.collectionId + "?itemId=" + item.itemId}>
+                    {item.itemName} ({item.itemId})
+                </Link>
+            </td>
             <td>{item.count}{error}</td>
             <td>
                 <button type="button" className="btn btn-sm btn-outline-danger text-danger-emphasis"
@@ -73,9 +77,12 @@ function CheckoutTable({bag, itemData}) {
         }
 
         return (<tr key={item.collectionId + "|" + item.itemId}>
-            <th scope="row">{item.collectionId}</th>
-            <th scope="row">{item.type === 0 ? item.itemId : <></>}</th>
-            <td>{item.itemName}</td>
+            <td>
+                <Link to={"/inventory/" + item.collectionId}
+                      onClick={() => context.hide()}>
+                    {item.itemName}
+                </Link>
+            </td>
             <td className="d-flex">
                 {
                     itemData.collections[item.collectionId] == null ?
@@ -97,9 +104,12 @@ function CheckoutTable({bag, itemData}) {
 
     function checkoutRowInfinite(bag, item) {
         return (<tr key={item.collectionId + "|" + item.itemId}>
-            <th scope="row">{item.collectionId}</th>
-            <th scope="row">{item.type === 0 ? item.itemId : <></>}</th>
-            <td>{item.itemName}</td>
+            <td>
+                <Link to={"/inventory/" + item.collectionId}
+                      onClick={() => context.hide()}>
+                    {item.itemName}
+                </Link>
+            </td>
             <td>
                 <FormInput className="form-control" type="number" defaultValue={item.count} min={1} max={100}
                            name={item.itemName} onChange={x => bag.setItems(item.type, item.collectionId, x)}/>
@@ -141,8 +151,6 @@ function CheckoutTable({bag, itemData}) {
     return (<table className="table table-hover text-start table-transparent table-body">
         <thead>
         <tr>
-            <th scope="col">Collection ID</th>
-            <th scope="col">Item ID</th>
             <th scope="col">Name</th>
             <th scope="col">Count</th>
             <th></th>
@@ -157,6 +165,7 @@ function CheckoutTable({bag, itemData}) {
 function Checkout() {
     const {bag, session} = useContext(GlobalContext);
     const borrowRequest = new ApiRequestData("/api/", "POST", true);
+    const supervisors = new Supervisors(true);
     const [itemData, setItemData] = new useState({update: 0, collections: {}, items: {}, requested: false})
 
     function loadItemInfo(collectionId) {
@@ -220,8 +229,13 @@ function Checkout() {
                 itemCollectionId: item.collectionId,
                 itemId: item.type === 0 ? item.itemId : null,
                 quantity: item.count,
-                returnDate: endDate
+                borrowedUntil: endDate
             });
+        }
+
+        if (items.length === 0) {
+            setAlert("warning", "You don't have any items in your bag.");
+            return false;
         }
 
         if (session.isEmployee()) {
@@ -231,23 +245,28 @@ function Checkout() {
         }
     }
 
-    async function borrowItemsEmployee(items) {
-        const response = await borrowRequest.request(items, "borrowedItems/");
-
-        if (response.success) {
-            setAlert("success", "Borrowed all items");
-            return true;
-        }
-
+    function handleError(response) {
         if (!response.shownError) {
             if (response.status === 400) {
                 setAlert("error", "Something went wrong, make sure all items are still available!");
                 setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
             } else {
                 setAlert("error", `Something unexpected went wrong (${response.status})`);
+                setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
             }
         }
+    }
 
+    async function borrowItemsEmployee(items) {
+        const response = await borrowRequest.request(items, "borrowItems/");
+
+        if (response.success) {
+            setAlert("success", "Borrowed all items");
+            bag.clear();
+            return true;
+        }
+
+        handleError(response);
         return false;
     }
 
@@ -258,7 +277,7 @@ function Checkout() {
         }
 
         const request = {
-            borrowRequest: {supervisorId: supervisor},
+            borrowRequest: {employeeId: supervisor},
             borrowedItems: items
         };
 
@@ -266,18 +285,11 @@ function Checkout() {
 
         if (response.success) {
             setAlert("success", "Borrow request has been made.");
+            bag.clear();
             return true;
         }
 
-        if (!response.shownError) {
-            if (response.status === 400) {
-                setAlert("error", "Something went wrong, make sure all items are still available!");
-                setItemData({update: 0, collections: itemData.collections, items: itemData.items, requested: false})
-            } else {
-                setAlert("error", `Something unexpected went wrong (${response.status})`);
-            }
-        }
-
+        handleError(response);
         return false;
     }
 
@@ -305,8 +317,6 @@ function Checkout() {
         });
     }
 
-    const currentDate = new Date();
-
     return (<div className="d-flex flex-column contents">
         <StateForm asyncAction={borrowItems}>
             <h1 className="fw-bold text-center">Borrow items</h1>
@@ -327,14 +337,29 @@ function Checkout() {
                             <div className="mb-3">
                                 <label className="form-label">Supervisor</label>
                                 <FormSelect className="form-select" required={true} name="supervisor">
-                                    <option value="null">Select your supervisor</option>
-                                    {/* TODO: Get the supervisors for this guest */}
+                                    {
+                                        supervisors.supervisorsRequest.hasData() ?
+                                            <>
+                                                <option value="null">Select your supervisor</option>
+                                                {
+                                                    supervisors.supervisorsRequest.response().map(x => {
+                                                        if (x.status !== 1) {
+                                                            return <></>;
+                                                        }
+
+                                                        return <option
+                                                            value={supervisors.getId(x)}>{supervisors.getEmail(x)}</option>;
+                                                    })
+                                                }
+                                            </> :
+                                            <option value="null">Loading supervisors...</option>
+                                    }
                                 </FormSelect>
                             </div>
                     }
                     <FormSubmitButton classes="w-100" apiRequest={borrowRequest}
                                       text={session.isEmployee() ? "Borrow all items" : "Create borrow request"}/>
-                    <button type="submit" className="btn btn-outline-primary w-100 mt-2"
+                    <button type="button" className="btn btn-outline-primary w-100 mt-2"
                             onClick={() => setItemData({
                                 update: 0,
                                 collections: [],

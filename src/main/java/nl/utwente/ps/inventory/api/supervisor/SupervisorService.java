@@ -33,12 +33,18 @@ public class SupervisorService {
 
     @Transactional
     public List<SupervisorDTO> findSupervisorsByGuest(Integer guestId) {
+        if (guestId == null) {
+            throw new SupervisorNotFoundException("Invalid id");
+        }
         User guest = userMapper.toEntity(userService.findUserById(guestId));
         return supervisorMapper.toDTOList(supervisorRepository.findByGuest(guest));
     }
 
     @Transactional
     public List<SupervisorDTO> findSupervisorsByEmployee(Integer employeeId) {
+        if (employeeId == null) {
+            throw new SupervisorNotFoundException("Invalid id");
+        }
         User employee = userMapper.toEntity(userService.findUserById(employeeId));
         return supervisorMapper.toDTOList(supervisorRepository.findByEmployee(employee));
     }
