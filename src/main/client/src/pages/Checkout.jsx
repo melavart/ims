@@ -9,7 +9,7 @@ import ApiRequestData from "../utils/api.jsx";
 import FormInput from "../components/form/FormInput.jsx";
 import FormSelect from "../components/form/FormSelect.jsx";
 import {DateToUnix} from "../utils/date.jsx";
-import Supervisors from "../utils/supervisors.jsx";
+import {Supervisors} from "../utils/supervisors.jsx";
 import {setAlert} from "../utils/alert.jsx";
 import PropTypes from "prop-types";
 import {ItemDTO} from "../propTypes/Collection.jsx";
