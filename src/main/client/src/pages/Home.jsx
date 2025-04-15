@@ -42,7 +42,7 @@ const Home = () => {
                                 <td>{item.itemId}</td>
                                 <td>{item.itemName}</td>
                                 <td>{item.quantity}</td>
-                                <td>{UnixToString(item.returnDate)}</td>
+                                <td>{UnixToString(item.borrowedUntil)}</td>
                                 <td>
                                     <button className="btn btn-outline-primary" type="button"
                                             onClick={() => {
