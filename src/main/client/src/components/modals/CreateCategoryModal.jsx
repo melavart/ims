@@ -167,7 +167,9 @@ function CreateCategoryModal({created}) {
                             <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
                                 Close
                             </button>
-                            {<FormSubmitButton text="Create category" apiRequest={createCategoryData}/>}
+                            <FormSubmitButton apiRequest={createCategoryData}>
+                                Create category
+                            </FormSubmitButton>
                         </div>
                     </div>
                 </div>

@@ -92,8 +92,9 @@ function ModifyCollectionModal({collection, currentVars, refresh}) {
                 <div className="flex-grow-1">
                     {createVariableFormRow(variable, currentValue)}
                 </div>
-                <FormSubmitButton classes="btn btn-outline-success mt-auto ms-2 mb-3" apiRequest={updateVarData}
-                                  text={<><i className="bi bi-floppy"></i> Update</>}/>
+                <FormSubmitButton classes="btn btn-outline-success mt-auto ms-2 mb-3" apiRequest={updateVarData}>
+                    <i className="bi bi-floppy"></i> Update
+                </FormSubmitButton>
             </div>
         </StateForm>
     }
@@ -183,7 +184,9 @@ function ModifyCollectionModal({collection, currentVars, refresh}) {
                                 }
                             </FormSelect>
                         </div>
-                        <FormSubmitButton text="Apply modifications" apiRequest={updateCollectionData} classes="w-100"/>
+                        <FormSubmitButton apiRequest={updateCollectionData} classes="btn btn-outline-primary w-100">
+                            Apply modifications
+                        </FormSubmitButton>
                     </StateForm>
                     <hr/>
                     <h4>Variables</h4>

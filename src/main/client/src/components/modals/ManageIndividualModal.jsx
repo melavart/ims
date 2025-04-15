@@ -65,7 +65,9 @@ function ManageIndividualModal({reload}) {
                                       style={{height: "100px"}}>
                             </textarea>
                         </div>
-                        <FormSubmitButton classes="w-100" apiRequest={updateStateRequest} text="Update state"/>
+                        <FormSubmitButton classes="btn btn-outline-primary w-100" apiRequest={updateStateRequest}>
+                            Update state
+                        </FormSubmitButton>
                     </form>
                 </div>
                 <div className="modal-footer">

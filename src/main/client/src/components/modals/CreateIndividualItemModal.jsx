@@ -53,7 +53,7 @@ function CreateIndividualItemModal({reload, collection}) {
                         <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
                             Close
                         </button>
-                        <FormSubmitButton text="Create item" apiRequest={addItemRequest}/>
+                        <FormSubmitButton apiRequest={addItemRequest}>Create item</FormSubmitButton>
                     </div>
                 </div>
             </div>

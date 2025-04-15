@@ -357,8 +357,9 @@ function Checkout() {
                                 </FormSelect>
                             </div>
                     }
-                    <FormSubmitButton classes="w-100" apiRequest={borrowRequest}
-                                      text={session.isEmployee() ? "Borrow all items" : "Create borrow request"}/>
+                    <FormSubmitButton classes="btn btn-outline-primary w-100" apiRequest={borrowRequest}>
+                        {session.isEmployee() ? "Borrow all items" : "Create borrow request"}
+                    </FormSubmitButton>
                     <button type="button" className="btn btn-outline-primary w-100 mt-2"
                             onClick={() => setItemData({
                                 update: 0,

@@ -187,7 +187,9 @@ function ViewCategory() {
                             <option value="3">Text</option>
                         </FormSelect>
                     </div>
-                    <FormSubmitButton apiRequest={createVarRequest} text="Create variable" classes="w-100"/>
+                    <FormSubmitButton apiRequest={createVarRequest} classes="btn btn-outline-primary w-100">
+                        Create variable
+                    </FormSubmitButton>
                 </StateForm>
                 <hr/>
                 <ConfirmationModal buttonText="Delete category" buttonClasses="btn btn-outline-danger w-100"

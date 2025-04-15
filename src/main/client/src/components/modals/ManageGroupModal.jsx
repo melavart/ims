@@ -60,7 +60,9 @@ function ManageGroupModal({reload, collection}) {
                                    min={-50} max={50} defaultValue={0} id="modification" name="modification">
                             </input>
                         </div>
-                        <FormSubmitButton classes="w-100" apiRequest={updateStateRequest} text="Update count"/>
+                        <FormSubmitButton classes="btn btn-outline-primary w-100" apiRequest={updateStateRequest}>
+                            Update count
+                        </FormSubmitButton>
                         <hr/>
                         <p>
                             The count will be modified with the amount above. This will <b>not</b> be the new count.

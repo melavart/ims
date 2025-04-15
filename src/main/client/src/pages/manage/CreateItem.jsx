@@ -273,7 +273,9 @@ function CreateItem() {
             <hr/>
             {showVariables()}
             <hr/>
-            <FormSubmitButton text="Create item collection" apiRequest={createData} classes="w-100"/>
+            <FormSubmitButton apiRequest={createData} classes="btn btn-outline-primary w-100">
+                Create item collection
+            </FormSubmitButton>
         </StateForm>
     </div>);
 }

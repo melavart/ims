@@ -64,7 +64,9 @@ function CreateRequests({onComplete}) {
                         }
                     </datalist>
                 </div>
-                <FormSubmitButton apiRequest={createRequestApi} text="Create request" classes="w-100"/>
+                <FormSubmitButton apiRequest={createRequestApi} classes="btn btn-outline-primary w-100">
+                    Create request
+                </FormSubmitButton>
             </form>
         </div>
     );
