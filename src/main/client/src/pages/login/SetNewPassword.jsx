@@ -52,11 +52,11 @@ const SetNewPassword = () => {
                     </div>
                     <div className="mb-3">
                         <input type="password" className="form-control" id="password" name="password"
-                               placeholder="One Time Password" required/>
+                               placeholder="New Password" required/>
                     </div>
                     <div className="d-flex justify-content-center">
                         <button type="submit" className="btn btn-primary px-5">
-                            Log in
+                            Set new password
                         </button>
                     </div>
                 </form>
