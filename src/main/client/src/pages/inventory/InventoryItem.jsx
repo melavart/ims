@@ -241,14 +241,16 @@ function InventoryItem() {
                                 session.isAdmin() && apiData.hasData() ?
                                     <>
                                         <ToolTip title="Modify collection details">
-                                            <ShowModal text={<i className="bi bi-pencil"></i>}
-                                                       modalId="Collection.Modify.Modal"/>
+                                            <ShowModal modalId="Collection.Modify.Modal">
+                                                <i className="bi bi-pencil"></i>
+                                            </ShowModal>
                                         </ToolTip>
                                         {
                                             collectionData.type === 0 ?
                                                 <ToolTip title="Add additional items" className="ms-2">
-                                                    <ShowModal text={<i className="bi bi-pencil"></i>}
-                                                               modalId="Manage.Collection.Create.Modal"/>
+                                                    <ShowModal modalId="Manage.Collection.Create.Modal">
+                                                        <i class="bi bi-plus-circle"></i>
+                                                    </ShowModal>
                                                 </ToolTip> :
                                                 <></>
                                         }

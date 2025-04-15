@@ -3,6 +3,8 @@ import {GlobalModalContext} from "../../utils/modal.jsx";
 import ApiRequestData from "../../utils/api.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
 import {setAlert} from "../../utils/alert.jsx";
+import PropTypes from "prop-types";
+import {CollectionDTO} from "../../propTypes/Collection.jsx";
 
 function ManageGroupModal({reload, collection}) {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -79,6 +81,11 @@ function ManageGroupModal({reload, collection}) {
             </div>
         </div>
     </div>;
+}
+
+ManageGroupModal.propTypes = {
+    reload: PropTypes.func.isRequired,
+    collection: PropTypes.shape(CollectionDTO).isRequired
 }
 
 export default ManageGroupModal;

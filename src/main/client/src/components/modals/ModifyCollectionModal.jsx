@@ -8,6 +8,9 @@ import FormSelect from "../form/FormSelect.jsx";
 import FormInput from "../form/FormInput.jsx";
 import FormTextArea from "../form/FormTextArea.jsx";
 import {setAlert} from "../../utils/alert.jsx";
+import PropTypes from "prop-types";
+import {CollectionDTO} from "../../propTypes/Collection.jsx";
+import {TypeVarDTO} from "../../propTypes/Vars.jsx";
 
 function ModifyCollectionModal({collection, currentVars, refresh}) {
     const projectData = new ApiRequestData("/api/projects/", "GET", false, false);
@@ -204,6 +207,12 @@ function ModifyCollectionModal({collection, currentVars, refresh}) {
             </div>
         </div>
     </div>;
+}
+
+ModifyCollectionModal.propTypes = {
+    refresh: PropTypes.func.isRequired,
+    collection: PropTypes.shape(CollectionDTO).isRequired,
+    currentVars: PropTypes.arrayOf(PropTypes.shape(TypeVarDTO)).isRequired
 }
 
 export default ModifyCollectionModal;

@@ -120,8 +120,9 @@ function Projects() {
                         <i className="bi bi-search me-2"></i>
                         Search
                     </button>
-                    <ShowModal text={<><i className="bi bi-plus-circle me-2"></i>Create</>}
-                               modalId="Create.Project.Modal" classes="btn btn-outline-primary px-4"/>
+                    <ShowModal modalId="Create.Project.Modal" classes="btn btn-outline-primary px-4">
+                        <i className="bi bi-plus-circle me-2"></i> Create
+                    </ShowModal>
                 </div>
             </form>
         </GlobalModalContext.Provider>

@@ -7,6 +7,7 @@ import FormInput from "../form/FormInput.jsx";
 import FormSelect from "../form/FormSelect.jsx";
 import {StringDateToUnix} from "../../utils/date.jsx";
 import {setAlert} from "../../utils/alert.jsx";
+import PropTypes from "prop-types";
 
 function CreateProjectModal({created}) {
     const context = useContext(GlobalModalContext).createContext("Create.Project.Modal", null);
@@ -104,6 +105,10 @@ function CreateProjectModal({created}) {
             </div>
         </StateForm>
     );
+}
+
+CreateProjectModal.propTypes = {
+    created: PropTypes.func.isRequired
 }
 
 export default CreateProjectModal;

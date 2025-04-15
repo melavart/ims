@@ -2,6 +2,8 @@ import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
 import ShowModalButton from "./ShowModal.jsx";
 import {useContext} from "react";
 import ApiButton from "../ApiButton.jsx";
+import PropTypes from "prop-types";
+import ApiRequestData from "../../utils/api.jsx";
 
 function Modal({children, confirm, apiHelper, requestData, pathExtension, onCompleted}) {
     const context = useContext(GlobalModalContext).createContext("Confirmation.Modal");
@@ -43,15 +45,26 @@ function Modal({children, confirm, apiHelper, requestData, pathExtension, onComp
     </div>);
 }
 
+Modal.propTypes = {
+    children: PropTypes.element.isRequired,
+    confirm: PropTypes.func.isRequired,
+    apiHelper: PropTypes.instanceOf(ApiRequestData),
+    requestData: PropTypes.any,
+    pathExtension: PropTypes.string,
+    onCompleted: PropTypes.func.isRequired
+}
+
 function ConfirmationModal({
                                buttonText,
-                               confirm,
+                               confirm = () => {
+                               },
                                buttonClasses = "btn btn-outline-primary",
-                               apiHelper = null,
-                               requestData = null,
-                               pathExtension = null,
-                               onCompleted = null,
-                               opened = null,
+                               apiHelper,
+                               requestData,
+                               pathExtension,
+                               onCompleted = () => {
+                               },
+                               opened,
                                children
                            }) {
     return (<GlobalModalContext.Provider value={new ModalContextProvider()}>
@@ -59,8 +72,22 @@ function ConfirmationModal({
                pathExtension={pathExtension} onCompleted={onCompleted}>
             {children}
         </Modal>
-        <ShowModalButton text={buttonText} modalId="Confirmation.Modal" classes={buttonClasses} onClick={opened}/>
+        <ShowModalButton modalId="Confirmation.Modal" classes={buttonClasses} onClick={opened}>
+            {buttonText}
+        </ShowModalButton>
     </GlobalModalContext.Provider>);
+}
+
+ConfirmationModal.propTypes = {
+    buttonText: PropTypes.element.isRequired,
+    confirm: PropTypes.func,
+    buttonClasses: PropTypes.string,
+    apiHelper: PropTypes.instanceOf(ApiRequestData),
+    requestData: PropTypes.any,
+    pathExtension: PropTypes.string,
+    onCompleted: PropTypes.func,
+    opened: PropTypes.func,
+    children: PropTypes.element.isRequired
 }
 
 export default ConfirmationModal;

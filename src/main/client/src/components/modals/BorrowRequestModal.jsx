@@ -6,6 +6,7 @@ import {Link} from "react-router-dom";
 import {GlobalContext} from "../../pages/Layout.jsx";
 import ApiButton from "../ApiButton.jsx";
 import {setAlert} from "../../utils/alert.jsx";
+import PropTypes from "prop-types";
 
 function BorrowRequestModal({reload}) {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -104,6 +105,10 @@ function BorrowRequestModal({reload}) {
             </div>
         </div>
     </div>;
+}
+
+BorrowRequestModal.propTypes = {
+    reload: PropTypes.func.isRequired
 }
 
 export default BorrowRequestModal;

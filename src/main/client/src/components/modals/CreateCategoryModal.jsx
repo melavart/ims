@@ -6,6 +6,7 @@ import {GlobalModalContext} from "../../utils/modal.jsx";
 import FormInput from "../form/FormInput.jsx";
 import {setAlert} from "../../utils/alert.jsx";
 import StateForm from "../form/StateForm.jsx";
+import PropTypes from "prop-types";
 
 function CreateCategoryModal({created}) {
     const [vars, setVars] = useState([]);
@@ -176,6 +177,10 @@ function CreateCategoryModal({created}) {
             </div>
         </StateForm>
     );
+}
+
+CreateCategoryModal.propTypes = {
+    create: PropTypes.func.isRequired
 }
 
 export default CreateCategoryModal;

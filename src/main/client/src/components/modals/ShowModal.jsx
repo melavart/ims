@@ -1,12 +1,12 @@
 import {useContext} from "react";
 import {GlobalModalContext} from "../../utils/modal.jsx";
+import PropTypes from "prop-types";
 
 function ShowModalButton({
-                             text,
+                             children,
                              modalId,
                              data = null,
                              classes = "btn btn-outline-primary",
-                             type = "button",
                              onClick = null
                          }) {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -18,8 +18,16 @@ function ShowModalButton({
                             onClick();
                         }
                     }}>
-        {text}
+        {children}
     </button>);
+}
+
+ShowModalButton.propTypes = {
+    children: PropTypes.element.isRequired,
+    modalId: PropTypes.string.isRequired,
+    data: PropTypes.any,
+    classes: PropTypes.string,
+    onClick: PropTypes.func
 }
 
 export default ShowModalButton;

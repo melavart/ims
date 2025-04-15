@@ -4,6 +4,8 @@ import {GlobalModalContext} from "../../utils/modal.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
 import StateForm from "../form/StateForm.jsx";
 import {setAlert} from "../../utils/alert.jsx";
+import PropTypes from "prop-types";
+import {CollectionDTO} from "../../propTypes/Collection.jsx";
 
 function CreateIndividualItemModal({reload, collection}) {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -59,6 +61,11 @@ function CreateIndividualItemModal({reload, collection}) {
             </div>
         </div>
     </StateForm>;
+}
+
+CreateIndividualItemModal.propTypes = {
+    reload: PropTypes.func.isRequired,
+    collection: PropTypes.shape(CollectionDTO).isRequired
 }
 
 export default CreateIndividualItemModal;
