@@ -2,9 +2,10 @@ import {useContext, useState} from "react";
 import {GlobalContext} from "../../pages/Layout.jsx";
 import {getHtmlState} from "../../utils/enums.jsx";
 import {GlobalModalContext} from "../../utils/modal.jsx";
-import {StateForm, StateFormContext} from "../form/StateForm.jsx";
 import FormInput from "../form/FormInput.jsx";
 import ToolTip from "../ToolTip.jsx";
+import {StateFormContext} from "../../utils/forms.jsx";
+import StateForm from "../form/StateForm.jsx";
 
 function BorrowModal() {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -44,7 +45,7 @@ function BorrowModal() {
             <th scope="row">{borrowModalContext.data.collection.id}</th>
             <td>{getHtmlState(-1)}</td>
             <td>
-                <FormInput type="number" className="form-control" defaultValue={borrowModalContext.data.count} min={1}
+                <FormInput type="number" defaultValue={borrowModalContext.data.count} min={1}
                            max={borrowModalContext.data.maxCount} name="itemCount"/>
             </td>
         </tr>;

@@ -2,7 +2,7 @@ import {useContext} from "react";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 import ApiRequestData from "../../utils/api.jsx";
 import createVariableFormRow from "../../utils/VariableRow.jsx";
-import {StateForm} from "../form/StateForm.jsx";
+import StateForm from "../form/StateForm.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
 import FormSelect from "../form/FormSelect.jsx";
 import FormInput from "../form/FormInput.jsx";
@@ -144,33 +144,29 @@ function ModifyCollectionModal({collection, currentVars, refresh}) {
                     <StateForm asyncAction={updateCollection}>
                         <div className="mb-3">
                             <label className="form-label">Name</label>
-                            <FormInput className="form-control" defaultValue={collection.name} required={true}
+                            <FormInput type="text" defaultValue={collection.name} required={true}
                                        name="collectionName"/>
                         </div>
                         <div className="mb-3">
                             <label className="form-label">Description</label>
-                            <FormTextArea className="form-control" defaultValue={collection.description}
-                                          name="description" rows="3"></FormTextArea>
+                            <FormTextArea defaultValue={collection.description} name="description" rows="3"/>
                         </div>
                         <div className="mb-3">
                             <label className="form-label">Vendor</label>
-                            <FormInput type="text" defaultValue={collection.vendor} className="form-control"
-                                       name="vendor"/>
+                            <FormInput type="text" defaultValue={collection.vendor} name="vendor"/>
                         </div>
                         <div className="mb-3">
                             <label className="form-label">Room</label>
-                            <FormInput type="text" defaultValue={collection.room} className="form-control" name="room"/>
+                            <FormInput type="text" defaultValue={collection.room} name="room"/>
                         </div>
                         <div className="mb-3">
                             <label className="form-label">Position of item within room (for example a shelf
                                 label)</label>
-                            <FormInput type="text" defaultValue={collection.position} className="form-control"
-                                       name="position"/>
+                            <FormInput type="text" defaultValue={collection.position} name="position"/>
                         </div>
                         <div className="mb-3">
                             <label className="form-label">Project</label>
-                            <FormSelect className="form-select"
-                                        defaultValue={collection.project == null ? "null" : collection.project.id}
+                            <FormSelect defaultValue={collection.project == null ? "null" : collection.project.id}
                                         required={true}
                                         name="project">
                                 {

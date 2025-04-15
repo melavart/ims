@@ -5,7 +5,7 @@ import {useContext, useState} from "react";
 import {GlobalContext} from "../Layout.jsx";
 import CategorySelector from "../../utils/category.jsx";
 import FormInput from "../../components/form/FormInput.jsx";
-import {StateForm} from "../../components/form/StateForm.jsx";
+import StateForm from "../../components/form/StateForm.jsx";
 import CheckFormInput from "../../components/form/CheckFormInput.jsx";
 import getApiUrl from "../../utils/dev.jsx";
 import {setAlert} from "../../utils/alert.jsx";
@@ -17,22 +17,19 @@ function showFilter(variable) {
         return (<div className="mb-3">
             <label htmlFor="category-select" className="form-label h5"><b>{variable.name}</b></label>
             <div className="form-check form-switch">
-                <CheckFormInput className="form-check-input" type="checkbox" role="switch"
-                                id={variable.name + "-indeterminate"} defaultValue={true}/>
+                <CheckFormInput role="switch" name={variable.name + "-indeterminate"} defaultValue={true}/>
                 <label className="form-check-label" htmlFor={variable.name + "-indeterminate"}>
                     Include empty values (indeterminate)
                 </label>
             </div>
             <div className="form-check">
-                <CheckFormInput className="form-check-input" type="checkbox" id={variable.name + "-true"}
-                                defaultValue={false}/>
+                <CheckFormInput name={variable.name + "-true"} defaultValue={false}/>
                 <label className="form-check-label" htmlFor={variable.name + "-true"}>
                     True
                 </label>
             </div>
             <div className="form-check">
-                <CheckFormInput className="form-check-input" type="checkbox" id={variable.name + "-false"}
-                                defaultValue={false}/>
+                <CheckFormInput name={variable.name + "-false"} defaultValue={false}/>
                 <label className="form-check-label" htmlFor={variable.name + "-false"}>
                     False
                 </label>
@@ -44,8 +41,7 @@ function showFilter(variable) {
         return (<div className="mb-3">
             <label htmlFor="category-select" className="form-label h5"><b>{variable.name}</b></label>
             <div className="form-check form-switch">
-                <CheckFormInput className="form-check-input" type="checkbox" role="switch"
-                                id={variable.name + "-indeterminate"} defaultValue={true}/>
+                <CheckFormInput role="switch" name={variable.name + "-indeterminate"} defaultValue={true}/>
                 <label className="form-check-label" htmlFor={variable.name + "-indeterminate"}>
                     Include empty values (indeterminate)
                 </label>
@@ -71,43 +67,37 @@ function showFilter(variable) {
         return (<div className="mb-3">
             <label htmlFor="category-select" className="form-label h5"><b>{variable.name}</b></label>
             <div className="form-check form-switch">
-                <CheckFormInput className="form-check-input" type="checkbox" role="switch"
-                                id={variable.name + "-indeterminate"} defaultValue={true}/>
+                <CheckFormInput role="switch" name={variable.name + "-indeterminate"} defaultValue={true}/>
                 <label className="form-check-label" htmlFor={variable.name + "-indeterminate"}>
                     Include empty values (indeterminate)
                 </label>
             </div>
             <div className="form-check">
-                <CheckFormInput className="form-check-input" type="checkbox"
-                                id={variable.name + "-" + "Value A"} defaultValue={true}/>
+                <CheckFormInput name={variable.name + "-" + "Value A"} defaultValue={true}/>
                 <label className="form-check-label" htmlFor={variable.name + "-" + "Value A"}>
                     Value A
                 </label>
             </div>
             <div className="form-check">
-                <CheckFormInput className="form-check-input" type="checkbox"
-                                id={variable.name + "-" + "Value B"} defaultValue={true}/>
+                <CheckFormInput name={variable.name + "-" + "Value B"} defaultValue={true}/>
                 <label className="form-check-label" htmlFor={variable.name + "-" + "Value B"}>
                     Value B
                 </label>
             </div>
             <div className="form-check">
-                <CheckFormInput className="form-check-input" type="checkbox"
-                                id={variable.name + "-" + "Value C"} defaultValue={true}/>
+                <CheckFormInput name={variable.name + "-" + "Value C"} defaultValue={true}/>
                 <label className="form-check-label" htmlFor={variable.name + "-" + "Value C"}>
                     Value C
                 </label>
             </div>
             <div className="form-check">
-                <CheckFormInput className="form-check-input" type="checkbox"
-                                id={variable.name + "-" + "Value D"} defaultValue={true}/>
+                <CheckFormInput name={variable.name + "-" + "Value D"} defaultValue={true}/>
                 <label className="form-check-label" htmlFor={variable.name + "-" + "Value D"}>
                     Value D
                 </label>
             </div>
             <div className="form-check">
-                <CheckFormInput className="form-check-input" type="checkbox"
-                                id={variable.name + "-" + "Value E"} defaultValue={true}/>
+                <CheckFormInput name={variable.name + "-" + "Value E"} defaultValue={true}/>
                 <label className="form-check-label" htmlFor={variable.name + "-" + "Value E"}>
                     Value E
                 </label>

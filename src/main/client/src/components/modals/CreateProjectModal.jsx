@@ -2,7 +2,7 @@ import {useContext} from "react";
 import ApiRequestData from "../../utils/api.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
 import {GlobalModalContext} from "../../utils/modal.jsx";
-import {StateForm} from "../form/StateForm.jsx";
+import StateForm from "../form/StateForm.jsx";
 import FormInput from "../form/FormInput.jsx";
 import FormSelect from "../form/FormSelect.jsx";
 import {StringDateToUnix} from "../../utils/date.jsx";
@@ -70,22 +70,22 @@ function CreateProjectModal({created}) {
                         <div className="modal-body">
                             <div className="mb-3">
                                 <label htmlFor="projectName" className="form-label">Project name</label>
-                                <FormInput type="text" className="form-control" id="projectName" name="projectName"
+                                <FormInput type="text" id="projectName" name="projectName"
                                            required={true}/>
                             </div>
                             <div className="mb-3">
                                 <label htmlFor="startDate" className="form-label">Start date</label>
-                                <FormInput type="date" className="form-control" id="startDate" name="startDate"
+                                <FormInput type="date" id="startDate" name="startDate"
                                            required={true}/>
                             </div>
                             <div className="mb-3">
                                 <label htmlFor="endDate" className="form-label">End date</label>
-                                <FormInput type="date" className="form-control" id="endDate" name="endDate"
+                                <FormInput type="date" id="endDate" name="endDate"
                                            required={true}/>
                             </div>
                             <div className="mb-3">
                                 <label className="form-label">Supervisor</label>
-                                <FormSelect className="form-select" required={true} name="supervisor">
+                                <FormSelect required={true} name="supervisor">
                                     <option value="null">Select a contact person</option>
                                     {/* TODO: Get all supervisors */}
                                 </FormSelect>

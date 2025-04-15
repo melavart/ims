@@ -3,9 +3,9 @@ import ApiRequestData from "../../utils/api.jsx";
 import FormSubmitButton from "../FormSubmitButton.jsx";
 import {getVariableTypeText} from "../../utils/enums.jsx";
 import {GlobalModalContext} from "../../utils/modal.jsx";
-import {StateForm} from "../form/StateForm.jsx";
 import FormInput from "../form/FormInput.jsx";
 import {setAlert} from "../../utils/alert.jsx";
+import StateForm from "../form/StateForm.jsx";
 
 function CreateCategoryModal({created}) {
     const [vars, setVars] = useState([]);
@@ -129,12 +129,12 @@ function CreateCategoryModal({created}) {
                         <div className="modal-body">
                             <div className="mb-3">
                                 <label htmlFor="categoryName" className="form-label">Category name</label>
-                                <FormInput type="text" className="form-control" id="categoryName" name="categoryName"/>
+                                <FormInput type="text" id="categoryName" name="categoryName"/>
                             </div>
                             <hr/>
                             <div className="mb-3">
                                 <label htmlFor="categoryName" className="form-label">Variable name</label>
-                                <input type="text" className="form-control" id="categoryName" ref={varNameRef}/>
+                                <input type="text" id="categoryName" ref={varNameRef}/>
                             </div>
                             <div className="mb-3">
                                 <label htmlFor="categoryName" className="form-label">Variable type</label>

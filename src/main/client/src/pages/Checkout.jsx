@@ -3,7 +3,7 @@ import {useContext, useState} from "react";
 import {GlobalContext} from "./Layout.jsx";
 import getApiUrl from "../utils/dev.jsx";
 import ToolTip from "../components/ToolTip.jsx";
-import {StateForm} from "../components/form/StateForm.jsx";
+import StateForm from "../components/form/StateForm.jsx";
 import FormSubmitButton from "../components/FormSubmitButton.jsx";
 import ApiRequestData from "../utils/api.jsx";
 import FormInput from "../components/form/FormInput.jsx";
@@ -87,7 +87,7 @@ function CheckoutTable({bag, itemData}) {
                 {
                     itemData.collections[item.collectionId] == null ?
                         <input className="form-control" type="number" value={item.count} disabled/> :
-                        <FormInput className="form-control" type="number" defaultValue={item.count} min={1}
+                        <FormInput type="number" defaultValue={item.count} min={1}
                                    max={itemData.collections[item.collectionId]} name={item.itemName}
                                    onChange={x => bag.setItems(item.type, item.collectionId, x)}/>
                 }
@@ -111,7 +111,7 @@ function CheckoutTable({bag, itemData}) {
                 </Link>
             </td>
             <td>
-                <FormInput className="form-control" type="number" defaultValue={item.count} min={1} max={100}
+                <FormInput type="number" defaultValue={item.count} min={1} max={100}
                            name={item.itemName} onChange={x => bag.setItems(item.type, item.collectionId, x)}/>
             </td>
             <td>
@@ -328,7 +328,7 @@ function Checkout() {
                 <div className="col-3 mx-3 mb-3">
                     <h2 className="mb-5">Borrow {bag.bagCount()} item(s)</h2>
                     <div className="form-floating mb-3">
-                        <FormInput className="form-control" required={true} type="date" name="endDate"/>
+                        <FormInput required={true} type="date" name="endDate"/>
                         <label className="form-label">Borrow until</label>
                     </div>
                     {
@@ -336,7 +336,7 @@ function Checkout() {
                             <></> :
                             <div className="mb-3">
                                 <label className="form-label">Supervisor</label>
-                                <FormSelect className="form-select" required={true} name="supervisor">
+                                <FormSelect required={true} name="supervisor">
                                     {
                                         supervisors.supervisorsRequest.hasData() ?
                                             <>

@@ -4,7 +4,7 @@ import {GlobalContext} from "../Layout.jsx";
 import ErrorPage from "../ErrorPage.jsx";
 import FormSubmitButton from "../../components/FormSubmitButton.jsx";
 import CategorySelector from "../../utils/category.jsx";
-import {StateForm} from "../../components/form/StateForm.jsx";
+import StateForm from "../../components/form/StateForm.jsx";
 import FormInput from "../../components/form/FormInput.jsx";
 import FormTextArea from "../../components/form/FormTextArea.jsx";
 import FormSelect from "../../components/form/FormSelect.jsx";
@@ -203,7 +203,7 @@ function CreateItem() {
 
         return (<div className="mb-3">
             <label className="form-label">Initial item count*</label>
-            <FormInput type="number" className="form-control" name="initialCount" required/>
+            <FormInput type="number" name="initialCount" required/>
         </div>);
     }
 
@@ -212,23 +212,23 @@ function CreateItem() {
         <StateForm asyncAction={createItemCollection}>
             <div className="mb-3">
                 <label className="form-label">Item collection name*</label>
-                <FormInput type="text" className="form-control" name="collectionName" required={true}/>
+                <FormInput type="text" name="collectionName" required={true}/>
             </div>
             <div className="mb-3">
                 <label className="form-label">Description</label>
-                <FormTextArea className="form-control" name="description" rows="3"></FormTextArea>
+                <FormTextArea name="description" rows="3"/>
             </div>
             <div className="mb-3">
                 <label className="form-label">Vendor</label>
-                <FormInput type="text" className="form-control" name="vendor"/>
+                <FormInput type="text" name="vendor"/>
             </div>
             <div className="mb-3">
                 <label className="form-label">Room</label>
-                <FormInput type="text" className="form-control" name="room"/>
+                <FormInput type="text" name="room"/>
             </div>
             <div className="mb-3">
                 <label className="form-label">Position of item within room (for example a shelf label)</label>
-                <FormInput type="text" className="form-control" name="position"/>
+                <FormInput type="text" name="position"/>
             </div>
             <div className="mb-3">
                 <label className="form-label">
@@ -257,7 +257,7 @@ function CreateItem() {
             </div>
             <div className="mb-3">
                 <label className="form-label">Project*</label>
-                <FormSelect className="form-select" required={true} name={"project"}>
+                <FormSelect required={true} name={"project"}>
                     {
                         projectData.hasData() ?
                             <>

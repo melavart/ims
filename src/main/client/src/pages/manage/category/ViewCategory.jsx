@@ -6,7 +6,7 @@ import ErrorPage from "../../ErrorPage.jsx";
 import ConfirmationModal from "../../../components/modals/ConfirmationModal.jsx";
 import {useContext} from "react";
 import {GlobalContext} from "../../Layout.jsx";
-import {StateForm} from "../../../components/form/StateForm.jsx";
+import StateForm from "../../../components/form/StateForm.jsx";
 import FormSelect from "../../../components/form/FormSelect.jsx";
 import FormInput from "../../../components/form/FormInput.jsx";
 import {setAlert} from "../../../utils/alert.jsx";
@@ -175,11 +175,11 @@ function ViewCategory() {
                 <StateForm asyncAction={createVar}>
                     <div className="mb-3">
                         <label htmlFor="categoryName" className="form-label">Variable name</label>
-                        <FormInput type="text" className="form-control" id="categoryName" name="varName"/>
+                        <FormInput type="text" id="categoryName" name="varName"/>
                     </div>
                     <div className="mb-3">
                         <label htmlFor="varType" className="form-label">Variable type</label>
-                        <FormSelect className="form-select" id="varType">
+                        <FormSelect name="varType">
                             <option value="-1">Select variable type</option>
                             <option value="0">Boolean (true/false)</option>
                             <option value="1">Integer (e.g. 0, 1, 2)</option>
