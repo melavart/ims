@@ -84,4 +84,30 @@ class Supervisors {
     }
 }
 
-export default Supervisors;
+function loadAllSupervisors() {
+    const allEmployees = new ApiRequestData("/api/user/role/1", "GET", false, false);
+    const allAdmins = new ApiRequestData("/api/user/role/2", "GET", false, false);
+
+    let supervisors = []
+
+    function requestInfo(api) {
+        api.request(null, null, true).then(response => {
+            if (!response.success && response.status >= 0 && !response.shownError) {
+                setAlert("danger", `Could not load a list of available supervisors (${response.status})`);
+            }
+        })
+
+        if (api.hasData()) {
+            supervisors.push(...api.response());
+        }
+    }
+
+    requestInfo(allEmployees);
+    requestInfo(allAdmins);
+
+    supervisors.sort(x => x.email);
+
+    return supervisors;
+}
+
+export {Supervisors, loadAllSupervisors};

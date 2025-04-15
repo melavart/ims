@@ -8,10 +8,12 @@ import FormSelect from "../form/FormSelect.jsx";
 import {StringDateToUnix} from "../../utils/date.jsx";
 import {setAlert} from "../../utils/alert.jsx";
 import PropTypes from "prop-types";
+import {loadAllSupervisors} from "../../utils/supervisors.jsx";
 
 function CreateProjectModal({created}) {
     const context = useContext(GlobalModalContext).createContext("Create.Project.Modal", null);
     const createProjectData = new ApiRequestData("/api/projects/", "POST", true);
+    let supervisors = loadAllSupervisors();
 
     async function createProject({data}) {
         const name = data.get("projectName");
@@ -88,7 +90,11 @@ function CreateProjectModal({created}) {
                                 <label className="form-label">Supervisor</label>
                                 <FormSelect required={true} name="supervisor">
                                     <option value="null">Select a contact person</option>
-                                    {/* TODO: Get all supervisors */}
+                                    {
+                                        supervisors.map(x => {
+                                            return <option value={x.id} key={x.id}>{x.email}</option>
+                                        })
+                                    }
                                 </FormSelect>
                             </div>
                         </div>
