@@ -5,8 +5,8 @@ import jakarta.servlet.ServletException;
 import jakarta.servlet.http.HttpServletRequest;
 import jakarta.servlet.http.HttpServletResponse;
 import nl.utwente.ps.inventory.api.exception.JwtTokenException;
+import nl.utwente.ps.inventory.api.exception.UserAlreadyLoggedInException;
 import org.jetbrains.annotations.NotNull;
-import org.springframework.beans.factory.annotation.Value;
 import org.springframework.core.env.Environment;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.context.SecurityContextHolder;
@@ -30,7 +30,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
     private final Environment environment;
 
     private final Set<String> authorizationFreePaths = new HashSet<>(Arrays.asList(
-            "/api", "/api/error",
+            "/api", "/api/error"
+    ));
+
+    private final Set<String> preAuthorizationPaths = new HashSet<>(Arrays.asList(
             "/api/user/login", "/api/user/signup",
             "/api/user/forgotPassword" ,"/api/user/resetPassword",
             "/api/user/otp/request", "/api/user/otp/login"
@@ -52,14 +55,22 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
             return;
         }
 
+
+        // check if it is a preAuth or other path
+        boolean isPreAuthPath = preAuthorizationPaths.contains(path);
+
         // Extract the JWT token from the Authorization header
         String authHeader = request.getHeader("Authorization");
         if (authHeader == null || !authHeader.startsWith("Bearer ")) {
+            if (isPreAuthPath) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+
             throw new JwtTokenException();
         }
 
         String token = authHeader.substring(7); // Remove "Bearer " prefix
-
         try {
             // Validate the JWT and extract id
             if (jwtService.validateToken(token)) {
@@ -78,8 +89,25 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
                     SecurityContextHolder.getContext().setAuthentication(authentication);
                 }
             }
-        } catch (UsernameNotFoundException e) {
-            throw new JwtTokenException("Invalid credentials");
+
+        } catch (Exception e) {
+            if (isPreAuthPath) {
+                filterChain.doFilter(request, response);
+                return;
+            }
+
+            // rethrow the exception, since user is not logged in
+            if (e instanceof UsernameNotFoundException) {
+                throw new JwtTokenException("Invalid credentials");
+            } else {
+                throw e;
+            }
+        }
+
+        // user is authenticated, however they try to access a page
+        // which is only available before they are authenticated
+        if (isPreAuthPath) {
+            throw new UserAlreadyLoggedInException();
         }
 
         // continue through the filter chain
