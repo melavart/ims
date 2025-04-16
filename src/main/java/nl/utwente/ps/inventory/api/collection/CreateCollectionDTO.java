@@ -14,6 +14,7 @@ import java.util.Set;
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class CreateCollectionDTO extends BaseCollectionDTO {
 
     @Positive
