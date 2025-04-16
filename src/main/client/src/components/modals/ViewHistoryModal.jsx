@@ -4,7 +4,7 @@ import ApiRequestData from "../../utils/api.jsx";
 import PropTypes from "prop-types";
 import {setAlert} from "../../utils/alert.jsx";
 
-function ViewHistoryTable({borrowHistoryRequest, damageHistoryRequest}) {
+function ViewHistoryTable({borrowHistoryRequest, damageHistoryRequest, page}) {
     return <table className="table table-hover text-start table-transparent table-body mb-5">
         <thead>
         <tr>
@@ -21,12 +21,14 @@ function ViewHistoryTable({borrowHistoryRequest, damageHistoryRequest}) {
 
 ViewHistoryTable.propTypes = {
     borrowHistoryRequest: PropTypes.instanceOf(ApiRequestData).isRequired,
-    damageHistoryRequest: PropTypes.instanceOf(ApiRequestData).isRequired
+    damageHistoryRequest: PropTypes.instanceOf(ApiRequestData).isRequired,
+    page: PropTypes.number.isRequired
 }
 
 function ViewHistoryModal() {
     const borrowHistoryRequest = new ApiRequestData("/api/borrowItems/history", "GET", true);
     const damageHistoryRequest = new ApiRequestData("/api", "GET", true);
+    const [page, setPage] = useState(0);
     const [damage, setDamage] = useState({
         itemId: null,
         collectionId: null,
@@ -55,7 +57,11 @@ function ViewHistoryModal() {
         damageHistoryRequest.request(null, query, true).then(handleResponse);
 
         setDamage(context.data);
+        setPage(0);
     }
+
+    const hasNextPage = borrowHistoryRequest.hasData() && damageHistoryRequest.hasData() &&
+        25 * page < borrowHistoryRequest.response().length + damageHistoryRequest.response().length;
 
     return (<div className="modal fade" id="viewHistoryModal" tabIndex="-1" aria-labelledby="viewHistoryModal"
                  aria-hidden="true"
@@ -72,7 +78,8 @@ function ViewHistoryModal() {
                         {
                             borrowHistoryRequest.hasData() && damageHistoryRequest.hasData() ?
                                 <ViewHistoryTable borrowHistoryRequest={borrowHistoryRequest}
-                                                  damageHistoryRequest={damageHistoryRequest}/> :
+                                                  damageHistoryRequest={damageHistoryRequest}
+                                                  page={page}/> :
                                 <div className="d-flex justify-content-center mb-2">
                                     <div className="spinner-border text-primary me-2" role="status">
                                         <span className="visually-hidden">Loading...</span>
@@ -83,6 +90,23 @@ function ViewHistoryModal() {
                                 </div>
                         }
                         <div className="modal-footer">
+                            <nav aria-label="Page navigation example">
+                                <ul className="pagination">
+                                    {
+                                        page === 0 ? <></> :
+                                            <li className="page-item">
+                                                <a className="page-link" onClick={() => setPage(page - 1)}>Previous</a>
+                                            </li>
+                                    }
+                                    {
+                                        hasNextPage ?
+                                            <li className="page-item">
+                                                <a className="page-link" onClick={() => setPage(page + 1)}>Next</a>
+                                            </li> :
+                                            <></>
+                                    }
+                                </ul>
+                            </nav>
                             <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
                                 Close
                             </button>
