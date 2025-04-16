@@ -114,7 +114,7 @@ public class BorrowItemController {
         return borrowItemService.getBorrowedItemsByUser(user.getId());
     }
 
-    @GetMapping("/findByUser/returned")
+    @PostMapping("/findByUser/returned")
     @PreAuthorize("hasAuthority('Admin')")
     public List<BorrowItemDTO> getReturnedItemsByUser(@RequestBody Integer userId) {
         // Optional: Validate user exists
@@ -158,7 +158,8 @@ public class BorrowItemController {
 
     @GetMapping("/history")
     @PreAuthorize("hasAuthority('Admin')")
-    public List<BorrowItemDTO> getBorrowItemHistory(@RequestParam Integer collectionId, @RequestParam(required = false) Integer itemId) {
+    public List<BorrowItemDTO> getBorrowItemHistory(@RequestParam Integer collectionId,
+            @RequestParam(required = false) Integer itemId) {
         return borrowItemService.getBorrowItemHistory(collectionId, itemId);
     }
 
