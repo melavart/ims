@@ -4,23 +4,23 @@ import ReturnModal from "../components/modals/ReturnModal.jsx";
 import {useGetOwnBorrowedItems} from "../hooks/queries/useGetBorrowedItems.jsx";
 import {useContext, useEffect} from "react";
 import {UnixToString} from "../utils/date.jsx";
-import { GlobalContext } from "./Layout.jsx";
 import { useReturnBorrowedItem } from "../hooks/queries/useGetBorrowedItems.jsx";
 
 const Home = () => {
-    const {session} = useContext(GlobalContext);
     const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetOwnBorrowedItems();
     const {returnBorrowedItem, returning} = useReturnBorrowedItem();
 
     useEffect(() => {
-        fetchBorrowedItems(session.session.account.id);
+        fetchBorrowedItems();
     }, []);
 
     function GeneratedTable( {returnBorrowedItem} ) {
         const modalContextProvider = useContext(GlobalModalContext);
         const context = modalContextProvider.getContext("Return.Modal");
 
-        return (<table className="table table-hover table-transparent table-body-secondary mx-auto"
+        return (
+        <div className="table-responsive">
+        <table className="table table-hover table-transparent table-body-secondary mx-auto"
                        style={{width: "90%"}}>
             <thead>
             <tr>
@@ -34,7 +34,7 @@ const Home = () => {
             <tbody>
             {loadingBorrows ? (
                     <tr>
-                        <td colSpan="7" className="text-center">
+                        <td colSpan="5" className="text-center">
                             Loading borrowed items...
                         </td>
                     </tr>
@@ -65,18 +65,19 @@ const Home = () => {
                     ) :
                     (
                         <tr>
-                            <td colSpan="7" className="text-center">
+                            <td colSpan="5" className="text-center">
                                 No borrowed items were found.
                             </td>
                         </tr>
                     )}
             </tbody>
-        </table>);
+        </table>
+        </div>);
     }
 
     return (
         <GlobalModalContext.Provider value={new ModalContextProvider()}>
-            <ReturnModal returnBorrowedItem={returnBorrowedItem} returning={returning}/>
+            <ReturnModal returnBorrowedItem={returnBorrowedItem} returning={returning} onUpdate={() => fetchBorrowedItems()}/>
 
             {/*first half of page with navigation */}
             <div className="d-flex flex-column justify-content-center align-items-center body-primary"

@@ -1,7 +1,7 @@
 import { useContext } from "react";
 import { GlobalModalContext } from "../../utils/modal.jsx";
 
-function ReturnModal({ returnBorrowedItem, returning }) {
+function ReturnModal({ returnBorrowedItem, returning, onUpdate }) {
     const context = useContext(GlobalModalContext).createContext("Return.Modal", {
         itemName: null,
         itemId: null,
@@ -10,12 +10,15 @@ function ReturnModal({ returnBorrowedItem, returning }) {
     });
 
 
-    const handleReturn = () => {
-        returnBorrowedItem({
+    const handleReturn = async () => {
+        await returnBorrowedItem({
             itemId: context.data.itemId,
             quantity: context.data.itemCount,
-            borrowItem: context.data.borrowItem
+            borrowItem: context.data.borrowItem,
         });
+        if (onUpdate) {
+            onUpdate();
+        }
     };
 
     return (
@@ -47,7 +50,7 @@ function ReturnModal({ returnBorrowedItem, returning }) {
                         <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
                             Close
                         </button>
-                        <button type="button" className="btn btn-outline-primary" onClick={handleReturn}>
+                        <button type="button" className="btn btn-outline-primary" onClick={handleReturn} data-bs-dismiss="modal">
                             {returning ? <div className="spinner-border spinner-border-sm ms-2" role="status" /> : "Return"}
                         </button>
                     </div>

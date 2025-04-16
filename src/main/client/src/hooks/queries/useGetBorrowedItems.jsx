@@ -133,7 +133,7 @@ const useReturnBorrowedItem = () => {
 
     const returnBorrowedItem = async (borrowItem) => {
         if (!borrowItem) {
-            setAlert("warning", "Invalid item selected for return.");
+            setAlert("info", "Item is already returned. Please refresh the page.");
             return;
         }
 
@@ -166,7 +166,7 @@ const useReturnBorrowedItem = () => {
                 return;
             }
 
-            setAlert("success", "Item successfully returned. Please refresh the page.");
+            setAlert("success", "Item successfully returned.");
         } catch (error) {
             setAlert("error", `An unexpected error occurred. Details: ${error}`);
         } finally {
