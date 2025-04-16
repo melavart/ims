@@ -34,7 +34,6 @@ public class Event implements ICalObject {
         StringBuilder sb = new StringBuilder();
         sb.append("BEGIN:VEVENT\n");
         sb.append("UID:").append(uid).append("\n");
-        sb.append("METHOD:REQUEST\n");
         sb.append("DTSTAMP:").append(dtStamp).append("\n");
         sb.append("DTSTART").append(start.generate()).append("\n");
         sb.append("DTEND").append(end.generate()).append("\n");

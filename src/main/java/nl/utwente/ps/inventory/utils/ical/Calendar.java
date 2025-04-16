@@ -32,6 +32,7 @@ public class Calendar implements ICalObject {
         sb.append("PRODID:").append(prodId).append("\n");
         sb.append("CALSCALE:GREGORIAN\n");
         sb.append("X-WR-CALNAME:").append(name).append("\n");
+        sb.append("METHOD:REQUEST\n");
 
         for (Event event : events) {
             sb.append(event.generate());
