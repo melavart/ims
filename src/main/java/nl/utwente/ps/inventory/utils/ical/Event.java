@@ -28,19 +28,21 @@ public class Event implements ICalObject {
      */
     public final String generate() {
         // format the current time as DateTime
-        String currentTime = DateFormat.DATETIME.formatTimestamp(UnixTime.getCurrentTime());
+        Long now = UnixTime.getCurrentTime();
+        String dtStamp = DateFormat.DATETIME.formatTimestamp(now);
 
         StringBuilder sb = new StringBuilder();
         sb.append("BEGIN:VEVENT\n");
         sb.append("UID:").append(uid).append("\n");
-        sb.append("DTSTAMP:").append(currentTime).append("\n");
+        sb.append("METHOD:REQUEST\n");
+        sb.append("DTSTAMP:").append(dtStamp).append("\n");
         sb.append("DTSTART").append(start.generate()).append("\n");
         sb.append("DTEND").append(end.generate()).append("\n");
-
+        sb.append("SEQUENCE:").append(now).append("\n"); // sequence as unix time for simplicity
         sb.append("SUMMARY:").append(name).append("\n");
         if (description != null) sb.append("DESCRIPTION:").append(description).append("\n");
 
-        sb.append("STATUS:").append(cancelled ? "CANCELLED" : "CONFIRMED\n");
+        sb.append("STATUS:").append(cancelled ? "CANCELLED" : "CONFIRMED").append("\n");
         sb.append("END:VEVENT\n");
         return sb.toString();
     }
