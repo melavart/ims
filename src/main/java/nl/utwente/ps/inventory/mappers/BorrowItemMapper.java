@@ -17,7 +17,7 @@ public interface BorrowItemMapper {
 
     @Mapping(target = "userId", source = "user.id")
     @Mapping(target = "itemCollectionId", source = "itemCollection.id")
-    @Mapping(target = "itemId", source = "item")
+    @Mapping(target = "itemId", source = "item.id")
     @Mapping(target = "itemName", source = "itemCollection.name")
     @Mapping(target = "requestId", source = "request")
     BorrowItemDTO toDTO(BorrowItem borrowItem);

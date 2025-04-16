@@ -203,6 +203,13 @@ public class ApiUtils {
         return userService.checkUserLogin(login).getBody();
     }
 
+    public BorrowItemDTO createBorrowItem(UserDTO user, BaseCollectionDTO collection, Long borrowedUntil) {
+
+        BorrowItemDTO borrow = new BorrowItemDTO(null, user.getId(), collection.getId(), null, collection.getName(), null, 1, null, borrowedUntil, null);
+
+        return borrowItemService.createBorrowItem(borrow);
+    }
+
     public BorrowItemDTO createBorrowItemFromCollection(UserDTO user, BaseCollectionDTO collection, Long borrowedUntil) {
         Random rn = new Random();
         Integer borrowQuantity = rn.nextInt(collection.getAvailableQuantity()) + 1;
