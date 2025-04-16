@@ -12,6 +12,41 @@ function getVariableTypeText(variableType) {
     }
 }
 
+function getHtmlDamage(state) {
+    if (state === 0) {
+        return <span className="text-warning">
+            <i className="bi bi-wrench-adjustable-circle-fill me-2"></i>
+            Minor
+        </span>;
+    }
+
+    if (state === 1) {
+        return <span className="text-warning">
+            <i className="bi bi-wrench-adjustable-circle-fill me-2"></i>
+            Moderate
+        </span>;
+    }
+
+    if (state === 2) {
+        return <span className="text-danger">
+            <i className="bi bi-x-circle-fill me-2"></i>
+            Severe
+        </span>;
+    }
+
+    if (state === 3) {
+        return <span className="text-danger">
+            <i className="bi bi-x-circle-fill me-2"></i>
+            Irreparable
+        </span>;
+    }
+
+    return <span className="text-danger-emphasis">
+            <i className="bi bi-slash-circle-fill me-2"></i>
+            Unknown
+        </span>;
+}
+
 function getHtmlState(state) {
     if (state === 0) {
         return <span className="text-success">
@@ -68,4 +103,4 @@ function getHtmlBorrowed(borrowed) {
         </span>;
 }
 
-export {getVariableTypeText, getHtmlState, getHtmlBorrowed}
+export {getVariableTypeText, getHtmlState, getHtmlBorrowed, getHtmlDamage}

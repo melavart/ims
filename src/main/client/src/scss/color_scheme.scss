@@ -24,7 +24,7 @@ $body-tertiary-bg: mix($body-color, $body-secondary-color, 50%);
 $body-emphasis-color: $black;
 $border-color: tint-color($dark, 30%);
 $border-color-translucent: rgba($border-color, .15);
-$input-placeholder-color: $primary !default;
+$input-placeholder-color: $primary;
 
 // Modify dark theme
 
@@ -40,6 +40,7 @@ $body-tertiary-bg-dark: mix($body-color, $body-secondary-color, 50%);
 $body-emphasis-color-dark: $white;
 $border-color-dark: tint-color($dark, 70%);
 $border-color-translucent-dark: rgba($white, .15);
+$input-placeholder-color: $primary;
 
 // set changes
 @import "../../node_modules/bootstrap/scss/bootstrap";

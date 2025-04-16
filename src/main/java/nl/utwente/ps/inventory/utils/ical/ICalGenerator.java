@@ -1,6 +1,5 @@
 package nl.utwente.ps.inventory.utils.ical;
 
-import lombok.Getter;
 import lombok.NonNull;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 
@@ -15,6 +14,7 @@ import java.util.Map;
 public final class ICalGenerator {
 
     public static final String PRODID = "-//utwente/ps/INVENTORY v1.0//EN";
+    public static final String CALENDAR_NAME = "PS Inventory System";
     public static final String EVENT_NAME_PREFIX = "[PS Inventory System] ";
     public static final String EVENT_UID_SUFFIX = "@ps-inventory-system.utwente.nl";
     public static final String NEW_LINE = "\\n";
@@ -71,7 +71,7 @@ public final class ICalGenerator {
             events.add(createBorrowedUntilEvent(name, borrowedItem, false));
         }
 
-        return new Calendar(PRODID, events);
+        return new Calendar(PRODID, CALENDAR_NAME, events);
     }
 
     public static String getBorrowItemName(BorrowItemDTO borrowedItem) {
@@ -87,34 +87,74 @@ public final class ICalGenerator {
         return name.toString();
     }
 
-    public static Calendar createReturnReminderCalendarByDate(List<BorrowItemDTO> borrowItems) {
-
-        // map all items to their return dates, can be the same date
-        Map<String, List<BorrowItemDTO>> itemsByDate = new HashMap<>();
-        for (BorrowItemDTO borrowedItem : borrowItems) {
-            String date = DateFormat.DATE.formatTimestamp(borrowedItem.getBorrowedUntil());
-            itemsByDate.computeIfAbsent(date, k -> new ArrayList<>()).add(borrowedItem);
-        }
+    public static List<Event> getReturnReminderEventsByBorrowItems(Map<String, List<BorrowItemDTO>> itemsByDate, boolean cancelled) {
 
         List<Event> events = new ArrayList<>();
         for (Map.Entry<String, List<BorrowItemDTO>> entry : itemsByDate.entrySet()) {
             BorrowItemDTO first = entry.getValue().getFirst();
 
             // 'unique' uid for the event
-            String uid = entry.getKey() + "_" + first.getUserId() + EVENT_UID_SUFFIX;
-
-            String name = EVENT_NAME_PREFIX + "Return Borrowed Items";
-
+            String uid = getUID(entry.getKey(), first.getUserId());
+            String name = EVENT_NAME_PREFIX;
             StringBuilder desc = new StringBuilder();
-            desc.append("The following items need to be returned:");
-            for (BorrowItemDTO borrowedItem : entry.getValue()) {
-                desc.append(NEW_LINE).append(" - ");
-                desc.append(getBorrowItemName(borrowedItem));
+
+            if (!cancelled) {
+                name += "Return Borrowed Items";
+
+                desc.append("The following items need to be returned:");
+                for (BorrowItemDTO borrowedItem : entry.getValue()) {
+                    desc.append(NEW_LINE).append(" - ");
+                    desc.append(getBorrowItemName(borrowedItem));
+                }
+            } else {
+                name += "CANCELLED";
+                desc.append("All items have been returned");
             }
 
-            events.add(new DayEvent(uid, name, desc.toString(), first.getBorrowedUntil(), false));
+            events.add(new DayEvent(uid, name, desc.toString(), first.getBorrowedUntil(), cancelled));
         }
 
-        return new Calendar(PRODID, events);
+        return events;
+    }
+
+    public static String getUID(String date, Integer userId) {
+        return date + "_" + userId + EVENT_UID_SUFFIX;
+    }
+
+    public static Map<String, List<BorrowItemDTO>> getItemsByDate(List<BorrowItemDTO> items) {
+        Map<String, List<BorrowItemDTO>> itemsByDate = new HashMap<>();
+        for (BorrowItemDTO item : items) {
+            String date = DateFormat.DATE.formatTimestamp(item.getBorrowedUntil());
+            itemsByDate.computeIfAbsent(date, _ -> new ArrayList<>()).add(item);
+        }
+        return itemsByDate;
+    }
+
+    public static Calendar getReturnReminderCalendar(List<BorrowItemDTO> borrowed) {
+
+        Map<String, List<BorrowItemDTO>> borrowedByDate = getItemsByDate(borrowed);
+        List<Event> events = getReturnReminderEventsByBorrowItems(borrowedByDate, false);
+
+        return new Calendar(PRODID, CALENDAR_NAME, events);
+    }
+
+    public static Calendar getReturnReminderCalendar(List<BorrowItemDTO> borrowed, List<BorrowItemDTO> returned) {
+
+        Map<String, List<BorrowItemDTO>> borrowedByDate = getItemsByDate(borrowed);
+        Map<String, List<BorrowItemDTO>> returnedByDate = getItemsByDate(returned);
+
+        // get all dates that are in returnedByDate but not in itemsByDate
+        List<String> cancelledDates = returnedByDate.keySet().stream().filter(d -> !borrowedByDate.containsKey(d)).toList();
+
+        Map<String, List<BorrowItemDTO>> cancelledByDate = new HashMap<>();
+        for (String date : cancelledDates) {
+            cancelledByDate.put(date, returnedByDate.get(date));
+        }
+
+        // get all cancelled and non-cancelled events
+        List<Event> events = getReturnReminderEventsByBorrowItems(borrowedByDate, false);
+        events.addAll(getReturnReminderEventsByBorrowItems(cancelledByDate, true));
+
+        return new Calendar(PRODID, CALENDAR_NAME, events);
     }
 }

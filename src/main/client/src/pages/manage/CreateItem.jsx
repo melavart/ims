@@ -242,8 +242,7 @@ function CreateItem() {
                     <GlobalModalContext.Provider value={modalContext}>
                         <CollectionTypeInfoModal/>
                         Collection type*
-                        <ToolTip
-                            title={"Show explanation"}>
+                        <ToolTip id="CreateItem-ShowExplanation" title="Show explanation">
                             <button type="button" className="btn ms-2 p-0"
                                     onClick={() => modalContext.getContext("CollectionType.Info.Modal").show()}>
                                 <i className="bi bi-info-circle"></i>

@@ -1,6 +1,7 @@
 import {useContext, useState} from "react";
 import {GlobalContext} from "../../pages/Layout.jsx";
 import {setAlert} from "../../utils/alert.jsx";
+import getApiUrl from "../../utils/dev.jsx";
 
 
 //returns the items that are borrowed by a given user 
@@ -14,7 +15,7 @@ const useGetBorrowedItems = () => {
         if (id) {
             setLoadingBorrows(true);
             try {
-                const response = await fetch(`http://localhost:8080/api/borrowItems/findByUser`, {
+                const response = await fetch(getApiUrl(`/api/borrowItems/findByUser`), {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
@@ -57,7 +58,7 @@ const useGetReturnedItems = () => {
         if (id) {
             setLoadingReturns(true);
             try {
-                const response = await fetch(`http://localhost:8080/api/borrowItems/findByUser/returned`, {
+                const response = await fetch(getApiUrl(`/api/borrowItems/findByUser/returned`), {
                     method: "POST",
                     headers: {
                         "Content-Type": "application/json",
@@ -96,29 +97,29 @@ const useGetOwnBorrowedItems = () => {
 
     const fetchBorrowedItems = async () => {
 
-            setLoadingBorrows(true);
-            try {
-                const response = await fetch(`http://localhost:8080/api/borrowItems/`, {
-                    method: "GET",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": "Bearer " + session.session.token
-                    }
-                });
-
-                if (!response.ok) {
-                    setAlert(`warning`, `Failed to fetch borrow information. Details: ${response.status}`);
-                    setLoadingBorrows(false);
-                    return;
+        setLoadingBorrows(true);
+        try {
+            const response = await fetch(getApiUrl(`/api/borrowItems/`), {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + session.session.token
                 }
-                const data = await response.json();
-                setJsonBorrows(data);
-            } catch (error) {
-                setAlert("warning", `An unexpected error occurred. Details: ${error}`);
-            } finally {
+            });
+
+            if (!response.ok) {
+                setAlert(`warning`, `Failed to fetch borrow information. Details: ${response.status}`);
                 setLoadingBorrows(false);
+                return;
             }
-        
+            const data = await response.json();
+            setJsonBorrows(data);
+        } catch (error) {
+            setAlert("warning", `An unexpected error occurred. Details: ${error}`);
+        } finally {
+            setLoadingBorrows(false);
+        }
+
     }
 
 
@@ -134,44 +135,41 @@ const useGetUsersWithBorrowedItems = () => {
     const {session} = useContext(GlobalContext);
 
     const fetchBorrowedUsers = async () => {
-  
-            setLoadingBorrowedUsers(true);
-            try {
-                const response = await fetch(`http://localhost:8080/api/user/userWithBorrowedItems`, {
-                    method: "GET",
-                    headers: {
-                        "Content-Type": "application/json",
-                        "Authorization": "Bearer " + session.session.token
-                    }
-                });
 
-                if (!response.ok) {
-                    const errorMessage = await response.text();
-                    setAlert(`Failed to fetch borrowed users. Details: ${response.status} and ${errorMessage}`);
-                    setLoadingBorrowedUsers(false);
-                    return;
+        setLoadingBorrowedUsers(true);
+        try {
+            const response = await fetch(getApiUrl(`/api/user/userWithBorrowedItems`), {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + session.session.token
                 }
+            });
+
+            if (!response.ok) {
+                const errorMessage = await response.text();
+                setAlert(`Failed to fetch borrowed users. Details: ${response.status} and ${errorMessage}`);
+                setLoadingBorrowedUsers(false);
+                return;
+            }
             const data = await response.json();
             setJsonBorrowedUsers(data);
-            } catch (error) {
-                setAlert("error", `An unexpected error occurred. Details: ${error}`);
-            } finally {
-                setLoadingBorrowedUsers(false);
-            }
+        } catch (error) {
+            setAlert("error", `An unexpected error occurred. Details: ${error}`);
+        } finally {
+            setLoadingBorrowedUsers(false);
         }
-    
+    }
 
-    
+
     return {jsonBorrowedUsers, fetchBorrowedUsers, loadingBorrowedUsers}
 }
 
-export { useGetUsersWithBorrowedItems };
-
-
+export {useGetUsersWithBorrowedItems};
 
 
 const useReturnBorrowedItem = () => {
-    const { session } = useContext(GlobalContext);
+    const {session} = useContext(GlobalContext);
     const [returning, setReturning] = useState(false);
 
     const returnBorrowedItem = async (borrowItem) => {
@@ -183,25 +181,25 @@ const useReturnBorrowedItem = () => {
         setReturning(true);
         try {
             const requestBody = {
-                id: borrowItem.borrowItem.id, 
-                userId: borrowItem.borrowItem.userId, 
-                itemCollectionId: borrowItem.borrowItem.itemCollectionId, 
+                id: borrowItem.borrowItem.id,
+                userId: borrowItem.borrowItem.userId,
+                itemCollectionId: borrowItem.borrowItem.itemCollectionId,
                 itemId: borrowItem.borrowItem.itemId,
                 itemName: borrowItem.borrowItem.itemName,
-                requestId: borrowItem.borrowItem.requestId || null, 
+                requestId: borrowItem.borrowItem.requestId || null,
                 quantity: borrowItem.borrowItem.quantity,
                 borrowDate: borrowItem.borrowItem.borrowDate || null,
                 borrowedUntil: borrowItem.borrowItem.borrowedUntil || null,
-                returnDate: Date.now(), 
+                returnDate: Date.now(),
             };
 
-            const response = await fetch(`http://localhost:8080/api/borrowItems/return`, {
+            const response = await fetch(getApiUrl(`/api/borrowItems/return`), {
                 method: "POST",
                 headers: {
                     "Content-Type": "application/json",
                     "Authorization": "Bearer " + session.session.token
                 },
-                body: JSON.stringify([requestBody]), 
+                body: JSON.stringify([requestBody]),
             });
 
             if (!response.ok) {
@@ -217,7 +215,7 @@ const useReturnBorrowedItem = () => {
         }
     };
 
-    return { returnBorrowedItem, returning };
+    return {returnBorrowedItem, returning};
 };
 
-export { useReturnBorrowedItem };
+export {useReturnBorrowedItem};
