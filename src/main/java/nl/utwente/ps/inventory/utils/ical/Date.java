@@ -5,6 +5,9 @@ import lombok.Getter;
 import lombok.NonNull;
 import lombok.Setter;
 
+/**
+ * ICal date used for DTSTART/DTEND with an RFC 5545 compliant object generator
+ */
 @Getter
 @Setter
 @AllArgsConstructor

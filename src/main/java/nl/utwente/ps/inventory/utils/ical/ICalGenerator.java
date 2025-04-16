@@ -63,7 +63,6 @@ public final class ICalGenerator {
         List<Event> events = new ArrayList<>();
 
         for (BorrowItemDTO borrowedItem : borrowedItems) {
-            System.out.println(borrowedItem);
 
             String name = EVENT_NAME_PREFIX + "Return: ";
 
@@ -74,6 +73,11 @@ public final class ICalGenerator {
         return new Calendar(PRODID, CALENDAR_NAME, events);
     }
 
+    /**
+     * Get the borrow item name to display in the ICal description
+     * @param borrowedItem the borrowed item to display
+     * @return the name of the item
+     */
     public static String getBorrowItemName(BorrowItemDTO borrowedItem) {
         StringBuilder name = new StringBuilder();
         if (borrowedItem.getQuantity() > 1) {
@@ -87,6 +91,12 @@ public final class ICalGenerator {
         return name.toString();
     }
 
+    /**
+     * Generate return reminders for the given items
+     * @param itemsByDate the items mapped by their date
+     * @param cancelled if the events should be cancelled
+     * @return the resulting events
+     */
     public static List<Event> getReturnReminderEventsByBorrowItems(Map<String, List<BorrowItemDTO>> itemsByDate, boolean cancelled) {
 
         List<Event> events = new ArrayList<>();
@@ -101,6 +111,7 @@ public final class ICalGenerator {
             if (!cancelled) {
                 name += "Return Borrowed Items";
 
+                // include all items that need to be returned
                 desc.append("The following items need to be returned:");
                 for (BorrowItemDTO borrowedItem : entry.getValue()) {
                     desc.append(NEW_LINE).append(" - ");
@@ -117,10 +128,21 @@ public final class ICalGenerator {
         return events;
     }
 
+    /**
+     * Generate the UID that identifies a date for a specific user
+     * @param date the date of the reminder
+     * @param userId the user who borrowed the items
+     * @return the event UID
+     */
     public static String getUID(String date, Integer userId) {
         return date + "_" + userId + EVENT_UID_SUFFIX;
     }
 
+    /**
+     * Map all items by their return date
+     * @param items the items to map
+     * @return a map containing the yyyyMMdd string and the items that have to be returned at that date
+     */
     public static Map<String, List<BorrowItemDTO>> getItemsByDate(List<BorrowItemDTO> items) {
         Map<String, List<BorrowItemDTO>> itemsByDate = new HashMap<>();
         for (BorrowItemDTO item : items) {
@@ -130,6 +152,11 @@ public final class ICalGenerator {
         return itemsByDate;
     }
 
+    /**
+     * Generate a calendar containing all return dates for the borrowed items
+     * @param borrowed the items a user has borrowed
+     * @return a calendar with events for all unique dates with the items that should be returned
+     */
     public static Calendar getReturnReminderCalendar(List<BorrowItemDTO> borrowed) {
 
         Map<String, List<BorrowItemDTO>> borrowedByDate = getItemsByDate(borrowed);
@@ -138,6 +165,12 @@ public final class ICalGenerator {
         return new Calendar(PRODID, CALENDAR_NAME, events);
     }
 
+    /**
+     * Generate a calendar containing all return dates for the borrowed items and cancelled events for returned items.
+     * @param borrowed the items a user has borrowed
+     * @param returned the items a user has returned
+     * @return a calendar with events for all unique dates with the items that should be returned
+     */
     public static Calendar getReturnReminderCalendar(List<BorrowItemDTO> borrowed, List<BorrowItemDTO> returned) {
 
         Map<String, List<BorrowItemDTO>> borrowedByDate = getItemsByDate(borrowed);

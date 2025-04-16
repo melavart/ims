@@ -6,6 +6,9 @@ import lombok.NonNull;
 import lombok.Setter;
 import nl.utwente.ps.inventory.utils.UnixTime;
 
+/**
+ * ICal Calendar Event with an RFC 5545 compliant object generator
+ */
 @Getter
 @Setter
 @AllArgsConstructor
