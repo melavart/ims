@@ -3,20 +3,105 @@ import {GlobalModalContext} from "../../utils/modal.jsx";
 import ApiRequestData from "../../utils/api.jsx";
 import PropTypes from "prop-types";
 import {setAlert} from "../../utils/alert.jsx";
+import {UnixToString} from "../../utils/date.jsx";
+import {getHtmlDamage} from "../../utils/enums.jsx";
+
+function createHistoryRow(element, emails) {
+    if (element.type === "history") {
+        return (<li className="list-group-item d-flex justify-content-between align-items-start">
+            <div className="ms-2 me-auto">
+                <div className="fw-bold">Borrow</div>
+                Borrowed by: {emails[element.info.userId]}<br/>
+                Borrowed from: {UnixToString(element.info.borrowDate)}<br/>
+                Borrowed until: {UnixToString(element.info.borrowedUntil)}<br/>
+                Return date: {UnixToString(element.info.returnDate)}
+            </div>
+        </li>);
+    }
+
+    return (<li className="list-group-item d-flex justify-content-between align-items-start">
+        <div className="ms-2 me-auto">
+            <div className="fw-bold">Damage report</div>
+            Borrowed by: {emails[element.info.userId]}<br/>
+            New item state: {getHtmlDamage(element.info.damageCondition)}<br/>
+            Report date: {UnixToString(element.info.reportedDate)}<br/>
+            Description from user: <br/>{element.info.description}
+        </div>
+    </li>);
+}
 
 function ViewHistoryTable({borrowHistoryRequest, damageHistoryRequest, page}) {
-    return <table className="table table-hover text-start table-transparent table-body mb-5">
-        <thead>
-        <tr>
-            <th scope="col">Item ID</th>
-            <th scope="col">Count</th>
-        </tr>
-        </thead>
-        <tbody>
-        <tr>
-        </tr>
-        </tbody>
-    </table>;
+    const [emails, setEmails] = useState({update: 0, emails: {}});
+    const [requested, setRequested] = useState([]);
+    const displayElements = [];
+    const history = borrowHistoryRequest.response();
+    const damage = damageHistoryRequest.response();
+
+    let madeNewRequest = false;
+    let skipped = 0;
+    let i = 0;
+    let j = 0;
+
+    const fullRequested = [...requested];
+
+    while (i < history.length || j < damage.length) { // Interesting way to do pagination...
+        let current = null;
+        let borrow = null;
+        if (i < history.length && j >= damage.length) {
+            current = {type: "history", info: history[i]};
+            borrow = history[i];
+            i++;
+        } else if (i >= history.length && j < damage.length) {
+            current = {type: "damage", info: damage[j]};
+            borrow = damage[j].borrow;
+            j++;
+        } else if (history[i].borrowDate < damage[j].reportedDate) {
+            current = {type: "damage", info: damage[j]};
+            borrow = damage[j].borrow;
+            j++;
+        } else {
+            current = {type: "history", info: history[i]};
+            borrow = history[i];
+            i++;
+        }
+
+        if (skipped < page * 25) {
+            skipped++;
+            continue;
+        }
+
+        if (!fullRequested.includes(borrow.userId)) {
+            fullRequested.push(borrow.userId);
+            madeNewRequest = true;
+
+            // Get the email of the user
+            fetch("/api/user/" + borrow.userId).then(response => {
+                if (response.ok) {
+                    response.json().then(json => {
+                        emails[borrow.userId] = json.email
+                        setEmails({
+                            update: emails.update,
+                            emails: emails
+                        })
+                    });
+                }
+            })
+        }
+
+        displayElements.push(current);
+
+        if (displayElements.length > 25) {
+            break;
+        }
+    }
+
+    if (madeNewRequest) {
+        setRequested(fullRequested);
+    }
+
+    return <ol className="list-group">
+        {displayElements.map(createHistoryRow)}
+    </ol>;
 }
 
 ViewHistoryTable.propTypes = {
