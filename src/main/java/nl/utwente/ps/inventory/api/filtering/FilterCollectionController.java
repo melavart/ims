@@ -16,11 +16,6 @@ public class FilterCollectionController {
         this.filterCollectionService = filterCollectionService;
     }
 
-    @PostMapping("/fullSearch")
-    List<CollectionDTO> getAllCollectionsByKeyword(@RequestBody String keyword) {
-        return filterCollectionService.getCollectionsByKeywordSearch(keyword);
-    }
-
     @PostMapping("/criteria")
     List<CollectionDTO> getAllCollectionsByFields(@RequestBody CollectionSearchCriteriaDTO criteria) {
         return filterCollectionService.searchCollectionsByFields(criteria);
