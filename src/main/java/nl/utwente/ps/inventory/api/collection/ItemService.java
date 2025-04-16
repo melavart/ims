@@ -105,6 +105,18 @@ public class ItemService {
     public void updateItem(Integer id, ItemDTO updatedItem) {
         itemMapper.itemToItemDTO(itemRepository.findById(id)
                 .map(existingItem -> {
+                    existingItem.setItemCollection(collectionMapper.collectionToCollectionEntity(updatedItem.getItemCollection()));
+                    existingItem.setCondition(updatedItem.getCondition());
+                    existingItem.setStatus(updatedItem.getStatus());
+                    return itemRepository.save(existingItem);
+                })
+                .orElseThrow(() -> new IllegalArgumentException("Item with ID " + id + " not found")));
+    }
+
+    @Transactional
+    public void updateItemByUser(Integer id, ItemDTO updatedItem) {
+        itemMapper.itemToItemDTO(itemRepository.findById(id)
+                .map(existingItem -> {
                     existingItem.setCondition(updatedItem.getCondition());
                     return itemRepository.save(existingItem);
                 })

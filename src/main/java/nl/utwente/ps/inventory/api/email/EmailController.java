@@ -21,7 +21,7 @@ public class EmailController {
     @ResponseStatus(HttpStatus.NO_CONTENT)
     @PreAuthorize("hasAuthority('Admin')")
     public void sendEmail(@RequestBody EmailDTO email) {
-        emailService.sendEmail(email);
+        emailService.sendMessage(email);
     }
 
 }

@@ -23,6 +23,8 @@ public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer>
 
     BorrowItem findBorrowItemByItemId(Integer itemId);
 
+    List<BorrowItem> findAllByItemCollectionIdAndItemIdOrderByIdDesc(Integer collectionId, Integer itemId);
+
     /**
      * Get a list of all users who have borrowed items
      *

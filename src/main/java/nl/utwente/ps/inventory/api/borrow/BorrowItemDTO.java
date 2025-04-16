@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.api.borrow;
 
 import jakarta.annotation.Nonnull;
 import lombok.*;
+import nl.utwente.ps.inventory.utils.ical.ICalGenerator;
 
 @Getter
 @Setter
@@ -24,20 +25,4 @@ public class BorrowItemDTO {
     private Long borrowDate;
     private Long borrowedUntil;
     private Long returnDate;
-
-    /**
-     * Generate an identifier which contains all data that should match all borrow details that cannot be changed
-     * @return a string containing the identifier
-     */
-    public String getIdentifier() {
-        StringBuilder sb = new StringBuilder();
-        sb.append(id).append(";");
-        sb.append(userId).append(";");
-        sb.append(itemCollectionId).append(";");
-        sb.append(itemId).append(";");
-        sb.append(requestId).append(";");
-        sb.append(quantity).append(";");
-        sb.append(borrowDate).append(";");
-        return sb.toString();
-    }
 }

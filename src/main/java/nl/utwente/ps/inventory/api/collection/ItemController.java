@@ -52,6 +52,6 @@ public class ItemController {
     @PutMapping("/{itemId}")
     @PreAuthorize("hasAuthority('Employee')")
     public void updateItem(@PathVariable Integer itemId, @RequestBody ItemDTO item) {
-        itemService.updateItem(itemId, item);
+        itemService.updateItemByUser(itemId, item);
     }
 }

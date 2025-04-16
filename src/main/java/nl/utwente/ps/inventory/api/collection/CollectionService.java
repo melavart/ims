@@ -245,13 +245,13 @@ public class CollectionService {
      */
     @Transactional
     public ItemDTO addUniqueItemToCollection(Integer collectionId, ItemDTO item) {
-        CollectionDTO collection = getCollectionById(collectionId);
+        ItemCollection collection = collectionRepository.findById(collectionId).orElseThrow(() -> new CollectionNotFoundException(collectionId));
         collection.setTotalQuantity(collection.getTotalQuantity() + 1);
         collection.setAvailableQuantity(collection.getAvailableQuantity() + 1);
-
         // set ID to null, and set the collection
         item.setId(null);
-        item.setItemCollection(collection);
+        CollectionDTO collectionDTO = collectionMapper.collectionToCollectionDTO(collection);
+        item.setItemCollection(collectionDTO);
 
         return itemService.createItem(item);
     }

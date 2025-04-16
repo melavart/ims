@@ -26,8 +26,8 @@ function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInf
         <tr key={userId}>
             <th scope="row">{index}</th>
             <td>{name}</td>
-            <td>{id}</td>
-            <td>{mail}</td>
+            <td className="d-none d-sm-table-cell">{id}</td>
+            <td className="d-none d-sm-table-cell">{mail}</td>
             <td>
                 <button type="button" className="btn btn-outline-primary"
                 data-bs-toggle="modal" data-bs-target="#userModal"
@@ -37,7 +37,7 @@ function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInf
                             Borrower Information
                 </button>
             </td>
-            <td colSpan="2">
+            <td colSpan="2" className="d-none d-sm-table-cell">
                 <form>
                     <div className="input-group flex-column flex-md-row">
                         <select className="form-select mb-2 mb-md-0" id={`role-select-${userId}`} aria-label="change role">
@@ -133,7 +133,7 @@ function Users() {
         <div className="contents">
             <div className="mt-4 mb-3 d-flex justify-content-center">
             <div className="row mx-2 mx-md-4">
-                    <div className="col-9 col-md-6 mb-2">
+                    <div className="col-12 col-md-6 mb-2">
                         <div className="input-group">
                             <span className="input-group-text">
                                 <i className="bi bi-funnel"/>
@@ -142,10 +142,10 @@ function Users() {
                                 value={searchName} onChange={(event) => setSearchName(event.target.value)}/>
                         </div>
                     </div>
-                    <div className="input-group" style={{width: "30%"}}>
+                    <div className="col-12 col-md-6 mb-2">
                         <div className="dropdown">
-                            <button className="btn btn-primary dropdown-toggle" type="button"
-                                    data-bs-toggle="dropdown" aria-expanded="false" style={{minWidth: "280px"}}>
+                            <button className="btn btn-primary dropdown-toggle w-100" type="button"
+                                    data-bs-toggle="dropdown" aria-expanded="false" style={{ minWidth: "280px" }}>
                                 {!showOnlyBorrowed ? "Show all users" : "Only users with borrowed items"}
                             </button>
                             <ul className="dropdown-menu">
@@ -169,11 +169,11 @@ function Users() {
                 <tr>
                     <th scope="col">#</th>
                     <th scope="col">Name</th>
-                    <th scope="col">University ID</th>
-                    <th scope="col">User Email</th>
+                    <th scope="col" className="d-none d-sm-table-cell">University ID</th>
+                    <th scope="col" className="d-none d-sm-table-cell">User Email</th>
                     <th scope="col">Borrower Information</th>
-                    <th scope="col">Role</th>
-                    <th/>
+                    <th scope="col" className="d-none d-sm-table-cell">Role</th>
+                    <th className="d-none d-sm-table-cell"/>
                 </tr>
                 </thead>
                 <tbody>
