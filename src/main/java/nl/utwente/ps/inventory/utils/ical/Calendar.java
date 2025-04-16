@@ -15,6 +15,8 @@ public class Calendar implements ICalObject {
     @NonNull
     String prodId;
     @NonNull
+    String name;
+    @NonNull
     List<Event> events;
 
 
@@ -29,6 +31,7 @@ public class Calendar implements ICalObject {
         sb.append("VERSION:2.0\n");
         sb.append("PRODID:").append(prodId).append("\n");
         sb.append("CALSCALE:GREGORIAN\n");
+        sb.append("X-WR-CALNAME:").append(name).append("\n");
 
         for (Event event : events) {
             sb.append(event.generate());

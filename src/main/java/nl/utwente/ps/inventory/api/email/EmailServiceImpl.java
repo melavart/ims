@@ -72,6 +72,7 @@ public class EmailServiceImpl implements EmailService {
             "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", CONTENT_TYPE_PNG)
     );
     private final BorrowRequestService borrowRequestService;
+    private final BorrowItemService borrowItemService;
     @Value("${security.jwt.reset-password.expiration-time}")
     private long resetPasswordExpiration;
 
@@ -83,11 +84,12 @@ public class EmailServiceImpl implements EmailService {
 
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService, BorrowRequestService borrowRequestService) {
+    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService, BorrowRequestService borrowRequestService, BorrowItemService borrowItemService) {
         this.emailSender = emailSender;
         this.templateEngine = templateEngine;
         this.userService = userService;
         this.borrowRequestService = borrowRequestService;
+        this.borrowItemService = borrowItemService;
     }
 
     /**
@@ -171,12 +173,28 @@ public class EmailServiceImpl implements EmailService {
 
     /**
      * Generates an ICS calendar attachment containing the borrow item return dates
-     * @param borrowItems the borrow items to include int the calenar
+     * @param userId the user that borrowed the items
      * @return the generated email attachment
      */
-    private EmailAttachment getBorrowItemCalendarAttachment(List<BorrowItemDTO> borrowItems) {
+    private EmailAttachment getBorrowItemCalendarAttachment(Integer userId) {
+        List<BorrowItemDTO> borrowItems = borrowItemService.getBorrowedItemsByUser(userId);
+        Calendar calendar = ICalGenerator.getReturnReminderCalendar(borrowItems);
 
-        Calendar calendar = ICalGenerator.createReturnReminderCalendarByDate(borrowItems);
+        byte[] contents = calendar.generate().getBytes(StandardCharsets.UTF_8);
+
+        return new EmailAttachment("return_dates.ics", new ByteArrayResource(contents), CONTENT_TYPE_CALENDAR);
+    }
+
+    /**
+     * Generates an ICS calendar attachment containing the borrow item return dates
+     * @param userId the user that borrowed the items
+     * @param returnedItems the items that have been returned
+     * @return the generated email attachment
+     */
+    private EmailAttachment getBorrowItemCalendarAttachment(Integer userId, List<BorrowItemDTO> returnedItems) {
+
+        List<BorrowItemDTO> borrowItems = borrowItemService.getBorrowedItemsByUser(userId);
+        Calendar calendar = ICalGenerator.getReturnReminderCalendar(borrowItems, returnedItems);
 
         byte[] contents = calendar.generate().getBytes(StandardCharsets.UTF_8);
 
@@ -294,7 +312,7 @@ public class EmailServiceImpl implements EmailService {
         );
 
         // send the email with attachments
-        List<EmailAttachment> attachments = List.of(getBorrowItemCalendarAttachment(borrowedItems));
+        List<EmailAttachment> attachments = List.of(getBorrowItemCalendarAttachment(userDTO.getId()));
         sendTemplateEmail(email, attachments);
     }
 
@@ -317,9 +335,9 @@ public class EmailServiceImpl implements EmailService {
                 )
         );
 
-        // TODO we should cancel previously created ICS events for these items
-
-        sendTemplateEmail(email);
+        // send the email with attachments
+        List<EmailAttachment> attachments = List.of(getBorrowItemCalendarAttachment(userDTO.getId(), returnedItems));
+        sendTemplateEmail(email, attachments);
     }
 
     @Override
@@ -328,24 +346,33 @@ public class EmailServiceImpl implements EmailService {
         // should not be empty
         if (dueItems.isEmpty()) return;
 
-
-        TemplateEmailDTO email = new TemplateEmailDTO(
-                userDTO.getId(),
-                "Your borrowed items need to be returned soon.",
-                "borrow/reminder",
-                Map.of(
-                        "dueItems", dueItems
-                )
-        );
-
         // create single list with all items
         List<BorrowItemDTO> items = new ArrayList<>();
         for(List<BorrowItemDTO> i : dueItems.values()) {
             items.addAll(i);
         }
 
+        // map all items to the formatted borrowed until date
+        Map<Integer, String> returnDates = new HashMap<>();
+        for (BorrowItemDTO item : items) {
+            returnDates.put(item.getItemId(), UnixTime.getFormattedDate(item.getBorrowedUntil()));
+        }
+
+
+        TemplateEmailDTO email = new TemplateEmailDTO(
+                userDTO.getId(),
+                "Your borrowed items need to be returned soon.",
+                "borrow/reminder",
+                Map.of(
+                        "dueItems", dueItems,
+                        "returnDates", returnDates
+                )
+        );
+
+
+
         // send the email with attachments
-        List<EmailAttachment> attachments = List.of(getBorrowItemCalendarAttachment(items));
+        List<EmailAttachment> attachments = List.of(getBorrowItemCalendarAttachment(userDTO.getId()));
         sendTemplateEmail(email, attachments);
     }
 
@@ -428,7 +455,7 @@ public class EmailServiceImpl implements EmailService {
         // add calendar attachment for the borrowed items when approved
         List<EmailAttachment> attachments = new ArrayList<>();
         if (borrowRequest.getStatus() == ResponseStatus.APPROVED && !requestedItems.isEmpty()) {
-            attachments.add(getBorrowItemCalendarAttachment(requestedItems));
+            attachments.add(getBorrowItemCalendarAttachment(borrowRequest.getGuestId()));
         }
 
         sendTemplateEmail(email, attachments);

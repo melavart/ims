@@ -30,6 +30,8 @@
 
 
                             <!--/*@thymesVar id="dueItems" type="java.util.Map<nl.utwente.ps.inventory.utils.ReturnDueDate, java.util.List<nl.utwente.ps.inventory.api.borrow.BorrowItemDTO>"*/-->
+                            <!--/*@thymesVar id="returnDates" type="java.util.Map<java.lang.Integer, java.lang.String>"*/-->
+
                             <!--/*@thymesVar id="itemEntry" type="java.util.Map.Entry<nl.utwente.ps.inventory.utils.ReturnDueDate, java.util.List<nl.utwente.ps.inventory.api.borrow.BorrowItemDTO>"*/-->
                             <!--/*@thymesVar id="item" type="nl.utwente.ps.inventory.api.borrow.BorrowItemDTO"*/-->
 
@@ -50,11 +52,10 @@
                                         <td th:text="${item.getItemCollectionId()}">1</td>
                                         <td th:text="${item.getItemName()}">Arduino</td>
 
-                                        <td th:if="${item.getItemId() != null}" th:text="${'Item ID: ' + item.getItemId()}">Item ID: 1</td>
-                                        <td th:if="${item.getQuantity() != null}" th:text="${'Quantity: ' + item.getQuantity()}">Quantity: 6</td>
-                                        <td th:unless="${item.getItemId() != null && item.getQuantity() != null}">-</td>
+                                        <td th:if="${item.getItemId() != null}" th:text="${'Item ID: ' + item.getItemId()}"></td>
+                                        <td th:if="${item.getItemId() == null}" th:text="${'Quantity: ' + item.getQuantity()}"></td>
 
-                                        <td th:text="${nl.utwente.ps.inventory.utils.UnixTime.getFormattedDate(item.getBorrowedUntil())}">1-04-2025</td>
+                                        <td th:text="${returnDates.get(item.getId())}">1-04-2025</td>
                                     </tr>
                                 </table>
                                 <br>
