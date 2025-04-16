@@ -4,6 +4,7 @@ import logo from "/logo.png";
 import LocationSelected from "../utils/navigation.jsx";
 import {useContext} from "react";
 import {GlobalContext} from "../pages/Layout.jsx";
+import DarkModeToggle from "./DarkModeToggle.jsx";
 
 function checkPermissions(element, session) {
     if (element.required === "admin" && !session.isAdmin()) {
@@ -72,42 +73,50 @@ function Navbar() {
                     <span className="navbar-toggler-icon"></span>
                 </button>
                 <div className="collapse navbar-collapse" id="navbarSupportedContent">
-                    {session.hasSession() ? <>
-                            <ul className="navbar-nav nav-underline me-auto mb-2 mb-lg-0">
-                                {pages.map(element => createNavigation(element, path, session))}
-                            </ul>
-                            <div className="d-flex justify-content-center">
-                                <Link className="btn btn-outline-dark position-relative me-3" to="/checkout">
-                                    <i className="bi bi-bag-fill"></i>
-                                    <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill
+                    {
+                        session.hasSession() ? <>
+                                <ul className="navbar-nav nav-underline me-auto mb-2 mb-lg-0">
+                                    {pages.map(element => createNavigation(element, path, session))}
+                                </ul>
+                                <div className="d-flex justify-content-center">
+                                    <Link className="btn btn-outline-dark position-relative me-3" to="/checkout">
+                                        <i className="bi bi-bag-fill"></i>
+                                        <span className="position-absolute top-0 start-100 translate-middle badge rounded-pill
                                 bg-dark">
                                 {bag.bagCount()}
-                                        <span className="visually-hidden">Bag contents</span>
+                                            <span className="visually-hidden">Bag contents</span>
                             </span>
-                                </Link>
-                                <div className="dropdown">
-                                    <button className="btn btn-outline-dark dropdown-toggle" type="button"
-                                            data-bs-toggle="dropdown" aria-expanded="false">
-                                        {session.session.account.universityId ? session.session.account.universityId : "mXXXXXXX"}
-                                    </button>
-                                    <ul className="dropdown-menu dropdown-menu-end">
-                                        <li><a className="dropdown-item" href="#" data-bs-toggle="modal"
-                                               data-bs-target="#staticBackdrop">
-                                            Account
-                                        </a></li>
-                                        <li>
-                                            <hr className="dropdown-divider"/>
-                                        </li>
-                                        <li>
-                                            <Link className="dropdown-item" to="/" onClick={() => session.destroySession()}>
-                                                Logout
-                                            </Link>
-                                        </li>
-                                    </ul>
+                                    </Link>
+                                    <div className="dropdown">
+                                        <button className="btn btn-outline-dark dropdown-toggle" type="button"
+                                                data-bs-toggle="dropdown" aria-expanded="false">
+                                            {session.session.account.universityId ? session.session.account.universityId : "mXXXXXXX"}
+                                        </button>
+                                        <ul className="dropdown-menu dropdown-menu-end">
+                                            <li><a className="dropdown-item" href="#" data-bs-toggle="modal"
+                                                   data-bs-target="#staticBackdrop">
+                                                Account
+                                            </a></li>
+                                            <li>
+                                                <DarkModeToggle styleClasses={"dropdown-item"}/>
+                                            </li>
+                                            <li>
+                                                <hr className="dropdown-divider"/>
+                                            </li>
+                                            <li>
+                                                <Link className="dropdown-item" to="/"
+                                                      onClick={() => session.destroySession()}>
+                                                    Logout
+                                                </Link>
+                                            </li>
+                                        </ul>
+                                    </div>
                                 </div>
-                            </div>
-                        </> :
-                        <></>}
+                            </> :
+                            <>
+                                <DarkModeToggle styleClasses={"btn btn-outline-dark ms-auto me-2"} smallButton={true}/>
+                            </>
+                    }
                 </div>
             </div>
         </nav>
