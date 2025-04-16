@@ -11,6 +11,8 @@ import {getFullUrl} from "../../utils/qr.jsx";
 import {setAlert} from "../../utils/alert.jsx";
 import {CollectionDTO, ItemDTO} from "../../propTypes/Collection.jsx";
 import PropTypes from "prop-types";
+import ShowModal from "../modals/ShowModal.jsx";
+import ToolTip from "../ToolTip.jsx";
 
 function IndividualTable({collection, items, reload}) {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -174,6 +176,16 @@ function IndividualTable({collection, items, reload}) {
                                     <ManageIndividualButton item={item}/>
                                     <QrButton value={getFullUrl() + "?itemId=" + item.id}
                                               hint="QR code for individual item"/>
+                                    <ToolTip title="View borrow history" className="ms-2">
+                                        <ShowModal modalId="Collection.History.Modal" data={{
+                                            isIndividual: false,
+                                            itemId: item.id,
+                                            collectionId: collection.id,
+                                            collectionName: collection.name
+                                        }}>
+                                            <i className="bi bi-clock-history"></i>
+                                        </ShowModal>
+                                    </ToolTip>
                                 </div>
                             </li>
                         );

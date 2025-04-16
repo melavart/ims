@@ -16,6 +16,7 @@ import CreateIndividualItemModal from "../../components/modals/CreateIndividualI
 import ShowModal from "../../components/modals/ShowModal.jsx";
 import {setAlert} from "../../utils/alert.jsx";
 import BulkBorrowForm from "../../components/inventory/BulkBorrowForm.jsx";
+import ViewHistoryModal from "../../components/modals/ViewHistoryModal.jsx";
 
 function createItemTable(collection, items, reload) {
     if (collection.type === 0) {
@@ -97,6 +98,7 @@ function InventoryItem() {
     return (
         <GlobalModalContext.Provider value={modalContext}>
             <div className="d-flex flex-column text-center contents">
+                <ViewHistoryModal/>
                 <BorrowModal/>
                 <QrModal/>
                 {
@@ -137,7 +139,15 @@ function InventoryItem() {
                                                         <i className="bi bi-plus-circle"></i>
                                                     </ShowModal>
                                                 </ToolTip> :
-                                                <></>
+                                                <ToolTip title="View borrow history" className="ms-2">
+                                                    <ShowModal modalId="Collection.History.Modal" data={{
+                                                        isIndividual: false,
+                                                        collectionId: collectionData.id,
+                                                        collectionName: collectionData.name
+                                                    }}>
+                                                        <i className="bi bi-clock-history"></i>
+                                                    </ShowModal>
+                                                </ToolTip>
                                         }
                                     </> :
                                     <></>
