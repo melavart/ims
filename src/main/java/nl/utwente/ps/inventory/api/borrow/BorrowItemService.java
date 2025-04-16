@@ -87,7 +87,7 @@ public class BorrowItemService {
         return successfullyAddedItems;
     }
 
-    private BorrowItemDTO createBorrowItem(BorrowItemDTO borrowItemDTO) {
+    public BorrowItemDTO createBorrowItem(BorrowItemDTO borrowItemDTO) {
         borrowItemDTO.setId(null);
 
         UserDTO user = userService.findUserById(borrowItemDTO.getUserId());
@@ -148,7 +148,7 @@ public class BorrowItemService {
             // this makes sure the error message includes the correct item index for all errors, making debugging easier
             try {
 
-                BorrowItemDTO item = getBorrowItemById(updatedItem.getItemId());
+                BorrowItemDTO item = getBorrowItemById(updatedItem.getId());
                 if (!item.getUserId().equals(user.getId())) {
                     throw new InvalidBorrowException("Only the borrower of the item can update the until date");
                 }
@@ -407,10 +407,15 @@ public class BorrowItemService {
      */
     public List<BorrowItemDTO> getBorrowItemHistory(@NonNull Integer collectionId, Integer itemId) {
         CollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
-        ItemDTO item = itemService.getItemById(itemId);
+
+        // only check if the itemId is valid when it is nonnull
+        if (itemId != null) {
+            ItemDTO item = itemService.getItemById(itemId);
+            itemId = item.getId();
+        }
 
         List<BorrowItem> items = borrowItemRepository.findAllByItemCollectionIdAndItemIdOrderByIdDesc(
-                collection.getId(), item.getId());
+                collection.getId(), itemId);
         return borrowItemMapper.toDTOList(items);
     }
 }
