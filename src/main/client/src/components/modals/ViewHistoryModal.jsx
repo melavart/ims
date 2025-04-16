@@ -5,6 +5,7 @@ import PropTypes from "prop-types";
 import {setAlert} from "../../utils/alert.jsx";
 import {UnixToString} from "../../utils/date.jsx";
 import {getHtmlDamage} from "../../utils/enums.jsx";
+import getApiUrl from "../../utils/dev.jsx";
 
 function createHistoryRow(element, emails) {
     if (element.type === "history") {
@@ -75,7 +76,7 @@ function ViewHistoryTable({borrowHistoryRequest, damageHistoryRequest, page}) {
             madeNewRequest = true;
 
             // Get the email of the user
-            fetch("/api/user/" + borrow.userId).then(response => {
+            fetch(getApiUrl("/api/user/" + borrow.userId)).then(response => {
                 if (response.ok) {
                     response.json().then(json => {
                         emails[borrow.userId] = json.email
