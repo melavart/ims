@@ -80,7 +80,7 @@ public final class ICalGenerator {
             name.append(borrowedItem.getQuantity()).append("x ");
         }
         name.append(borrowedItem.getItemName());
-        name.append(" [").append(borrowedItem.getItemCollectionId()).append("] ");
+        name.append(" [").append(borrowedItem.getItemCollectionId()).append("]");
         if (borrowedItem.getItemId() != null) {
             name.append(", Item ID: ").append(borrowedItem.getItemId());
         }
