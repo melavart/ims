@@ -127,3 +127,54 @@ export { useGetUsersWithBorrowedItems };
 
 
 
+const useReturnBorrowedItem = () => {
+    const { session } = useContext(GlobalContext);
+    const [returning, setReturning] = useState(false);
+
+    const returnBorrowedItem = async (borrowItem) => {
+        if (!borrowItem) {
+            setAlert("info", "Item is already returned. Please refresh the page.");
+            return;
+        }
+
+        setReturning(true);
+        try {
+            const requestBody = {
+                id: borrowItem.borrowItem.id, 
+                userId: borrowItem.borrowItem.userId, 
+                itemCollectionId: borrowItem.borrowItem.itemCollectionId, 
+                itemId: borrowItem.borrowItem.itemId,
+                itemName: borrowItem.borrowItem.itemName,
+                requestId: borrowItem.borrowItem.requestId || null, 
+                quantity: borrowItem.borrowItem.quantity,
+                borrowDate: borrowItem.borrowItem.borrowDate || null,
+                borrowedUntil: borrowItem.borrowItem.borrowedUntil || null,
+                returnDate: Date.now(), 
+            };
+
+            const response = await fetch(`http://localhost:8080/api/borrowItems/return`, {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + session.session.token
+                },
+                body: JSON.stringify([requestBody]), 
+            });
+
+            if (!response.ok) {
+                setAlert("warning", `Failed to return item. Details: ${response.status}`);
+                return;
+            }
+
+            setAlert("success", "Item successfully returned.");
+        } catch (error) {
+            setAlert("error", `An unexpected error occurred. Details: ${error}`);
+        } finally {
+            setReturning(false);
+        }
+    };
+
+    return { returnBorrowedItem, returning };
+};
+
+export { useReturnBorrowedItem };

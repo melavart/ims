@@ -3,7 +3,7 @@ import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems";
 import {useEffect} from "react";
 import {UnixToString} from "../utils/date.jsx";
 
-function BorrowInfo({index, itemId, itemName, quantity, borrowDate, returnDate}) {
+function BorrowInfo({index, itemId, itemName, quantity, borrowDate}) {
 
     return (
         <tr key={index}>
@@ -11,7 +11,6 @@ function BorrowInfo({index, itemId, itemName, quantity, borrowDate, returnDate})
             <td>{itemName}</td>
             <td>{quantity}</td>
             <td>{(borrowDate) ? UnixToString(borrowDate) : "N/A"}</td>
-            <td>{(returnDate) ? UnixToString(returnDate) : "N/A"}</td>
         </tr>
     );
 }
@@ -22,7 +21,6 @@ BorrowInfo.propTypes = {
     itemName: PropTypes.string.isRequired,
     quantity: PropTypes.number.isRequired,
     borrowDate: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    returnDate: PropTypes.oneOfType([PropTypes.string, PropTypes.number])
 }
 
 
@@ -68,7 +66,6 @@ function UserModal({name = "", userID = "", mail = "", id}) {
                                     <th scope="col">Name</th>
                                     <th scope="col">Quantity</th>
                                     <th scope="col">Borrow Date</th>
-                                    <th scope="col">Return Date</th>
                                     <th></th>
                                 </tr>
                                 </thead>
@@ -76,7 +73,7 @@ function UserModal({name = "", userID = "", mail = "", id}) {
 
                                 {loadingBorrows ? (
                                         <tr>
-                                            <td colSpan="7" className="text-center">
+                                            <td colSpan="6" className="text-center">
                                                 Loading borrowed items...
                                             </td>
                                         </tr>
@@ -85,12 +82,12 @@ function UserModal({name = "", userID = "", mail = "", id}) {
                                             jsonBorrows.map((item, index) => (
                                                 <BorrowInfo key={index} itemId={item.itemId}
                                                             itemName={item.itemName} quantity={item.quantity}
-                                                            borrowDate={item.borrowDate} returnDate={item.returnDate}/>
+                                                            borrowDate={item.borrowDate}/>
                                             ))
                                         ) :
                                         (
                                             <tr>
-                                                <td colSpan="7" className="text-center">
+                                                <td colSpan="6" className="text-center">
                                                     No borrowed items were found for this user.
                                                 </td>
                                             </tr>

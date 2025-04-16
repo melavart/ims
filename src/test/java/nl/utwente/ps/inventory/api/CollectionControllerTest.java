@@ -29,6 +29,7 @@ import org.springframework.web.context.WebApplicationContext;
 import java.util.ArrayList;
 import java.util.HashSet;
 import java.util.List;
+import java.util.Objects;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -157,12 +158,13 @@ class CollectionControllerTest {
         List<ItemDTO> items = List.of(createdItem1);
         assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
 
-        ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.BROKEN, ItemStatus.UNAVAILABLE);
+        ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.BROKEN, ItemStatus.AVAILABLE);
         itemService.updateItem(createdItem1.getId(), item2);
         item2.setId(createdItem1.getId());
+        item2.setItemCollection(createdItem1.getItemCollection());
         List<ItemDTO> updated = List.of(item2);
         assertNotEquals(items, collectionService.getItemsInCollection(collection.getId()));
-        assertEquals(updated, collectionService.getItemsInCollection(collection.getId()));
+        assertEquals(new ArrayList<>(updated), collectionService.getItemsInCollection(collection.getId()));
     }
 
     @Test

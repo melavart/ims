@@ -113,6 +113,16 @@ public class ItemService {
                 .orElseThrow(() -> new IllegalArgumentException("Item with ID " + id + " not found")));
     }
 
+    @Transactional
+    public void updateItemByUser(Integer id, ItemDTO updatedItem) {
+        itemMapper.itemToItemDTO(itemRepository.findById(id)
+                .map(existingItem -> {
+                    existingItem.setCondition(updatedItem.getCondition());
+                    return itemRepository.save(existingItem);
+                })
+                .orElseThrow(() -> new IllegalArgumentException("Item with ID " + id + " not found")));
+    }
+
     /**
      * Deletes an item saved in the database under identifier
      *
