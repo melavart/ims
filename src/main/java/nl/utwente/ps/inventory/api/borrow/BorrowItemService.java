@@ -407,10 +407,15 @@ public class BorrowItemService {
      */
     public List<BorrowItemDTO> getBorrowItemHistory(@NonNull Integer collectionId, Integer itemId) {
         CollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
-        ItemDTO item = itemService.getItemById(itemId);
+
+        // only check if the itemId is valid when it is nonnull
+        if (itemId != null) {
+            ItemDTO item = itemService.getItemById(itemId);
+            itemId = item.getId();
+        }
 
         List<BorrowItem> items = borrowItemRepository.findAllByItemCollectionIdAndItemIdOrderByIdDesc(
-                collection.getId(), item.getId());
+                collection.getId(), itemId);
         return borrowItemMapper.toDTOList(items);
     }
 }
