@@ -13,18 +13,21 @@ import java.util.List;
 public class Calendar implements ICalObject {
 
     @NonNull
+    String prodId;
+    @NonNull
     List<Event> events;
 
 
     @Override
     public final String generate() {
         if (events.isEmpty()) {
-            throw new InvalidICalException("Event list cannot be empty");
+            throw new ICalException("Event list cannot be empty");
         }
 
         StringBuilder sb = new StringBuilder();
         sb.append("BEGIN:VCALENDAR\n");
         sb.append("VERSION:2.0\n");
+        sb.append("PRODID:").append(prodId).append("\n");
         sb.append("CALSCALE:GREGORIAN\n");
 
         for (Event event : events) {

@@ -1,27 +1,40 @@
 package nl.utwente.ps.inventory.api.email;
 
 import jakarta.mail.internet.MimeMessage;
+import jakarta.validation.constraints.Email;
+import lombok.NonNull;
 import nl.utwente.ps.inventory.api.borrow.*;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.EmailTemplateException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
+import nl.utwente.ps.inventory.database.ResponseStatus;
 import nl.utwente.ps.inventory.utils.ReturnDueDate;
 import nl.utwente.ps.inventory.utils.UnixTime;
+import nl.utwente.ps.inventory.utils.ical.Calendar;
+import nl.utwente.ps.inventory.utils.ical.ICalGenerator;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
+import org.springframework.core.io.ByteArrayResource;
+import org.springframework.core.io.InputStreamSource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
+import javax.activation.DataSource;
+import javax.mail.util.ByteArrayDataSource;
+import java.nio.charset.StandardCharsets;
 import java.util.*;
 
 @Service
 @Profile("!test")
 public class EmailServiceImpl implements EmailService {
+
+    public static final String CONTENT_TYPE_PNG = "image/png";
+    public static final String CONTENT_TYPE_CALENDAR = "text/calendar";
 
     /**
      * List containing all emails that can be used to send emails to.
@@ -55,8 +68,8 @@ public class EmailServiceImpl implements EmailService {
      * </ul>
      */
     private final Map<String, EmailAsset> emailAssets = Map.of(
-            "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", "image/png"),
-            "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", "image/png")
+            "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", CONTENT_TYPE_PNG),
+            "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", CONTENT_TYPE_PNG)
     );
     private final BorrowRequestService borrowRequestService;
     @Value("${security.jwt.reset-password.expiration-time}")
@@ -78,7 +91,13 @@ public class EmailServiceImpl implements EmailService {
         this.borrowRequestService = borrowRequestService;
     }
 
-    private void sendHtmlMessage(UserDTO to, String subject, String htmlBody) {
+    /**
+     * Send an email with an HTML body
+     * @param to to who the email should be sent
+     * @param subject the subject of the email
+     * @param htmlBody the body of the message
+     */
+    private void sendHtmlEmail(UserDTO to, String subject, String htmlBody, List<EmailAttachment> attachments) {
         try {
             MimeMessage message = emailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
@@ -86,59 +105,52 @@ public class EmailServiceImpl implements EmailService {
             helper.setSubject(subject);
             helper.setText(htmlBody, true);
 
+            for (EmailAttachment attachment : attachments) {
+                helper.addAttachment(attachment.name, attachment.attachment, attachment.contentType);
+            }
+
             emailSender.send(message);
         } catch (Exception e) {
             throw new EmailException("Something went wrong while sending the email.", e);
         }
     }
 
-    @Override
-    public void sendEmail(EmailDTO email) {
-        UserDTO user = userService.findUserById(email.getUserId());
-
-        // create the welcome template email
-        TemplateEmailDTO template = new TemplateEmailDTO(
-                user.getId(),
-                email.getSubject(),
-                "user/message",
-                Map.of("message", email.getMessage())
-        );
-
-        sendTemplateEmail(template);
+    /**
+     * Send an email using a template
+     *
+     * @param email the email information
+     */
+    private void sendTemplateEmail(TemplateEmailDTO email) {
+        sendTemplateEmail(email, List.of());
     }
 
-    @Override
-    public void sendTemplateEmail(TemplateEmailDTO email) {
+    /**
+     * Send an email using a template with attachments
+     *
+     * @param email the email information
+     */
+    private void sendTemplateEmail(TemplateEmailDTO email, List<EmailAttachment> attachments) {
 
         UserDTO user = userService.findUserById(email.getUserId());
 
         // an email should be created, so process for email
-        String content = getProcessedTemplateInternal(user, email, true);
-        sendHtmlMessage(user, email.getSubject(), content);
+        String content = getProcessedTemplate(user, email);
+        sendHtmlEmail(user, email.getSubject(), content, attachments);
 
-    }
-
-    @Override
-    public String getProcessedTemplate(UserDTO user, TemplateEmailDTO email) {
-
-        // this call can only be made by the API controller, so process the template for a web browser
-        return getProcessedTemplateInternal(user, email, false);
     }
 
     /**
-     * Internal processing of a template unique to this implementation
+     * Get the content of a processed HTML template which can be sent to a user over email
      *
      * @param email   the template email
-     * @param isEmail if the template should be rendered for email or for a web browser
      * @return the processed template
      */
-    private String getProcessedTemplateInternal(UserDTO user, TemplateEmailDTO email, boolean isEmail) {
+    private String getProcessedTemplate(UserDTO user, TemplateEmailDTO email) {
 
         Context context = new Context();
         for (Map.Entry<String, Object> entry : email.getVariables().entrySet()) {
             context.setVariable(entry.getKey(), entry.getValue());
         }
-        context.setVariable("isEmail", isEmail);
 
         Map<String, String> assets = new HashMap<>();
         for (Map.Entry<String, EmailAsset> entry : emailAssets.entrySet()) {
@@ -156,6 +168,35 @@ public class EmailServiceImpl implements EmailService {
         } catch (Exception e) {
             throw new EmailTemplateException(email.getTemplate(), e);
         }
+    }
+
+    /**
+     * Generates an ICS calendar attachment containing the borrow item return dates
+     * @param borrowItems the borrow items to include int the calenar
+     * @return the generated email attachment
+     */
+    private EmailAttachment getBorrowItemCalendarAttachment(List<BorrowItemDTO> borrowItems) {
+
+        Calendar calendar = ICalGenerator.createReturnReminderCalendarByDate(borrowItems);
+
+        byte[] contents = calendar.generate().getBytes(StandardCharsets.UTF_8);
+
+        return new EmailAttachment("return_dates.ics", new ByteArrayResource(contents), CONTENT_TYPE_CALENDAR);
+    }
+
+    @Override
+    public void sendMessage(EmailDTO email) {
+        UserDTO user = userService.findUserById(email.getUserId());
+
+        // create the welcome template email
+        TemplateEmailDTO template = new TemplateEmailDTO(
+                user.getId(),
+                email.getSubject(),
+                "user/message",
+                Map.of("message", email.getMessage())
+        );
+
+        sendTemplateEmail(template);
     }
 
     /**
@@ -246,7 +287,10 @@ public class EmailServiceImpl implements EmailService {
                         "returnDate", returnDate
                 )
         );
-        sendTemplateEmail(email);
+
+        // send the email with attachments
+        List<EmailAttachment> attachments = List.of(getBorrowItemCalendarAttachment(borrowedItems));
+        sendTemplateEmail(email, attachments);
     }
 
     @Override
@@ -266,6 +310,9 @@ public class EmailServiceImpl implements EmailService {
                         "returnDate", returnDate
                 )
         );
+
+        // TODO we should cancel previously created ICS events for these items
+
         sendTemplateEmail(email);
     }
 
@@ -283,7 +330,16 @@ public class EmailServiceImpl implements EmailService {
                         "dueItems", dueItems
                 )
         );
-        sendTemplateEmail(email);
+
+        // create single list with all items
+        List<BorrowItemDTO> items = new ArrayList<>();
+        for(List<BorrowItemDTO> i : dueItems.values()) {
+            items.addAll(i);
+        }
+
+        // send the email with attachments
+        List<EmailAttachment> attachments = List.of(getBorrowItemCalendarAttachment(items));
+        sendTemplateEmail(email, attachments);
     }
 
 
@@ -338,9 +394,13 @@ public class EmailServiceImpl implements EmailService {
         String responseDate = UnixTime.getFormattedDate(borrowRequest.getResponseDate());
 
         List<BorrowItemDTO> requestedItems = borrowRequestService.getAllBorrowItemsByRequestId(borrowRequest.getId());
-        if (requestedItems.isEmpty()) return;
-        BorrowItemDTO requestedItem = requestedItems.getFirst();
-        String returnDate = UnixTime.getFormattedDate(requestedItem.getReturnDate());
+
+        // denied requests do not need a return date
+        String returnDate = "N/A";
+        if (!requestedItems.isEmpty()) {
+            BorrowItemDTO requestedItem = requestedItems.getFirst();
+            returnDate = UnixTime.getFormattedDate(requestedItem.getReturnDate());
+        }
 
 
         TemplateEmailDTO email = new TemplateEmailDTO(
@@ -355,7 +415,14 @@ public class EmailServiceImpl implements EmailService {
                         "items", requestedItems
                 )
         );
-        sendTemplateEmail(email);
+
+        // add calendar attachment for the borrowed items when approved
+        List<EmailAttachment> attachments = new ArrayList<>();
+        if (borrowRequest.getStatus() == ResponseStatus.APPROVED && !requestedItems.isEmpty()) {
+            attachments.add(getBorrowItemCalendarAttachment(requestedItems));
+        }
+
+        sendTemplateEmail(email, attachments);
     }
 
     @Override
@@ -455,8 +522,14 @@ public class EmailServiceImpl implements EmailService {
 
     }
 
-
-    private void ical() {
-
+    /**
+     * Record containing some information about an email assets
+     *
+     * @param emailUrl    the URL of the asset
+     * @param contentType the content type of the asset
+     */
+    record EmailAsset(String emailUrl, String contentType) {
     }
+
+    record EmailAttachment(String name, InputStreamSource attachment, String contentType) {}
 }

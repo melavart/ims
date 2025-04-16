@@ -19,6 +19,10 @@ public enum DateFormat {
     private final String prefix;
 
     public String generate(Long timestamp) {
-        return prefix + UnixTime.formatTimestamp(timestamp, format);
+        return prefix + formatTimestamp(timestamp);
+    }
+
+    public String formatTimestamp(Long timestamp) {
+        return UnixTime.formatTimestamp(timestamp, format);
     }
 }
