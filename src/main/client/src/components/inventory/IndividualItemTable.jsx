@@ -137,7 +137,7 @@ function IndividualTable({collection, items, reload}) {
                 Manage
             </a>
             <div className="d-none d-md-block">
-                <ToolTip title="Delete item">
+                <ToolTip title="Delete item" id={`IndividualItemTable-DeleteItem-${item.id}`}>
                     <ConfirmationModal buttonText={<i className="bi bi-trash-fill"></i>}
                                        buttonClasses="btn btn-outline-danger me-2"
                                        apiHelper={deleteItemRequest} pathExtension={item.id}
@@ -178,8 +178,10 @@ function IndividualTable({collection, items, reload}) {
                                     <IndividualButton item={item} itemName={items.name}/>
                                     <ManageIndividualButton item={item}/>
                                     <QrButton value={getFullUrl() + "?itemId=" + item.id}
+                                              id={`IndividualItemTable-${item.id}`}
                                               hint="QR code for individual item"/>
-                                    <ToolTip title="View borrow history" className="mx-auto mt-1 ms-md-2 mt-md-0">
+                                    <ToolTip title="View borrow history" className="mx-auto mt-1 ms-md-2 mt-md-0"
+                                             id={`IndividualItemTable-HistoryHint-${item.id}`}>
                                         <ShowModal modalId="Collection.History.Modal" data={{
                                             isIndividual: false,
                                             itemId: item.id,

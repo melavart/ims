@@ -126,25 +126,29 @@ function InventoryItem() {
                             Return
                         </Link>
                         <div className="align-self-center ms-2">
-                            <QrButton value={getFullUrl()} hint="QR code for collection"/>
+                            <QrButton value={getFullUrl()} hint="QR code for collection"
+                                      id="InventoryItem-CollectionQrCode"/>
                         </div>
                         <div className="align-self-center ms-2">
                             {
                                 session.isAdmin() && apiData.hasData() ?
                                     <>
-                                        <ToolTip title="Modify collection details">
+                                        <ToolTip title="Modify collection details"
+                                                 id="InventoryItem-ModifyCollectionDetails">
                                             <ShowModal modalId="Collection.Modify.Modal">
                                                 <i className="bi bi-pencil"></i>
                                             </ShowModal>
                                         </ToolTip>
                                         {
                                             collectionData.type === 0 ?
-                                                <ToolTip title="Add additional items" className="ms-2">
+                                                <ToolTip title="Add additional items" className="ms-2"
+                                                         id="InventoryItem-AddAdditionalItems">
                                                     <ShowModal modalId="Manage.Collection.Create.Modal">
                                                         <i className="bi bi-plus-circle"></i>
                                                     </ShowModal>
                                                 </ToolTip> :
-                                                <ToolTip title="View borrow history" className="ms-2">
+                                                <ToolTip title="View borrow history" className="ms-2"
+                                                         id="InventoryItem-ViewBorrowHistory">
                                                     <ShowModal modalId="Collection.History.Modal" data={{
                                                         isIndividual: false,
                                                         collectionId: collectionData.id,
@@ -154,7 +158,8 @@ function InventoryItem() {
                                                     </ShowModal>
                                                 </ToolTip>
                                         }
-                                        <ToolTip title="Modify collection details">
+                                        <ToolTip title="Delete item"
+                                                 id="InventoryItem-DeleteItem">
                                             <ConfirmationModal buttonText={<i className="bi bi-trash-fill"></i>}
                                                                apiHelper={deleteCollectionData}
                                                                onCompleted={finishedDeleting}
