@@ -13,7 +13,7 @@ function CreateIndividualItemModal({reload, collection}) {
     const addItemRequest = new ApiRequestData(`/api/collections/${collection.id}/item/unique`, "POST", true);
 
     async function createItem({data}) {
-        const response = await addItemRequest.request({condition: data.get('itemStateInput')}); // TODO: Check after backend update
+        const response = await addItemRequest.request({condition: data.get('itemStateInput'), status: 0});
 
         if (response.success) {
             setAlert("success", "Crated the new item");
