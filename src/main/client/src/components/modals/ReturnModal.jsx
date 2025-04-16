@@ -1,19 +1,26 @@
-import {useContext, useState} from "react";
-import {GlobalModalContext} from "../../utils/modal.jsx";
+import { useContext } from "react";
+import { GlobalModalContext } from "../../utils/modal.jsx";
 
-function ReturnModal() {
+function ReturnModal({ returnBorrowedItem, returning }) {
     const context = useContext(GlobalModalContext).createContext("Return.Modal", {
         itemName: null,
         itemId: null,
-        itemCount: null
+        itemCount: null,
+        borrowItem: null
     });
 
-    console.log(context);
 
-    const [state, setState] = useState("Perfect")
+    const handleReturn = () => {
+        returnBorrowedItem({
+            itemId: context.data.itemId,
+            quantity: context.data.itemCount,
+            borrowItem: context.data.borrowItem
+        });
+    };
 
-    return (<div className="modal fade" id="returnModal" tabIndex="-1" aria-labelledby="ReturnModal" aria-hidden="true"
-                 ref={context.modalRef}>
+    return (
+        <div className="modal fade" id="returnModal" tabIndex="-1" aria-labelledby="ReturnModal" aria-hidden="true"
+             ref={context.modalRef}>
             <div className="modal-dialog">
                 <div className="modal-content">
                     <div className="modal-header">
@@ -35,32 +42,13 @@ function ReturnModal() {
                             </tr>
                             </tbody>
                         </table>
-                        <form>
-                            <div className="mb-3">
-                                <label htmlFor="itemStateInput" className="form-label">Return state</label>
-                                <select className="form-select" aria-label="Default select example" defaultValue={state}
-                                        onChange={event => setState(event.target.value)}
-                                        id="itemStateInput">
-                                    <option value="Perfect">Perfect</option>
-                                    <option value="Damaged">Damaged</option>
-                                    <option value="Damaged">Broken</option>
-                                </select>
-                            </div>
-                            <div className="mb-3">
-                                <label htmlFor="damageInfoInput">Comments</label>
-                                <textarea className="form-control" id="damageInfoInput" style={{height: "100px"}}
-                                          placeholder="No comment needed when returning with a Perfect state"
-                                          disabled={state === "Perfect"}>
-                                </textarea>
-                            </div>
-                        </form>
                     </div>
                     <div className="modal-footer">
                         <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
                             Close
                         </button>
-                        <button type="button" className="btn btn-outline-primary" data-bs-dismiss="modal">
-                            Return
+                        <button type="button" className="btn btn-outline-primary" onClick={handleReturn}>
+                            {returning ? <div className="spinner-border spinner-border-sm ms-2" role="status" /> : "Return"}
                         </button>
                     </div>
                 </div>

@@ -5,16 +5,18 @@ import {useGetOwnBorrowedItems} from "../hooks/queries/useGetBorrowedItems.jsx";
 import {useContext, useEffect} from "react";
 import {UnixToString} from "../utils/date.jsx";
 import { GlobalContext } from "./Layout.jsx";
+import { useReturnBorrowedItem } from "../hooks/queries/useGetBorrowedItems.jsx";
 
 const Home = () => {
     const {session} = useContext(GlobalContext);
     const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetOwnBorrowedItems();
+    const {returnBorrowedItem, returning} = useReturnBorrowedItem();
 
     useEffect(() => {
         fetchBorrowedItems(session.session.account.id);
     }, []);
 
-    function GeneratedTable() {
+    function GeneratedTable( {returnBorrowedItem} ) {
         const modalContextProvider = useContext(GlobalModalContext);
         const context = modalContextProvider.getContext("Return.Modal");
 
@@ -38,7 +40,8 @@ const Home = () => {
                     </tr>
                 ) :
                 jsonBorrows && jsonBorrows.length > 0 ? (
-                        jsonBorrows.map((item, index) => (
+                        jsonBorrows.map((item, index) => {
+                            return (
                             <tr key={index}>
                                 <td>{item.itemId}</td>
                                 <td>{item.itemName}</td>
@@ -50,14 +53,15 @@ const Home = () => {
                                                 context.show({
                                                     itemName: item.itemName,
                                                     itemId: item.itemId,
-                                                    itemCount: item.quantity
+                                                    itemCount: item.quantity,
+                                                    borrowItem: item
                                                 });
                                             }}>
                                         Return
                                     </button>
                                 </td>
                             </tr>
-                        ))
+                        )})
                     ) :
                     (
                         <tr>
@@ -72,7 +76,7 @@ const Home = () => {
 
     return (
         <GlobalModalContext.Provider value={new ModalContextProvider()}>
-            <ReturnModal/>
+            <ReturnModal returnBorrowedItem={returnBorrowedItem} returning={returning}/>
 
             {/*first half of page with navigation */}
             <div className="d-flex flex-column justify-content-center align-items-center body-primary"
@@ -97,7 +101,7 @@ const Home = () => {
             <div className="d-flex flex-column justify-content-center body-secondary"
                  style={{minHeight: "60vh"}}>
                 <h2 className="mt-0 fw-bold text-center" id="borrowed-items">Borrowed Items</h2>
-                <GeneratedTable/>
+                <GeneratedTable returnBorrowedItem={returnBorrowedItem}/>
             </div>
         </GlobalModalContext.Provider>
     );
