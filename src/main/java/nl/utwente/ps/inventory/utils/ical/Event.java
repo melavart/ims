@@ -27,8 +27,8 @@ public class Event implements ICalObject {
      * @return the ICal event as string
      */
     public final String generate() {
-        // the dtstamp
-        String currentTime = DateFormat.DATETIME.generate(UnixTime.getCurrentTime());
+        // format the current time as DateTime
+        String currentTime = DateFormat.DATETIME.formatTimestamp(UnixTime.getCurrentTime());
 
         StringBuilder sb = new StringBuilder();
         sb.append("BEGIN:VEVENT\n");

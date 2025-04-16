@@ -17,6 +17,7 @@ public final class ICalGenerator {
     public static final String PRODID = "-//utwente/ps/INVENTORY v1.0//EN";
     public static final String EVENT_NAME_PREFIX = "[PS Inventory System] ";
     public static final String EVENT_UID_SUFFIX = "@ps-inventory-system.utwente.nl";
+    public static final String NEW_LINE = "\\n";
 
     private ICalGenerator() {}
 
@@ -105,9 +106,9 @@ public final class ICalGenerator {
             String name = EVENT_NAME_PREFIX + "Return Borrowed Items";
 
             StringBuilder desc = new StringBuilder();
-            desc.append("The following items need to be returned:\\n");
+            desc.append("The following items need to be returned:").append(NEW_LINE);
             for (BorrowItemDTO borrowedItem : entry.getValue()) {
-                desc.append("\\n - ");
+                desc.append(NEW_LINE).append(" - ");
                 desc.append(getBorrowItemName(borrowedItem));
             }
 
