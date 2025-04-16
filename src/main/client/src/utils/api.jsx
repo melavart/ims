@@ -127,8 +127,8 @@ class ApiRequestData {
                 this._setLoaded(json);
                 return {success: true, status: response.status, data: json, shownError: false};
             } catch {
-                const shown = this._setFailed(response.status, null);
-                return {success: false, status: response.status, shownError: shown}; // Failed to read the expected data
+                const shown = this._setFailed(-4, null);
+                return {success: false, status: -4, shownError: shown}; // Failed to read the expected data
             }
         }
 
@@ -230,6 +230,13 @@ class ApiRequestData {
         } else if (status === 403) {
             setAlert("danger", "You do not have enough permissions. Check whether you are logged in to the correct account.");
             return true;
+        }
+
+        if (this.showDefaultErrors) {
+            if (status === -4) {
+                setAlert("danger", "Failed to read the JSON data from the server.");
+                return true;
+            }
         }
 
         return false;
