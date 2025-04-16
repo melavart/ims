@@ -137,12 +137,15 @@ function IndividualTable({collection, items, reload}) {
                 Manage
             </a>
             <div className="d-none d-md-block">
-                <ConfirmationModal buttonText="Delete item" buttonClasses="btn btn-outline-danger me-2"
-                                   apiHelper={deleteItemRequest} pathExtension={item.id}
-                                   onCompleted={finishedDeleting}>
-                    Are you sure you want to remove this item?
-                    This will <b>permanently</b> delete its borrow history!
-                </ConfirmationModal>
+                <ToolTip title="Delete item">
+                    <ConfirmationModal buttonText={<i className="bi bi-trash-fill"></i>}
+                                       buttonClasses="btn btn-outline-danger me-2"
+                                       apiHelper={deleteItemRequest} pathExtension={item.id}
+                                       onCompleted={finishedDeleting}>
+                        Are you sure you want to remove this item?
+                        This will <b>permanently</b> delete its borrow and damage history!
+                    </ConfirmationModal>
+                </ToolTip>
             </div>
         </>;
     }
@@ -176,7 +179,7 @@ function IndividualTable({collection, items, reload}) {
                                     <ManageIndividualButton item={item}/>
                                     <QrButton value={getFullUrl() + "?itemId=" + item.id}
                                               hint="QR code for individual item"/>
-                                    <ToolTip title="View borrow history" className="ms-2">
+                                    <ToolTip title="View borrow history" className="mx-auto mt-1 ms-md-2 mt-md-0">
                                         <ShowModal modalId="Collection.History.Modal" data={{
                                             isIndividual: false,
                                             itemId: item.id,

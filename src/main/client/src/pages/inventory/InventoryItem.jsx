@@ -160,7 +160,8 @@ function InventoryItem() {
                                                                onCompleted={finishedDeleting}
                                                                buttonClasses="btn btn-outline-danger ms-2">
                                                 Are you sure you want to delete this item? Deleting this item
-                                                will <b>permanently</b> remove it's borrow and damage history!
+                                                will <b>permanently</b> remove it's borrow history, including the
+                                                history of all attached items!
                                             </ConfirmationModal>
                                         </ToolTip>
                                     </> :
