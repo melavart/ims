@@ -1,4 +1,4 @@
-import {Link, useParams} from "react-router-dom";
+import {Link, useNavigate, useParams} from "react-router-dom";
 import ErrorPage from "../ErrorPage.jsx";
 import BorrowModal from "../../components/modals/BorrowModal.jsx";
 import IndividualTable from "../../components/inventory/IndividualItemTable.jsx";
@@ -17,6 +17,7 @@ import ShowModal from "../../components/modals/ShowModal.jsx";
 import {setAlert} from "../../utils/alert.jsx";
 import BulkBorrowForm from "../../components/inventory/BulkBorrowForm.jsx";
 import ViewHistoryModal from "../../components/modals/ViewHistoryModal.jsx";
+import ConfirmationModal from "../../components/modals/ConfirmationModal.jsx";
 
 function createItemTable(collection, items, reload) {
     if (collection.type === 0) {
@@ -33,6 +34,7 @@ function createItemTable(collection, items, reload) {
 function InventoryItem() {
     const {session} = useContext(GlobalContext);
     const params = useParams();
+    const navigate = useNavigate();
     const apiData = new ApiRequestData("/api/collections/", "GET", false, false);
     const variableData = new ApiRequestData("/api/collections/", "GET", false, false);
     const itemData = new ApiRequestData("/api/collections/", "GET", false, false);
@@ -47,6 +49,8 @@ function InventoryItem() {
     if (isNaN(id)) {
         return <ErrorPage status={400} returnUrl="/inventory"/>
     }
+
+    const deleteCollectionData = new ApiRequestData(`/api/collections/${id}`, "DELETE", true);
 
     function requestItems() {
         itemData.request(null, id + "/item", true, true).then(response => {
@@ -88,10 +92,11 @@ function InventoryItem() {
         return <ErrorPage status={apiData.status()} returnUrl="/inventory"/>;
     }
 
-    if (apiData.hasData() && variableData.hasData()) {
-        console.log("Drawing modal");
-    } else {
-        console.log("Not drawing modal");
+    function finishedDeleting(success) {
+        if (success) {
+            setAlert("success", "Deleted the item collection.");
+            navigate("/inventory");
+        }
     }
 
     const modalContext = new ModalContextProvider();
@@ -149,6 +154,15 @@ function InventoryItem() {
                                                     </ShowModal>
                                                 </ToolTip>
                                         }
+                                        <ToolTip title="Modify collection details">
+                                            <ConfirmationModal buttonText={<i className="bi bi-trash-fill"></i>}
+                                                               apiHelper={deleteCollectionData}
+                                                               onCompleted={finishedDeleting}
+                                                               buttonClasses="btn btn-outline-danger ms-2">
+                                                Are you sure you want to delete this item? Deleting this item
+                                                will <b>permanently</b> remove it's borrow and damage history!
+                                            </ConfirmationModal>
+                                        </ToolTip>
                                     </> :
                                     <></>
                             }
