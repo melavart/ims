@@ -9,7 +9,6 @@ import nl.utwente.ps.inventory.api.user.UserService;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.security.access.prepost.PreAuthorize;
-import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.bind.annotation.*;
 
 import java.util.List;
@@ -155,6 +154,12 @@ public class BorrowItemController {
     @PreAuthorize("hasAuthority('Admin')")
     public void deleteBorrowItem(@PathVariable Integer borrowedItemId) {
         borrowItemService.deleteBorrowItem(borrowedItemId);
+    }
+
+    @GetMapping("/history")
+    @PreAuthorize("hasAuthority('Admin')")
+    public List<BorrowItemDTO> getBorrowItemHistory(@RequestParam Integer collectionId, @RequestParam(required = false) Integer itemId) {
+        return borrowItemService.getBorrowItemHistory(collectionId, itemId);
     }
 
 }

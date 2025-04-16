@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.borrow;
 
+import lombok.NonNull;
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.collection.*;
 import nl.utwente.ps.inventory.api.exception.BorrowItemNotFoundException;
@@ -396,5 +397,20 @@ public class BorrowItemService {
     @Transactional
     public void deleteAll() {
         borrowItemRepository.deleteAll();
+    }
+
+    /**
+     * Get the history of a borrowed item(collection) in order of last borrowed first (id desc)
+     * @param collectionId the ID of the collection
+     * @param itemId the ID of the item (can be null)
+     * @return the item history
+     */
+    public List<BorrowItemDTO> getBorrowItemHistory(@NonNull Integer collectionId, Integer itemId) {
+        CollectionDTO collection = itemCollectionService.getCollectionById(collectionId);
+        ItemDTO item = itemService.getItemById(itemId);
+
+        List<BorrowItem> items = borrowItemRepository.findAllByItemCollectionIdAndItemIdOrderByIdDesc(
+                collection.getId(), item.getId());
+        return borrowItemMapper.toDTOList(items);
     }
 }
