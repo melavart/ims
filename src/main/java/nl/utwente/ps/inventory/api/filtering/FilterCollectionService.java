@@ -27,23 +27,16 @@ public class FilterCollectionService {
     private final CollectionMapper collectionMapper;
     private final CategoryService categoryService;
     private final CategoryMapper categoryMapper;
-    private final ItemVarService itemVarService;
     private final CollectionService collectionService;
     private final TypeVarService typeVarService;
 
-    public FilterCollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, CategoryService categoryService, CategoryMapper categoryMapper, ItemVarService itemVarService, CollectionService collectionService, TypeVarService typeVarService) {
+    public FilterCollectionService(CollectionRepository collectionRepository, CollectionMapper collectionMapper, CategoryService categoryService, CategoryMapper categoryMapper, CollectionService collectionService, TypeVarService typeVarService) {
         this.collectionRepository = collectionRepository;
         this.collectionMapper = collectionMapper;
         this.categoryService = categoryService;
         this.categoryMapper = categoryMapper;
-        this.itemVarService = itemVarService;
         this.collectionService = collectionService;
         this.typeVarService = typeVarService;
-    }
-
-
-    public List<CollectionDTO> getCollectionsByKeywordSearch(String keyword) {
-        return null;
     }
 
     public Set<CollectionDTO> getCollectionsByMultipleVariables(List<FilterVarDTO> variables) {

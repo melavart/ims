@@ -3,11 +3,12 @@ import { setAlert } from "../../utils/alert.jsx";
 import { useSearchParams } from "react-router-dom";
 
 //maybe send only the token via email and make it copiable, and the paste it to your input. get the input and guide the user to the page of resetting?
-const SetNewPassword = ({change}) => {
+const SetNewPassword = () => {
 
     const [searchParams] = useSearchParams();
     const token = searchParams.get("token");
     const email = searchParams.get("email");
+    console.log("here we have ", email, token)
 
 
     const loginRequest = new ApiRequestData(`/api/user/resetPassword?token=${token}`, "PUT", true);
@@ -60,7 +61,3 @@ const SetNewPassword = ({change}) => {
 };
 
 export default SetNewPassword;
-
-SetNewPassword.propTypes = {
-    change: SetNewPassword.func,
-};
