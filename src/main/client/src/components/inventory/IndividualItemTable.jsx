@@ -137,15 +137,13 @@ function IndividualTable({collection, items, reload}) {
                 Manage
             </a>
             <div className="d-none d-md-block">
-                <ToolTip title="Delete item" id={`IndividualItemTable-DeleteItem-${item.id}`}>
-                    <ConfirmationModal buttonText={<i className="bi bi-trash-fill"></i>}
-                                       buttonClasses="btn btn-outline-danger me-2"
-                                       apiHelper={deleteItemRequest} pathExtension={item.id}
-                                       onCompleted={finishedDeleting}>
-                        Are you sure you want to remove this item?
-                        This will <b>permanently</b> delete its borrow and damage history!
-                    </ConfirmationModal>
-                </ToolTip>
+                <ConfirmationModal buttonText={<i className="bi bi-trash-fill"></i>}
+                                   buttonClasses="btn btn-outline-danger me-2"
+                                   apiHelper={deleteItemRequest} pathExtension={item.id}
+                                   onCompleted={finishedDeleting}>
+                    Are you sure you want to remove this item?
+                    This will <b>permanently</b> delete its borrow and damage history!
+                </ConfirmationModal>
             </div>
         </>;
     }

@@ -158,17 +158,14 @@ function InventoryItem() {
                                                     </ShowModal>
                                                 </ToolTip>
                                         }
-                                        <ToolTip title="Delete item"
-                                                 id="InventoryItem-DeleteItem">
-                                            <ConfirmationModal buttonText={<i className="bi bi-trash-fill"></i>}
-                                                               apiHelper={deleteCollectionData}
-                                                               onCompleted={finishedDeleting}
-                                                               buttonClasses="btn btn-outline-danger ms-2">
-                                                Are you sure you want to delete this item? Deleting this item
-                                                will <b>permanently</b> remove it's borrow history, including the
-                                                history of all attached items!
-                                            </ConfirmationModal>
-                                        </ToolTip>
+                                        <ConfirmationModal buttonText={<i className="bi bi-trash-fill"></i>}
+                                                           apiHelper={deleteCollectionData}
+                                                           onCompleted={finishedDeleting}
+                                                           buttonClasses="btn btn-outline-danger ms-2">
+                                            Are you sure you want to delete this item? Deleting this item
+                                            will <b>permanently</b> remove it's borrow history, including the
+                                            history of all attached items!
+                                        </ConfirmationModal>
                                     </> :
                                     <></>
                             }
