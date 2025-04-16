@@ -183,7 +183,7 @@ function IndividualTable({collection, items, reload}) {
                                     <ToolTip title="View borrow history" className="mx-auto mt-1 ms-md-2 mt-md-0"
                                              id={`IndividualItemTable-HistoryHint-${item.id}`}>
                                         <ShowModal modalId="Collection.History.Modal" data={{
-                                            isIndividual: false,
+                                            isIndividual: true,
                                             itemId: item.id,
                                             collectionId: collection.id,
                                             collectionName: collection.name

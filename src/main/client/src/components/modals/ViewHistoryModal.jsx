@@ -2,6 +2,7 @@ import {useContext, useState} from "react";
 import {GlobalModalContext} from "../../utils/modal.jsx";
 import ApiRequestData from "../../utils/api.jsx";
 import PropTypes from "prop-types";
+import {setAlert} from "../../utils/alert.jsx";
 
 function ViewHistoryTable({borrowHistoryRequest, damageHistoryRequest}) {
     return <table className="table table-hover text-start table-transparent table-body mb-5">
@@ -24,7 +25,7 @@ ViewHistoryTable.propTypes = {
 }
 
 function ViewHistoryModal() {
-    const borrowHistoryRequest = new ApiRequestData("/api", "GET", true);
+    const borrowHistoryRequest = new ApiRequestData("/api/borrowItems/history", "GET", true);
     const damageHistoryRequest = new ApiRequestData("/api", "GET", true);
     const [damage, setDamage] = useState({
         itemId: null,
@@ -38,9 +39,20 @@ function ViewHistoryModal() {
         collectionName: null
     });
 
+    function handleResponse(response) {
+        if (!response.success && !response.shownError) {
+            setAlert("danger", `Failed to load item history (${response.status})`);
+        }
+    }
+
     if (damage.itemId !== context.data.itemId || damage.collectionId !== context.data.collectionId) {
-        borrowHistoryRequest.request();
-        damageHistoryRequest.request();
+        let query = `?collectionId=${context.data.collectionId}`;
+        if (context.data.isIndividual) {
+            query += `&itemId=${context.data.itemId}`;
+        }
+
+        borrowHistoryRequest.request(null, query, true).then(handleResponse);
+        damageHistoryRequest.request(null, query, true).then(handleResponse);
 
         setDamage(context.data);
     }
