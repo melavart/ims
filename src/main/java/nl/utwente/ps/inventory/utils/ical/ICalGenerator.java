@@ -106,7 +106,7 @@ public final class ICalGenerator {
             String name = EVENT_NAME_PREFIX + "Return Borrowed Items";
 
             StringBuilder desc = new StringBuilder();
-            desc.append("The following items need to be returned:").append(NEW_LINE);
+            desc.append("The following items need to be returned:");
             for (BorrowItemDTO borrowedItem : entry.getValue()) {
                 desc.append(NEW_LINE).append(" - ");
                 desc.append(getBorrowItemName(borrowedItem));

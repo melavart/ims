@@ -20,6 +20,7 @@ import org.springframework.core.io.ByteArrayResource;
 import org.springframework.core.io.InputStreamSource;
 import org.springframework.mail.javamail.JavaMailSender;
 import org.springframework.mail.javamail.MimeMessageHelper;
+import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
@@ -54,7 +55,6 @@ public class EmailServiceImpl implements EmailService {
     private final TemplateEngine templateEngine;
 
     private final UserService userService;
-    private final BorrowItemService borrowItemService;
     /**
      * Map containing all the available email assets
      * TODO change the URL's to those of our site
@@ -83,11 +83,10 @@ public class EmailServiceImpl implements EmailService {
 
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService, BorrowItemService borrowItemService, BorrowRequestService borrowRequestService) {
+    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService, BorrowRequestService borrowRequestService) {
         this.emailSender = emailSender;
         this.templateEngine = templateEngine;
         this.userService = userService;
-        this.borrowItemService = borrowItemService;
         this.borrowRequestService = borrowRequestService;
     }
 
@@ -185,6 +184,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    @Async
     public void sendMessage(EmailDTO email) {
         UserDTO user = userService.findUserById(email.getUserId());
 
@@ -209,6 +209,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    @Async
     public void sendWelcome(UserDTO userDTO) {
         if (!hasValidEmail(userDTO)) return;
 
@@ -225,6 +226,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    @Async
     public void sendForgotPassword(UserDTO userDTO, String token) {
         if (!hasValidEmail(userDTO)) return;
 
@@ -244,6 +246,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    @Async
     public void sendPasswordChanged(UserDTO userDTO) {
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
@@ -257,6 +260,7 @@ public class EmailServiceImpl implements EmailService {
 
 
     @Override
+    @Async
     public void sendRoleChanged(UserDTO userDTO) {
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
@@ -268,6 +272,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    @Async
     public void sendBorrowed(UserDTO userDTO, List<BorrowItemDTO> borrowedItems) {
         // should not be empty
         if (borrowedItems.isEmpty()) return;
@@ -294,6 +299,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    @Async
     public void sendReturned(UserDTO userDTO, List<BorrowItemDTO> returnedItems) {
         // should not be empty
         if (returnedItems.isEmpty()) return;
@@ -317,6 +323,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    @Async
     public void sendBorrowReturnReminder(UserDTO userDTO, Map<ReturnDueDate, List<BorrowItemDTO>> dueItems) {
         // should not be empty
         if (dueItems.isEmpty()) return;
@@ -344,6 +351,7 @@ public class EmailServiceImpl implements EmailService {
 
 
     @Override
+    @Async
     public void sendBorrowRequested(BorrowRequestWithItemsDTO borrowRequestWithItems) {
         BorrowRequestDTO borrowRequest = borrowRequestWithItems.getBorrowRequest();
         UserDTO guest = userService.findUserById(borrowRequest.getGuestId());
@@ -386,6 +394,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    @Async
     public void sendBorrowRequestStatusChange(BorrowRequestDTO borrowRequest) {
         UserDTO guest = userService.findUserById(borrowRequest.getGuestId());
         UserDTO employee = userService.findUserById(borrowRequest.getEmployeeId());
@@ -426,6 +435,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    @Async
     public void sendSupervisorRequested(SupervisorDTO supervisor) {
 
         UserDTO requester = userService.findUserById(supervisor.getGuestId());
@@ -442,6 +452,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    @Async
     public void sendSupervisorStatusChange(SupervisorDTO supervisor) {
 
 
@@ -461,6 +472,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    @Async
     public void sendSupervisorRemoved(Integer userId, SupervisorDTO supervisor) {
         TemplateEmailDTO email;
 
@@ -499,6 +511,7 @@ public class EmailServiceImpl implements EmailService {
     }
 
     @Override
+    @Async
     public void sendLoginCode(UserDTO userDTO, Integer code) {
 
         Deque<Integer> loginCode = new LinkedList<>();
