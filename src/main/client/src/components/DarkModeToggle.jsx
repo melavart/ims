@@ -1,5 +1,6 @@
 import PropTypes from "prop-types";
 import {useState} from "react";
+import ToolTip from "./ToolTip.jsx";
 
 function darkModeOn() {
     return (Number(localStorage.getItem("darkMode")) || 0) === 1;
@@ -43,7 +44,11 @@ function DarkModeToggle({styleClasses, smallButton = false}) {
     }
 
     return (
-        <button className={styleClasses} onClick={toggleDarkMode}>
+        <button className={styleClasses} onClick={() => {
+            toggleDarkMode();
+            setRerender(rerender + 1);
+        }}>
+            {darkModeOn() ? <i className="bi bi-moon-stars-fill me-2"></i> : <i className="bi bi-sun-fill me-2"></i>}
             Toggle dark mode
         </button>
     );
