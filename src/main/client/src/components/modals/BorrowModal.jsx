@@ -97,7 +97,7 @@ function BorrowModal() {
                                             onSubmit={ev => ev.preventDefault()}>
                                         Add to bag
                                     </button> :
-                                    <ToolTip
+                                    <ToolTip id="BorrowModal-DisabledReason"
                                         title={borrowModalContext.data.disabledReason}>
                                         <button type="button" className="btn btn-outline-primary" disabled>
                                             Add to bag

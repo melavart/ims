@@ -27,18 +27,21 @@ function CheckoutTable({bag, itemData}) {
             let itemIndex = itemData.items[item.collectionId].findIndex(x => x.id === item.itemId);
 
             if (itemIndex === -1) {
-                error = <ToolTip title="Failed to load item state. You may not be able to borrow it.">
+                error = <ToolTip title="Failed to load item state. You may not be able to borrow it."
+                                 id={`Checkout-LoadFailure-${item.collectionId}-${item.itemId}`}>
                     <i className="bi bi-exclamation-circle text-danger-emphasis ms-2"></i>
                 </ToolTip>;
             } else {
                 let individualItem = itemData.items[item.collectionId][itemIndex];
 
                 if (individualItem.status !== 0) {
-                    error = <ToolTip title="The item is already borrowed. You will NOT be able to borrow it!">
+                    error = <ToolTip title="The item is already borrowed. You will NOT be able to borrow it!"
+                                     id={`Checkout-AlreadyBorrowed-${item.collectionId}-${item.itemId}`}>
                         <i className="bi bi-exclamation-circle text-danger-emphasis ms-2"></i>
                     </ToolTip>;
                 } else if (individualItem.condition === 2) {
-                    error = <ToolTip title="This item is broken. You will still be able to borrow it.">
+                    error = <ToolTip title="This item is broken. You will still be able to borrow it."
+                                     id={`Checkout-BrokenItem-${item.collectionId}-${item.itemId}`}>
                         <i className="bi bi-exclamation-circle text-danger-emphasis ms-2"></i>
                     </ToolTip>;
                 }
@@ -73,7 +76,7 @@ function CheckoutTable({bag, itemData}) {
             let available = itemData.collections[item.collectionId];
             if (available < item.count) {
                 error = <ToolTip title={`There are only ${available} available. Modify the count to borrow this item.`}
-                                 className="my-auto">
+                                 className="my-auto" id={`Checkout-Availability-${item.collectionId}-${item.itemId}`}>
                     <i className="bi bi-exclamation-circle text-danger-emphasis ms-2 my-auto"></i>
                 </ToolTip>;
             }

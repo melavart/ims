@@ -25,19 +25,20 @@ function useUser() {
 export default useUser;
 
 
-const changeRole = async (userId, newRole) => {
+const changeRole = async (userId, newRole, token) => {
     try {
         const response = await fetch(`http://localhost:8080/api/user/${userId}/role`, {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
+                "Authorization": `Bearer ${token}`
             },
             body: newRole,
         });
 
         if (!response.ok) {
             const errorMessage = await response.text();
-            setAlert(`Update role failed. Details: ${response.status} and ${errorMessage}`);
+            setAlert('Info',`Update role failed. Details: ${response.status} and ${errorMessage}`);
         }
 
         if (response.ok) {

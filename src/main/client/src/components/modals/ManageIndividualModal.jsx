@@ -13,21 +13,16 @@ function ManageIndividualModal({reload}) {
         itemCollection: {}
     });
 
-    // TODO: Implement update request (waiting for back-end)
-    const updateStateRequest = new ApiRequestData("", "PUT", true);
+    const updateStateRequest = new ApiRequestData("/api/item/", "PUT", true);
 
     function submitState(data) {
         const newState = data.get("itemStateInput");
-        let damageInfo = data.get("damageInfoInput");
 
-        if (damageInfo == null || damageInfo === "") {
-            damageInfo = "Modified by an administrator";
+        const requestData = {
+            condition: newState,
         }
 
-        console.log({description: damageInfo, damageCondition: newState});
-
-        // TODO: Implement update request (waiting for back-end)
-        updateStateRequest.request({description: damageInfo, damageCondition: newState}).then(response => {
+        updateStateRequest.request(requestData, manageModalContext.data.id).then(response => {
             if (response.success) {
                 setAlert("success", "Updated the item state");
                 reload();
@@ -59,12 +54,6 @@ function ManageIndividualModal({reload}) {
                                 <option value="1">Damaged</option>
                                 <option value="2">Broken</option>
                             </select>
-                        </div>
-                        <div className="mb-3">
-                            <label htmlFor="damageInfoInput">Comments</label>
-                            <textarea className="form-control" id="damageInfoInput" name="damageInfoInput"
-                                      style={{height: "100px"}}>
-                            </textarea>
                         </div>
                         <FormSubmitButton classes="btn btn-outline-primary w-100" apiRequest={updateStateRequest}>
                             Update state

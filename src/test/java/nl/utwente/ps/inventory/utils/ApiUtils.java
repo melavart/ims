@@ -3,6 +3,7 @@ package nl.utwente.ps.inventory.utils;
 import net.bytebuddy.utility.RandomString;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
+import nl.utwente.ps.inventory.api.borrow.BorrowRequestService;
 import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
@@ -45,6 +46,8 @@ public class ApiUtils {
 
     @Autowired
     private RoleMapper roleMapper;
+    @Autowired
+    private BorrowRequestService borrowRequestService;
 
     /**
      * Create a category to use in tests
@@ -214,12 +217,13 @@ public class ApiUtils {
      * Delete all from the database
      */
     public void deleteAll() {
-        userService.deleteAll();
         borrowItemService.deleteAll();
+        borrowRequestService.deleteAll();
         itemService.deleteAll();
         typeVarService.deleteAll();
         collectionService.deleteAll();
         categoryService.deleteAll();
+        userService.deleteAll();
     }
 
     /**

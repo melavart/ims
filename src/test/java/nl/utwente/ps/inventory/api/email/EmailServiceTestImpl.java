@@ -20,20 +20,9 @@ import java.util.Map;
 @Profile("test")
 public class EmailServiceTestImpl implements EmailService {
     @Override
-    public void sendEmail(EmailDTO email) {
+    public void sendMessage(EmailDTO email) {
         // ignored
     }
-
-    @Override
-    public void sendTemplateEmail(TemplateEmailDTO email) {
-        // ignored
-    }
-
-    @Override
-    public String getProcessedTemplate(UserDTO user, TemplateEmailDTO email) {
-        return "";
-    }
-
     @Override
     public void sendWelcome(UserDTO userDTO) {
         // ignored

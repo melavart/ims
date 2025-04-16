@@ -23,50 +23,24 @@ public class BorrowItemController {
     private final BorrowItemService borrowItemService;
     private final EmailService emailService;
     private final UserService userService;
+    private final BorrowRequestService borrowRequestService;
 
     /**
      * Get all BorrowItems for a specific user.
      */
     @GetMapping("/")
-    public List<BorrowItemDTO> getAllBorrowedItemsByUserId() {
-        return borrowItemService.getAllBorrowItemsByUserId(userService.getUserIdFromSession());
+    public List<BorrowItemDTO> getBorrowedItems() {
+        Integer userId = userService.getUserIdFromSession();
+        return borrowItemService.getBorrowedItemsByUser(userId);
     }
 
     /**
-     * Get a specific BorrowItem by its ID.
+     * Get all BorrowItems for a specific user.
      */
-    @GetMapping("/borrowedItem")
-    public BorrowItemDTO getBorrowedItemByItemId(@RequestParam("borrowedItemId") Integer itemId) {
-        return borrowItemService.getBorrowItemByItemId(itemId);
-    }
-
-    /**
-     * Get all BorrowItems for a specific BorrowRequest.
-     */
-    @GetMapping("/request")
-    public List<BorrowItemDTO> getAllBorrowItemsByRequestId(@RequestParam("requestId") Integer requestId) {
-        return borrowItemService.getAllBorrowItemsByRequestId(requestId);
-    }
-
-    @GetMapping("/availableitems")
-    public List<ItemDTO> getAllAvailableItemsByCollectionId(@RequestParam("collectionId") Integer collectionId) {
-        return borrowItemService.getAllAvailableItemsByCollectionId(collectionId);
-    }
-
-    @GetMapping("/borrow")
-    public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestParam Integer collectionId,
-                                                         @RequestParam Integer numberOfItems) {
-
-
-        return borrowItemService.getBorrowItemsByCollection(collectionId, numberOfItems, userService.getUserIdFromSession());
-    }
-
-    @GetMapping("/findByUser")
-    @PreAuthorize("hasAuthority('Admin')")
-    public List<BorrowItemDTO> findBorrowRequestsByUserId(@RequestBody Integer userId) {
-        // Optional: Validate user exists
-        UserDTO user = userService.findUserById(userId);
-        return borrowItemService.getAllBorrowItemsByUserId(user.getId());
+    @GetMapping("/returned")
+    public List<BorrowItemDTO> getReturnedItems() {
+        Integer userId = userService.getUserIdFromSession();
+        return borrowItemService.getReturnedItemsByUser(userId);
     }
 
     @PostMapping("/")
@@ -98,19 +72,54 @@ public class BorrowItemController {
 
         Integer userId = userService.getUserIdFromSession();
 
-        // Return the updated items if no errors, its transactional so if anything fails all will be restored
+        // Return the updated items if no errors, its transactional so if anything fails
+        // all will be restored
         return borrowItemService.updateBorrowedUntilDates(body, userId);
     }
 
+    /**
+     * Get a specific BorrowItem by its ID.
+     */
+    @GetMapping("/borrowedItem")
+    public BorrowItemDTO getBorrowedItemByItemId(@RequestParam("borrowedItemId") Integer itemId) {
+        return borrowItemService.getBorrowItemByItemId(itemId);
+    }
 
     /**
-     * Remove borrowed items
+     * Get all BorrowItems for a specific BorrowRequest.
      */
-    @DeleteMapping("/")
-    @PreAuthorize("hasAuthority('Admin')")
-    public void deleteBorrowItem(@RequestParam Integer borrowedItemId) {
+    @GetMapping("/request")
+    public List<BorrowItemDTO> getAllBorrowItemsByRequestId(@RequestParam("requestId") Integer requestId) {
+        return borrowRequestService.getAllBorrowItemsByRequestId(requestId);
+    }
 
-        borrowItemService.deleteBorrowItem(borrowedItemId);
+    @GetMapping("/availableitems")
+    public List<ItemDTO> getAllAvailableItemsByCollectionId(@RequestParam("collectionId") Integer collectionId) {
+        return borrowItemService.getAllAvailableItemsByCollectionId(collectionId);
+    }
+
+    @GetMapping("/borrow")
+    public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestParam Integer collectionId,
+            @RequestParam Integer numberOfItems) {
+
+        return borrowItemService.getBorrowItemsByCollection(collectionId, numberOfItems,
+                userService.getUserIdFromSession());
+    }
+
+    @PostMapping("/findByUser")
+    @PreAuthorize("hasAuthority('Admin')")
+    public List<BorrowItemDTO> getBorrowedItemsByUser(@RequestBody Integer userId) {
+        // Optional: Validate user exists
+        UserDTO user = userService.findUserById(userId);
+        return borrowItemService.getBorrowedItemsByUser(user.getId());
+    }
+
+    @PostMapping("/findByUser/returned")
+    @PreAuthorize("hasAuthority('Admin')")
+    public List<BorrowItemDTO> getReturnedItemsByUser(@RequestBody Integer userId) {
+        // Optional: Validate user exists
+        UserDTO user = userService.findUserById(userId);
+        return borrowItemService.getReturnedItemsByUser(user.getId());
     }
 
     /**
@@ -136,6 +145,22 @@ public class BorrowItemController {
         }
 
         return returnedItems;
+    }
+
+    /**
+     * Remove borrowed item
+     */
+    @DeleteMapping("/{borrowedItemId}")
+    @PreAuthorize("hasAuthority('Admin')")
+    public void deleteBorrowItem(@PathVariable Integer borrowedItemId) {
+        borrowItemService.deleteBorrowItem(borrowedItemId);
+    }
+
+    @GetMapping("/history")
+    @PreAuthorize("hasAuthority('Admin')")
+    public List<BorrowItemDTO> getBorrowItemHistory(@RequestParam Integer collectionId,
+            @RequestParam(required = false) Integer itemId) {
+        return borrowItemService.getBorrowItemHistory(collectionId, itemId);
     }
 
 }

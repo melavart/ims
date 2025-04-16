@@ -1,9 +1,10 @@
 import PropTypes from "prop-types";
 import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems";
+import { useGetReturnedItems } from "../hooks/queries/useGetBorrowedItems";
 import {useEffect} from "react";
 import {UnixToString} from "../utils/date.jsx";
 
-function BorrowInfo({index, itemId, itemName, quantity, borrowDate, returnDate}) {
+function BorrowInfo({index, itemId, itemName, quantity, borrowDate}) {
 
     return (
         <tr key={index}>
@@ -11,7 +12,6 @@ function BorrowInfo({index, itemId, itemName, quantity, borrowDate, returnDate})
             <td>{itemName}</td>
             <td>{quantity}</td>
             <td>{(borrowDate) ? UnixToString(borrowDate) : "N/A"}</td>
-            <td>{(returnDate) ? UnixToString(returnDate) : "N/A"}</td>
         </tr>
     );
 }
@@ -22,7 +22,6 @@ BorrowInfo.propTypes = {
     itemName: PropTypes.string.isRequired,
     quantity: PropTypes.number.isRequired,
     borrowDate: PropTypes.oneOfType([PropTypes.string, PropTypes.number]),
-    returnDate: PropTypes.oneOfType([PropTypes.string, PropTypes.number])
 }
 
 
@@ -36,10 +35,12 @@ UserModal.propTypes = {
 function UserModal({name = "", userID = "", mail = "", id}) {
 
     const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetBorrowedItems();
+    const {jsonReturns, fetchReturnedItems, loadingReturns} = useGetReturnedItems();
 
     useEffect(() => {
         if (id) {
             fetchBorrowedItems(id);
+            fetchReturnedItems(id);
         }
     }, [id]);
 
@@ -68,7 +69,6 @@ function UserModal({name = "", userID = "", mail = "", id}) {
                                     <th scope="col">Name</th>
                                     <th scope="col">Quantity</th>
                                     <th scope="col">Borrow Date</th>
-                                    <th scope="col">Return Date</th>
                                     <th></th>
                                 </tr>
                                 </thead>
@@ -76,7 +76,7 @@ function UserModal({name = "", userID = "", mail = "", id}) {
 
                                 {loadingBorrows ? (
                                         <tr>
-                                            <td colSpan="7" className="text-center">
+                                            <td colSpan="6" className="text-center">
                                                 Loading borrowed items...
                                             </td>
                                         </tr>
@@ -85,18 +85,52 @@ function UserModal({name = "", userID = "", mail = "", id}) {
                                             jsonBorrows.map((item, index) => (
                                                 <BorrowInfo key={index} itemId={item.itemId}
                                                             itemName={item.itemName} quantity={item.quantity}
-                                                            borrowDate={item.borrowDate} returnDate={item.returnDate}/>
+                                                            borrowDate={item.borrowDate}/>
                                             ))
                                         ) :
                                         (
                                             <tr>
-                                                <td colSpan="7" className="text-center">
+                                                <td colSpan="6" className="text-center">
                                                     No borrowed items were found for this user.
                                                 </td>
                                             </tr>
                                         )}
                                 </tbody>
                             </table>
+
+                            <div className="fw-bold mt-5">Returned Items</div>
+                            <table className="table table-hover table-transparent mx-auto" style={{width: "90%"}}>
+                                <thead>
+                                <tr>
+                                    <th scope="col">Item ID</th>
+                                    <th scope="col">Name</th>
+                                    <th scope="col">Quantity</th>
+                                    <th scope="col">Return Date</th>
+                                    <th></th>
+                                </tr>
+                                </thead>
+                                <tbody className="small">
+                                {loadingReturns ? (
+                                    <tr>
+                                        <td colSpan="6" className="text-center">Loading returned items...</td>
+                                    </tr>
+                                ) : jsonReturns && jsonReturns.length > 0 ? (
+                                    jsonReturns.map((item, index) => (
+                                        <tr key={index}>
+                                            <td>{item.itemId}</td>
+                                            <td>{item.itemName}</td>
+                                            <td>{item.quantity}</td>
+                                            <td>{item.returnDate ? UnixToString(item.returnDate) : "N/A"}</td>
+                                        </tr>
+                                    ))
+                                ) : (
+                                    <tr>
+                                        <td colSpan="6" className="text-center">No returned items found for this user.</td>
+                                    </tr>
+                                )}
+                                </tbody>
+                            </table>
+
 
                         </div>
                         <div className="modal-footer">

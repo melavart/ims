@@ -12,9 +12,18 @@ import java.util.List;
 public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer> {
     List<BorrowItem> findAllByRequestId(Integer requestId);
 
+    /**
+     * Get all non returned borrow items a request
+     * @param requestId the request
+     * @return the not returned items
+     */
+    List<BorrowItem> findAllByRequestIdAndReturnDateIsNull(Integer requestId);
+
     List<BorrowItem> findAllByUserId(Integer userId);
 
     BorrowItem findBorrowItemByItemId(Integer itemId);
+
+    List<BorrowItem> findAllByItemCollectionIdAndItemIdOrderByIdDesc(Integer collectionId, Integer itemId);
 
     /**
      * Get a list of all users who have borrowed items
@@ -25,10 +34,17 @@ public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer>
     List<User> findAllUsersWithBorrowedItems();
 
     /**
-     * Get all items a user has currently borrowed
-     *
+     * Get all items a user has not returned
      * @param userId the user
-     * @return all borrow items of the user where returnDate is null
+     * @return all non-returned items
      */
-    List<BorrowItem> findByUserIdAndReturnDateIsNull(Integer userId);
+    List<BorrowItem> findAllByUserIdAndReturnDateIsNull(Integer userId);
+
+    /**
+     * Get all items a user has returned
+     * @param userId the user
+     * @return all returned items
+     */
+    List<BorrowItem> findAllByUserIdAndReturnDateIsNotNull(Integer userId);
+
 }

@@ -21,22 +21,7 @@ public interface EmailService {
      *
      * @param email the email information
      */
-    void sendEmail(EmailDTO email);
-
-    /**
-     * Send an email using a template
-     *
-     * @param email the email information
-     */
-    void sendTemplateEmail(TemplateEmailDTO email);
-
-    /**
-     * Get a processed email template
-     *
-     * @param email the email template
-     * @return the processed template
-     */
-    String getProcessedTemplate(UserDTO user, TemplateEmailDTO email);
+    void sendMessage(EmailDTO email);
 
     /**
      * Send the welcome message to the given user
@@ -135,16 +120,4 @@ public interface EmailService {
      */
     void sendRoleChanged(UserDTO userDTO);
 
-
-    /**
-     * Record containing some information about an email assets
-     *
-     * @param emailUrl    the URL of the asset
-     * @param contentType the content type of the asset
-     */
-    record EmailAsset(String emailUrl, String webUrl, String contentType) {
-        public EmailAsset(String emailUrl, String contentType) {
-            this(emailUrl, emailUrl, contentType);
-        }
-    }
 }

@@ -2,6 +2,7 @@ package nl.utwente.ps.inventory.api.borrow;
 
 import jakarta.annotation.Nonnull;
 import lombok.*;
+import nl.utwente.ps.inventory.utils.ical.ICalGenerator;
 
 @Getter
 @Setter
@@ -24,5 +25,4 @@ public class BorrowItemDTO {
     private Long borrowDate;
     private Long borrowedUntil;
     private Long returnDate;
-
 }

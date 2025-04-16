@@ -11,6 +11,8 @@ import {getFullUrl} from "../../utils/qr.jsx";
 import {setAlert} from "../../utils/alert.jsx";
 import {CollectionDTO, ItemDTO} from "../../propTypes/Collection.jsx";
 import PropTypes from "prop-types";
+import ShowModal from "../modals/ShowModal.jsx";
+import ToolTip from "../ToolTip.jsx";
 
 function IndividualTable({collection, items, reload}) {
     const modalContextProvider = useContext(GlobalModalContext);
@@ -135,12 +137,15 @@ function IndividualTable({collection, items, reload}) {
                 Manage
             </a>
             <div className="d-none d-md-block">
-                <ConfirmationModal buttonText="Delete item" buttonClasses="btn btn-outline-danger me-2"
-                                   apiHelper={deleteItemRequest} pathExtension={item.id}
-                                   onCompleted={finishedDeleting}>
-                    Are you sure you want to remove this item?
-                    This will <b>permanently</b> delete its borrow history!
-                </ConfirmationModal>
+                <ToolTip title="Delete item" id={`IndividualItemTable-DeleteItem-${item.id}`}>
+                    <ConfirmationModal buttonText={<i className="bi bi-trash-fill"></i>}
+                                       buttonClasses="btn btn-outline-danger me-2"
+                                       apiHelper={deleteItemRequest} pathExtension={item.id}
+                                       onCompleted={finishedDeleting}>
+                        Are you sure you want to remove this item?
+                        This will <b>permanently</b> delete its borrow and damage history!
+                    </ConfirmationModal>
+                </ToolTip>
             </div>
         </>;
     }
@@ -173,7 +178,19 @@ function IndividualTable({collection, items, reload}) {
                                     <IndividualButton item={item} itemName={items.name}/>
                                     <ManageIndividualButton item={item}/>
                                     <QrButton value={getFullUrl() + "?itemId=" + item.id}
+                                              id={`IndividualItemTable-${item.id}`}
                                               hint="QR code for individual item"/>
+                                    <ToolTip title="View borrow history" className="mx-auto mt-1 ms-md-2 mt-md-0"
+                                             id={`IndividualItemTable-HistoryHint-${item.id}`}>
+                                        <ShowModal modalId="Collection.History.Modal" data={{
+                                            isIndividual: true,
+                                            itemId: item.id,
+                                            collectionId: collection.id,
+                                            collectionName: collection.name
+                                        }}>
+                                            <i className="bi bi-clock-history"></i>
+                                        </ShowModal>
+                                    </ToolTip>
                                 </div>
                             </li>
                         );

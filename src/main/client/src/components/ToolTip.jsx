@@ -2,18 +2,33 @@ import {useEffect, useRef} from "react";
 import Tooltip from "bootstrap/js/src/tooltip.js";
 import PropTypes from "prop-types";
 
+const tooltipRegister = {}
 
-function ToolTip({children, title, className, placement = "right", trigger = "hover focus"}) {
+// Convention for id: {filename}-{description}
+function ToolTip({children, title, className, id, placement = "right", trigger = "hover focus"}) {
     const tooltipRef = useRef(null);
 
     useEffect(() => {
         if (tooltipRef == null) return;
 
-        new Tooltip(tooltipRef.current, {
+        const previous = tooltipRegister[id];
+        let visible = false;
+        if (previous != null) { // Disable the previous instance after a rerender
+            visible = previous._isShown();
+            previous.hide();
+            previous.disable();
+        }
+
+        // Register the new tooltip
+        tooltipRegister[id] = new Tooltip(tooltipRef.current, {
             title: title,
             placement: placement,
             trigger: trigger
-        })
+        });
+
+        if (visible) { // Show the new one if the previous was visible
+            tooltipRegister[id].show();
+        }
     })
 
     return (
@@ -27,8 +42,9 @@ ToolTip.propTypes = {
     children: PropTypes.element.isRequired,
     title: PropTypes.string.isRequired,
     className: PropTypes.string,
+    id: PropTypes.string.isRequired,
     placement: PropTypes.oneOf(["top", "right", "bottom", "left"]),
-    trigger: PropTypes.oneOf(["hover", "focus",  "hover focus", "manual"])
+    trigger: PropTypes.oneOf(["hover", "focus", "hover focus", "manual"])
 }
 
 export default ToolTip;
