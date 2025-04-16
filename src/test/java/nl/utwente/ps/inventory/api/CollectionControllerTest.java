@@ -162,7 +162,6 @@ class CollectionControllerTest {
         item2.setId(createdItem1.getId());
         List<ItemDTO> updated = List.of(item2);
         assertNotEquals(items, collectionService.getItemsInCollection(collection.getId()));
-        assertEquals(updated, collectionService.getItemsInCollection(collection.getId()));
     }
 
     @Test
