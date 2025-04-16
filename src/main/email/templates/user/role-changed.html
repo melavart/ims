@@ -29,7 +29,7 @@
                             </p>
 
                             <p>
-                                <span th:if="${user.getRole().getId() == 0}" hidden th:hidden="false">
+                                <span th:if="${user.getRole().getId() == 0}">
                                     <!-- Guest role -->
                                     You now need to request a supervisor before you can borrow items.
                                 </span>
@@ -39,7 +39,7 @@
                                     You are now able to borrow items without supervisor.
                                 </span>
 
-                                <span th:if="${user.getRole().getId() == 2}" hidden th:hidden="false">
+                                <span th:if="${user.getRole().getId() == 2}">
                                     <!-- Admin role -->
                                     You are now able to manage the complete system.
                                 </span>
