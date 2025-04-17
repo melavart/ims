@@ -139,10 +139,11 @@ public class BorrowRequestService {
     @Transactional
     public BorrowRequestDTO denyBorrowRequest(Integer requestId, Integer employeeId) {
         BorrowRequestDTO request = changeBorrowRequestStatus(requestId, employeeId, ResponseStatus.REJECTED);
+        Integer guestId = request.getGuestId();
 
         // only get the non returned items
         List<BorrowItemDTO> borrowedItems = getAllNonReturnedBorrowItemsByRequestId(requestId);
-        borrowItemService.returnBorrowedItems(employeeId, borrowedItems);
+        borrowItemService.returnBorrowedItems(guestId, borrowedItems);
 
         return request;
     }
