@@ -3,8 +3,10 @@ import useGetBorrowedItems from "../hooks/queries/useGetBorrowedItems";
 import { useGetReturnedItems } from "../hooks/queries/useGetBorrowedItems";
 import {useEffect} from "react";
 import {UnixToString} from "../utils/date.jsx";
+import { useRemoveUser } from "../hooks/queries/useUser.jsx";
 
 function BorrowInfo({index, itemId, itemName, quantity, borrowDate}) {
+
 
     return (
         <tr key={index}>
@@ -36,6 +38,7 @@ function UserModal({name = "", userID = "", mail = "", id}) {
 
     const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetBorrowedItems();
     const {jsonReturns, fetchReturnedItems, loadingReturns} = useGetReturnedItems();
+    const {removeUser, removing} = useRemoveUser();
 
     useEffect(() => {
         if (id) {
@@ -59,7 +62,8 @@ function UserModal({name = "", userID = "", mail = "", id}) {
                             <div className="fw-bold">University ID</div>
                             {userID}
                             <div className="fw-bold mt-3">User Mail</div>
-                            {mail}
+                            {mail}                            
+
                             <div className="fw-bold mt-3">Borrowed Items</div>
                             <table className="table table-hover table-transparent mx-auto"
                                    style={{width: "90%"}}>
@@ -132,6 +136,15 @@ function UserModal({name = "", userID = "", mail = "", id}) {
                             </table>
 
 
+                        <div className="fw-bold mt-3">Remove user from the system</div>
+                        <button className="btn btn-outline-primary mx-1 my-1" type="button"
+                        disabled={removing}
+                                        onClick={() => {
+                                            removeUser(id);
+                                        }}>
+                                            <i className="bi bi-trash"/>
+                                    Warning! Delete user from the system.
+                        </button>
                         </div>
                         <div className="modal-footer">
                             <button type="button" className="btn btn-secondary px-3" data-bs-dismiss="modal">Close

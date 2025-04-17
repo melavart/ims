@@ -2,6 +2,8 @@ import {useContext, useState} from "react";
 import {GlobalContext} from "../../pages/Layout.jsx";
 import {setAlert} from "../../utils/alert.jsx";
 import getApiUrl from "../../utils/dev.jsx";
+import ApiRequestData from "../../utils/api";
+
 
 
 //returns the items that are borrowed by a given user 
@@ -167,7 +169,7 @@ const useGetUsersWithBorrowedItems = () => {
 
 export {useGetUsersWithBorrowedItems};
 
-
+// used to return a borrowed item
 const useReturnBorrowedItem = () => {
     const {session} = useContext(GlobalContext);
     const [returning, setReturning] = useState(false);
@@ -219,3 +221,64 @@ const useReturnBorrowedItem = () => {
 };
 
 export {useReturnBorrowedItem};
+
+//report an item as damaged
+const useReportDamagedItem = () => {
+    const { session } = useContext(GlobalContext);
+    const [reporting, setReporting] = useState(false);
+
+    const reportDamagedItem = async (damageDescription, itemState, quantity, borrowItemId) => {
+
+        setReporting(true);
+        try {
+
+          
+            const response = await fetch(getApiUrl(`/api/borrowItems/borrowedItem?borrowedItemId=${borrowItemId}`), {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + session.session.token
+                }
+            });
+
+            if (!response.ok) {
+                setAlert("warning", `Failed to report damage. Details: ${response.status}`);
+                return;
+            }
+
+            setAlert("success", "Item successfully reported as damaged.");
+            const data = await response.json();
+            const requestBody = {
+                description: damageDescription, 
+                damageCondition: itemState, 
+                reportedDate: Date.now(), 
+                quantity: quantity,
+                borrowId: data.id
+            };
+
+
+            const damageResponse = await fetch(getApiUrl(`/api/damage/`), {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + session.session.token
+                },
+                body: JSON.stringify(requestBody), 
+            });
+
+            if (!damageResponse.ok) {
+                setAlert("warning", `Failed to report damage. Details: ${damageResponse.status}`);
+                return;
+            }
+        } catch (error) {
+            setAlert("error", `An unexpected error occurred. Details: ${error}`);
+        } finally {
+            setReporting(false);
+        }
+
+    };
+
+    return { reportDamagedItem, reporting };
+};
+
+export { useReportDamagedItem };

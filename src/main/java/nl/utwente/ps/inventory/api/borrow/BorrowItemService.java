@@ -57,8 +57,9 @@ public class BorrowItemService {
     }
 
     public BorrowItemDTO getBorrowItemByItemId(Integer id) {
-        BorrowItem borrowItem = borrowItemRepository.findBorrowItemByItemId(id);
-        return borrowItemMapper.toDTO(borrowItem);
+        BaseCollectionDTO collection = itemService.getItemById(id).getItemCollection();
+        List<BorrowItem> borrowItem = borrowItemRepository.findAllByItemCollectionIdAndItemIdOrderByIdDesc(collection.getId(),id);
+        return borrowItemMapper.toDTO(borrowItem.getFirst());
     }
 
     @Transactional

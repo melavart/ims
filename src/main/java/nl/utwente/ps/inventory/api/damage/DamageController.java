@@ -60,6 +60,11 @@ public class DamageController {
         return damageService.getDamageReportById(reportId);
     }
 
+    @GetMapping("/{collectionId}/{itemId}")
+    public List<ItemDamageDTO> getDamageReportByItem(@PathVariable Integer collectionId,@PathVariable Integer itemId) {
+        return damageService.getDamageReportsByItemId(collectionId, itemId);
+    }
+
     /**
      * Deletes a collection by its identifier
      *
