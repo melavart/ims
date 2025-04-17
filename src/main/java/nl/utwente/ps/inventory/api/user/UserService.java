@@ -101,7 +101,9 @@ public class UserService {
             throw new UserAlreadyExistsException("You are the last remaining admin, there should be at least one admin");
         }
 
-        User user = userMapper.toEntity(userDTO);
+        User user = userRepository.findById(id).
+                orElseThrow(() -> new UserNotFoundException(id));
+
         user.setRole(roleMapper.toEntity(roleDTO));
         return userMapper.toDTO(userRepository.save(user));
     }

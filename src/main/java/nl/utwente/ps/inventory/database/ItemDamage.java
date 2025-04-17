@@ -10,6 +10,7 @@ import lombok.*;
 @Table(name = "ItemDamage")
 @AllArgsConstructor
 @NoArgsConstructor
+@ToString
 public class ItemDamage {
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
