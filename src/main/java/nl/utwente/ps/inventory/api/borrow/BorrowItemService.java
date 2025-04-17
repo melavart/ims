@@ -13,6 +13,7 @@ import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.repository.BorrowItemRepository;
 import nl.utwente.ps.inventory.utils.UnixTime;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-@RequiredArgsConstructor
 public class BorrowItemService {
 
     private final ItemService itemService;
@@ -33,6 +33,16 @@ public class BorrowItemService {
     private final UserMapper userMapper;
     private final BorrowRequestService borrowRequestService;
 
+    public BorrowItemService(ItemService itemService, CollectionService itemCollectionService, BorrowItemRepository borrowItemRepository, BorrowItemMapper borrowItemMapper, UserService userService, CollectionService collectionService, UserMapper userMapper, @Lazy BorrowRequestService borrowRequestService) {
+        this.itemService = itemService;
+        this.itemCollectionService = itemCollectionService;
+        this.borrowItemRepository = borrowItemRepository;
+        this.borrowItemMapper = borrowItemMapper;
+        this.userService = userService;
+        this.collectionService = collectionService;
+        this.userMapper = userMapper;
+        this.borrowRequestService = borrowRequestService;
+    }
 
     @Transactional
     public List<BorrowItemDTO> getBorrowedItemsByUser(Integer userId) {
