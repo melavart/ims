@@ -8,6 +8,8 @@ import {getHtmlDamage} from "../../utils/enums.jsx";
 import getApiUrl from "../../utils/dev.jsx";
 import {GlobalContext} from "../../pages/Layout.jsx";
 
+const pageSize = 25;
+
 function createHistoryRow(element, emails) {
     if (element.type === "history") {
         return (<li className="list-group-item d-flex justify-content-between align-items-start">
@@ -68,7 +70,7 @@ function ViewHistoryTable({borrowHistoryRequest, damageHistoryRequest, page}) {
             i++;
         }
 
-        if (skipped < page * 25) {
+        if (skipped < page * pageSize) {
             skipped++;
             continue;
         }
@@ -87,8 +89,7 @@ function ViewHistoryTable({borrowHistoryRequest, damageHistoryRequest, page}) {
                     response.json().then(json => {
                         emails.emails[borrow.userId] = json.email
                         setEmails({
-                            update: emails.update,
-                            emails: emails.emails
+                            update: emails.update, emails: emails.emails
                         })
 
                         console.log(emails);
@@ -99,7 +100,7 @@ function ViewHistoryTable({borrowHistoryRequest, damageHistoryRequest, page}) {
 
         displayElements.push(current);
 
-        if (displayElements.length > 25) {
+        if (displayElements.length >= pageSize) {
             break;
         }
     }
@@ -124,15 +125,11 @@ function ViewHistoryModal() {
     const damageHistoryRequest = new ApiRequestData("/api/damage/", "GET", true);
     const [page, setPage] = useState(0);
     const [damage, setDamage] = useState({
-        itemId: null,
-        collectionId: null,
+        itemId: null, collectionId: null,
     });
 
     const context = useContext(GlobalModalContext).createContext("Collection.History.Modal", {
-        isIndividual: null,
-        itemId: null,
-        collectionId: null,
-        collectionName: null
+        isIndividual: null, itemId: null, collectionId: null, collectionName: null
     });
 
     function handleResponse(response) {
@@ -155,62 +152,50 @@ function ViewHistoryModal() {
         setPage(0);
     }
 
-    const hasNextPage = borrowHistoryRequest.hasData() && damageHistoryRequest.hasData() &&
-        25 * page < borrowHistoryRequest.response().length + damageHistoryRequest.response().length;
+    const damageCount = damageHistoryRequest.hasData() ? damageHistoryRequest.response().length : 0;
+    const hasNextPage = borrowHistoryRequest.hasData() && pageSize * (page + 1) < borrowHistoryRequest.response().length + damageCount;
 
     return (<div className="modal fade" id="viewHistoryModal" tabIndex="-1" aria-labelledby="viewHistoryModal"
                  aria-hidden="true"
                  ref={context.modalRef}>
-            <div className="modal-dialog">
-                <div className="modal-content">
-                    <div className="modal-header">
-                        <h1 className="modal-title fs-5" id="viewHistoryModal">
-                            View history for {context.data.collectionName}
-                        </h1>
-                        <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-                    </div>
-                    <div className="modal-body">
-                        {
-                            borrowHistoryRequest.hasData() && (damageHistoryRequest.hasData() || !context.data.isIndividual) ?
-                                <ViewHistoryTable borrowHistoryRequest={borrowHistoryRequest}
-                                                  damageHistoryRequest={damageHistoryRequest}
-                                                  page={page}/> :
-                                <div className="d-flex justify-content-center mb-2">
-                                    <div className="spinner-border text-primary me-2" role="status">
-                                        <span className="visually-hidden">Loading...</span>
-                                    </div>
-                                    <span className="my-auto">
+        <div className="modal-dialog modal-dialog-scrollable">
+            <div className="modal-content">
+                <div className="modal-header">
+                    <h1 className="modal-title fs-5" id="viewHistoryModal">
+                        View history for {context.data.collectionName}
+                    </h1>
+                    <button type="button" className="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div className="modal-body">
+                    {borrowHistoryRequest.hasData() && (damageHistoryRequest.hasData() || !context.data.isIndividual) ?
+                        <ViewHistoryTable borrowHistoryRequest={borrowHistoryRequest}
+                                          damageHistoryRequest={damageHistoryRequest}
+                                          page={page}/> : <div className="d-flex justify-content-center mb-2">
+                            <div className="spinner-border text-primary me-2" role="status">
+                                <span className="visually-hidden">Loading...</span>
+                            </div>
+                            <span className="my-auto">
                                         Loading...
                                     </span>
-                                </div>
-                        }
-                        <div className="modal-footer">
-                            <nav aria-label="Page navigation example">
-                                <ul className="pagination">
-                                    {
-                                        page === 0 ? <></> :
-                                            <li className="page-item">
-                                                <a className="page-link" onClick={() => setPage(page - 1)}>Previous</a>
-                                            </li>
-                                    }
-                                    {
-                                        hasNextPage ?
-                                            <li className="page-item">
-                                                <a className="page-link" onClick={() => setPage(page + 1)}>Next</a>
-                                            </li> :
-                                            <></>
-                                    }
-                                </ul>
-                            </nav>
-                            <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
-                                Close
-                            </button>
-                        </div>
-                    </div>
+                        </div>}</div>
+                <div className="modal-footer">
+                    <nav aria-label="Page navigation example">
+                        <ul className="pagination mb-0 mt-auto">
+                            {page === 0 ? <></> : <li className="page-item">
+                                <a className="page-link" onClick={() => setPage(page - 1)}>Previous</a>
+                            </li>}
+                            {hasNextPage ? <li className="page-item">
+                                <a className="page-link" onClick={() => setPage(page + 1)}>Next</a>
+                            </li> : <></>}
+                        </ul>
+                    </nav>
+                    <button type="button" className="btn btn-outline-secondary" data-bs-dismiss="modal">
+                        Close
+                    </button>
                 </div>
             </div>
         </div>
-    );
+    </div>);
 }
 
 export default ViewHistoryModal;
