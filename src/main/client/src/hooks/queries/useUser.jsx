@@ -1,6 +1,9 @@
 import ApiRequestData from "../../utils/api";
-import {useEffect} from "react";
+import {useEffect, useContext, useState} from "react";
 import {setAlert} from "../../utils/alert.jsx";
+import { GlobalContext } from "../../pages/Layout.jsx";
+import getApiUrl from "../../utils/dev.jsx";
+
 
 function useUser() {
     const apiData = new ApiRequestData("/api/user/", "GET", false, false);
@@ -27,7 +30,7 @@ export default useUser;
 
 const changeRole = async (userId, newRole, token) => {
     try {
-        const response = await fetch(`http://localhost:8080/api/user/${userId}/role`, {
+        const response = await fetch(getApiUrl(`/api/user/${userId}/role`), {
             method: "PUT",
             headers: {
                 "Content-Type": "application/json",
@@ -50,4 +53,36 @@ const changeRole = async (userId, newRole, token) => {
 
 };
 export {changeRole}
+
+const useRemoveUser = () => {
+    const {session} = useContext(GlobalContext);
+    const [removing, setRemoving] = useState(false);
+
+    const removeUser = async (userId) => {
+        try {
+        const response = await fetch(getApiUrl(`/api/user/${userId}`), {
+            method: "DELETE",
+            headers: {
+                "Content-Type": "application/json",
+                "Authorization": `Bearer ${session.session.token}`
+            }
+        });
+
+        if (!response.ok) {
+            const errorMessage = await response.text();
+            setAlert('Info',`Unable to remove user. Details: ${response.status} and ${errorMessage}`);
+        }
+
+        if (response.ok) {
+            setAlert("success", "User removed successfully!");
+        }
+    } catch (error) {
+        setAlert("error", `An unexpected error occurred. Details: ${error}`);
+    }finally {
+        setRemoving(false);
+    }}
+    return {removeUser, removing}
+
+};
+export {useRemoveUser}
 
