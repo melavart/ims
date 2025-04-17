@@ -30,28 +30,10 @@ public class BorrowRequestService {
     private final BorrowItemService borrowItemService;
     private final BorrowRequestRepository borrowRequestRepository;
     private final BorrowRequestMapper borrowRequestMapper;
-    private final UserRepository userRepository;
     private final SupervisorService supervisorService;
     private final BorrowItemMapper borrowItemMapper;
     private final BorrowItemRepository borrowItemRepository;
 
-    public BorrowRequest convertDtoToEntity(BorrowRequestDTO borrowRequestDTO) {
-        BorrowRequest borrowRequest = borrowRequestMapper.toEntity(borrowRequestDTO);
-        User user = userRepository.findById(borrowRequestDTO.getGuestId()).orElse(null);
-        if (user == null) {
-            throw new UserNotFoundException(borrowRequestDTO.getGuestId());
-        }
-        borrowRequest.setGuest(user);
-        User supervisor = userRepository.findById(borrowRequestDTO.getEmployeeId()).orElse(null);
-        if (supervisor == null) {
-            throw new UserNotFoundException(borrowRequestDTO.getGuestId());
-        } else if (supervisor.getRole() == Role.GUEST) {
-            throw new IllegalArgumentException("Supervisor must have the role 'employee' or 'admin'.");
-        }
-        borrowRequest.setEmployee(supervisor);
-
-        return borrowRequest;
-    }
 
     /**
      * Get all borrow requests from the given guest with the provided status
