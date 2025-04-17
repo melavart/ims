@@ -1,6 +1,8 @@
 package nl.utwente.ps.inventory.api.user;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
+import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.exception.*;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.database.Role;
@@ -10,6 +12,7 @@ import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.middleware.JwtService;
 import nl.utwente.ps.inventory.repository.UserRepository;
 import org.apache.commons.lang3.StringUtils;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.http.ResponseEntity;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -23,6 +26,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class UserService {
@@ -37,8 +41,9 @@ public class UserService {
 
     // <email, <token, expireDate>>
     private final HashMap<String, JwtService.OtpExpirationMapping> otpMapping = new HashMap<>();
+    private final BorrowItemService borrowItemService;
 
-    public UserService(UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, CustomUserDetailsService userDetailsService) {
+    public UserService(UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, CustomUserDetailsService userDetailsService, @Lazy BorrowItemService borrowItemService) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.roleMapper = roleMapper;
@@ -46,6 +51,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.userDetailsService = userDetailsService;
+        this.borrowItemService = borrowItemService;
     }
 
     private UserNotFoundException getEmailNotFoundResponse(String email) {
@@ -87,12 +93,19 @@ public class UserService {
 
     @Transactional
     public UserDTO updateUserRole(RoleDTO roleDTO, Integer id) {
-        return userRepository.findById(id)
-                .map(user -> {
-                    user.setRole(roleMapper.toEntity(roleDTO));
-                    return userMapper.toDTO(userRepository.save(user));
-                })
-                .orElseThrow(() -> new UserNotFoundException(id));
+        UserDTO userDTO = findUserById(id);
+
+        // user to change is an admin, and their new role is not an admin
+        // this is only possible if another user is an admin
+        if (userDTO.getRole().equals(Role.ADMIN) && !roleDTO.getId().equals(Role.ADMIN.getId()) && !canRemoveAdmin()) {
+            throw new UserAlreadyExistsException("You are the last remaining admin, there should be at least one admin");
+        }
+
+        User user = userRepository.findById(id).
+                orElseThrow(() -> new UserNotFoundException(id));
+
+        user.setRole(roleMapper.toEntity(roleDTO));
+        return userMapper.toDTO(userRepository.save(user));
     }
 
     @Transactional
@@ -258,10 +271,23 @@ public class UserService {
     @Transactional
     public void deleteUser(Integer userId) {
         UserDTO user = findUserById(userId);
-        if (user.getRole().equals(Role.ADMIN) && findUsersByRoleId(Role.ADMIN.getValue()).size() <= 1)  {
+        if (user.getRole().equals(Role.ADMIN) && !canRemoveAdmin())  {
             throw new UserAlreadyExistsException("You are the last remaining admin, theres should be at least one admin");
         }
+
+        // return all items the user has borrowed
+        List<BorrowItemDTO> borrowedItems = borrowItemService.getBorrowedItemsByUser(userId);
+        borrowItemService.returnBorrowedItems(userId, borrowedItems);
+
         userRepository.delete(userMapper.toEntity(user));
+    }
+
+    /**
+     * Check if it is safe to remove an admin from the system
+     * @return if an admin can be removed
+     */
+    private boolean canRemoveAdmin() {
+        return findUsersByRoleId(Role.ADMIN.getValue()).size() > 1;
     }
 
     @Transactional

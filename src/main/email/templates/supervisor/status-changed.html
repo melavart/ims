@@ -28,14 +28,14 @@
                             <p>Dear <span th:text="${user.getFullName()}">User</span>,</p>
 
                             <p>
-                                The status of your supervisor request for <span th:text="${employee.getFullName()}">Supervisor</span> has been updated.
+                                The status of your supervisor request to <span th:text="${employee.getFullName()}">Supervisor</span> has been updated.
                             </p>
 
                             <div>
                                 <div th:if="${request.getStatus().getValue().equals(1)}">
                                     <p>
-                                        Your request has been <b>approved</b>! <span th:text="${employee.getFullName()}">Supervisor</span> is now your supervisor,
-                                        and you can start borrowing items. Click on the button below to begin.
+                                        Your request has been <b>approved</b> and <span th:text="${employee.getFullName()}">Supervisor</span> is now your supervisor.
+                                        You can now borrow items, click on the button below to view the inventory.
                                     </p>
 
                                     <table role="presentation" border="0" cellpadding="0" cellspacing="0" class="btn btn-primary">
@@ -68,7 +68,7 @@
                                                 <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                                                     <tbody>
                                                     <tr>
-                                                        <td> <a th:href="${address + '/supervisor'}" target="_blank">Request Supervisor</a> </td>
+                                                        <td> <a th:href="${address + '/supervision'}" target="_blank">Request Supervisor</a> </td>
                                                     </tr>
                                                     </tbody>
                                                 </table>
@@ -98,7 +98,7 @@
                     <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                         <tr>
                             <td class="content-block">
-                                <img class="apple-link" th:src="${assets.get('logo_text')}" src="../../../client/public/logo_text.png" alt="PS Inventory System" width="250" height="90" border="0">
+                                <img class="apple-link" th:src="${assets.get('logo_text')}"  alt="PS Inventory System" width="250" height="90" border="0">
                             </td>
                         </tr>
                     </table>

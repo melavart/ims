@@ -27,12 +27,12 @@
 
                             <p>
                                 As a Guest, you can browse through the inventory, but you’ll need a supervisor to borrow items.
-                                You can request a supervisor directly by clicking <a th:href="${address} + '/supervisors'">here</a>.
+                                You can request a supervisor directly by clicking <a th:href="${address} + '/supervision'">here</a>.
                             </p>
 
                             <p>
                                 If you’re an employee and need full access to the system,
-                                you can request to be promoted to an Employee role by reaching out to an admin.
+                                you can request to be promoted to the Employee role by reaching out to an admin.
                             </p>
 
                             <p>
@@ -47,7 +47,7 @@
                                         <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                                             <tbody>
                                             <tr>
-                                                <td> <a th:href="${address} + '/'" target="_blank">To Login</a> </td>
+                                                <td> <a th:href="${address} + '/onetimelogin'" target="_blank">To Login</a> </td>
                                             </tr>
                                             </tbody>
                                         </table>
@@ -68,7 +68,7 @@
                     <table role="presentation" border="0" cellpadding="0" cellspacing="0">
                         <tr>
                             <td class="content-block">
-                                <img class="apple-link" th:src="${assets.get('logo_text')}" src="../../../client/public/logo_text.png" alt="PS Inventory System" width="250" height="90" border="0">
+                                <img class="apple-link" th:src="${assets.get('logo_text')}"  alt="PS Inventory System" width="250" height="90" border="0">
                             </td>
                         </tr>
                     </table>

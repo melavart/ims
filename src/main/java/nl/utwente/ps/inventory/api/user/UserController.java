@@ -167,6 +167,10 @@ public class UserController {
         return borrowItemService.findUsersWithBorrowItems();
     }
 
+    @GetMapping("/session")
+    UserDTO getUserSession() {
+        return userService.findUserById(userService.getUserIdFromSession());
+    }
 }
 
 
