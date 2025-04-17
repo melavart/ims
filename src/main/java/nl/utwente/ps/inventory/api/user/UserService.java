@@ -1,6 +1,8 @@
 package nl.utwente.ps.inventory.api.user;
 
 import jakarta.servlet.http.HttpServletRequest;
+import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
+import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.exception.*;
 import nl.utwente.ps.inventory.api.role.RoleDTO;
 import nl.utwente.ps.inventory.database.Role;
@@ -37,8 +39,9 @@ public class UserService {
 
     // <email, <token, expireDate>>
     private final HashMap<String, JwtService.OtpExpirationMapping> otpMapping = new HashMap<>();
+    private final BorrowItemService borrowItemService;
 
-    public UserService(UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, CustomUserDetailsService userDetailsService) {
+    public UserService(UserRepository userRepository, UserMapper userMapper, RoleMapper roleMapper, JwtService jwtService, PasswordEncoder passwordEncoder, AuthenticationManager authenticationManager, CustomUserDetailsService userDetailsService, BorrowItemService borrowItemService) {
         this.userRepository = userRepository;
         this.userMapper = userMapper;
         this.roleMapper = roleMapper;
@@ -46,6 +49,7 @@ public class UserService {
         this.passwordEncoder = passwordEncoder;
         this.authenticationManager = authenticationManager;
         this.userDetailsService = userDetailsService;
+        this.borrowItemService = borrowItemService;
     }
 
     private UserNotFoundException getEmailNotFoundResponse(String email) {
@@ -261,6 +265,11 @@ public class UserService {
         if (user.getRole().equals(Role.ADMIN) && findUsersByRoleId(Role.ADMIN.getValue()).size() <= 1)  {
             throw new UserAlreadyExistsException("You are the last remaining admin, theres should be at least one admin");
         }
+
+        // return all items the user has borrowed
+        List<BorrowItemDTO> borrowedItems = borrowItemService.getBorrowedItemsByUser(userId);
+        borrowItemService.returnBorrowedItems(userId, borrowedItems);
+
         userRepository.delete(userMapper.toEntity(user));
     }
 
