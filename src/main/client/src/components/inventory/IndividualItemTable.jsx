@@ -178,17 +178,21 @@ function IndividualTable({collection, items, reload}) {
                                     <QrButton value={getFullUrl() + "?itemId=" + item.id}
                                               id={`IndividualItemTable-${item.id}`}
                                               hint="QR code for individual item"/>
-                                    <ToolTip title="View borrow history" className="mx-auto mt-1 ms-md-2 mt-md-0"
-                                             id={`IndividualItemTable-HistoryHint-${item.id}`}>
-                                        <ShowModal modalId="Collection.History.Modal" data={{
-                                            isIndividual: true,
-                                            itemId: item.id,
-                                            collectionId: collection.id,
-                                            collectionName: collection.name
-                                        }}>
-                                            <i className="bi bi-clock-history"></i>
-                                        </ShowModal>
-                                    </ToolTip>
+                                    {
+                                        session.isAdmin() ?
+                                            <ToolTip title="View borrow history"
+                                                     className="mx-auto mt-1 ms-md-2 mt-md-0"
+                                                     id={`IndividualItemTable-HistoryHint-${item.id}`}>
+                                                <ShowModal modalId="Collection.History.Modal" data={{
+                                                    isIndividual: true,
+                                                    itemId: item.id,
+                                                    collectionId: collection.id,
+                                                    collectionName: collection.name
+                                                }}>
+                                                    <i className="bi bi-clock-history"></i>
+                                                </ShowModal>
+                                            </ToolTip> : <></>
+                                    }
                                 </div>
                             </li>
                         );

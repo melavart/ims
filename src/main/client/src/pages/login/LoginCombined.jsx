@@ -21,11 +21,11 @@ function LoginCombined() {
         setMenu(nextMenu);
     };
 
-    const [newPsw, setNewPsw] = useState(true);
+
     const [searchParams] = useSearchParams();
     const token = searchParams.get("token");
     const mail = searchParams.get("email");
-    console.log('mail is ', email)
+
     if (mail && token) {
         console.log("arrived here")
         return <SetNewPassword/>;

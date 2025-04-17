@@ -1,12 +1,16 @@
 package nl.utwente.ps.inventory.api.damage;
 
+import jakarta.validation.constraints.NotBlank;
+import lombok.NonNull;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 import nl.utwente.ps.inventory.api.borrow.BorrowItemService;
 import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
 import nl.utwente.ps.inventory.api.collection.ItemService;
+import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
 import nl.utwente.ps.inventory.api.exception.DamageReportNotFoundException;
+import nl.utwente.ps.inventory.api.exception.ItemNotFoundException;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
 import nl.utwente.ps.inventory.database.ItemCondition;
 import nl.utwente.ps.inventory.database.ItemDamage;
@@ -16,6 +20,7 @@ import nl.utwente.ps.inventory.repository.ItemDamageRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.ArrayList;
 import java.util.List;
 import java.util.Optional;
 
@@ -93,6 +98,22 @@ public class DamageService {
         else if (collection.getType() == ItemCollectionType.BULK) {
             collection.setAvailableQuantity(collection.getAvailableQuantity() - createDamageReport.getQuantity());
         }
+    }
+
+    @Transactional
+    public List<ItemDamageDTO> getDamageReportsByItemId(@NonNull Integer collectionId,Integer itemId) {
+        List<BorrowItemDTO> borrowsItem = borrowService.getBorrowItemHistory(collectionId, itemId);
+        List<ItemDamage> damages = new ArrayList<>();
+        for (BorrowItemDTO borrowItem : borrowsItem) {
+            try {
+                List<ItemDamage> reportsBorrow = damageRepository.findAllByBorrowId(borrowItem.getId()).orElseThrow(() -> new DamageReportNotFoundException(""));
+                damages.addAll(reportsBorrow);
+                System.out.println(damages);
+            }catch (Exception e) {
+                //ignore
+            }
+        }
+        return damageMapper.damageToDTOList(damages);
     }
 
     @Transactional

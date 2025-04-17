@@ -7,6 +7,9 @@ import lombok.Setter;
 
 import java.util.List;
 
+/**
+ * ICal calendar object with an RFC 5545 compliant object generator
+ */
 @Getter
 @Setter
 @AllArgsConstructor

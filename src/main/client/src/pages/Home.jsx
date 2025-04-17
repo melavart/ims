@@ -1,22 +1,26 @@
 import HomeButton from "../components/HomeButton.jsx";
 import {ModalContextProvider, GlobalModalContext} from "../utils/modal.jsx";
 import ReturnModal from "../components/modals/ReturnModal.jsx";
+import DamageReportModal from "../components/modals/DamageReportModal.jsx";
 import {useGetOwnBorrowedItems} from "../hooks/queries/useGetBorrowedItems.jsx";
 import {useContext, useEffect} from "react";
 import {UnixToString} from "../utils/date.jsx";
 import { useReturnBorrowedItem } from "../hooks/queries/useGetBorrowedItems.jsx";
+import { useReportDamagedItem } from "../hooks/queries/useGetBorrowedItems.jsx";
 
 const Home = () => {
     const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetOwnBorrowedItems();
     const {returnBorrowedItem, returning} = useReturnBorrowedItem();
+    const {reportDamagedItem, reporting} = useReportDamagedItem();
 
     useEffect(() => {
         fetchBorrowedItems();
     }, []);
 
-    function GeneratedTable( {returnBorrowedItem} ) {
+    function GeneratedTable() {
         const modalContextProvider = useContext(GlobalModalContext);
-        const context = modalContextProvider.getContext("Return.Modal");
+        const returnContext = modalContextProvider.getContext("Return.Modal");
+        const reportContext = modalContextProvider.getContext("Report.Modal");
 
         return (
         <div className="table-responsive">
@@ -48,9 +52,9 @@ const Home = () => {
                                 <td>{item.quantity}</td>
                                 <td>{UnixToString(item.borrowedUntil)}</td>
                                 <td>
-                                    <button className="btn btn-outline-primary" type="button"
+                                    <button className="btn btn-outline-primary text-light mx-1 my-1" type="button"
                                             onClick={() => {
-                                                context.show({
+                                                returnContext.show({
                                                     itemName: item.itemName,
                                                     itemId: item.itemId,
                                                     itemCount: item.quantity,
@@ -59,6 +63,17 @@ const Home = () => {
                                             }}>
                                         Return
                                     </button>
+                                    {item.itemId ? (<button className="btn btn-outline-primary text-light mx-1 my-1" type="button"
+                                            onClick={() => {
+                                                reportContext.show({
+                                                    itemName: item.itemName,
+                                                    itemId: item.itemId,
+                                                    itemCount: item.quantity,
+                                                    borrowItem: item
+                                                });
+                                            }}>
+                                        Report
+                                    </button>) : <></>}
                                 </td>
                             </tr>
                         )})
@@ -78,6 +93,7 @@ const Home = () => {
     return (
         <GlobalModalContext.Provider value={new ModalContextProvider()}>
             <ReturnModal returnBorrowedItem={returnBorrowedItem} returning={returning} onUpdate={() => fetchBorrowedItems()}/>
+            <DamageReportModal reportDamagedItem={reportDamagedItem} reporting={reporting}/>
 
             {/*first half of page with navigation */}
             <div className="d-flex flex-column justify-content-center align-items-center body-primary"
