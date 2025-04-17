@@ -32,9 +32,6 @@ public class BorrowItemService {
     private final CollectionService collectionService;
     private final UserMapper userMapper;
 
-    public BorrowItem convertDTOToEntity(BorrowItemDTO dto) {
-        return borrowItemMapper.toEntity(dto);
-    }
 
     @Transactional
     public List<BorrowItemDTO> getBorrowedItemsByUser(Integer userId) {
@@ -128,7 +125,7 @@ public class BorrowItemService {
             itemCollectionService.updateCollectionAvailableQuantity(itemCollection.getId(), itemCollection.getAvailableQuantity());
         }
 
-        BorrowItem borrowItem = convertDTOToEntity(borrowItemDTO);
+        BorrowItem borrowItem = borrowItemMapper.toEntity(borrowItemDTO);
         BorrowItem savedBorrowItem = borrowItemRepository.save(borrowItem);
 
         return borrowItemMapper.toDTO(savedBorrowItem);

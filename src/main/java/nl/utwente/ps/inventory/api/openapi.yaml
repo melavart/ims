@@ -14,11 +14,10 @@ info:
   title: Inventory Management System for Pervasive Systems
   version: '1.0'
   contact:
-    name: John Doe
-    email: johndoe@example.com
-    url: 'https://www.johndoe.com'
+    name: Melania Vartic
+    email: melavart.d@gmail.com
 servers:
-  - url: 'https://127.0.0.1:8080'
+  - url: 'https://127.0.0.1:8080/api'
 tags:
   - description: Operations related to borrowing process
     name: borrow
@@ -32,8 +31,17 @@ tags:
     name: request
   - description: Operations related to users management
     name: users
+  - description: Operations related to email sending
+    name: email
+  - description: Operations related to hardware specifications (variables)
+    name: variable
+  - description: Operations related to ordering of hardware by admins
+    name: order
+  - description: Operations related to management of projects within Pervasive Systems
+    name: projects
+
 paths:
-  /users:
+  /user/:
     get:
       description: Returns a response containing a status code and a list of all users
       operationId: getAllUsers
@@ -52,7 +60,7 @@ paths:
       tags:
         - users
 
-  '/users/{userId}':
+  '/user/{userId}':
     get:
       description: Fetches the information of a user whose id is received via a path parameter.
       operationId: getUserById

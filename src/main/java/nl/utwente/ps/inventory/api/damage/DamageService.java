@@ -108,6 +108,7 @@ public class DamageService {
             try {
                 List<ItemDamage> reportsBorrow = damageRepository.findAllByBorrowId(borrowItem.getId()).orElseThrow(() -> new DamageReportNotFoundException(""));
                 damages.addAll(reportsBorrow);
+                System.out.println(damages);
             }catch (Exception e) {
                 //ignore
             }

@@ -7,7 +7,7 @@ import org.mapstruct.Mapper;
 
 import java.util.List;
 
-@Mapper(componentModel = "spring", uses = {CollectionMapper.class, ItemMapper.class, CategoryMapper.class})
+@Mapper(componentModel = "spring", uses = {CollectionMapper.class, ItemMapper.class, CategoryMapper.class, BorrowItemMapper.class})
 public interface ItemDamageMapper {
     ItemDamageDTO damageToDamageDTO(ItemDamage itemDamage);
 
