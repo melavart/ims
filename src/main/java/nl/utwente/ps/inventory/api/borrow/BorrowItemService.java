@@ -31,6 +31,7 @@ public class BorrowItemService {
     private final UserService userService;
     private final CollectionService collectionService;
     private final UserMapper userMapper;
+    private final BorrowRequestService borrowRequestService;
 
     public BorrowItem convertDTOToEntity(BorrowItemDTO dto) {
         return borrowItemMapper.toEntity(dto);
@@ -39,27 +40,55 @@ public class BorrowItemService {
     @Transactional
     public List<BorrowItemDTO> getBorrowedItemsByUser(Integer userId) {
         UserDTO user = userService.findUserById(userId);
-        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserIdAndReturnDateIsNull(user.getId()));
+        List<BorrowItemDTO> borrowItems = borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserIdAndReturnDateIsNull(user.getId()));
+        for(int i = 0; i < borrowItems.size(); i++) {
+            BorrowItemDTO item = borrowItems.get(i);
+            if (item.getRequestId() != null) {
+                BorrowRequestDTO borrowRequest = borrowRequestService.getBorrowRequestById(item.getRequestId());
+                if(borrowRequest.getStatus() != ResponseStatus.APPROVED){
+                    borrowItems.remove(i);
+                }
+            }
+        }
+        return borrowItems;
 
     }
 
     @Transactional
     public List<BorrowItemDTO> getReturnedItemsByUser(Integer userId) {
         UserDTO user = userService.findUserById(userId);
-        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserIdAndReturnDateIsNotNull(user.getId()));
-
+        List<BorrowItemDTO> borrowItems = borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserIdAndReturnDateIsNotNull(user.getId()));
+        for(int i = 0; i < borrowItems.size(); i++) {
+            BorrowItemDTO item = borrowItems.get(i);
+            if (item.getRequestId() != null) {
+                BorrowRequestDTO borrowRequest = borrowRequestService.getBorrowRequestById(item.getRequestId());
+                if(borrowRequest.getStatus() != ResponseStatus.APPROVED){
+                    borrowItems.remove(i);
+                }
+            }
+        }
+        return borrowItems;
     }
 
     public BorrowItemDTO getBorrowItemById(Integer id) {
         BorrowItem borrowItem = borrowItemRepository.findById(id)
                 .orElseThrow(() -> new BorrowItemNotFoundException(id));
+        if(borrowItem.getRequest() != null && borrowItem.getRequest().getStatus() != ResponseStatus.APPROVED) {
+            return null;
+        }
         return borrowItemMapper.toDTO(borrowItem);
     }
 
     public BorrowItemDTO getBorrowItemByItemId(Integer id) {
         BaseCollectionDTO collection = itemService.getItemById(id).getItemCollection();
-        List<BorrowItem> borrowItem = borrowItemRepository.findAllByItemCollectionIdAndItemIdOrderByIdDesc(collection.getId(),id);
-        return borrowItemMapper.toDTO(borrowItem.getFirst());
+        List<BorrowItem> borrowItems = borrowItemRepository.findAllByItemCollectionIdAndItemIdOrderByIdDesc(collection.getId(),id);
+        for(int i = 0; i < borrowItems.size(); i++) {
+            BorrowItem item = borrowItems.get(i);
+            if (item.getRequest() != null && item.getRequest().getStatus() != ResponseStatus.APPROVED) {
+                borrowItems.remove(i);
+            }
+        }
+        return borrowItemMapper.toDTO(borrowItems.getFirst());
     }
 
     @Transactional
