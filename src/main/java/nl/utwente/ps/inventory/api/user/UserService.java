@@ -25,6 +25,7 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.List;
+import java.util.Objects;
 
 @Service
 public class UserService {
@@ -91,12 +92,17 @@ public class UserService {
 
     @Transactional
     public UserDTO updateUserRole(RoleDTO roleDTO, Integer id) {
-        return userRepository.findById(id)
-                .map(user -> {
-                    user.setRole(roleMapper.toEntity(roleDTO));
-                    return userMapper.toDTO(userRepository.save(user));
-                })
-                .orElseThrow(() -> new UserNotFoundException(id));
+        UserDTO userDTO = findUserById(id);
+
+        // user to change is an admin, and their new role is not an admin
+        // this is only possible if another user is an admin
+        if (userDTO.getRole().equals(Role.ADMIN) && !roleDTO.getId().equals(Role.ADMIN.getId()) && !canRemoveAdmin()) {
+            throw new UserAlreadyExistsException("You are the last remaining admin, there should be at least one admin");
+        }
+
+        User user = userMapper.toEntity(userDTO);
+        user.setRole(roleMapper.toEntity(roleDTO));
+        return userMapper.toDTO(userRepository.save(user));
     }
 
     @Transactional
@@ -262,7 +268,7 @@ public class UserService {
     @Transactional
     public void deleteUser(Integer userId) {
         UserDTO user = findUserById(userId);
-        if (user.getRole().equals(Role.ADMIN) && findUsersByRoleId(Role.ADMIN.getValue()).size() <= 1)  {
+        if (user.getRole().equals(Role.ADMIN) && !canRemoveAdmin())  {
             throw new UserAlreadyExistsException("You are the last remaining admin, theres should be at least one admin");
         }
 
@@ -271,6 +277,14 @@ public class UserService {
         borrowItemService.returnBorrowedItems(userId, borrowedItems);
 
         userRepository.delete(userMapper.toEntity(user));
+    }
+
+    /**
+     * Check if it is safe to remove an admin from the system
+     * @return if an admin can be removed
+     */
+    private boolean canRemoveAdmin() {
+        return findUsersByRoleId(Role.ADMIN.getValue()).size() > 1;
     }
 
     @Transactional
