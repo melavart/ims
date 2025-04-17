@@ -24,7 +24,7 @@ function createHistoryRow(element, emails) {
     return (<li className="list-group-item d-flex justify-content-between align-items-start">
         <div className="mx-auto">
             <div className="fw-bold">Damage report</div>
-            Borrowed by: {emails[element.info.userId]}<br/>
+            Borrowed by: {emails[element.info.borrow.userId]}<br/>
             Severity: {getHtmlDamage(element.info.damageCondition)}<br/>
             Report date: {UnixToString(element.info.reportedDate)}<br/>
             Description from user: <br/>{element.info.description}
