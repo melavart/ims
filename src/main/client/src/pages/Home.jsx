@@ -52,7 +52,7 @@ const Home = () => {
                                 <td>{item.quantity}</td>
                                 <td>{UnixToString(item.borrowedUntil)}</td>
                                 <td>
-                                    <button className="btn btn-outline-primary mx-1 my-1" type="button"
+                                    <button className="btn btn-outline-primary text-light mx-1 my-1" type="button"
                                             onClick={() => {
                                                 returnContext.show({
                                                     itemName: item.itemName,
@@ -63,7 +63,7 @@ const Home = () => {
                                             }}>
                                         Return
                                     </button>
-                                    {item.itemId ? (<button className="btn btn-outline-primary mx-1 my-1" type="button"
+                                    {item.itemId ? (<button className="btn btn-outline-primary text-light mx-1 my-1" type="button"
                                             onClick={() => {
                                                 reportContext.show({
                                                     itemName: item.itemName,
