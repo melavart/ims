@@ -120,9 +120,11 @@ class UserControllerTest {
 
         // test updateUserRole
         RoleDTO newRole = new RoleDTO(1, "Employee");
-        UserDTO employee = userService.updateUserRole(newRole, newUser.getId());
-        assertNotEquals(newUser.getRole(), employee.getRole());
-        assertEquals(1, userService.findUsersByRoleId(guest.getRole().getId()).size());
+        UserDTO employee = userService.updateUserRole(newRole, guest.getId());
+        assertNotEquals(guest.getRole(), employee.getRole());
+        // 0 guests, 1 employee, 1 admin
+        assertEquals(0, userService.findUsersByRoleId(guest.getRole().getId()).size());
+        assertEquals(1, userService.findUsersByRoleId(employee.getRole().getId()).size());
         assertEquals(1, userService.findUsersByRoleId(employee.getRole().getId()).size());
 
         // test validateUserByCredentials
@@ -148,9 +150,16 @@ class UserControllerTest {
         // test findById exception
         Integer nonExistingId = 25;
         UserNotFoundException idNotFoundException = assertThrows(UserNotFoundException.class, () -> {
-            userService.findUserById(25);
+            userService.findUserById(nonExistingId);
         });
         assertTrue(idNotFoundException.getMessage().contains(nonExistingId.toString()));
+
+        // test removing last admin exception
+        UserAlreadyExistsException userAlreadyExistsException = assertThrows(UserAlreadyExistsException.class, () -> {
+            userService.deleteUser(newUser.getId());
+        });
+        assertTrue(userAlreadyExistsException.getMessage().contains("last remaining admin"));
+
     }
 
     @Test

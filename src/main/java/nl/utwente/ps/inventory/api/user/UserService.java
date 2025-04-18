@@ -110,6 +110,9 @@ public class UserService {
 
     @Transactional
     public UserDTO updatePassword(String email, String newPassword) {
+        if (newPassword.length() < 8) {
+            throw new InvalidCredentialsException("Invalid password, a password should be at least 8 characters long");
+        }
         return userRepository.findByEmail(email)
                 .map(user -> {
                     user.setPassword(hashPassword(newPassword));
