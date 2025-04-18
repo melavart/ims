@@ -13,7 +13,9 @@ public class UnixTime {
      */
     public static final Long DAY = 24 * 60 * 60L;
 
-    public static final Long MONTH = 31 * 24 * 60 * 60L;
+    public static final int DAYS_IN_MONTH = 31;
+
+    public static final Long MONTH = DAYS_IN_MONTH * DAY;
 
     private UnixTime() {
     }

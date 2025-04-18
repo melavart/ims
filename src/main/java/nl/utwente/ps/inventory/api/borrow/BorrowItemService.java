@@ -24,6 +24,11 @@ import java.util.Map;
 @RequiredArgsConstructor
 public class BorrowItemService {
 
+    public static final int MAX_EXTENSION_DAYS = UnixTime.DAYS_IN_MONTH;
+    public static final Long MAX_GUEST_DURATION = 3 * UnixTime.MONTH;
+    public static final Long MAX_EMPLOYEE_DURATION = 6 * UnixTime.MONTH;
+
+
     private final ItemService itemService;
     private final CollectionService itemCollectionService;
     private final BorrowItemRepository borrowItemRepository;
@@ -131,47 +136,6 @@ public class BorrowItemService {
         return borrowItemMapper.toDTO(savedBorrowItem);
     }
 
-
-    @Transactional
-    public List<BorrowItemDTO> updateBorrowedUntilDates(List<BorrowItemDTO> updatedItems, Integer userId) {
-        UserDTO user = userService.findUserById(userId);
-
-        // list of all the updated items
-        List<BorrowItemDTO> savedItems = new ArrayList<>();
-
-        for (int i = 0; i < updatedItems.size(); i++) {
-            BorrowItemDTO updatedItem = updatedItems.get(i);
-
-            // return an invalid borrow item exception for any error thrown in this iteration
-            // this makes sure the error message includes the correct item index for all errors, making debugging easier
-            try {
-
-                BorrowItemDTO item = getBorrowItemById(updatedItem.getId());
-                if (!item.getUserId().equals(user.getId())) {
-                    throw new InvalidBorrowException("Only the borrower of the item can update the until date");
-                }
-
-                // update the item
-                BorrowItemDTO savedItem = updateBorrowedUntilDate(item, user, updatedItem.getBorrowedUntil());
-                savedItems.add(savedItem);
-
-            } catch (Exception e) {
-                throw new InvalidBorrowItemException(i, e);
-            }
-        }
-
-        return savedItems;
-    }
-
-
-    private BorrowItemDTO updateBorrowedUntilDate(BorrowItemDTO borrowItem, UserDTO user, Long borrowedUntil) {
-        borrowItem.setBorrowedUntil(borrowedUntil);
-        validateBorrowedUntilDate(borrowItem, user);
-
-        BorrowItem savedBorrowItem = borrowItemRepository.save(borrowItemMapper.toEntity(borrowItem));
-        return borrowItemMapper.toDTO(savedBorrowItem);
-    }
-
     /**
      * Validates the borrowedUntil date in the given borrowItemDTO
      *
@@ -190,7 +154,7 @@ public class BorrowItemService {
         }
 
         // guests max 3 months, employee and admin max of 6 months
-        if ((user.getRole() == Role.GUEST && borrowDuration > UnixTime.MONTH * 3) || borrowDuration > UnixTime.MONTH * 6) {
+        if ((user.getRole() == Role.GUEST && borrowDuration > MAX_GUEST_DURATION) || borrowDuration > MAX_EMPLOYEE_DURATION) {
             throw new InvalidBorrowException("The borrow duration is longer than the maximum allowed borrow time");
         }
     }
@@ -415,5 +379,37 @@ public class BorrowItemService {
         List<BorrowItem> items = borrowItemRepository.findAllByItemCollectionIdAndItemIdOrderByIdDesc(
                 collection.getId(), itemId);
         return borrowItemMapper.toDTOList(items);
+    }
+
+    public BorrowItemDTO extendBorrowDuration(Integer userId, Integer borrowItemId, Integer days) {
+        UserDTO user = userService.findUserById(userId);
+        BorrowItemDTO borrowItem = getBorrowItemById(borrowItemId);
+
+        if (!borrowItem.getUserId().equals(user.getId())) {
+            throw new InvalidBorrowException("User does not belong to this borrow item");
+        }
+
+        if (days < 1 || days > MAX_EXTENSION_DAYS) {
+            throw new InvalidBorrowException("Invalid duration. A borrow can be extended up to " + MAX_EXTENSION_DAYS + " days");
+        }
+
+        try {
+            // validate the current borrowed until date
+            validateBorrowedUntilDate(borrowItem, user);
+        } catch (InvalidBorrowException e) {
+            // the current borrowed until date is larger than the maximum borrow duration
+            // however this only checks for the max borrow duration,
+            // so it is possible to extend multiple times until the max borrow duration is reached
+            throw new InvalidBorrowException("It is not possible to extend a borrow multiple times");
+        }
+
+        // increase the borrow date by the amount of days
+        Long duration = days * UnixTime.DAY;
+        Long newReturnedDate = borrowItem.getBorrowedUntil() + duration;
+        borrowItem.setBorrowedUntil(newReturnedDate);
+
+        BorrowItem savedBorrowItem = borrowItemRepository.save(borrowItemMapper.toEntity(borrowItem));
+        return borrowItemMapper.toDTO(savedBorrowItem);
+
     }
 }

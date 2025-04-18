@@ -6,8 +6,10 @@ import nl.utwente.ps.inventory.api.email.EmailService;
 import nl.utwente.ps.inventory.api.exception.InvalidBorrowException;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
+import nl.utwente.ps.inventory.utils.UnixTime;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.data.jpa.repository.Query;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
 
@@ -59,22 +61,6 @@ public class BorrowItemController {
         }
 
         return successfullyAddedItems;
-    }
-
-    /**
-     * Update a BorrowItem by its ID.
-     */
-    @PutMapping("/")
-    public List<BorrowItemDTO> updateBorrowedUntilDates(@RequestBody List<BorrowItemDTO> body) {
-        if (body.isEmpty()) {
-            throw new InvalidBorrowException("List cannot be empty");
-        }
-
-        Integer userId = userService.getUserIdFromSession();
-
-        // Return the updated items if no errors, its transactional so if anything fails
-        // all will be restored
-        return borrowItemService.updateBorrowedUntilDates(body, userId);
     }
 
     /**
@@ -162,5 +148,14 @@ public class BorrowItemController {
             @RequestParam(required = false) Integer itemId) {
         return borrowItemService.getBorrowItemHistory(collectionId, itemId);
     }
+
+    @PostMapping("/{borrowedItemId}/extend")
+    public BorrowItemDTO extendBorrowDuration(@PathVariable Integer borrowedItemId, @RequestParam(required = false) Integer days) {
+        if (days == null) days = BorrowItemService.MAX_EXTENSION_DAYS;
+
+        Integer userId = userService.getUserIdFromSession();
+        return borrowItemService.extendBorrowDuration(userId, borrowedItemId, days);
+    }
+
 
 }

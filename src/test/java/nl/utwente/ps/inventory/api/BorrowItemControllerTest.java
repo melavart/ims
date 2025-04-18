@@ -103,13 +103,6 @@ class BorrowItemControllerTest {
 
         assertNotNull(createdBorrowItem.getId(), "BorrowItem ID should not be null");
 
-        // Perform update operation
-        List<BorrowItemDTO> updatedBorrowItems = borrowItemService.updateBorrowedUntilDates(
-                List.of(createdBorrowItem), userSession.user().getId());
-
-        // Verify the updated item returned from the database has the new date
-        assertEquals(newBorrowedUntilDate, updatedBorrowItems.getFirst().getBorrowedUntil());
-
         // Delete the borrow item
         borrowItemService.deleteBorrowItem(createdBorrowItem.getId());
 
