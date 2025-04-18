@@ -152,13 +152,15 @@ class CollectionControllerTest {
 
         ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
         ItemDTO createdItem1 = collectionService.addUniqueItemToCollection(collection.getId(), item1);
+
         List<ItemDTO> items = List.of(createdItem1);
         assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
 
         ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.BROKEN, ItemStatus.AVAILABLE);
         itemService.updateItem(createdItem1.getId(), item2);
+
         item2.setId(createdItem1.getId());
-        item2.setItemCollection(createdItem1.getItemCollection());
+        item2.setItemCollection(collectionService.getCollectionById(collection.getId()));
         List<ItemDTO> updated = List.of(item2);
         assertNotEquals(items, collectionService.getItemsInCollection(collection.getId()));
         assertIterableEquals(new ArrayList<>(updated), collectionService.getItemsInCollection(collection.getId()));

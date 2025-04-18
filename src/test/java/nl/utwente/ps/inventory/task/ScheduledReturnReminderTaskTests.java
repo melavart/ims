@@ -78,7 +78,7 @@ class ScheduledReturnReminderTaskTests {
     @Test
     void testGetReminderItemsFromUser() {
 
-        UserDTO user = apiUtils.createUser(Role.EMPLOYEE);
+        UserDTO user = apiUtils.createUser(Role.ADMIN);
         ApiUtils.InitializedItemCollection objects = apiUtils.initializeItemCollection();
 
         Long currentTime = UnixTime.getCurrentTime();
