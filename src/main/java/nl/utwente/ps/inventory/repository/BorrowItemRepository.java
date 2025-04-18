@@ -1,6 +1,7 @@
 package nl.utwente.ps.inventory.repository;
 
 import nl.utwente.ps.inventory.database.BorrowItem;
+import nl.utwente.ps.inventory.database.ResponseStatus;
 import nl.utwente.ps.inventory.database.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.Query;
@@ -39,6 +40,14 @@ public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer>
      * @return all non-returned items
      */
     List<BorrowItem> findAllByUserIdAndReturnDateIsNull(Integer userId);
+
+    /**
+     * Get all items a user has not returned by a specific request status
+     * @param userId the user
+     * @param requestStatus the status of the request
+     * @return all non-returned items with the given request status
+     */
+    List<BorrowItem> findAllByUserIdAndReturnDateIsNullAndRequestStatus(Integer userId, ResponseStatus requestStatus);
 
     /**
      * Get all items a user has returned

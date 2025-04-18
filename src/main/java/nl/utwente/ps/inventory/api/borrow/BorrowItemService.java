@@ -49,31 +49,19 @@ public class BorrowItemService {
         this.borrowRequestService = borrowRequestService;
     }
 
-    /**
-     * Remove all items which are in a non-approved request from a list of borrowed items
-     * @param borrowItems the list to remove the items in
-     */
-    private void removeNotApprovedItems(List<BorrowItemDTO> borrowItems) {
-        borrowItems.removeIf(item -> {
-            if (item.getRequestId() != null) {
-                BorrowRequestDTO borrowRequest = borrowRequestService.getBorrowRequestById(item.getRequestId());
-                return borrowRequest.getStatus() != ResponseStatus.APPROVED;
-            }
-            return false;
-        });
-    }
-
     @Transactional
     public List<BorrowItemDTO> getBorrowedItemsByUser(Integer userId, boolean removeNotApproved) {
         UserDTO user = userService.findUserById(userId);
-        List<BorrowItemDTO> borrowItems = borrowItemMapper.toDTOList(
-                borrowItemRepository.findAllByUserIdAndReturnDateIsNull(user.getId())
-        );
 
-        // only remove if requested
-        if (removeNotApproved) removeNotApprovedItems(borrowItems);
+        List<BorrowItem> borrowItemEntities;
+        if (removeNotApproved) {
+            // use sql query instead of list operations
+            borrowItemEntities = borrowItemRepository.findAllByUserIdAndReturnDateIsNullAndRequestStatus(userId, ResponseStatus.APPROVED);
+        } else {
+            borrowItemEntities = borrowItemRepository.findAllByUserIdAndReturnDateIsNull(user.getId());
+        }
 
-        return borrowItems;
+        return borrowItemMapper.toDTOList(borrowItemEntities);
     }
 
     @Transactional
