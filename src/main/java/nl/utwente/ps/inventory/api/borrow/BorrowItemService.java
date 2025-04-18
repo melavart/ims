@@ -49,13 +49,11 @@ public class BorrowItemService {
         this.borrowRequestService = borrowRequestService;
     }
 
-    @Transactional
-    public List<BorrowItemDTO> getBorrowedItemsByUser(Integer userId) {
-        UserDTO user = userService.findUserById(userId);
-        List<BorrowItemDTO> borrowItems = borrowItemMapper.toDTOList(
-                borrowItemRepository.findAllByUserIdAndReturnDateIsNull(user.getId())
-        );
-
+    /**
+     * Remove all items which are in a non-approved request from a list of borrowed items
+     * @param borrowItems the list to remove the items in
+     */
+    private void removeNotApprovedItems(List<BorrowItemDTO> borrowItems) {
         borrowItems.removeIf(item -> {
             if (item.getRequestId() != null) {
                 BorrowRequestDTO borrowRequest = borrowRequestService.getBorrowRequestById(item.getRequestId());
@@ -63,6 +61,17 @@ public class BorrowItemService {
             }
             return false;
         });
+    }
+
+    @Transactional
+    public List<BorrowItemDTO> getBorrowedItemsByUser(Integer userId, boolean removeNotApproved) {
+        UserDTO user = userService.findUserById(userId);
+        List<BorrowItemDTO> borrowItems = borrowItemMapper.toDTOList(
+                borrowItemRepository.findAllByUserIdAndReturnDateIsNull(user.getId())
+        );
+
+        // only remove if requested
+        if (removeNotApproved) removeNotApprovedItems(borrowItems);
 
         return borrowItems;
     }
@@ -70,35 +79,22 @@ public class BorrowItemService {
     @Transactional
     public List<BorrowItemDTO> getReturnedItemsByUser(Integer userId) {
         UserDTO user = userService.findUserById(userId);
-        List<BorrowItemDTO> borrowItems = borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserIdAndReturnDateIsNotNull(user.getId()));
-        borrowItems.removeIf(item -> {
-            if (item.getRequestId() != null) {
-                BorrowRequestDTO borrowRequest = borrowRequestService.getBorrowRequestById(item.getRequestId());
-                return borrowRequest.getStatus() != ResponseStatus.APPROVED;
-            }
-            return false;
-        });
-        return borrowItems;
+
+        // these items are already returned, so no need to check if they are part of a request
+        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserIdAndReturnDateIsNotNull(user.getId()));
     }
 
     public BorrowItemDTO getBorrowItemById(Integer id) {
         BorrowItem borrowItem = borrowItemRepository.findById(id)
                 .orElseThrow(() -> new BorrowItemNotFoundException(id));
-        if(borrowItem.getRequest() != null && borrowItem.getRequest().getStatus() != ResponseStatus.APPROVED) {
-            return null;
-        }
+
         return borrowItemMapper.toDTO(borrowItem);
     }
 
     public BorrowItemDTO getBorrowItemByItemId(Integer id) {
         BaseCollectionDTO collection = itemService.getItemById(id).getItemCollection();
         List<BorrowItem> borrowItems = borrowItemRepository.findAllByItemCollectionIdAndItemIdOrderByIdDesc(collection.getId(),id);
-        borrowItems.removeIf(item -> {
-            if (item.getRequest() != null) {
-                return item.getRequest().getStatus() != ResponseStatus.APPROVED;
-            }
-            return false;
-        });
+
         return borrowItemMapper.toDTO(borrowItems.getFirst());
     }
 

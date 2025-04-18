@@ -33,7 +33,7 @@ public class BorrowItemController {
     @GetMapping("/")
     public List<BorrowItemDTO> getBorrowedItems() {
         Integer userId = userService.getUserIdFromSession();
-        return borrowItemService.getBorrowedItemsByUser(userId);
+        return borrowItemService.getBorrowedItemsByUser(userId, true);
     }
 
     /**
@@ -97,7 +97,7 @@ public class BorrowItemController {
     public List<BorrowItemDTO> getBorrowedItemsByUser(@RequestBody Integer userId) {
         // Optional: Validate user exists
         UserDTO user = userService.findUserById(userId);
-        return borrowItemService.getBorrowedItemsByUser(user.getId());
+        return borrowItemService.getBorrowedItemsByUser(user.getId(), true);
     }
 
     @PostMapping("/findByUser/returned")

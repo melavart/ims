@@ -177,7 +177,7 @@ public class EmailServiceImpl implements EmailService {
      * @return the generated email attachment
      */
     private EmailAttachment getBorrowItemCalendarAttachment(Integer userId) {
-        List<BorrowItemDTO> borrowItems = borrowItemService.getBorrowedItemsByUser(userId);
+        List<BorrowItemDTO> borrowItems = borrowItemService.getBorrowedItemsByUser(userId, true);
         Calendar calendar = ICalGenerator.getReturnReminderCalendar(borrowItems);
 
         byte[] contents = calendar.generate().getBytes(StandardCharsets.UTF_8);
@@ -193,7 +193,7 @@ public class EmailServiceImpl implements EmailService {
      */
     private EmailAttachment getBorrowItemCalendarAttachment(Integer userId, List<BorrowItemDTO> returnedItems) {
 
-        List<BorrowItemDTO> borrowItems = borrowItemService.getBorrowedItemsByUser(userId);
+        List<BorrowItemDTO> borrowItems = borrowItemService.getBorrowedItemsByUser(userId, true);
         Calendar calendar = ICalGenerator.getReturnReminderCalendar(borrowItems, returnedItems);
 
         byte[] contents = calendar.generate().getBytes(StandardCharsets.UTF_8);

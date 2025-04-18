@@ -276,7 +276,7 @@ public class UserService {
         }
 
         // return all items the user has borrowed
-        List<BorrowItemDTO> borrowedItems = borrowItemService.getBorrowedItemsByUser(userId);
+        List<BorrowItemDTO> borrowedItems = borrowItemService.getBorrowedItemsByUser(userId, false);
         borrowItemService.returnBorrowedItems(userId, borrowedItems);
 
         userRepository.delete(userMapper.toEntity(user));

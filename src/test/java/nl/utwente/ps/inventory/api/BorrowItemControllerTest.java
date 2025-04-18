@@ -85,7 +85,7 @@ class BorrowItemControllerTest {
         BorrowItemDTO borrowItemDTO = apiUtils.createBorrowItem(userSession.user(), objects.itemCollection(), UnixTime.getCurrentTime() + UnixTime.DAY);
 
         // Retrieve the saved borrow item (now with database-generated ID)
-        List<BorrowItemDTO> createdBorrowItems = borrowItemService.getBorrowedItemsByUser(userSession.user().getId());
+        List<BorrowItemDTO> createdBorrowItems = borrowItemService.getBorrowedItemsByUser(userSession.user().getId(), false);
         BorrowItemDTO createdBorrowItem = createdBorrowItems.getFirst();
 
         // Verify borrow item creation
@@ -117,7 +117,7 @@ class BorrowItemControllerTest {
         ApiUtils.InitializedItemCollection objects = apiUtils.initializeItemCollection();
         BorrowItemDTO borrowItemDTO = apiUtils.createBorrowItemFromCollection(userSession.user(), objects.itemCollection(), UnixTime.getCurrentTime() + UnixTime.DAY);
 
-        List<BorrowItemDTO> borrowedItems = borrowItemService.getBorrowedItemsByUser(userSession.user().getId());
+        List<BorrowItemDTO> borrowedItems = borrowItemService.getBorrowedItemsByUser(userSession.user().getId(), false);
         assertFalse(borrowedItems.isEmpty());
         assertEquals(1, borrowedItems.size());
         assertEquals(borrowItemDTO.getItemCollectionId(), borrowedItems.get(0).getItemCollectionId());

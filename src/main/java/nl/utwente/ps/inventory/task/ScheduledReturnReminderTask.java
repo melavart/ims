@@ -89,7 +89,7 @@ public class ScheduledReturnReminderTask {
      */
     public Map<ReturnDueDate, List<BorrowItemDTO>> getReminderItemsFromUser(UserDTO user, ZonedDateTime now) {
         // get all borrowed items of the user
-        List<BorrowItemDTO> items = borrowItemService.getBorrowedItemsByUser(user.getId());
+        List<BorrowItemDTO> items = borrowItemService.getBorrowedItemsByUser(user.getId(), true);
 
 
         Map<ReturnDueDate, List<BorrowItemDTO>> reminderItems = new EnumMap<>(ReturnDueDate.class);
