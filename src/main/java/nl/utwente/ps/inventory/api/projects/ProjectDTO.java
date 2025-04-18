@@ -11,6 +11,7 @@ import nl.utwente.ps.inventory.api.user.UserDTO;
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class ProjectDTO extends BaseProjectDTO {
     @NotNull
     @Valid

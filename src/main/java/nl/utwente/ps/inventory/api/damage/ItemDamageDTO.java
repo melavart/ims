@@ -8,6 +8,7 @@ import nl.utwente.ps.inventory.api.borrow.BorrowItemDTO;
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class ItemDamageDTO extends BaseItemDamageDTO {
     private BorrowItemDTO borrow;
 }

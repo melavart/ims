@@ -47,6 +47,7 @@ public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer>
      * @param requestStatus the status of the request
      * @return all non-returned items with the given request status
      */
+    @Query("SELECT b FROM BorrowItem b LEFT JOIN b.request r WHERE b.user.id = :userId AND b.returnDate IS NULL AND (r IS NULL OR r.status = :requestStatus)")
     List<BorrowItem> findAllByUserIdAndReturnDateIsNullAndRequestStatus(Integer userId, ResponseStatus requestStatus);
 
     /**

@@ -1,13 +1,11 @@
 package nl.utwente.ps.inventory.api.email;
 
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.NonNull;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
 @NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class EmailDTO extends BaseEmailDTO {
 
 

@@ -165,8 +165,12 @@ class BorrowItemControllerTest {
         String jsonResult = response.getResponse().getContentAsString();
         List<BorrowItemDTO> createdBorrowItems = objectMapper.readValue(jsonResult, new TypeReference<>() {});
         assertFalse(createdBorrowItems.isEmpty(), "The created borrow items list should not be empty");
-        BorrowItemDTO createdBorrowItem = createdBorrowItems.get(0);
+
+        BorrowItemDTO createdBorrowItem = createdBorrowItems.getFirst();
         assertNotNull(createdBorrowItem.getId(), "The created borrow item should have an ID");
+
+        System.out.println(borrowItemService.getBorrowedItemsByUser(userSession.user().getId(), false));
+        System.out.println(borrowItemService.getBorrowedItemsByUser(userSession.user().getId(), true));
 
         // Step 4: Get the list of borrow items after adding the new one
         List<BorrowItemDTO> borrowItemsAfterAdd = getAllBorrowItemsFromAPI();

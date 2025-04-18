@@ -1,15 +1,13 @@
 package nl.utwente.ps.inventory.api.supervisor;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import nl.utwente.ps.inventory.database.ResponseStatus;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode
 public class SupervisorDTO {
 
     private Integer guestId;

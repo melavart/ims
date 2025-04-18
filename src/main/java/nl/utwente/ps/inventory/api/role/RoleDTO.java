@@ -1,15 +1,13 @@
 package nl.utwente.ps.inventory.api.role;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 import nl.utwente.ps.inventory.database.Role;
 
 @Getter
 @Setter
 @NoArgsConstructor
 @AllArgsConstructor
+@EqualsAndHashCode
 public class RoleDTO {
 
     private Integer id;

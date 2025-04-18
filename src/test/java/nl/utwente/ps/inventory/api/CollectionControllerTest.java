@@ -9,10 +9,7 @@ import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
 import nl.utwente.ps.inventory.api.typevar.BoolVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
 import nl.utwente.ps.inventory.api.typevar.TypeVarService;
-import nl.utwente.ps.inventory.database.ItemCollection;
-import nl.utwente.ps.inventory.database.ItemCondition;
-import nl.utwente.ps.inventory.database.ItemStatus;
-import nl.utwente.ps.inventory.database.VariableType;
+import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.CategoryMapper;
 import nl.utwente.ps.inventory.mappers.CollectionMapper;
 import nl.utwente.ps.inventory.utils.ApiUtils;
@@ -113,7 +110,7 @@ class CollectionControllerTest {
     @Test
     void testCollectionItemAdd() {
         BaseCategoryDTO category = apiUtils.createCategory();
-        CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
+        CollectionDTO collection = apiUtils.createCollectionWithType(category, ItemCollectionType.UNIQUE);
 
         ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
         ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
@@ -126,13 +123,13 @@ class CollectionControllerTest {
         );
 
         assertEquals(items, collectionService.getItemsInCollection(collection.getId()));
-        assertEquals(3, collection.getTotalQuantity());
+        assertEquals(3, collectionService.getCollectionById(collection.getId()).getTotalQuantity());
     }
 
     @Test
     void testCollectionItemRemove() {
         BaseCategoryDTO category = apiUtils.createCategory();
-        CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
+        CollectionDTO collection = apiUtils.createCollectionWithType(category, ItemCollectionType.UNIQUE);
 
         ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
         ItemDTO item2 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
@@ -151,7 +148,7 @@ class CollectionControllerTest {
     @Test
     void testCollectionItemUpdate() {
         BaseCategoryDTO category = apiUtils.createCategory();
-        CollectionDTO collection = apiUtils.createItemCollectionDTO(category);
+        CollectionDTO collection = apiUtils.createCollectionWithType(category, ItemCollectionType.UNIQUE);
 
         ItemDTO item1 = new ItemDTO(null, collection, ItemCondition.GOOD, ItemStatus.AVAILABLE);
         ItemDTO createdItem1 = collectionService.addUniqueItemToCollection(collection.getId(), item1);
@@ -164,7 +161,7 @@ class CollectionControllerTest {
         item2.setItemCollection(createdItem1.getItemCollection());
         List<ItemDTO> updated = List.of(item2);
         assertNotEquals(items, collectionService.getItemsInCollection(collection.getId()));
-        assertEquals(new ArrayList<>(updated), collectionService.getItemsInCollection(collection.getId()));
+        assertIterableEquals(new ArrayList<>(updated), collectionService.getItemsInCollection(collection.getId()));
     }
 
     @Test

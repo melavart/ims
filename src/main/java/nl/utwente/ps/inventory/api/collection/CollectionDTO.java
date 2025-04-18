@@ -13,7 +13,7 @@ import nl.utwente.ps.inventory.database.ItemCollectionType;
  */
 @Getter
 @Setter
-@ToString
+@ToString(callSuper = true)
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode(callSuper = true)

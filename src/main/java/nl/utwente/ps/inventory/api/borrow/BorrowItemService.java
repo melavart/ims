@@ -1,7 +1,6 @@
 package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.NonNull;
-import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.collection.*;
 import nl.utwente.ps.inventory.api.exception.BorrowItemNotFoundException;
 import nl.utwente.ps.inventory.api.exception.InvalidBorrowException;

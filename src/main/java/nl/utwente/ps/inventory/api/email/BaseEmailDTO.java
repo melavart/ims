@@ -1,14 +1,12 @@
 package nl.utwente.ps.inventory.api.email;
 
-import lombok.AllArgsConstructor;
-import lombok.Getter;
-import lombok.NoArgsConstructor;
-import lombok.Setter;
+import lombok.*;
 
 @Getter
 @Setter
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode
 public abstract class BaseEmailDTO {
 
     private Integer userId;

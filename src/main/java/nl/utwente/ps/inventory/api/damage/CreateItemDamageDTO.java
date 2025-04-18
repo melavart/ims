@@ -8,6 +8,7 @@ import lombok.*;
 @ToString
 @AllArgsConstructor
 @NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class CreateItemDamageDTO extends BaseItemDamageDTO {
     private Integer borrowId;
 }

@@ -245,13 +245,19 @@ public class CollectionService {
      */
     @Transactional
     public ItemDTO addUniqueItemToCollection(Integer collectionId, ItemDTO item) {
-        ItemCollection collection = collectionRepository.findById(collectionId).orElseThrow(() -> new CollectionNotFoundException(collectionId));
+        CollectionDTO collection = getCollectionById(collectionId);
+
+        if (collection.getType() != ItemCollectionType.UNIQUE) {
+            throw new InvalidCollectionTypeException("Cannot add a unique item to a collection of type " + collection.getType());
+        }
+
         collection.setTotalQuantity(collection.getTotalQuantity() + 1);
         collection.setAvailableQuantity(collection.getAvailableQuantity() + 1);
+        collection = updateCollectionQuantities(collectionId, collection);
+
         // set ID to null, and set the collection
         item.setId(null);
-        CollectionDTO collectionDTO = collectionMapper.collectionToCollectionDTO(collection);
-        item.setItemCollection(collectionDTO);
+        item.setItemCollection(collection);
 
         return itemService.createItem(item);
     }
@@ -259,9 +265,14 @@ public class CollectionService {
     @Transactional
     public Integer addBulkItemsToCollection(Integer collectionId, Integer count) {
         CollectionDTO collection = getCollectionById(collectionId);
+
+        if (collection.getType() != ItemCollectionType.BULK) {
+            throw new InvalidCollectionTypeException("Cannot add bulk items to a collection of type " + collection.getType());
+        }
+
         collection.setAvailableQuantity(collection.getAvailableQuantity() + count);
         collection.setTotalQuantity(collection.getTotalQuantity() + count);
-        updateCollection(collectionId, collection);
+        updateCollectionQuantities(collectionId, collection);
         return collection.getTotalQuantity();
     }
 
@@ -297,6 +308,24 @@ public class CollectionService {
                     return collectionRepository.save(existingCollection);
                 })
                 .orElseThrow(() -> new CollectionNotFoundException("Collection with ID " + id + " not found")));
+    }
+
+    /**
+     * update the total and available quantity of a collection
+     * @param id the collection id
+     * @param updatedCollection the collection with the updated values
+     * @return the udpated collection
+     */
+    private CollectionDTO updateCollectionQuantities(Integer id, CollectionDTO updatedCollection) {
+
+        return collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
+                .map(existingCollection -> {
+                    existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
+                    existingCollection.setAvailableQuantity(updatedCollection.getAvailableQuantity());
+                    return collectionRepository.save(existingCollection);
+                })
+                .orElseThrow(() -> new CollectionNotFoundException("Collection with ID " + id + " not found")));
+
     }
 
     public List<CollectionVarDTO> getAllVariablesByCollection(Integer collectionId) {

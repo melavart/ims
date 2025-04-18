@@ -1,5 +1,6 @@
 package nl.utwente.ps.inventory.api.order;
 
+import lombok.EqualsAndHashCode;
 import lombok.Getter;
 import lombok.NoArgsConstructor;
 import lombok.Setter;
@@ -11,6 +12,7 @@ import java.util.List;
 @Getter
 @Setter
 @NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
 public class UniqueReceivedOrderDTO extends ReceivedOrderDTO {
 
     List<ItemDTO> items;

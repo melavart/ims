@@ -73,6 +73,19 @@ public class ApiUtils {
         return collectionService.createCollection(collection);
     }
 
+    /**
+     * Create an empty collection with the specified collection type
+     * @param category the category
+     * @param type the type of the collection
+     * @return the created collection
+     */
+    public CollectionDTO createCollectionWithType(BaseCategoryDTO category, ItemCollectionType type) {
+        String name = UUID.randomUUID().toString();
+
+        CreateCollectionDTO collection = new CreateCollectionDTO(name, category.getId(), type, 0, 0, null, name, null, null, null, Set.of());
+        return collectionService.createCollection(collection);
+    }
+
     public CollectionDTO createNewCollectionDTO(BaseCategoryDTO category) {
         return new CollectionDTO(null, "Battery", category, ItemCollectionType.BULK, 3, 3, null, "a collection of batteries", "Strukton", "Zilverling 1024", "");
     }
