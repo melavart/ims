@@ -13,6 +13,7 @@ import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.repository.BorrowItemRepository;
 import nl.utwente.ps.inventory.utils.UnixTime;
+import org.springframework.context.annotation.Lazy;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -21,7 +22,6 @@ import java.util.List;
 import java.util.Map;
 
 @Service
-@RequiredArgsConstructor
 public class BorrowItemService {
 
     public static final int MAX_EXTENSION_DAYS = UnixTime.DAYS_IN_MONTH;
@@ -36,32 +36,70 @@ public class BorrowItemService {
     private final UserService userService;
     private final CollectionService collectionService;
     private final UserMapper userMapper;
+    private final BorrowRequestService borrowRequestService;
 
+    public BorrowItemService(ItemService itemService, CollectionService itemCollectionService, BorrowItemRepository borrowItemRepository, BorrowItemMapper borrowItemMapper, UserService userService, CollectionService collectionService, UserMapper userMapper, @Lazy BorrowRequestService borrowRequestService) {
+        this.itemService = itemService;
+        this.itemCollectionService = itemCollectionService;
+        this.borrowItemRepository = borrowItemRepository;
+        this.borrowItemMapper = borrowItemMapper;
+        this.userService = userService;
+        this.collectionService = collectionService;
+        this.userMapper = userMapper;
+        this.borrowRequestService = borrowRequestService;
+    }
 
     @Transactional
     public List<BorrowItemDTO> getBorrowedItemsByUser(Integer userId) {
         UserDTO user = userService.findUserById(userId);
-        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserIdAndReturnDateIsNull(user.getId()));
+        List<BorrowItemDTO> borrowItems = borrowItemMapper.toDTOList(
+                borrowItemRepository.findAllByUserIdAndReturnDateIsNull(user.getId())
+        );
 
+        borrowItems.removeIf(item -> {
+            if (item.getRequestId() != null) {
+                BorrowRequestDTO borrowRequest = borrowRequestService.getBorrowRequestById(item.getRequestId());
+                return borrowRequest.getStatus() != ResponseStatus.APPROVED;
+            }
+            return false;
+        });
+
+        return borrowItems;
     }
 
     @Transactional
     public List<BorrowItemDTO> getReturnedItemsByUser(Integer userId) {
         UserDTO user = userService.findUserById(userId);
-        return borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserIdAndReturnDateIsNotNull(user.getId()));
-
+        List<BorrowItemDTO> borrowItems = borrowItemMapper.toDTOList(borrowItemRepository.findAllByUserIdAndReturnDateIsNotNull(user.getId()));
+        borrowItems.removeIf(item -> {
+            if (item.getRequestId() != null) {
+                BorrowRequestDTO borrowRequest = borrowRequestService.getBorrowRequestById(item.getRequestId());
+                return borrowRequest.getStatus() != ResponseStatus.APPROVED;
+            }
+            return false;
+        });
+        return borrowItems;
     }
 
     public BorrowItemDTO getBorrowItemById(Integer id) {
         BorrowItem borrowItem = borrowItemRepository.findById(id)
                 .orElseThrow(() -> new BorrowItemNotFoundException(id));
+        if(borrowItem.getRequest() != null && borrowItem.getRequest().getStatus() != ResponseStatus.APPROVED) {
+            return null;
+        }
         return borrowItemMapper.toDTO(borrowItem);
     }
 
     public BorrowItemDTO getBorrowItemByItemId(Integer id) {
         BaseCollectionDTO collection = itemService.getItemById(id).getItemCollection();
-        List<BorrowItem> borrowItem = borrowItemRepository.findAllByItemCollectionIdAndItemIdOrderByIdDesc(collection.getId(),id);
-        return borrowItemMapper.toDTO(borrowItem.getFirst());
+        List<BorrowItem> borrowItems = borrowItemRepository.findAllByItemCollectionIdAndItemIdOrderByIdDesc(collection.getId(),id);
+        borrowItems.removeIf(item -> {
+            if (item.getRequest() != null) {
+                return item.getRequest().getStatus() != ResponseStatus.APPROVED;
+            }
+            return false;
+        });
+        return borrowItemMapper.toDTO(borrowItems.getFirst());
     }
 
     @Transactional
