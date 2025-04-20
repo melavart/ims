@@ -4,7 +4,6 @@ import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.exception.BorrowRequestNotFoundException;
 import nl.utwente.ps.inventory.api.exception.InvalidBorrowException;
 import nl.utwente.ps.inventory.api.exception.InvalidBorrowRequestException;
-import nl.utwente.ps.inventory.api.exception.UserNotFoundException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorService;
 import nl.utwente.ps.inventory.api.user.UserDTO;
@@ -12,10 +11,8 @@ import nl.utwente.ps.inventory.api.user.UserService;
 import nl.utwente.ps.inventory.database.*;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.mappers.BorrowRequestMapper;
-import nl.utwente.ps.inventory.mappers.UserMapper;
 import nl.utwente.ps.inventory.repository.BorrowItemRepository;
 import nl.utwente.ps.inventory.repository.BorrowRequestRepository;
-import nl.utwente.ps.inventory.repository.UserRepository;
 import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -162,12 +159,16 @@ public class BorrowRequestService {
      * @param status     the new request status
      * @return the updated borrow request
      */
-    private BorrowRequestDTO changeBorrowRequestStatus(Integer requestId, Integer employeeId, ResponseStatus status) {
+    @Transactional
+    protected BorrowRequestDTO changeBorrowRequestStatus(Integer requestId, Integer employeeId, ResponseStatus status) {
 
         BorrowRequestDTO request = getBorrowRequestById(requestId);
+        if (request.getStatus() != ResponseStatus.PENDING) {
+            throw new InvalidBorrowRequestException("The request has already been accepted or denied");
+        }
 
         if (!request.getEmployeeId().equals(employeeId)) {
-            throw new InvalidBorrowException("You cannot change a borrow request status of a request you are not assigned to.");
+            throw new InvalidBorrowRequestException("You cannot change a borrow request status of a request you are not assigned to");
         }
 
         try {
@@ -212,7 +213,8 @@ public class BorrowRequestService {
      *
      * @param request the request to delete
      */
-    private void deleteBorrowRequestInternal(BorrowRequestDTO request) {
+    @Transactional
+    protected void deleteBorrowRequestInternal(BorrowRequestDTO request) {
         // Delete all BorrowItems associated with the given request ID
         deleteBorrowItemsByRequest(request);
 
@@ -225,6 +227,7 @@ public class BorrowRequestService {
      * @param requestId the request
      * @return the list of requested items
      */
+    @Transactional
     public List<BorrowItemDTO> getAllBorrowItemsByRequestId(Integer requestId) {
         BorrowRequestDTO request = getBorrowRequestById(requestId);
         return borrowItemMapper.toDTOList(borrowItemRepository.findAllByRequestId(request.getId()));
@@ -235,12 +238,14 @@ public class BorrowRequestService {
      * @param requestId the request
      * @return the non returned items
      */
+    @Transactional
     public List<BorrowItemDTO> getAllNonReturnedBorrowItemsByRequestId(Integer requestId) {
         BorrowRequestDTO request = getBorrowRequestById(requestId);
         return borrowItemMapper.toDTOList(borrowItemRepository.findAllByRequestIdAndReturnDateIsNull(request.getId()));
     }
 
-    private void deleteBorrowItemsByRequest(BorrowRequestDTO request) {
+    @Transactional
+    protected void deleteBorrowItemsByRequest(BorrowRequestDTO request) {
         List<BorrowItemDTO> borrowItems = getAllBorrowItemsByRequestId(request.getId());
         for (BorrowItemDTO borrowItem : borrowItems) {
             borrowItemService.deleteBorrowItem(borrowItem.getId());
