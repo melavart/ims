@@ -19,10 +19,7 @@ import nl.utwente.ps.inventory.repository.CollectionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Set;
+import java.util.*;
 
 /**
  * Service that handles CRUD operations (creating, retrieving, updating and deleting) for collections.
@@ -120,7 +117,6 @@ public class CollectionService {
     @Transactional
     public void updateEntireCollection(Integer id, CollectionDTO updatedCollection) {
         // validate the collection
-        checkCollection(updatedCollection);
 
         collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
                 .map(existingCollection -> {
@@ -135,6 +131,8 @@ public class CollectionService {
                     existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
                     existingCollection.setAvailableQuantity(updatedCollection.getAvailableQuantity());
                     existingCollection.setDescription(updatedCollection.getDescription());
+
+                    checkCollection(collectionMapper.collectionToCollectionDTO(existingCollection));
                     return collectionRepository.save(existingCollection);
                 })
                 .orElseThrow(() -> new CollectionNotFoundException("Collection with ID " + id + " not found")));
@@ -213,10 +211,25 @@ public class CollectionService {
         }
     }
 
+    /**
+     * Get a collection by its name
+     * @param name the collection name
+     * @return the collection with the given name or null
+     */
+    public CollectionDTO getByName(String name) {
+        Optional<ItemCollection> collection = collectionRepository.findByName(name);
+        return collection.map(collectionMapper::collectionToCollectionDTO).orElse(null);
+    }
+
     public void checkCollection(CollectionDTO collection) {
-        if (collectionRepository.existsByName(collection.getName())) {
-            throw new CollectionAlreadyExistsException("Collection with name " + collection.getName() + " already exists.");
-        } else if (!categoryService.categoryExists(collection.getCategory().getId())) {
+        CollectionDTO collectionWithName = getByName(collection.getName());
+
+        if (collectionWithName != null && (collection.getId() == null || !collection.getId().equals(getByName(collection.getName()).getId()))) {
+            throw new CollectionAlreadyExistsException(collection.getName());
+
+        }
+
+        if (!categoryService.categoryExists(collection.getCategory().getId())) {
             throw new CategoryNotFoundException(collection.getCategory().getId());
         } else if (collection.getProject() != null) {
             if (!projectService.existsProjectById(collection.getProject().getId())) {
@@ -303,9 +316,6 @@ public class CollectionService {
      */
     @Transactional
     public void updateCollection(Integer id, CollectionDTO updatedCollection) {
-        // validate the collection
-        checkCollection(updatedCollection);
-
         collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
                 .map(existingCollection -> {
                     existingCollection.setProject(projectMapper.projectDTOToProject(updatedCollection.getProject()));
@@ -314,6 +324,8 @@ public class CollectionService {
                     existingCollection.setRoom(updatedCollection.getRoom());
                     existingCollection.setVendor(updatedCollection.getVendor());
                     existingCollection.setDescription(updatedCollection.getDescription());
+
+                    checkCollection(collectionMapper.collectionToCollectionDTO(existingCollection));
                     return collectionRepository.save(existingCollection);
                 })
                 .orElseThrow(() -> new CollectionNotFoundException("Collection with ID " + id + " not found")));
@@ -333,6 +345,7 @@ public class CollectionService {
                     existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
                     existingCollection.setAvailableQuantity(updatedCollection.getAvailableQuantity());
 
+                    checkCollection(collectionMapper.collectionToCollectionDTO(existingCollection));
                     return collectionRepository.save(existingCollection);
                 })
                 .orElseThrow(() -> new CollectionNotFoundException("Collection with ID " + id + " not found")));
