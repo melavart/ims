@@ -4,10 +4,7 @@ import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.category.VariableService;
-import nl.utwente.ps.inventory.api.exception.CategoryNotFoundException;
-import nl.utwente.ps.inventory.api.exception.CollectionAlreadyExistsException;
-import nl.utwente.ps.inventory.api.exception.CollectionNotFoundException;
-import nl.utwente.ps.inventory.api.exception.ProjectNotFoundException;
+import nl.utwente.ps.inventory.api.exception.*;
 import nl.utwente.ps.inventory.api.projects.ProjectDTO;
 import nl.utwente.ps.inventory.api.projects.ProjectService;
 import nl.utwente.ps.inventory.api.typevar.TypeVarDTO;
@@ -120,7 +117,11 @@ public class CollectionService {
         return collectionDTO;
     }
 
+    @Transactional
     public void updateEntireCollection(Integer id, CollectionDTO updatedCollection) {
+        // validate the collection
+        checkCollection(updatedCollection);
+
         collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
                 .map(existingCollection -> {
                     existingCollection.setCategory(categoryMapper.toEntity(updatedCollection.getCategory()));
@@ -217,10 +218,14 @@ public class CollectionService {
             throw new CollectionAlreadyExistsException("Collection with name " + collection.getName() + " already exists.");
         } else if (!categoryService.categoryExists(collection.getCategory().getId())) {
             throw new CategoryNotFoundException(collection.getCategory().getId());
-        } else if (collection.getProject() != null)
-            if (!projectService.existsProjectByName(collection.getProject().getName())) {
+        } else if (collection.getProject() != null) {
+            if (!projectService.existsProjectById(collection.getProject().getId())) {
                 throw new ProjectNotFoundException(collection.getProject().getName());
             }
+        } else if (collection.getTotalQuantity() < collection.getAvailableQuantity()) {
+            throw new InvalidCollectionException("The total quantity cannot be less then the available quantity.");
+        }
+
     }
 
     /**
@@ -296,7 +301,11 @@ public class CollectionService {
      * @param id                the identifier of the item
      * @param updatedCollection the updated item that should be saved
      */
+    @Transactional
     public void updateCollection(Integer id, CollectionDTO updatedCollection) {
+        // validate the collection
+        checkCollection(updatedCollection);
+
         collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
                 .map(existingCollection -> {
                     existingCollection.setProject(projectMapper.projectDTOToProject(updatedCollection.getProject()));
@@ -308,6 +317,7 @@ public class CollectionService {
                     return collectionRepository.save(existingCollection);
                 })
                 .orElseThrow(() -> new CollectionNotFoundException("Collection with ID " + id + " not found")));
+
     }
 
     /**
@@ -322,6 +332,7 @@ public class CollectionService {
                 .map(existingCollection -> {
                     existingCollection.setTotalQuantity(updatedCollection.getTotalQuantity());
                     existingCollection.setAvailableQuantity(updatedCollection.getAvailableQuantity());
+
                     return collectionRepository.save(existingCollection);
                 })
                 .orElseThrow(() -> new CollectionNotFoundException("Collection with ID " + id + " not found")));
@@ -342,6 +353,7 @@ public class CollectionService {
         return collectionVars;
     }
 
+    @Transactional
     public void updateCollectionAvailableQuantity(Integer collectionId, Integer quantity) {
         CollectionDTO collection = getCollectionById(collectionId);
         collection.setAvailableQuantity(quantity);

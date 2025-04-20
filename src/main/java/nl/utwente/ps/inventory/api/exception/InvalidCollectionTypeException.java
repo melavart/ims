@@ -1,4 +1,4 @@
-package nl.utwente.ps.inventory.api.collection;
+package nl.utwente.ps.inventory.api.exception;
 
 public class InvalidCollectionTypeException extends RuntimeException {
     public InvalidCollectionTypeException(String message) {

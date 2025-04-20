@@ -65,4 +65,8 @@ public class ProjectService {
     public boolean existsProjectByName(String name) {
         return projectRepository.existsByName(name);
     }
+
+    public boolean existsProjectById(Integer projectId) {
+        return projectRepository.existsById(projectId);
+    }
 }
