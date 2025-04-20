@@ -37,40 +37,11 @@ public class EmailServiceImpl implements EmailService {
     public static final String CONTENT_TYPE_PNG = "image/png";
     public static final String CONTENT_TYPE_CALENDAR = "text/calendar";
 
-    /**
-     * List containing all emails that can be used to send emails to.
-     * If an email is given that is not in this list, no email will be sent.
-     * TODO remove this when we start to use valid users
-     */
-    private static final List<String> validEmails = List.of(
-            "l.alfing@student.utwente.nl",
-            "n.z.guldali@student.utwente.nl",
-            "r.t.g.hannink@student.utwente.nl",
-            "duongthuhuyen@student.utwente.nl",
-            "m.vartic@student.utwente.nl",
-            "j.b.hebbink@student.utwente.nl"
-    );
-
     private final JavaMailSender emailSender;
     private final TemplateEngine templateEngine;
 
     private final UserService userService;
-    /**
-     * Map containing all the available email assets
-     * TODO change the URL's to those of our site
-     *
-     * <p>
-     * To add drive links:
-     * <ul>
-     *      <li>Copy a public share emailUrl (e.g. https://drive.google.com/file/d/1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ/view?usp=drive_link)</li>
-     *      <li>Get the id (the part in between /d/.../view)</li>
-     *      <li>Put the ID in the following URL: https://drive.google.com/uc?export=view&id=...</li>
-     * </ul>
-     */
-    private final Map<String, EmailAsset> emailAssets = Map.of(
-            "logo", new EmailAsset("https://drive.google.com/uc?export=view&id=1W6ReQxRipoovorqQ55n66HZTPp8dxVsQ", CONTENT_TYPE_PNG),
-            "logo_text", new EmailAsset("https://drive.google.com/uc?export=view&id=1_9IlRo6GG_wQZnkSffSLnInXgXSzDS_A", CONTENT_TYPE_PNG)
-    );
+
     private final BorrowRequestService borrowRequestService;
     private final BorrowItemService borrowItemService;
     @Value("${security.jwt.reset-password.expiration-time}")
@@ -81,6 +52,17 @@ public class EmailServiceImpl implements EmailService {
 
     @Value("${web.address}")
     private String webAddress;
+
+    @Value("${spring.mail.enabled}")
+    private boolean emailEnabled;
+
+    /**
+     * Map containing all the available email assets
+     */
+    private final Map<String, EmailAsset> emailAssets = Map.of(
+            "logo", new EmailAsset(webAddress + "/logo.png", CONTENT_TYPE_PNG),
+            "logo_text", new EmailAsset(webAddress + "/logo_text.png", CONTENT_TYPE_PNG)
+    );
 
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -99,6 +81,11 @@ public class EmailServiceImpl implements EmailService {
      * @param htmlBody the body of the message
      */
     private void sendHtmlEmail(UserDTO to, String subject, String htmlBody, List<EmailAttachment> attachments) {
+        // disable email sending
+        if (!emailEnabled) {
+            throw new EmailException("The email service has been disabled", null);
+        }
+
         try {
             MimeMessage message = emailSender.createMimeMessage();
             MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
@@ -217,20 +204,9 @@ public class EmailServiceImpl implements EmailService {
         sendTemplateEmail(template);
     }
 
-    /**
-     * Check if the user's email is valid.
-     */
-    private boolean hasValidEmail(UserDTO user) {
-        // TODO REMOVE THIS
-
-        return validEmails.contains(user.getEmail().toLowerCase());
-    }
-
     @Override
     @Async
     public void sendWelcome(UserDTO userDTO) {
-        if (!hasValidEmail(userDTO)) return;
-
         // create the welcome template email
         TemplateEmailDTO email = new TemplateEmailDTO(
                 userDTO.getId(),
@@ -246,7 +222,6 @@ public class EmailServiceImpl implements EmailService {
     @Override
     @Async
     public void sendForgotPassword(UserDTO userDTO, String token) {
-        if (!hasValidEmail(userDTO)) return;
 
         long minutes = resetPasswordExpiration / 60000;
 

@@ -1,12 +1,21 @@
 # Change the following values with your own credentials
 # Use the values in config/application-default.properties.example for development
 
+# Port the server will use to host the website
+server.port=8080
+
 # Use a MariaDB database
 spring.datasource.url=jdbc:mariadb://localhost:3306/your-database
 spring.datasource.username=username
 spring.datasource.password=password
 
+
+# web address of the server, used for emails to point to the right place
+# The address should NOT end with a /
+web.address=http://localhost:8080
+
 # Email provider settings
+spring.mail.enabled=true
 spring.mail.host=email.example.com
 spring.mail.username=username
 spring.mail.password=password
@@ -16,5 +25,11 @@ spring.mail.properties.mail.smtp.auth=true
 spring.mail.properties.mail.smtp.starttls.enable=true
 spring.mail.properties.mail.smtp.starttls.required=true
 
-# web address of the server, used for emails to point to the right place
-web.address="http://localhost:8080"
+# return reminder settings
+# Execute the return reminders every day at 9:00
+inventory.return-reminder.cron=0 0 9 * * *
+# Time zone
+inventory.return-reminder.zone=Europe/Amsterdam
+# Day of the week a complete overview of all borrowed items due in the next two weeks will be sent
+# Set to 0 to disable, 1=monday, 2=tuesday, ..., 7=sunday
+inventory.return-reminder.overview-day=1
