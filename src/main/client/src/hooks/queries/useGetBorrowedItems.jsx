@@ -246,7 +246,6 @@ const useReportDamagedItem = () => {
                 return;
             }
 
-            setAlert("success", "Item successfully reported as damaged.");
             const data = await response.json();
             const requestBody = {
                 description: damageDescription, 
@@ -270,6 +269,7 @@ const useReportDamagedItem = () => {
                 setAlert("warning", `Failed to report damage. Details: ${damageResponse.status}`);
                 return;
             }
+            setAlert("success", "Item successfully reported as damaged.");
         } catch (error) {
             setAlert("error", `An unexpected error occurred. Details: ${error}`);
         } finally {
@@ -282,3 +282,56 @@ const useReportDamagedItem = () => {
 };
 
 export { useReportDamagedItem };
+
+
+//extend borrow duration of an item
+const useExtendBorrowDuration = () => {
+    const { session } = useContext(GlobalContext);
+    const [extending, setExtending] = useState(false);
+
+    const extendBorrowDuration = async (extensionDays, itemId) => {
+
+        setExtending(true);
+        try {
+            //get borrowItemId using itemId
+            const response = await fetch(getApiUrl(`/api/borrowItems/borrowedItem?borrowedItemId=${itemId}`), {
+                method: "GET",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + session.session.token
+                }
+            });
+
+            if (!response.ok) {
+                setAlert("warning", `Failed to extend the borrow duration. Details: ${response.status}`);
+                return;
+            }
+
+            const data = await response.json();
+
+            const damageResponse = await fetch(getApiUrl(`/api/borrowItems/${data.id}/extend?days=${extensionDays}`), {
+                method: "POST",
+                headers: {
+                    "Content-Type": "application/json",
+                    "Authorization": "Bearer " + session.session.token
+                }
+            });
+
+            if (!damageResponse.ok) {
+                setAlert("warning", `You have reached the maximum day limit of borrow extension. Details: ${damageResponse.status}`);
+                return;
+            }
+            setAlert("success", "Succesfully extended the borrow duration.");
+        } catch (error) {
+            setAlert("error", `An unexpected error occurred. Details: ${error}`);
+        } finally {
+            setExtending(false);
+        }
+
+    };
+
+    return { extendBorrowDuration, extending };
+};
+
+export { useExtendBorrowDuration };
+

@@ -1,5 +1,6 @@
 import HomeButton from "../components/HomeButton.jsx";
 import {ModalContextProvider, GlobalModalContext} from "../utils/modal.jsx";
+import ExtendBorrowModal from "../components/modals/ExtendBorrowModal.jsx";
 import ReturnModal from "../components/modals/ReturnModal.jsx";
 import DamageReportModal from "../components/modals/DamageReportModal.jsx";
 import {useGetOwnBorrowedItems} from "../hooks/queries/useGetBorrowedItems.jsx";
@@ -7,9 +8,11 @@ import {useContext, useEffect} from "react";
 import {UnixToString} from "../utils/date.jsx";
 import { useReturnBorrowedItem } from "../hooks/queries/useGetBorrowedItems.jsx";
 import { useReportDamagedItem } from "../hooks/queries/useGetBorrowedItems.jsx";
+import { useExtendBorrowDuration } from "../hooks/queries/useGetBorrowedItems.jsx";
 
 const Home = () => {
     const {jsonBorrows, fetchBorrowedItems, loadingBorrows} = useGetOwnBorrowedItems();
+    const {extendBorrowDuration, extending} = useExtendBorrowDuration();
     const {returnBorrowedItem, returning} = useReturnBorrowedItem();
     const {reportDamagedItem, reporting} = useReportDamagedItem();
 
@@ -19,6 +22,7 @@ const Home = () => {
 
     function GeneratedTable() {
         const modalContextProvider = useContext(GlobalModalContext);
+        const extendContext = modalContextProvider.getContext("Extend.Modal");
         const returnContext = modalContextProvider.getContext("Return.Modal");
         const reportContext = modalContextProvider.getContext("Report.Modal");
 
@@ -63,6 +67,15 @@ const Home = () => {
                                             }}>
                                         Return
                                     </button>
+                                    {item.itemId ? <button className="btn btn-outline-primary text-light mx-1 my-1" type="button"
+                                            onClick={() => {
+                                                extendContext.show({
+                                                    itemName: item.itemName,
+                                                    itemId: item.itemId
+                                                });
+                                            }}>
+                                        Extend
+                                    </button> : <></>}
                                     {item.itemId ? (<button className="btn btn-outline-primary text-light mx-1 my-1" type="button"
                                             onClick={() => {
                                                 reportContext.show({
@@ -92,6 +105,7 @@ const Home = () => {
 
     return (
         <GlobalModalContext.Provider value={new ModalContextProvider()}>
+            <ExtendBorrowModal extendBorrowDuration={extendBorrowDuration} extending={extending} onUpdate={() => fetchBorrowedItems()}/>
             <ReturnModal returnBorrowedItem={returnBorrowedItem} returning={returning} onUpdate={() => fetchBorrowedItems()}/>
             <DamageReportModal reportDamagedItem={reportDamagedItem} reporting={reporting}/>
 
