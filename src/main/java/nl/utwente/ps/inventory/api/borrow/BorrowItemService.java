@@ -35,9 +35,8 @@ public class BorrowItemService {
     private final UserService userService;
     private final CollectionService collectionService;
     private final UserMapper userMapper;
-    private final BorrowRequestService borrowRequestService;
 
-    public BorrowItemService(ItemService itemService, CollectionService itemCollectionService, BorrowItemRepository borrowItemRepository, BorrowItemMapper borrowItemMapper, UserService userService, CollectionService collectionService, UserMapper userMapper, @Lazy BorrowRequestService borrowRequestService) {
+    public BorrowItemService(ItemService itemService, CollectionService itemCollectionService, BorrowItemRepository borrowItemRepository, BorrowItemMapper borrowItemMapper, UserService userService, CollectionService collectionService, UserMapper userMapper) {
         this.itemService = itemService;
         this.itemCollectionService = itemCollectionService;
         this.borrowItemRepository = borrowItemRepository;
@@ -45,7 +44,6 @@ public class BorrowItemService {
         this.userService = userService;
         this.collectionService = collectionService;
         this.userMapper = userMapper;
-        this.borrowRequestService = borrowRequestService;
     }
 
     @Transactional
