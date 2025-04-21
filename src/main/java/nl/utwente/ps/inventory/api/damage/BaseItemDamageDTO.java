@@ -10,6 +10,7 @@ import nl.utwente.ps.inventory.database.DamageCondition;
 @NoArgsConstructor
 @EqualsAndHashCode
 public abstract class BaseItemDamageDTO {
+    private Integer id;
     private String description;
     private DamageCondition damageCondition;
     private Long reportedDate;

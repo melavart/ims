@@ -8,6 +8,7 @@ import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.*;
+import nl.utwente.ps.inventory.api.damage.DamageService;
 import nl.utwente.ps.inventory.api.projects.ProjectDTO;
 import nl.utwente.ps.inventory.api.typevar.*;
 import nl.utwente.ps.inventory.api.user.UserDTO;
@@ -49,6 +50,8 @@ public class ApiUtils {
     private RoleMapper roleMapper;
     @Autowired
     private BorrowRequestService borrowRequestService;
+    @Autowired
+    private DamageService damageService;
 
     /**
      * Create a category to use in tests
@@ -252,6 +255,16 @@ public class ApiUtils {
         collectionService.deleteAll();
         categoryService.deleteAll();
         userService.deleteAll();
+        damageService.deleteAllDamageReports();
+    }
+    public BorrowItemDTO createBorrowItemForDamageReport(){
+        BaseCategoryDTO category = createCategory();
+        CollectionDTO collectionDTO = createCollectionWithType(category, ItemCollectionType.UNIQUE);
+        ItemDTO item1 = new ItemDTO(null,null, ItemCondition.GOOD,ItemStatus.AVAILABLE);
+        ItemDTO addedItem = collectionService.addUniqueItemToCollection(collectionDTO.getId(), item1);
+        UserDTO userDTO = createUser(Role.ADMIN);
+        BorrowItemDTO dto = new BorrowItemDTO(null, userDTO.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, null, 1747813971L, null);
+        return borrowItemService.createBorrowItem(dto);
     }
 
     /**

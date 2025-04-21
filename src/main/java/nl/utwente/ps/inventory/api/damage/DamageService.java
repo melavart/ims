@@ -7,6 +7,7 @@ import nl.utwente.ps.inventory.api.collection.CollectionDTO;
 import nl.utwente.ps.inventory.api.collection.CollectionService;
 import nl.utwente.ps.inventory.api.collection.ItemDTO;
 import nl.utwente.ps.inventory.api.collection.ItemService;
+import nl.utwente.ps.inventory.api.exception.DamageReportAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.DamageReportNotFoundException;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
 import nl.utwente.ps.inventory.database.ItemCondition;
@@ -30,14 +31,16 @@ public class DamageService {
     private final BorrowItemMapper borrowItemMapper;
     private final ItemService itemService;
     private final CollectionService collectionService;
+    private final ItemDamageRepository itemDamageRepository;
 
-    public DamageService(ItemDamageRepository damageRepository, ItemDamageMapper itemDamageMapper, BorrowItemService borrowService, BorrowItemMapper borrowItemMapper, ItemService itemService, CollectionService collectionService) {
+    public DamageService(ItemDamageRepository damageRepository, ItemDamageMapper itemDamageMapper, BorrowItemService borrowService, BorrowItemMapper borrowItemMapper, ItemService itemService, CollectionService collectionService, ItemDamageRepository itemDamageRepository) {
         this.damageRepository = damageRepository;
         this.itemDamageMapper = itemDamageMapper;
         this.borrowService = borrowService;
         this.borrowItemMapper = borrowItemMapper;
         this.itemService = itemService;
         this.collectionService = collectionService;
+        this.itemDamageRepository = itemDamageRepository;
     }
 
     @Transactional
@@ -71,7 +74,10 @@ public class DamageService {
         ItemDamageDTO newDamageReport = itemDamageMapper.createDamageDTOToItemDamageDTO(createDamageReport);
         BorrowItemDTO borrow = borrowService.getBorrowItemById(createDamageReport.getBorrowId());
         newDamageReport.setBorrow(borrow);
-
+        List<ItemDamage> listReports = itemDamageRepository.findAllByBorrowId(borrow.getId()).orElseThrow(() -> new DamageReportNotFoundException(createDamageReport.getBorrowId()));
+        if (!listReports.isEmpty()) {
+            throw new DamageReportAlreadyExistsException(borrow.getUserId().toString(), borrow.getItemName());
+        }
         changeItemDamageCondition(borrow, createDamageReport.getDamageCondition().toItemCondition(), createDamageReport);
 
         ItemDamage damageReportEntity = itemDamageMapper.damageToDamageEntity(newDamageReport);

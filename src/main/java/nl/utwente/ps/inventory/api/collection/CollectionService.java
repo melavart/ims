@@ -75,6 +75,7 @@ public class CollectionService {
         return collectionMapper.collectionToDTOList(collectionRepository.findAll());
     }
 
+    @Transactional
     public CollectionDTO getCollectionById(Integer collectionId) {
         Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
         return collectionMapper.collectionToCollectionDTO(collection.orElseThrow(() -> new CollectionNotFoundException(collectionId)));
@@ -216,11 +217,12 @@ public class CollectionService {
      * @param name the collection name
      * @return the collection with the given name or null
      */
+    @Transactional
     public CollectionDTO getByName(String name) {
         Optional<ItemCollection> collection = collectionRepository.findByName(name);
         return collection.map(collectionMapper::collectionToCollectionDTO).orElse(null);
     }
-
+    @Transactional
     public void checkCollection(CollectionDTO collection) {
         CollectionDTO collectionWithName = getByName(collection.getName());
 
@@ -338,7 +340,8 @@ public class CollectionService {
      * @param updatedCollection the collection with the updated values
      * @return the updated collection
      */
-    private CollectionDTO updateCollectionQuantities(Integer id, CollectionDTO updatedCollection) {
+    @Transactional
+     CollectionDTO updateCollectionQuantities(Integer id, CollectionDTO updatedCollection) {
 
         return collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
                 .map(existingCollection -> {
@@ -351,7 +354,7 @@ public class CollectionService {
                 .orElseThrow(() -> new CollectionNotFoundException("Collection with ID " + id + " not found")));
 
     }
-
+    @Transactional
     public List<CollectionVarDTO> getAllVariablesByCollection(Integer collectionId) {
         CollectionDTO collection = getCollectionById(collectionId);
         List<TypeVarDTO<?>> typeVars = typeVarService.findAllByItem(collection);
