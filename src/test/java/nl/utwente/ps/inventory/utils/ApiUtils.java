@@ -21,6 +21,7 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 
 import java.util.*;
+import java.util.stream.Stream;
 
 /**
  * Service class containing functions to easily create DTO for testing
@@ -265,6 +266,36 @@ public class ApiUtils {
         UserDTO userDTO = createUser(Role.ADMIN);
         BorrowItemDTO dto = new BorrowItemDTO(null, userDTO.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, null, 1747813971L, null);
         return borrowItemService.createBorrowItem(dto);
+    }
+
+    public List<BorrowItemDTO> createMultipleBorrowsSameItem() {
+        BaseCategoryDTO category = createCategory();
+        CollectionDTO collectionDTO = createCollectionWithType(category, ItemCollectionType.UNIQUE);
+        ItemDTO item1 = new ItemDTO(null, collectionDTO, ItemCondition.GOOD, ItemStatus.AVAILABLE);
+        ItemDTO addedItem = collectionService.addUniqueItemToCollection(collectionDTO.getId(), item1);
+        UserDTO user1 = createUser(Role.ADMIN);
+        UserDTO user2 = createUser(Role.ADMIN);
+        UserDTO user3 = createUser(Role.ADMIN);
+        UserDTO user4 = createUser(Role.ADMIN);
+        UserDTO user5 = createUser(Role.ADMIN);
+        BorrowItemDTO dto1 = new BorrowItemDTO(null, user1.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, 1745248891L, 1747840891L, null);
+        BorrowItemDTO dto2 = new BorrowItemDTO(null, user2.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, 1747927291L, 1750605691L, null);
+        BorrowItemDTO dto3 = new BorrowItemDTO(null, user3.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, 1750692091L, 1753284091L, null);
+        BorrowItemDTO dto4 = new BorrowItemDTO(null, user4.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, 1753370491L, 1756048891L, null);
+        BorrowItemDTO dto5 = new BorrowItemDTO(null, user5.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, 1756135291L, 1756308091L, null);
+
+        BorrowItemDTO created1 = borrowItemService.createBorrowItem(dto1);
+        borrowItemService.returnBorrowedItems(user1.getId(), Stream.of(created1).toList());
+        BorrowItemDTO created2 = borrowItemService.createBorrowItem(dto2);
+        borrowItemService.returnBorrowedItems(user2.getId(), Stream.of(created2).toList());
+        BorrowItemDTO created3 = borrowItemService.createBorrowItem(dto3);
+        borrowItemService.returnBorrowedItems(user3.getId(), Stream.of(created3).toList());
+        BorrowItemDTO created4 = borrowItemService.createBorrowItem(dto4);
+        borrowItemService.returnBorrowedItems(user4.getId(), Stream.of(created4).toList());
+        BorrowItemDTO created5 = borrowItemService.createBorrowItem(dto5);
+        borrowItemService.returnBorrowedItems(user5.getId(), Stream.of(created5).toList());
+
+        return List.of(created5, created4, created3, created2, created1);
     }
 
     /**
