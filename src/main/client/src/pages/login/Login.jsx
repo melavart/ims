@@ -17,15 +17,14 @@ const Login = ({change}) => {
 
             if (response.success) {
                 const user = response.data.user
-                const role = (user.role == 2) ? "admin" : (user.role == 1) ? "employee" : "guest";
+                const role = (user.role === 2) ? "admin" : (user.role === 1) ? "employee" : "guest";
                 session.createSession(user, response.data.token, Date.now() + 3 * 60 * 60 * 1000, role);
                
-            } else if (response.status == 0 || response.status == 404) {
+            } else if (response.status === 0 || response.status === 401 || response.status === 404) {
                 setAlert("warning", "Invalid credentials.")
-            }
-            else if (response.status == 500) {
+            } else if (response.status === 500) {
                 setAlert("warning", "Internal server error.")
-            } else if (response.status == -1) {
+            } else if (response.status === -1) {
                 setAlert("warning", "Please ensure the server is available.")
             } else {
                 setAlert("info", "Authentication failed. Please try again later.")

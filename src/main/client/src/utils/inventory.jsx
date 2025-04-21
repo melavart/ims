@@ -11,7 +11,6 @@ function countStock(collection, stock) {
         return (<i className="bi bi-infinity"></i>);
     }
 
-    // TODO: Update counting of individual items to ignore broken ones
     if (collection.type === 1) {
         return collection.availableQuantity;
     }
