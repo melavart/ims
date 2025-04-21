@@ -43,17 +43,31 @@ public class DamageService {
         this.itemDamageRepository = itemDamageRepository;
     }
 
+    /**
+     * Gets all the damage reports in the system
+     * @return a list of all damage reports
+     */
     @Transactional
     public List<ItemDamageDTO> getAllDamageReports() {
         return itemDamageMapper.damageToDTOList(damageRepository.findAll());
     }
 
+    /**
+     * Gets a damage report by its identifier.
+     * @param reportId identifier of the damage report
+     * @return the damage report with given id
+     */
     @Transactional
     public ItemDamageDTO getDamageReportById(Integer reportId) {
         Optional<ItemDamage> damageReport = damageRepository.findById(reportId);
         return itemDamageMapper.damageToDamageDTO(damageReport.orElseThrow(() -> new DamageReportNotFoundException(reportId)));
     }
 
+    /**
+     * Updates a damage report.
+     * @param id identifier of the report
+     * @param updatedItem updated damage report of an item
+     */
     @Transactional
     public void updateDamageReport(Integer id, ItemDamageDTO updatedItem) {
         itemDamageMapper.damageToDamageDTO(damageRepository.findById(id)
@@ -68,6 +82,12 @@ public class DamageService {
                 .orElseThrow(() -> new DamageReportNotFoundException(id)));
     }
 
+    /**
+     * Creates a new damage report.
+     * @param createDamageReport Data transfer object for creating an ItemDamage, contains all the fields required and
+     *                           an identifier of the borrowing
+     * @return a damage report data transfer object containing the borrowing under which the report was made
+     */
     @Transactional
     public ItemDamageDTO createDamageReport(CreateItemDamageDTO createDamageReport) {
 
@@ -85,7 +105,12 @@ public class DamageService {
         return itemDamageMapper.damageToDamageDTO(damageRepository.save(damageReportEntity));
     }
 
-
+    /**
+     * Changes internal state of an item using the ItemRepository.
+     * @param borrow borrowing under which the damage report is made
+     * @param condition condition to which to change the internal state in the item.
+     * @param createDamageReport the damage report to be created
+     */
     @Transactional
     public void changeItemDamageCondition(BorrowItemDTO borrow, ItemCondition condition, CreateItemDamageDTO createDamageReport) {
         CollectionDTO collection = collectionService.getCollectionById(borrow.getItemCollectionId());
@@ -103,6 +128,12 @@ public class DamageService {
         }
     }
 
+    /**
+     * Gets all the damage reports of an item.
+     * @param collectionId identifier of collection that the item is part of
+     * @param itemId identifier of item whose damage reports need to be returned
+     * @return a list of all damage reports of this item in descending order by time of report.
+     */
     @Transactional
     public List<ItemDamageDTO> getDamageReportsByItemId(@NonNull Integer collectionId,Integer itemId) {
         List<BorrowItemDTO> borrowsItem = borrowService.getBorrowItemHistory(collectionId, itemId);
@@ -118,11 +149,18 @@ public class DamageService {
         return itemDamageMapper.damageToDTOList(damages);
     }
 
+    /**
+     * Deletes a damage report by its identifier
+     * @param reportId identifier of the damage report to be deleted
+     */
     @Transactional
     public void deleteDamageReport(Integer reportId) {
         damageRepository.deleteById(reportId);
     }
 
+    /**
+     * Deletes all damage reports. Helper function for emptying the database.
+     */
     @Transactional
     public void deleteAllDamageReports() {
         damageRepository.deleteAll();
