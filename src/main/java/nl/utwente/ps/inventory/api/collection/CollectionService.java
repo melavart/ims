@@ -336,7 +336,7 @@ public class CollectionService {
      * update the total and available quantity of a collection
      * @param id the collection id
      * @param updatedCollection the collection with the updated values
-     * @return the udpated collection
+     * @return the updated collection
      */
     private CollectionDTO updateCollectionQuantities(Integer id, CollectionDTO updatedCollection) {
 

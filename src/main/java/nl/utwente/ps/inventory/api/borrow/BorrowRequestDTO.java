@@ -1,6 +1,5 @@
 package nl.utwente.ps.inventory.api.borrow;
 
-import com.fasterxml.jackson.annotation.JsonProperty;
 import jakarta.annotation.Nonnull;
 import lombok.*;
 import nl.utwente.ps.inventory.database.ResponseStatus;

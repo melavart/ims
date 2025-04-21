@@ -2,7 +2,6 @@ package nl.utwente.ps.inventory.api.borrow;
 
 import lombok.RequiredArgsConstructor;
 import nl.utwente.ps.inventory.api.exception.BorrowRequestNotFoundException;
-import nl.utwente.ps.inventory.api.exception.InvalidBorrowException;
 import nl.utwente.ps.inventory.api.exception.InvalidBorrowRequestException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorService;

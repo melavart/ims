@@ -1,8 +1,6 @@
 package nl.utwente.ps.inventory.api.email;
 
 import jakarta.mail.internet.MimeMessage;
-import jakarta.validation.constraints.Email;
-import lombok.NonNull;
 import nl.utwente.ps.inventory.api.borrow.*;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.EmailTemplateException;
@@ -25,8 +23,6 @@ import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
 import org.thymeleaf.context.Context;
 
-import javax.activation.DataSource;
-import javax.mail.util.ByteArrayDataSource;
 import java.nio.charset.StandardCharsets;
 import java.util.*;
 
@@ -518,7 +514,7 @@ public class EmailServiceImpl implements EmailService {
 
         Deque<Integer> loginCode = new LinkedList<>();
 
-        // iterate until the stack contains the complete code as seperate digits
+        // iterate until the stack contains the complete code as separate digits
         while (code > 0) {
             loginCode.push(code % 10);
             code /= 10;

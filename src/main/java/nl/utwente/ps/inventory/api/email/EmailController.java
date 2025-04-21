@@ -1,6 +1,5 @@
 package nl.utwente.ps.inventory.api.email;
 
-import nl.utwente.ps.inventory.api.user.UserService;
 import org.springframework.http.HttpStatus;
 import org.springframework.security.access.prepost.PreAuthorize;
 import org.springframework.web.bind.annotation.*;
@@ -10,11 +9,9 @@ import org.springframework.web.bind.annotation.*;
 public class EmailController {
 
     private final EmailService emailService;
-    private final UserService userService;
 
-    public EmailController(EmailService emailService, UserService userService) {
+    public EmailController(EmailService emailService) {
         this.emailService = emailService;
-        this.userService = userService;
     }
 
     @PostMapping("/")

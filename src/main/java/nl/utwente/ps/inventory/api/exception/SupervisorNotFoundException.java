@@ -8,8 +8,4 @@ public class SupervisorNotFoundException extends RuntimeException {
     public SupervisorNotFoundException(String message) {
         super(message);
     }
-
-    public SupervisorNotFoundException(Integer id) {
-        super("Supervisor '" + id + "' does not exist");
-    }
 }

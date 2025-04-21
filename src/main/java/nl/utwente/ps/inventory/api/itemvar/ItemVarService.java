@@ -22,11 +22,11 @@ public class ItemVarService {
     private final TypeVarService typeVarService;
     private final CategoryService categoryService;
 
-    public ItemVarService(VariableRepository variableRepository, VariableMapper variableMapper, CategoryMapper categoryMapper, TypeVarService typeVarService, TypeVarService typeVarService1, CategoryService categoryService) {
+    public ItemVarService(VariableRepository variableRepository, VariableMapper variableMapper, CategoryMapper categoryMapper, TypeVarService typeVarService, CategoryService categoryService) {
         this.variableRepository = variableRepository;
         this.variableMapper = variableMapper;
         this.categoryMapper = categoryMapper;
-        this.typeVarService = typeVarService1;
+        this.typeVarService = typeVarService;
         this.categoryService = categoryService;
     }
 

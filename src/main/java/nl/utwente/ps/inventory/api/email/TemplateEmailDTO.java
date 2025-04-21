@@ -18,10 +18,6 @@ public class TemplateEmailDTO extends BaseEmailDTO {
 
     private Map<String, Object> variables = new HashMap<>();
 
-    public TemplateEmailDTO(@NonNull Integer userId, @NonNull String subject) {
-        super(userId, subject);
-    }
-
     public TemplateEmailDTO(@NonNull Integer userId, @NonNull String subject, String template, Map<String, Object> variables) {
         super(userId, subject);
         this.template = template;

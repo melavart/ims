@@ -26,7 +26,6 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.util.HashMap;
 import java.util.List;
-import java.util.Objects;
 
 @Service
 public class UserService {
@@ -97,7 +96,7 @@ public class UserService {
 
         // user to change is an admin, and their new role is not an admin
         // this is only possible if another user is an admin
-        if (userDTO.getRole().equals(Role.ADMIN) && !roleDTO.getId().equals(Role.ADMIN.getId()) && !canRemoveAdmin()) {
+        if (userDTO.getRole().equals(Role.ADMIN) && !roleDTO.getId().equals(Role.ADMIN.getId()) && canRemoveAdmin()) {
             throw new UserAlreadyExistsException("You are the last remaining admin, there should be at least one admin");
         }
 
@@ -274,7 +273,7 @@ public class UserService {
     @Transactional
     public void deleteUser(Integer userId) {
         UserDTO user = findUserById(userId);
-        if (user.getRole().equals(Role.ADMIN) && !canRemoveAdmin())  {
+        if (user.getRole().equals(Role.ADMIN) && canRemoveAdmin())  {
             throw new UserAlreadyExistsException("You are the last remaining admin, theres should be at least one admin");
         }
 
@@ -290,7 +289,7 @@ public class UserService {
      * @return if an admin can be removed
      */
     private boolean canRemoveAdmin() {
-        return findUsersByRoleId(Role.ADMIN.getValue()).size() > 1;
+        return findUsersByRoleId(Role.ADMIN.getValue()).size() <= 1;
     }
 
     @Transactional

@@ -19,27 +19,27 @@ public class CategoryService {
     private final CategoryRepository categoryRepository;
     private final VariableRepository variableRepository;
 
-    private final CategoryMapper mapper;
+    private final CategoryMapper categoryMapper;
     private final VariableMapper variableMapper;
 
 
-    public CategoryService(CategoryRepository categoryRepository, VariableRepository variableRepository, CategoryMapper mapper, VariableMapper variableMapper) {
+    public CategoryService(CategoryRepository categoryRepository, VariableRepository variableRepository, CategoryMapper categoryMapper, VariableMapper variableMapper) {
         this.categoryRepository = categoryRepository;
         this.variableRepository = variableRepository;
-        this.mapper = mapper;
+        this.categoryMapper = categoryMapper;
         this.variableMapper = variableMapper;
     }
 
     public List<BaseCategoryDTO> getAllCategories() {
         List<Category> categories = categoryRepository.findAll();
-        return categories.stream().map(mapper::toBaseCategoryDTO).toList();
+        return categories.stream().map(categoryMapper::toBaseCategoryDTO).toList();
     }
 
     public BaseCategoryDTO getCategoryById(Integer id) {
         Category category = categoryRepository.findById(id)
                 .orElseThrow(() -> new CategoryNotFoundException(id));
 
-        return mapper.toBaseCategoryDTO(category);
+        return categoryMapper.toBaseCategoryDTO(category);
     }
 
     public BaseCategoryDTO updateCategory(BaseCategoryDTO updatedCategoryDTO) {
@@ -51,8 +51,8 @@ public class CategoryService {
 
         categoryDTO.setName(updatedCategoryDTO.getName());
 
-        Category category = categoryRepository.save(mapper.toEntity(categoryDTO));
-        return mapper.toBaseCategoryDTO(category);
+        Category category = categoryRepository.save(categoryMapper.toEntity(categoryDTO));
+        return categoryMapper.toBaseCategoryDTO(category);
     }
 
     public CategoryDTO createCategory(BaseCategoryDTO categoryDTO) {
@@ -67,13 +67,13 @@ public class CategoryService {
 
         Category category = new Category(null, categoryDTO.getName());
         category = categoryRepository.save(category);
-        return mapper.toCategoryDTO(category);
+        return categoryMapper.toCategoryDTO(category);
     }
 
     @Transactional
     public void deleteCategory(Integer categoryId) {
         BaseCategoryDTO categoryDTO = getCategoryById(categoryId);
-        Category category = mapper.toEntity(categoryDTO);
+        Category category = categoryMapper.toEntity(categoryDTO);
 
         variableRepository.removeVariablesByCategory(category);
         categoryRepository.delete(category);
@@ -81,14 +81,14 @@ public class CategoryService {
 
     public List<VariableDTO> getVariables(Integer categoryId) {
         BaseCategoryDTO categoryDTO = getCategoryById(categoryId);
-        Category category = mapper.toEntity(categoryDTO);
+        Category category = categoryMapper.toEntity(categoryDTO);
         List<Variable> variables = variableRepository.findAllByCategory(category);
         return variables.stream().map(variableMapper::variableToVariableDTO).toList();
     }
 
     public VariableDTO getVariableById(Integer categoryId, Integer variableId) {
         BaseCategoryDTO categoryDTO = getCategoryById(categoryId);
-        Category category = mapper.toEntity(categoryDTO);
+        Category category = categoryMapper.toEntity(categoryDTO);
         Variable variable = variableRepository.findByIdAndCategory(variableId, category)
                 .orElseThrow(() -> new VariableNotFoundException(variableId, category.getId()));
         return variableMapper.variableToVariableDTO(variable);
@@ -97,7 +97,7 @@ public class CategoryService {
     public VariableDTO addVariable(Integer categoryId, VariableDTO variableDTO) {
         BaseCategoryDTO categoryDTO = getCategoryById(categoryId);
         variableDTO.setId(null); // make sure ID is unset
-        Category category = mapper.toEntity(categoryDTO);
+        Category category = categoryMapper.toEntity(categoryDTO);
         Variable variable = variableMapper.variableDTOToVariable(variableDTO);
         variable.setCategory(category);
 

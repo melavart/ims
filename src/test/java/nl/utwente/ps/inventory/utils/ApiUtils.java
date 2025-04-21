@@ -9,7 +9,6 @@ import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.*;
 import nl.utwente.ps.inventory.api.projects.ProjectDTO;
-import nl.utwente.ps.inventory.api.projects.ProjectService;
 import nl.utwente.ps.inventory.api.typevar.*;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserLoginDTO;
@@ -23,7 +22,7 @@ import org.springframework.stereotype.Service;
 import java.util.*;
 
 /**
- * Service class containing functions to easily create DTO's for testing
+ * Service class containing functions to easily create DTO for testing
  */
 @Service
 public class ApiUtils {
@@ -141,7 +140,7 @@ public class ApiUtils {
     /**
      * Create everything that relates to a BULK item collection.
      * <p>
-     * Can be used to simulate a item collection with initialized variables
+     * Can be used to simulate an item collection with initialized variables
      * </p>
      *
      * @return a InitializedItemCollection record holding all the created objects
@@ -167,7 +166,7 @@ public class ApiUtils {
             VariableDTO variable = createVariable(category, type);
             variables.add(variable);
 
-            // create a typevar value for the item collection
+            // create a typeVar value for the item collection
             typeVars.add(createTypeVar(itemCollection, variable));
         }
 
@@ -177,7 +176,7 @@ public class ApiUtils {
     /**
      * Initialize all type vars for the given category and item collection
      *
-     * @param itemCollection the item collection to assing the type vars to
+     * @param itemCollection the item collection to assign the type vars to
      * @param variables      the list of variables to initialize
      * @return the list of created TypeVars
      */

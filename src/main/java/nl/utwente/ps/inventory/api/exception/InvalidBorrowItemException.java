@@ -10,8 +10,4 @@ public class InvalidBorrowItemException extends RuntimeException {
         super("Could not borrow item at index " + index + ": " + exception.getMessage(), exception);
     }
 
-    public InvalidBorrowItemException(Integer index, String message) {
-        super("Could not borrow item at index " + index + ": " + message);
-    }
-
 }

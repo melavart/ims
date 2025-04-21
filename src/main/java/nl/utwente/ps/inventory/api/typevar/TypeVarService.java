@@ -34,16 +34,16 @@ public class TypeVarService {
 
     private final VariableRepository variableRepository;
 
-    private final CollectionMapper itemMapper;
+    private final CollectionMapper collectionMapper;
     private final CategoryMapper categoryMapper;
     private final TypeVarMapper typeVarMapper;
     private final VariableMapper variableMapper;
     private final VariableService variableService;
     private final CategoryService categoryService;
 
-    public TypeVarService(BoolVarRepository boolVarRepository, IntVarRepository intVarRepository, DoubleVarRepository doubleVarRepository, StringVarRepository stringVarRepository, VariableRepository variableRepository, @Lazy CollectionMapper itemMapper, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper, VariableMapper variableMapper, VariableService variableService, CategoryService categoryService) {
+    public TypeVarService(BoolVarRepository boolVarRepository, IntVarRepository intVarRepository, DoubleVarRepository doubleVarRepository, StringVarRepository stringVarRepository, VariableRepository variableRepository, @Lazy CollectionMapper collectionMapper, CategoryMapper categoryMapper, TypeVarMapper typeVarMapper, VariableMapper variableMapper, VariableService variableService, CategoryService categoryService) {
         this.variableRepository = variableRepository;
-        this.itemMapper = itemMapper;
+        this.collectionMapper = collectionMapper;
         this.categoryMapper = categoryMapper;
         this.typeVarMapper = typeVarMapper;
         this.variableMapper = variableMapper;
@@ -70,7 +70,7 @@ public class TypeVarService {
 
         for (BaseTypeVarRepository<? extends TypeVar<?>> repository : repositories.values()) {
             @SuppressWarnings("unchecked") // stop IntelliJ from complaining about Java magic
-            List<TypeVar<?>> typeVars = (List<TypeVar<?>>) repository.findAllByItem(itemMapper.collectionToCollectionEntity(item));
+            List<TypeVar<?>> typeVars = (List<TypeVar<?>>) repository.findAllByItem(collectionMapper.collectionToCollectionEntity(item));
 
             variables.addAll(typeVarMapper.generalTypeVarListToDTO(typeVars));
         }
@@ -90,12 +90,12 @@ public class TypeVarService {
     }
 
     /**
-     * Non-transactional method to get all type var dto's related to the given variable entity.
+     * Non-transactional method to get all type var dto related to the given variable entity.
      * <p>
      * This method is non-transactional so that it can be used in other functions
      *
      * @param variable the variable entity
-     * @return list of all type var DTO's of the variable
+     * @return list of all type var DTO of the variable
      */
     private List<TypeVarDTO<?>> findAllByVariableEntity(Variable variable) {
         List<TypeVarDTO<?>> variables = new ArrayList<>();
