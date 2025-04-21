@@ -21,7 +21,7 @@ const Signup = ({change}) => {
             return;
         }
 
-        if (new RegExp("[smSM][0-9]+").test(formValues.universityId)) {
+        if (!new RegExp("[smSM][0-9]+").test(formValues.universityId)) {
             setAlert("warning", "Invalid university ID, should be 's' or 'm' followed by a number.");
             return;
         }
