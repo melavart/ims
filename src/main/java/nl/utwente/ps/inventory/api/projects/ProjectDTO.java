@@ -16,4 +16,9 @@ public class ProjectDTO extends BaseProjectDTO {
     @NotNull
     @Valid
     private UserDTO contactPerson;
+
+    public ProjectDTO(Integer id, String name,Long start, Long end, UserDTO contactPerson) {
+        super(id,name,start,end);
+        this.contactPerson = contactPerson;
+    }
 }

@@ -8,6 +8,8 @@ import nl.utwente.ps.inventory.api.category.BaseCategoryDTO;
 import nl.utwente.ps.inventory.api.category.CategoryService;
 import nl.utwente.ps.inventory.api.category.VariableDTO;
 import nl.utwente.ps.inventory.api.collection.*;
+import nl.utwente.ps.inventory.api.projects.ProjectDTO;
+import nl.utwente.ps.inventory.api.projects.ProjectService;
 import nl.utwente.ps.inventory.api.typevar.*;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserLoginDTO;
@@ -61,6 +63,13 @@ public class ApiUtils {
         return categoryService.createCategory(category);
     }
 
+    public ProjectDTO createProjectDTO(String name, UserDTO user) {
+        return new ProjectDTO(null,name, 1742547171L, 1747813971L, user);
+    }
+
+    public Project createProjectEntity(String name, User user) {
+        return new Project(null, name, 1742547171L, 1747813971L, user);
+    }
 
     /**
      * Create an item collection to use in tests

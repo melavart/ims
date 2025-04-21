@@ -48,25 +48,24 @@ public class ProjectService {
         return projectMapper.projectToProjectDTO(project);
     }
 
-    public ProjectDTO updateProject(Integer projectId, ProjectDTO projectDTO) {
+    public void updateProject(Integer projectId, ProjectDTO projectDTO) {
         ProjectDTO project = getProjectById(projectId);
         project.setName(projectDTO.getName());
         project.setStartDate(projectDTO.getStartDate());
         project.setContactPerson(projectDTO.getContactPerson());
         project.setEndDate(projectDTO.getEndDate());
         projectRepository.save(projectMapper.projectDTOToProject(project));
-        return project;
     }
 
     public void deleteProject(Integer projectId) {
         projectRepository.deleteById(projectId);
     }
 
-    public boolean existsProjectByName(String name) {
-        return projectRepository.existsByName(name);
-    }
-
     public boolean existsProjectById(Integer projectId) {
         return projectRepository.existsById(projectId);
+    }
+
+    public void deleteAllProjects() {
+        projectRepository.deleteAll();
     }
 }

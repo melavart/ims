@@ -30,17 +30,16 @@ public class TypeVarTypeIdResolver extends TypeIdResolverBase {
     @Override
     public JavaType typeFromId(DatabindContext context, String id) {
         TypeFactory typeFactory = context.getTypeFactory();
-        switch (id) {
-            case "0":
-                return typeFactory.constructSpecializedType(typeFactory.constructType(TypeVarDTO.class), BoolVarDTO.class);
-            case "1":
-                return typeFactory.constructSpecializedType(typeFactory.constructType(TypeVarDTO.class), IntVarDTO.class);
-            case "2":
-                return typeFactory.constructSpecializedType(typeFactory.constructType(TypeVarDTO.class), DoubleVarDTO.class);
-            case "3":
-                return typeFactory.constructSpecializedType(typeFactory.constructType(TypeVarDTO.class), StringVarDTO.class);
-            default:
-                throw new IllegalArgumentException("Unknown type ID: " + id);
-        }
+        return switch (id) {
+            case "0" ->
+                    typeFactory.constructSpecializedType(typeFactory.constructType(TypeVarDTO.class), BoolVarDTO.class);
+            case "1" ->
+                    typeFactory.constructSpecializedType(typeFactory.constructType(TypeVarDTO.class), IntVarDTO.class);
+            case "2" ->
+                    typeFactory.constructSpecializedType(typeFactory.constructType(TypeVarDTO.class), DoubleVarDTO.class);
+            case "3" ->
+                    typeFactory.constructSpecializedType(typeFactory.constructType(TypeVarDTO.class), StringVarDTO.class);
+            default -> throw new IllegalArgumentException("Unknown type ID: " + id);
+        };
     }
 }
