@@ -3,7 +3,7 @@ import ApiRequestData from "../../utils/api";
 import {useContext} from "react";
 import {GlobalContext} from "../Layout.jsx";
 import { setAlert } from "../../utils/alert.jsx";
-import Login from "./Login.jsx";
+
 
 const OneTimeLogin = ({change, email}) => {
     const {session} = useContext(GlobalContext);

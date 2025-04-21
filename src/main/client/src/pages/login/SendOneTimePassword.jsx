@@ -9,7 +9,7 @@ const SendOneTimePassword = ({change}) => {
         const handleSubmit = async (event) => {
 
         event.preventDefault();
-
+        setAlert("Info", "Received OTP request.");
 
         const formData = new FormData(event.target);
         const formValues = Object.fromEntries(formData.entries());

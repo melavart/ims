@@ -1,5 +1,7 @@
 import { useContext } from "react";
 import { GlobalModalContext } from "../../utils/modal.jsx";
+import PropTypes from "prop-types";
+
 
 function ReturnModal({ returnBorrowedItem, returning, onUpdate }) {
     const context = useContext(GlobalModalContext).createContext("Return.Modal", {
@@ -61,3 +63,9 @@ function ReturnModal({ returnBorrowedItem, returning, onUpdate }) {
 }
 
 export default ReturnModal;
+
+ReturnModal.propTypes = {
+    returnBorrowedItem: PropTypes.func,
+    returning: PropTypes.bool,
+    onUpdate: PropTypes.func
+};

@@ -1,7 +1,7 @@
 import ApiRequestData from '../../utils/api';
 import {setAlert} from "../../utils/alert.jsx";
 import PropTypes from "prop-types";
-import Login from "./Login.jsx";
+
 
 const Signup = ({change}) => {
 
@@ -19,13 +19,13 @@ const Signup = ({change}) => {
         const {success, status, shownError} = await newApiRequest.request(formValues);
 
         if (success) {
-            alert("Signup successful!");
-            change("login");
+            setAlert("info","Signup successful!");
+            setTimeout(() => change("login"), 2500);
         } else if (!shownError) {
             if (status === 409) {
-                setAlert("User already exists.");
+                setAlert("info","User already exists.");
             } else {
-                setAlert("Signup failed. Please try again.");
+                setAlert("info","Signup failed. Please try again.");
             }
         }
     }

@@ -1,5 +1,8 @@
 import { useContext, useState } from "react";
 import { GlobalModalContext } from "../../utils/modal.jsx";
+import PropTypes from "prop-types";
+
+
 
 function DamageReportModal({ reportDamagedItem, reporting }) {
     const context = useContext(GlobalModalContext).createContext("Report.Modal", {
@@ -72,3 +75,8 @@ function DamageReportModal({ reportDamagedItem, reporting }) {
 }
 
 export default DamageReportModal;
+
+DamageReportModal.propTypes = {
+    reportDamagedItem: PropTypes.func,
+    reporting: PropTypes.bool
+};

@@ -1,14 +1,13 @@
 import ApiRequestData from "../../utils/api";
 import { setAlert } from "../../utils/alert.jsx";
-import { useSearchParams } from "react-router-dom";
+import { useSearchParams, useNavigate } from "react-router-dom";
 
-//maybe send only the token via email and make it copiable, and the paste it to your input. get the input and guide the user to the page of resetting?
+
 const SetNewPassword = () => {
-
+    const navigate = useNavigate();
     const [searchParams] = useSearchParams();
     const token = searchParams.get("token");
     const email = searchParams.get("email");
-    console.log("here we have ", email, token)
 
 
     const loginRequest = new ApiRequestData(`/api/user/resetPassword?token=${token}`, "PUT", true);
@@ -22,7 +21,8 @@ const SetNewPassword = () => {
 
         loginRequest.request(loginValues, null, true).then(response => {
             if (response.success) {
-                setAlert("Info", "Password change successful")
+                setAlert("Info", "Password change successful.");
+                setTimeout(() => navigate("/login"), 2000);
             } else {
                 setAlert("warning", "Something went wrong when changing the password.")
             }

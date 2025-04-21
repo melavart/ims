@@ -26,18 +26,27 @@ function UserInfo({userId, id, index, name, mail, currentRoleId, setModalUserInf
         <tr key={userId}>
             <th scope="row">{index}</th>
             <td>{name}</td>
-            <td className="d-none d-sm-table-cell">{id}</td>
-            <td className="d-none d-sm-table-cell">{mail}</td>
-            <td>
+            <td className="d-none d-lg-table-cell d-md-table-cell">{id}</td>
+            <td className="d-none d-lg-table-cell">{mail}</td>
+            <td colSpan={1} className="d-none d-lg-table-cell" >
                 <button type="button" className="btn btn-outline-primary"
-                data-bs-toggle="modal" data-bs-target="#userModal"
+                data-bs-toggle="modal" data-bs-target="#userModal" 
                         onClick={() => {
                             setModalUserInfo({name,userID: id,mail, id: userId})
                             fetchBorrowedItems(userId);}}>
                             Borrower Information
                 </button>
             </td>
-            <td colSpan="2" className="d-none d-sm-table-cell">
+            <td colSpan={2} className="d-lg-none" >
+                <button type="button" className="btn btn-outline-primary"
+                data-bs-toggle="modal" data-bs-target="#userModal" 
+                        onClick={() => {
+                            setModalUserInfo({name,userID: id,mail, id: userId})
+                            fetchBorrowedItems(userId);}}>
+                            Borrower Information
+                </button>
+            </td>
+            <td className="d-none d-lg-table-cell" colSpan="2">
                 <form>
                     <div className="input-group flex-column flex-md-row">
                         <select className="form-select mb-2 mb-md-0" id={`role-select-${userId}`} aria-label="change role">
@@ -169,10 +178,10 @@ function Users() {
                 <tr>
                     <th scope="col">#</th>
                     <th scope="col">Name</th>
-                    <th scope="col" className="d-none d-sm-table-cell">University ID</th>
-                    <th scope="col" className="d-none d-sm-table-cell">User Email</th>
-                    <th scope="col">Borrower Information</th>
-                    <th scope="col" className="d-none d-sm-table-cell">Role</th>
+                    <th scope="col" className="d-none d-lg-table-cell d-md-table-cell">University ID</th>
+                    <th scope="col" className="d-none d-lg-table-cell">User Email</th>
+                    <th scope="col" >Borrower Information</th>
+                    <th scope="col" className="d-none d-lg-table-cell">Role</th>
                     <th className="d-none d-sm-table-cell"/>
                 </tr>
                 </thead>
@@ -189,7 +198,7 @@ function Users() {
                         ) :
                         (
                             <tr>
-                            <td colSpan="7" className="text-center">
+                            <td colSpan="100" className="text-center">
                             {showOnlyBorrowed ?
                                 "Currently there are no users with borrowed items" :
                                 "No users were found by the given name"
@@ -198,7 +207,7 @@ function Users() {
                             </tr>
                         )) : (
                         <tr>
-                        <td colSpan="7" className="text-center">
+                        <td colSpan="100" className="text-center">
                             Loading users...
                         </td>
                         </tr>
