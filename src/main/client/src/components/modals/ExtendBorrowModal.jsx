@@ -1,5 +1,7 @@
 import { useContext, useState } from "react";
 import { GlobalModalContext } from "../../utils/modal.jsx";
+import PropTypes from "prop-types";
+
 
 function ExtendBorrowModal({ extendBorrowDuration, extending, onUpdate }) {
     const context = useContext(GlobalModalContext).createContext("Extend.Modal", {
@@ -60,3 +62,10 @@ function ExtendBorrowModal({ extendBorrowDuration, extending, onUpdate }) {
 }
 
 export default ExtendBorrowModal;
+
+
+ExtendBorrowModal.propTypes = {
+    extendBorrowDuration: PropTypes.func,
+    extending: PropTypes.bool,
+    onUpdate: PropTypes.func
+};

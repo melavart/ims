@@ -74,7 +74,7 @@ const useRemoveUser = () => {
         }
 
         if (response.ok) {
-            setAlert("success", "User removed successfully!");
+            setAlert("success", "User removed successfully! Please refresh the page");
         }
     } catch (error) {
         setAlert("error", `An unexpected error occurred. Details: ${error}`);

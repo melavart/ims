@@ -1,7 +1,6 @@
 import PropTypes from "prop-types";
 import { setAlert } from "../../utils/alert";
 import ApiRequestData from "../../utils/api";
-import Login from "./Login.jsx";
 
 const ResetPassword = ({change}) => {
 
@@ -10,6 +9,7 @@ const ResetPassword = ({change}) => {
     const handleSubmit = async (event) => {
 
     event.preventDefault();
+    setAlert("Info", "Processing password reset request.");
 
 
     const formData = new FormData(event.target);
