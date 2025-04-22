@@ -225,7 +225,7 @@ function InventoryItem() {
                                         Project: {
                                         collectionData.project ?
                                             session.isEmployee() ?
-                                                <Link to={"/manage/projects/" + collectionData.project.id}>
+                                                <Link to={"/manage/projects"}>
                                                     {collectionData.project.name}
                                                 </Link> :
                                                 collectionData.project.name :
