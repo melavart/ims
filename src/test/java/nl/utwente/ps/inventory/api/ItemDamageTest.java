@@ -14,6 +14,7 @@ import nl.utwente.ps.inventory.database.ItemDamage;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.mappers.ItemDamageMapper;
 import nl.utwente.ps.inventory.utils.ApiUtils;
+import nl.utwente.ps.inventory.utils.UnixTime;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -58,13 +59,19 @@ public class ItemDamageTest {
     @Test
     void testCreateItemDamage(){
         BorrowItemDTO borrow = apiUtils.createBorrowItemForDamageReport();
-        damage = new ItemDamageDTO(null,borrow, "Broken GPIO pin", DamageCondition.IRREPARABLE, 	1766307171L, 1);
+
+        Long now = UnixTime.getCurrentTime();
+
+        damage = new ItemDamageDTO(null,borrow, "Broken GPIO pin", DamageCondition.IRREPARABLE, 	now, 1);
         entity = new ItemDamage(null,borrowItemMapper.toEntity(borrow),damage.getDescription(),damage.getDamageCondition(),damage.getReportedDate(),damage.getQuantity());
         CreateItemDamageDTO create = new CreateItemDamageDTO(damage.getId(), damage.getDescription(), damage.getDamageCondition(), damage.getReportedDate(), damage.getQuantity(), damage.getBorrow().getId());
         ItemDamageDTO created = damageService.createDamageReport(create);
         assertEquals(damage.getDescription(), created.getDescription());
         assertEquals(damage.getDamageCondition(), created.getDamageCondition());
-        assertEquals(damage.getReportedDate(), created.getReportedDate());
+
+        // divide by 10 to account for second differences between the function calls
+        assertEquals(damage.getReportedDate()/10, created.getReportedDate()/10);
+
         assertEquals(damage.getQuantity(), created.getQuantity());
         assertEquals(damage.getBorrow(), created.getBorrow());
         assertEquals(created, damageService.getDamageReportById(created.getId()));

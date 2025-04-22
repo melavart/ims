@@ -8,11 +8,6 @@ import org.springframework.web.bind.annotation.ResponseStatus;
  */
 @ResponseStatus(value = HttpStatus.NOT_FOUND)
 public class CategoryNotFoundException extends RuntimeException {
-
-    public CategoryNotFoundException(String message) {
-        super(message);
-    }
-
     public CategoryNotFoundException(Integer id) {
         super("Category '" + id + "' does not exist");
     }

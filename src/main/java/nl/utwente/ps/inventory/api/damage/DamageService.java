@@ -9,12 +9,14 @@ import nl.utwente.ps.inventory.api.collection.ItemDTO;
 import nl.utwente.ps.inventory.api.collection.ItemService;
 import nl.utwente.ps.inventory.api.exception.DamageReportAlreadyExistsException;
 import nl.utwente.ps.inventory.api.exception.DamageReportNotFoundException;
+import nl.utwente.ps.inventory.api.exception.InvalidCollectionTypeException;
 import nl.utwente.ps.inventory.database.ItemCollectionType;
 import nl.utwente.ps.inventory.database.ItemCondition;
 import nl.utwente.ps.inventory.database.ItemDamage;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.mappers.ItemDamageMapper;
 import nl.utwente.ps.inventory.repository.ItemDamageRepository;
+import nl.utwente.ps.inventory.utils.UnixTime;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -74,10 +76,13 @@ public class DamageService {
         ItemDamageDTO newDamageReport = itemDamageMapper.createDamageDTOToItemDamageDTO(createDamageReport);
         BorrowItemDTO borrow = borrowService.getBorrowItemById(createDamageReport.getBorrowId());
         newDamageReport.setBorrow(borrow);
+        newDamageReport.setReportedDate(UnixTime.getCurrentTime());
+
         List<ItemDamage> listReports = itemDamageRepository.findAllByBorrowId(borrow.getId()).orElseThrow(() -> new DamageReportNotFoundException(createDamageReport.getBorrowId()));
         if (!listReports.isEmpty()) {
             throw new DamageReportAlreadyExistsException(borrow.getUserId().toString(), borrow.getItemName());
         }
+
         changeItemDamageCondition(borrow, createDamageReport.getDamageCondition().toItemCondition(), createDamageReport);
 
         ItemDamage damageReportEntity = itemDamageMapper.damageToDamageEntity(newDamageReport);
@@ -89,18 +94,13 @@ public class DamageService {
     @Transactional
     public void changeItemDamageCondition(BorrowItemDTO borrow, ItemCondition condition, CreateItemDamageDTO createDamageReport) {
         CollectionDTO collection = collectionService.getCollectionById(borrow.getItemCollectionId());
+        if (collection.getType() != ItemCollectionType.UNIQUE) {
+            throw new InvalidCollectionTypeException("Cannot change item conditions for non-unique items.");
+        }
+
         ItemDTO item = itemService.getItemById(borrow.getItemId());
-        //if the collection is unique change the state of the items
-        if (collection.getType() == ItemCollectionType.UNIQUE) {
-            item.setCondition(condition);
-            itemService.updateItem(item.getId(), item);
-            Integer quantity = collection.getAvailableQuantity() - createDamageReport.getQuantity();
-            collectionService.updateCollectionAvailableQuantity(collection.getId(), quantity);
-        }
-        //if the collection is bulk make less items available
-        else if (collection.getType() == ItemCollectionType.BULK) {
-            collection.setAvailableQuantity(collection.getAvailableQuantity() - createDamageReport.getQuantity());
-        }
+        item.setCondition(condition);
+        itemService.updateItem(item.getId(), item);
     }
 
     @Transactional
