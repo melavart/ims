@@ -1,16 +1,17 @@
 import {useContext, useState} from "react";
-import {GlobalContext} from "../../Layout.jsx";
-import ApiRequestData from "../../../utils/api.jsx";
-import ErrorPage from "../../ErrorPage.jsx";
-import {GlobalModalContext, ModalContextProvider} from "../../../utils/modal.jsx";
-import ShowModal from "../../../components/modals/ShowModal.jsx";
+import {GlobalContext} from "../Layout.jsx";
+import ApiRequestData from "../../utils/api.jsx";
+import ErrorPage from "../ErrorPage.jsx";
+import {GlobalModalContext, ModalContextProvider} from "../../utils/modal.jsx";
+import ShowModal from "../../components/modals/ShowModal.jsx";
 import {Link} from "react-router-dom";
-import CreateProjectModal from "../../../components/modals/CreateProjectModal.jsx";
-import {UnixToString} from "../../../utils/date.jsx";
-import {setAlert} from "../../../utils/alert.jsx";
+import CreateProjectModal from "../../components/modals/CreateProjectModal.jsx";
+import {UnixToString} from "../../utils/date.jsx";
+import {setAlert} from "../../utils/alert.jsx";
 import PropTypes from "prop-types";
+import ConfirmationModal from "../../components/modals/ConfirmationModal.jsx";
 
-function showProject(project) {
+function showProject(project, deletionRequest, refresh) {
     const targetUrl = "/manage/projects/" + project.id;
     return (
         <tr key={project.id}>
@@ -18,15 +19,19 @@ function showProject(project) {
             <td>{UnixToString(project.startDate)}</td>
             <td>{UnixToString(project.endDate)}</td>
             <td>
-                <Link className="btn btn-outline-primary" to={targetUrl}>
-                    View
-                </Link>
+                <ConfirmationModal buttonText="Delete project" buttonClasses="btn btn-outline-danger"
+                                   apiHelper={deletionRequest} onCompleted={refresh} pathExtension={project.id}>
+                    Are you sure you want to <b>permanently</b> delete this project.
+                    This will unlink <i>all</i> item groups from this project.
+                </ConfirmationModal>
             </td>
         </tr>
     )
 }
 
-function ProjectsTable({apiData, search}) {
+function ProjectsTable({apiData, search, refresh}) {
+    const deleteProjectRequest = new ApiRequestData("/api/projects/", "DELETE", true);
+
     if (apiData.isRequesting() && !apiData.hasData()) {
         return (<></>);
     }
@@ -64,7 +69,7 @@ function ProjectsTable({apiData, search}) {
             </tr>
             </thead>
             <tbody>
-            {data.map(showProject)}
+            {data.map(x => showProject(x, deleteProjectRequest, refresh))}
             </tbody>
         </table>
     }
@@ -132,7 +137,7 @@ function Projects() {
                 </div>
             </form>
         </GlobalModalContext.Provider>
-        <ProjectsTable apiData={apiData} search={search}/>
+        <ProjectsTable apiData={apiData} search={search} refresh={() => makeRequest(true)}/>
     </div>);
 
 }
