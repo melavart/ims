@@ -16,16 +16,31 @@ const Signup = ({change}) => {
 
         console.log(formValues);
 
+        if (!formValues.email.endsWith("@student.utwente.nl") && !formValues.email.endsWith("@utwente.nl")) {
+            setAlert("warning", "Please use an UT issued email address");
+            return;
+        }
+
+        if (!new RegExp("[smSM][0-9]+").test(formValues.universityId)) {
+            setAlert("warning", "Invalid university ID, should be 's' or 'm' followed by a number.");
+            return;
+        }
+
+        if (formValues.password.length < 8) {
+            setAlert("warning", "Invalid password, a password should be at least 8 characters long.");
+            return;
+        }
+
         const {success, status, shownError} = await newApiRequest.request(formValues);
 
         if (success) {
-            setAlert("info","Signup successful!");
+            setAlert("info", "Signup successful!");
             setTimeout(() => change("login"), 2500);
         } else if (!shownError) {
             if (status === 409) {
-                setAlert("info","User already exists.");
+                setAlert("info", "User already exists.");
             } else {
-                setAlert("info","Signup failed. Please try again.");
+                setAlert("info", "Signup failed. Please try again.");
             }
         }
     }

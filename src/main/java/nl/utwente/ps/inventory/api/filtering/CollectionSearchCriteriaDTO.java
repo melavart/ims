@@ -12,7 +12,8 @@ import nl.utwente.ps.inventory.database.ItemCollectionType;
 @AllArgsConstructor
 @NoArgsConstructor
 @EqualsAndHashCode
-public class CollectionSearchCriteriaDTO {
+public class
+CollectionSearchCriteriaDTO {
     private String name;
     private ItemCollectionType type;
     @PositiveOrZero(message = "The total quantity of an item cannot be negative")

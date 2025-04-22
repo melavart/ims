@@ -75,6 +75,11 @@ public class CollectionService {
         return collectionMapper.collectionToDTOList(collectionRepository.findAll());
     }
 
+    /**
+     * Gets a collection by its identifier
+     * @param collectionId id of the collection
+     * @return a collection data transfer object with id 'collectionId'
+     */
     @Transactional
     public CollectionDTO getCollectionById(Integer collectionId) {
         Optional<ItemCollection> collection = collectionRepository.findById(collectionId);
@@ -115,6 +120,27 @@ public class CollectionService {
         return collectionDTO;
     }
 
+    /**
+     * Builds the collection by checking whether category exists, the project exists if given
+     * @param collectionWithVars initial collection to be checked
+     * @return the collection after being checked with the category set
+     */
+    public CollectionDTO buildCollection(CreateCollectionDTO collectionWithVars) {
+        CollectionDTO collection = collectionMapper.createDTOtoCollectionDTO(collectionWithVars);
+        BaseCategoryDTO categoryDTO = categoryService.getCategoryById(collectionWithVars.getCategoryId());
+        if (collectionWithVars.getProjectId() != null) {
+            ProjectDTO projectDTO = projectService.getProjectById(collectionWithVars.getProjectId());
+            collection.setProject(projectDTO);
+        }
+        collection.setCategory(categoryDTO);
+        return collection;
+    }
+
+    /**
+     * Updates an entire collection. Used by other services
+     * @param id identifier of the collection
+     * @param updatedCollection the collection already updated to be stored instead of the existing one
+     */
     @Transactional
     public void updateEntireCollection(Integer id, CollectionDTO updatedCollection) {
         // validate the collection
@@ -140,18 +166,13 @@ public class CollectionService {
 
     }
 
-    public CollectionDTO buildCollection(CreateCollectionDTO collectionWithVars) {
-        CollectionDTO collection = collectionMapper.createDTOtoCollectionDTO(collectionWithVars);
-        BaseCategoryDTO categoryDTO = categoryService.getCategoryById(collectionWithVars.getCategoryId());
-        if (collectionWithVars.getProjectId() != null) {
-            ProjectDTO projectDTO = projectService.getProjectById(collectionWithVars.getProjectId());
-            collection.setProject(projectDTO);
-        }
-        collection.setCategory(categoryDTO);
-        return collection;
-    }
-
-
+    /**
+     * Adds unique items to a collection using ItemRepository. This gets called if the collection type is UNIQUE.
+     * It means that each item needs a specific identifier and their state and condition should be monitored.
+     * @param collection collection to add the items to
+     * @param itemCount the number of items to add
+     * @return a list of added items
+     */
     public List<ItemDTO> addItems(CollectionDTO collection, Integer itemCount) {
         List<ItemDTO> items = new ArrayList<>();
 
@@ -163,6 +184,12 @@ public class CollectionService {
         return items;
     }
 
+    /**
+     * Checks whether the variables in the list have the same type as the variables inside the category of the current collection.
+     * The method will just skip the incorrect variables.
+     * @param variables A set of variables and their values for this particular collection
+     * @return a list of correct variables
+     */
     public List<CollectionVarDTO> checkVariables(Set<CollectionVarDTO> variables) {
         List<CollectionVarDTO> vars = new ArrayList<>();
         variables.forEach(collectionVarDTO -> {
@@ -175,6 +202,12 @@ public class CollectionService {
         });
         return vars;
     }
+
+    /**
+     * Adds list of variables to a collection using VariableService and TypeVarService
+     * @param collection collection that the variables should be added to
+     * @param variables variables to add to the collection
+     */
 
     public void addVariableList(CollectionDTO collection, List<CollectionVarDTO> variables) {
         for (CollectionVarDTO colVar : variables) {
@@ -211,17 +244,6 @@ public class CollectionService {
             newCollectionDTO.setAvailableQuantity(itemCount);
         }
     }
-
-    /**
-     * Get a collection by its name
-     * @param name the collection name
-     * @return the collection with the given name or null
-     */
-    @Transactional
-    public CollectionDTO getByName(String name) {
-        Optional<ItemCollection> collection = collectionRepository.findByName(name);
-        return collection.map(collectionMapper::collectionToCollectionDTO).orElse(null);
-    }
     @Transactional
     public void checkCollection(CollectionDTO collection) {
         CollectionDTO collectionWithName = getByName(collection.getName());
@@ -230,7 +252,6 @@ public class CollectionService {
             throw new CollectionAlreadyExistsException(collection.getName());
 
         }
-
         if (!categoryService.categoryExists(collection.getCategory().getId())) {
             throw new CategoryNotFoundException(collection.getCategory().getId());
         } else if (collection.getProject() != null) {
@@ -241,6 +262,17 @@ public class CollectionService {
             throw new InvalidCollectionException("The total quantity cannot be less then the available quantity.");
         }
 
+    }
+
+    /**
+     * Get a collection by its name
+     * @param name the collection name
+     * @return the collection with the given name or null
+     */
+    @Transactional
+    public CollectionDTO getByName(String name) {
+        Optional<ItemCollection> collection = collectionRepository.findByName(name);
+        return collection.map(collectionMapper::collectionToCollectionDTO).orElse(null);
     }
 
     /**
@@ -354,6 +386,12 @@ public class CollectionService {
                 .orElseThrow(() -> new CollectionNotFoundException("Collection with ID " + id + " not found")));
 
     }
+
+    /**
+     * Gets all the variables (name, type and value) for a specific collection
+     * @param collectionId identifier of the collection
+     * @return a list of all variables with values in a collection
+     */
     @Transactional
     public List<CollectionVarDTO> getAllVariablesByCollection(Integer collectionId) {
         CollectionDTO collection = getCollectionById(collectionId);
@@ -369,6 +407,11 @@ public class CollectionService {
         return collectionVars;
     }
 
+    /**
+     * Updates the available quantity of a collection
+     * @param collectionId identifier of the collection
+     * @param quantity quantity to be set as available quantity of the collection
+     */
     @Transactional
     public void updateCollectionAvailableQuantity(Integer collectionId, Integer quantity) {
         CollectionDTO collection = getCollectionById(collectionId);
@@ -376,6 +419,12 @@ public class CollectionService {
         updateCollection(collectionId, collection);
     }
 
+    /**
+     * Updates the value of a variable for a specific collection
+     * @param collectionId identifier od the collection
+     * @param variable variable to be set
+     * @return the variable updated
+     */
     @Transactional
     public TypeVarDTO<?> updateCollectionVar(Integer collectionId, TypeVarDTO<?> variable) {
         CollectionDTO collection = getCollectionById(collectionId);

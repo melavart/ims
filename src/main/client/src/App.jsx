@@ -15,8 +15,7 @@ import Category from "./pages/manage/category/Category.jsx";
 import ViewCategory from "./pages/manage/category/ViewCategory.jsx";
 import CreateItem from "./pages/manage/CreateItem.jsx";
 import SupervisionPage from "./pages/supervision/SupervisionPage.jsx";
-import Projects from "./pages/manage/projects/Projects.jsx";
-import ViewProject from "./pages/manage/projects/ViewProject.jsx";
+import Projects from "./pages/manage/Projects.jsx";
 
 function App() {
     return (
@@ -37,7 +36,6 @@ function App() {
                     <Route path="/manage/categories" element={<Category/>}/>
                     <Route path="/manage/categories/:id" element={<ViewCategory/>}/>
                     <Route path="/manage/projects" element={<Projects/>}/>
-                    <Route path="/manage/projects/:id" element={<ViewProject/>}/>
                     <Route path="/manage/users" element={<Users/>}/>
                     <Route path="*" element={<ErrorPage status={404}/>}/>
                 </Route>
