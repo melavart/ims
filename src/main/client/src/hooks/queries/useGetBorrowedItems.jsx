@@ -3,10 +3,10 @@ import {GlobalContext} from "../../pages/Layout.jsx";
 import {setAlert} from "../../utils/alert.jsx";
 import getApiUrl from "../../utils/dev.jsx";
 import ApiRequestData from "../../utils/api";
+import {DateToUnix} from "../../utils/date.jsx";
 
 
-
-//returns the items that are borrowed by a given user 
+//returns the items that are borrowed by a given user
 const useGetBorrowedItems = () => {
     const {session} = useContext(GlobalContext);
     const [jsonBorrows, setJsonBorrows] = useState([]);
@@ -224,7 +224,7 @@ export {useReturnBorrowedItem};
 
 //report an item as damaged
 const useReportDamagedItem = () => {
-    const { session } = useContext(GlobalContext);
+    const {session} = useContext(GlobalContext);
     const [reporting, setReporting] = useState(false);
 
     const reportDamagedItem = async (damageDescription, itemState, quantity, borrowItemId) => {
@@ -232,7 +232,7 @@ const useReportDamagedItem = () => {
         setReporting(true);
         try {
 
-          
+
             const response = await fetch(getApiUrl(`/api/borrowItems/borrowedItem?borrowedItemId=${borrowItemId}`), {
                 method: "GET",
                 headers: {
@@ -248,9 +248,9 @@ const useReportDamagedItem = () => {
 
             const data = await response.json();
             const requestBody = {
-                description: damageDescription, 
-                damageCondition: itemState, 
-                reportedDate: Date.now(), 
+                description: damageDescription,
+                damageCondition: itemState,
+                reportedDate: DateToUnix(new Date()),
                 quantity: quantity,
                 borrowId: data.id
             };
@@ -262,7 +262,7 @@ const useReportDamagedItem = () => {
                     "Content-Type": "application/json",
                     "Authorization": "Bearer " + session.session.token
                 },
-                body: JSON.stringify(requestBody), 
+                body: JSON.stringify(requestBody),
             });
 
             if (!damageResponse.ok) {
@@ -278,15 +278,15 @@ const useReportDamagedItem = () => {
 
     };
 
-    return { reportDamagedItem, reporting };
+    return {reportDamagedItem, reporting};
 };
 
-export { useReportDamagedItem };
+export {useReportDamagedItem};
 
 
 //extend borrow duration of an item
 const useExtendBorrowDuration = () => {
-    const { session } = useContext(GlobalContext);
+    const {session} = useContext(GlobalContext);
     const [extending, setExtending] = useState(false);
 
     const extendBorrowDuration = async (extensionDays, itemId) => {
@@ -330,8 +330,8 @@ const useExtendBorrowDuration = () => {
 
     };
 
-    return { extendBorrowDuration, extending };
+    return {extendBorrowDuration, extending};
 };
 
-export { useExtendBorrowDuration };
+export {useExtendBorrowDuration};
 
