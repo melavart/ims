@@ -9,7 +9,6 @@ import org.springframework.lang.NonNull;
 
 import java.io.File;
 import java.io.IOException;
-import java.net.URISyntaxException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -32,12 +31,7 @@ public class ConfigInitializer implements ApplicationContextInitializer<Configur
      */
     private static void createConfigFiles(Path configPath) {
 
-        Path configTemplatePath;
-        try {
-            configTemplatePath = Path.of(new File(InventoryApplication.class.getProtectionDomain().getCodeSource().getLocation().toURI()).getPath() + CONFIG_TEMPLATE_PATH);
-        } catch (URISyntaxException e) {
-            throw new ConfigException("Something went wrong while searching the config templates: " + e.getMessage());
-        }
+        Path configTemplatePath = Path.of(new File(InventoryApplication.class.getProtectionDomain().getCodeSource().getLocation().getPath()).getPath() + CONFIG_TEMPLATE_PATH);
 
         // there do not exist any config templates
         if (!Files.exists(configTemplatePath) || !configTemplatePath.toFile().isDirectory()) return;
