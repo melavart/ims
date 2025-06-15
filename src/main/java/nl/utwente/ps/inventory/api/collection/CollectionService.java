@@ -19,7 +19,10 @@ import nl.utwente.ps.inventory.repository.CollectionRepository;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Set;
 
 /**
  * Service that handles CRUD operations (creating, retrieving, updating and deleting) for collections.
@@ -77,6 +80,7 @@ public class CollectionService {
 
     /**
      * Gets a collection by its identifier
+     *
      * @param collectionId id of the collection
      * @return a collection data transfer object with id 'collectionId'
      */
@@ -122,6 +126,7 @@ public class CollectionService {
 
     /**
      * Builds the collection by checking whether category exists, the project exists if given
+     *
      * @param collectionWithVars initial collection to be checked
      * @return the collection after being checked with the category set
      */
@@ -138,7 +143,8 @@ public class CollectionService {
 
     /**
      * Updates an entire collection. Used by other services
-     * @param id identifier of the collection
+     *
+     * @param id                identifier of the collection
      * @param updatedCollection the collection already updated to be stored instead of the existing one
      */
     @Transactional
@@ -169,8 +175,9 @@ public class CollectionService {
     /**
      * Adds unique items to a collection using ItemRepository. This gets called if the collection type is UNIQUE.
      * It means that each item needs a specific identifier and their state and condition should be monitored.
+     *
      * @param collection collection to add the items to
-     * @param itemCount the number of items to add
+     * @param itemCount  the number of items to add
      * @return a list of added items
      */
     public List<ItemDTO> addItems(CollectionDTO collection, Integer itemCount) {
@@ -187,6 +194,7 @@ public class CollectionService {
     /**
      * Checks whether the variables in the list have the same type as the variables inside the category of the current collection.
      * The method will just skip the incorrect variables.
+     *
      * @param variables A set of variables and their values for this particular collection
      * @return a list of correct variables
      */
@@ -205,8 +213,9 @@ public class CollectionService {
 
     /**
      * Adds list of variables to a collection using VariableService and TypeVarService
+     *
      * @param collection collection that the variables should be added to
-     * @param variables variables to add to the collection
+     * @param variables  variables to add to the collection
      */
 
     public void addVariableList(CollectionDTO collection, List<CollectionVarDTO> variables) {
@@ -244,6 +253,7 @@ public class CollectionService {
             newCollectionDTO.setAvailableQuantity(itemCount);
         }
     }
+
     @Transactional
     public void checkCollection(CollectionDTO collection) {
         CollectionDTO collectionWithName = getByName(collection.getName());
@@ -266,6 +276,7 @@ public class CollectionService {
 
     /**
      * Get a collection by its name
+     *
      * @param name the collection name
      * @return the collection with the given name or null
      */
@@ -368,12 +379,13 @@ public class CollectionService {
 
     /**
      * update the total and available quantity of a collection
-     * @param id the collection id
+     *
+     * @param id                the collection id
      * @param updatedCollection the collection with the updated values
      * @return the updated collection
      */
     @Transactional
-     CollectionDTO updateCollectionQuantities(Integer id, CollectionDTO updatedCollection) {
+    CollectionDTO updateCollectionQuantities(Integer id, CollectionDTO updatedCollection) {
 
         return collectionMapper.collectionToCollectionDTO(collectionRepository.findById(id)
                 .map(existingCollection -> {
@@ -389,6 +401,7 @@ public class CollectionService {
 
     /**
      * Gets all the variables (name, type and value) for a specific collection
+     *
      * @param collectionId identifier of the collection
      * @return a list of all variables with values in a collection
      */
@@ -409,8 +422,9 @@ public class CollectionService {
 
     /**
      * Updates the available quantity of a collection
+     *
      * @param collectionId identifier of the collection
-     * @param quantity quantity to be set as available quantity of the collection
+     * @param quantity     quantity to be set as available quantity of the collection
      */
     @Transactional
     public void updateCollectionAvailableQuantity(Integer collectionId, Integer quantity) {
@@ -421,8 +435,9 @@ public class CollectionService {
 
     /**
      * Updates the value of a variable for a specific collection
+     *
      * @param collectionId identifier od the collection
-     * @param variable variable to be set
+     * @param variable     variable to be set
      * @return the variable updated
      */
     @Transactional

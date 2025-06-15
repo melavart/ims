@@ -13,17 +13,19 @@ import nl.utwente.ps.inventory.utils.UnixTime;
 public enum DateFormat {
 
     DATETIME("yyyyMMdd'T'HHmmss'Z'", ":"),
-    DATE("yyyyMMdd", ";VALUE=DATE:")
-    ;
+    DATE("yyyyMMdd", ";VALUE=DATE:");
 
 
     private final String format;
 
-    /** Prefix which comes after DTSTART/DTEND and before the formatted time **/
+    /**
+     * Prefix which comes after DTSTART/DTEND and before the formatted time
+     **/
     private final String prefix;
 
     /**
      * Generate the timestamp to be used in a ICal Event body
+     *
      * @param timestamp the timestamp to format
      * @return the generated ICal content
      */
@@ -33,6 +35,7 @@ public enum DateFormat {
 
     /**
      * Format the given timestamp with the date format
+     *
      * @param timestamp the UNIX timestamp to format
      * @return the formatted timestamp
      */

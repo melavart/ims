@@ -7,7 +7,9 @@ import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorService;
 import nl.utwente.ps.inventory.api.user.UserDTO;
 import nl.utwente.ps.inventory.api.user.UserService;
-import nl.utwente.ps.inventory.database.*;
+import nl.utwente.ps.inventory.database.BorrowRequest;
+import nl.utwente.ps.inventory.database.ResponseStatus;
+import nl.utwente.ps.inventory.database.Role;
 import nl.utwente.ps.inventory.mappers.BorrowItemMapper;
 import nl.utwente.ps.inventory.mappers.BorrowRequestMapper;
 import nl.utwente.ps.inventory.repository.BorrowItemRepository;
@@ -223,6 +225,7 @@ public class BorrowRequestService {
 
     /**
      * Get a list of all the requested items
+     *
      * @param requestId the request
      * @return the list of requested items
      */
@@ -234,6 +237,7 @@ public class BorrowRequestService {
 
     /**
      * Get all not yet returned items linked to a request
+     *
      * @param requestId the request
      * @return the non returned items
      */

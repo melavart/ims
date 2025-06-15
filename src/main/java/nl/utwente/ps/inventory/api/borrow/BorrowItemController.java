@@ -84,7 +84,7 @@ public class BorrowItemController {
 
     @GetMapping("/borrow")
     public List<BorrowItemDTO> borrowItemsByCollectionId(@RequestParam Integer collectionId,
-            @RequestParam Integer numberOfItems) {
+                                                         @RequestParam Integer numberOfItems) {
 
         return borrowItemService.getBorrowItemsByCollection(collectionId, numberOfItems,
                 userService.getUserIdFromSession());
@@ -143,7 +143,7 @@ public class BorrowItemController {
     @GetMapping("/history")
     @PreAuthorize("hasAuthority('Admin')")
     public List<BorrowItemDTO> getBorrowItemHistory(@RequestParam Integer collectionId,
-            @RequestParam(required = false) Integer itemId) {
+                                                    @RequestParam(required = false) Integer itemId) {
         return borrowItemService.getBorrowItemHistory(collectionId, itemId);
     }
 

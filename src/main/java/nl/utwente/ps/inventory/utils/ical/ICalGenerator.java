@@ -19,11 +19,13 @@ public final class ICalGenerator {
     public static final String EVENT_UID_SUFFIX = "@ps-inventory-system.utwente.nl";
     public static final String NEW_LINE = "\\n";
 
-    private ICalGenerator() {}
+    private ICalGenerator() {
+    }
 
 
     /**
      * Generate an identifier which contains all data that should match all borrow details that cannot be changed
+     *
      * @return a string containing the identifier
      */
     public static String getBorrowItemUID(@NonNull BorrowItemDTO borrowItem) {
@@ -42,7 +44,8 @@ public final class ICalGenerator {
 
     /**
      * Create a new ICal event for the day the borrow item should be returned
-     * @param name name for the event
+     *
+     * @param name       name for the event
      * @param borrowItem the borrow item for which the event should be created
      * @return the created ICal event
      */
@@ -55,6 +58,7 @@ public final class ICalGenerator {
 
     /**
      * Create a new ICal Calendar containing reminders for all the given borrowed items
+     *
      * @param borrowedItems the items which should be included in the Calendar
      * @return the created calendar
      */
@@ -75,6 +79,7 @@ public final class ICalGenerator {
 
     /**
      * Get the borrow item name to display in the ICal description
+     *
      * @param borrowedItem the borrowed item to display
      * @return the name of the item
      */
@@ -93,8 +98,9 @@ public final class ICalGenerator {
 
     /**
      * Generate return reminders for the given items
+     *
      * @param itemsByDate the items mapped by their date
-     * @param cancelled if the events should be cancelled
+     * @param cancelled   if the events should be cancelled
      * @return the resulting events
      */
     public static List<Event> getReturnReminderEventsByBorrowItems(Map<String, List<BorrowItemDTO>> itemsByDate, boolean cancelled) {
@@ -130,7 +136,8 @@ public final class ICalGenerator {
 
     /**
      * Generate the UID that identifies a date for a specific user
-     * @param date the date of the reminder
+     *
+     * @param date   the date of the reminder
      * @param userId the user who borrowed the items
      * @return the event UID
      */
@@ -140,6 +147,7 @@ public final class ICalGenerator {
 
     /**
      * Map all items by their return date
+     *
      * @param items the items to map
      * @return a map containing the yyyyMMdd string and the items that have to be returned at that date
      */
@@ -154,6 +162,7 @@ public final class ICalGenerator {
 
     /**
      * Generate a calendar containing all return dates for the borrowed items
+     *
      * @param borrowed the items a user has borrowed
      * @return a calendar with events for all unique dates with the items that should be returned
      */
@@ -167,6 +176,7 @@ public final class ICalGenerator {
 
     /**
      * Generate a calendar containing all return dates for the borrowed items and cancelled events for returned items.
+     *
      * @param borrowed the items a user has borrowed
      * @param returned the items a user has returned
      * @return a calendar with events for all unique dates with the items that should be returned

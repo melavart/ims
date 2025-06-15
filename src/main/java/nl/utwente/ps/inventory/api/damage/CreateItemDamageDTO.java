@@ -13,8 +13,8 @@ import nl.utwente.ps.inventory.database.DamageCondition;
 public class CreateItemDamageDTO extends BaseItemDamageDTO {
     private Integer borrowId;
 
-    public CreateItemDamageDTO(Integer id,String description, DamageCondition damageCondition,Long reportedDate, Integer quantity, Integer borrowId) {
-        super(id,description,damageCondition,reportedDate,quantity );
+    public CreateItemDamageDTO(Integer id, String description, DamageCondition damageCondition, Long reportedDate, Integer quantity, Integer borrowId) {
+        super(id, description, damageCondition, reportedDate, quantity);
         this.borrowId = borrowId;
     }
 }

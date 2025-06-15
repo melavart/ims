@@ -48,10 +48,6 @@ public class EmailServiceImpl implements EmailService {
 
     @Value("${web.address}")
     private String webAddress;
-
-    @Value("${spring.mail.enabled}")
-    private boolean emailEnabled;
-
     /**
      * Map containing all the available email assets
      */
@@ -59,6 +55,8 @@ public class EmailServiceImpl implements EmailService {
             "logo", new EmailAsset(webAddress + "/logo.png", CONTENT_TYPE_PNG),
             "logo_text", new EmailAsset(webAddress + "/logo_text.png", CONTENT_TYPE_PNG)
     );
+    @Value("${spring.mail.enabled}")
+    private boolean emailEnabled;
 
 
     @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
@@ -72,8 +70,9 @@ public class EmailServiceImpl implements EmailService {
 
     /**
      * Send an email with an HTML body
-     * @param to to who the email should be sent
-     * @param subject the subject of the email
+     *
+     * @param to       to who the email should be sent
+     * @param subject  the subject of the email
      * @param htmlBody the body of the message
      */
     private void sendHtmlEmail(UserDTO to, String subject, String htmlBody, List<EmailAttachment> attachments) {
@@ -126,7 +125,7 @@ public class EmailServiceImpl implements EmailService {
     /**
      * Get the content of a processed HTML template which can be sent to a user over email
      *
-     * @param email   the template email
+     * @param email the template email
      * @return the processed template
      */
     private String getProcessedTemplate(UserDTO user, TemplateEmailDTO email) {
@@ -156,6 +155,7 @@ public class EmailServiceImpl implements EmailService {
 
     /**
      * Generates an ICS calendar attachment containing the borrow item return dates
+     *
      * @param userId the user that borrowed the items
      * @return the generated email attachment
      */
@@ -170,7 +170,8 @@ public class EmailServiceImpl implements EmailService {
 
     /**
      * Generates an ICS calendar attachment containing the borrow item return dates
-     * @param userId the user that borrowed the items
+     *
+     * @param userId        the user that borrowed the items
      * @param returnedItems the items that have been returned
      * @return the generated email attachment
      */
@@ -319,7 +320,7 @@ public class EmailServiceImpl implements EmailService {
 
         // create single list with all items
         List<BorrowItemDTO> items = new ArrayList<>();
-        for(List<BorrowItemDTO> i : dueItems.values()) {
+        for (List<BorrowItemDTO> i : dueItems.values()) {
             items.addAll(i);
         }
 
@@ -339,7 +340,6 @@ public class EmailServiceImpl implements EmailService {
                         "returnDates", returnDates
                 )
         );
-
 
 
         // send the email with attachments
@@ -542,5 +542,6 @@ public class EmailServiceImpl implements EmailService {
     record EmailAsset(String emailUrl, String contentType) {
     }
 
-    record EmailAttachment(String name, InputStreamSource attachment, String contentType) {}
+    record EmailAttachment(String name, InputStreamSource attachment, String contentType) {
+    }
 }

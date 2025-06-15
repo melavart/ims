@@ -25,6 +25,28 @@ public class Calendar implements ICalObject {
     @NonNull
     List<Event> events;
 
+    /**
+     * Fold the content such that all lines match the max line length of ICalendar
+     *
+     * @param content the content to fold
+     * @return the folded content
+     */
+    public static String foldContentLines(String content) {
+
+        StringBuilder sb = new StringBuilder();
+        String[] lines = content.split("\r\n");
+
+        for (String line : lines) {
+            // fold the line
+            while (line.length() >= MAX_LINE_LENGTH) {
+                sb.append(line, 0, MAX_LINE_LENGTH).append(FOLD);
+                line = line.substring(MAX_LINE_LENGTH);
+            }
+            sb.append(line).append("\r\n");
+        }
+
+        return sb.toString();
+    }
 
     @Override
     public final String generate() {
@@ -46,27 +68,5 @@ public class Calendar implements ICalObject {
 
         sb.append("END:VCALENDAR\r\n");
         return foldContentLines(sb.toString());
-    }
-
-    /**
-     * Fold the content such that all lines match the max line length of ICalendar
-     * @param content the content to fold
-     * @return the folded content
-     */
-    public static String foldContentLines(String content) {
-
-        StringBuilder sb = new StringBuilder();
-        String[] lines = content.split("\r\n");
-
-        for (String line : lines) {
-            // fold the line
-            while (line.length() >= MAX_LINE_LENGTH) {
-                sb.append(line, 0, MAX_LINE_LENGTH).append(FOLD);
-                line = line.substring(MAX_LINE_LENGTH);
-            }
-            sb.append(line).append("\r\n");
-        }
-
-        return sb.toString();
     }
 }

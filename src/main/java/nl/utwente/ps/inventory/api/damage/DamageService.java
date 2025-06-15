@@ -47,6 +47,7 @@ public class DamageService {
 
     /**
      * Gets all the damage reports in the system
+     *
      * @return a list of all damage reports
      */
     @Transactional
@@ -56,6 +57,7 @@ public class DamageService {
 
     /**
      * Gets a damage report by its identifier.
+     *
      * @param reportId identifier of the damage report
      * @return the damage report with given id
      */
@@ -67,7 +69,8 @@ public class DamageService {
 
     /**
      * Updates a damage report.
-     * @param id identifier of the report
+     *
+     * @param id          identifier of the report
      * @param updatedItem updated damage report of an item
      */
     @Transactional
@@ -86,6 +89,7 @@ public class DamageService {
 
     /**
      * Creates a new damage report.
+     *
      * @param createDamageReport Data transfer object for creating an ItemDamage, contains all the fields required and
      *                           an identifier of the borrowing
      * @return a damage report data transfer object containing the borrowing under which the report was made
@@ -112,8 +116,9 @@ public class DamageService {
 
     /**
      * Changes internal state of an item using the ItemRepository.
-     * @param borrow borrowing under which the damage report is made
-     * @param condition condition to which to change the internal state in the item.
+     *
+     * @param borrow             borrowing under which the damage report is made
+     * @param condition          condition to which to change the internal state in the item.
      * @param createDamageReport the damage report to be created
      */
     @Transactional
@@ -130,19 +135,20 @@ public class DamageService {
 
     /**
      * Gets all the damage reports of an item.
+     *
      * @param collectionId identifier of collection that the item is part of
-     * @param itemId identifier of item whose damage reports need to be returned
+     * @param itemId       identifier of item whose damage reports need to be returned
      * @return a list of all damage reports of this item in descending order by time of report.
      */
     @Transactional
-    public List<ItemDamageDTO> getDamageReportsByItemId(@NonNull Integer collectionId,Integer itemId) {
+    public List<ItemDamageDTO> getDamageReportsByItemId(@NonNull Integer collectionId, Integer itemId) {
         List<BorrowItemDTO> borrowsItem = borrowService.getBorrowItemHistory(collectionId, itemId);
         List<ItemDamage> damages = new ArrayList<>();
         for (BorrowItemDTO borrowItem : borrowsItem) {
             try {
                 List<ItemDamage> reportsBorrow = damageRepository.findAllByBorrowId(borrowItem.getId()).orElseThrow(() -> new DamageReportNotFoundException(""));
                 damages.addAll(reportsBorrow);
-            }catch (Exception e) {
+            } catch (Exception e) {
                 //ignore
             }
         }
@@ -151,6 +157,7 @@ public class DamageService {
 
     /**
      * Deletes a damage report by its identifier
+     *
      * @param reportId identifier of the damage report to be deleted
      */
     @Transactional

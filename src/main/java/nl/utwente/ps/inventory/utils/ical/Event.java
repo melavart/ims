@@ -23,10 +23,11 @@ public class Event implements ICalObject {
     private Date start;
     @NonNull
     private Date end;
-    boolean cancelled;
+    private boolean cancelled;
 
     /**
      * Generate an ICal event
+     *
      * @return the ICal event as string
      */
     public final String generate() {

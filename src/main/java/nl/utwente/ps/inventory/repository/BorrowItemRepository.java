@@ -15,6 +15,7 @@ public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer>
 
     /**
      * Get all non returned borrow items a request
+     *
      * @param requestId the request
      * @return the not returned items
      */
@@ -36,6 +37,7 @@ public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer>
 
     /**
      * Get all items a user has not returned
+     *
      * @param userId the user
      * @return all non-returned items
      */
@@ -43,7 +45,8 @@ public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer>
 
     /**
      * Get all items a user has not returned by a specific request status
-     * @param userId the user
+     *
+     * @param userId        the user
      * @param requestStatus the status of the request
      * @return all non-returned items with the given request status
      */
@@ -52,6 +55,7 @@ public interface BorrowItemRepository extends JpaRepository<BorrowItem, Integer>
 
     /**
      * Get all items a user has returned
+     *
      * @param userId the user
      * @return all returned items
      */

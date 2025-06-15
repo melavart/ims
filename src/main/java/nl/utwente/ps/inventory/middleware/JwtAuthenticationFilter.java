@@ -35,7 +35,7 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
     private final Set<String> preAuthorizationPaths = new HashSet<>(Arrays.asList(
             "/api/user/login", "/api/user/signup",
-            "/api/user/forgotPassword" ,"/api/user/resetPassword",
+            "/api/user/forgotPassword", "/api/user/resetPassword",
             "/api/user/otp/request", "/api/user/otp/login"
     ));
 

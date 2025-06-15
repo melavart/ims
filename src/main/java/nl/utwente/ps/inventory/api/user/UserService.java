@@ -273,7 +273,7 @@ public class UserService {
     @Transactional
     public void deleteUser(Integer userId) {
         UserDTO user = findUserById(userId);
-        if (user.getRole().equals(Role.ADMIN) && canRemoveAdmin())  {
+        if (user.getRole().equals(Role.ADMIN) && canRemoveAdmin()) {
             throw new UserAlreadyExistsException("You are the last remaining admin, theres should be at least one admin");
         }
 
@@ -286,6 +286,7 @@ public class UserService {
 
     /**
      * Check if it is safe to remove an admin from the system
+     *
      * @return if an admin can be removed
      */
     private boolean canRemoveAdmin() {

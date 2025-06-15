@@ -77,7 +77,7 @@ public class BorrowItemService {
 
     public BorrowItemDTO getBorrowItemByItemId(Integer id) {
         BaseCollectionDTO collection = itemService.getItemById(id).getItemCollection();
-        List<BorrowItem> borrowItems = borrowItemRepository.findAllByItemCollectionIdAndItemIdOrderByIdDesc(collection.getId(),id);
+        List<BorrowItem> borrowItems = borrowItemRepository.findAllByItemCollectionIdAndItemIdOrderByIdDesc(collection.getId(), id);
 
         return borrowItemMapper.toDTO(borrowItems.getFirst());
     }
@@ -381,8 +381,9 @@ public class BorrowItemService {
 
     /**
      * Get the history of a borrowed item(collection) in order of last borrowed first (id desc)
+     *
      * @param collectionId the ID of the collection
-     * @param itemId the ID of the item (can be null)
+     * @param itemId       the ID of the item (can be null)
      * @return the item history
      */
     public List<BorrowItemDTO> getBorrowItemHistory(@NonNull Integer collectionId, Integer itemId) {
