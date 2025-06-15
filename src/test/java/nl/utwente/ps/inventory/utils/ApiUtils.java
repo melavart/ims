@@ -264,8 +264,19 @@ public class ApiUtils {
         ItemDTO item1 = new ItemDTO(null,null, ItemCondition.GOOD,ItemStatus.AVAILABLE);
         ItemDTO addedItem = collectionService.addUniqueItemToCollection(collectionDTO.getId(), item1);
         UserDTO userDTO = createUser(Role.ADMIN);
-        BorrowItemDTO dto = new BorrowItemDTO(null, userDTO.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, null, 1747813971L, null);
+
+        // create a date a month from now
+        Long borrowedUntil = createBorrowedUntilDate();
+        BorrowItemDTO dto = new BorrowItemDTO(null, userDTO.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, null, borrowedUntil, null);
         return borrowItemService.createBorrowItem(dto);
+    }
+
+    public Long createBorrowedUntilDate(Long borrowDuration) {
+        return UnixTime.getCurrentTime() + borrowDuration;
+    }
+
+    public Long createBorrowedUntilDate() {
+        return UnixTime.getCurrentTime() + UnixTime.MONTH;
     }
 
     public List<BorrowItemDTO> createMultipleBorrowsSameItem() {
@@ -278,11 +289,15 @@ public class ApiUtils {
         UserDTO user3 = createUser(Role.ADMIN);
         UserDTO user4 = createUser(Role.ADMIN);
         UserDTO user5 = createUser(Role.ADMIN);
-        BorrowItemDTO dto1 = new BorrowItemDTO(null, user1.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, 1745248891L, 1747840891L, null);
-        BorrowItemDTO dto2 = new BorrowItemDTO(null, user2.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, 1747927291L, 1750605691L, null);
-        BorrowItemDTO dto3 = new BorrowItemDTO(null, user3.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, 1750692091L, 1753284091L, null);
-        BorrowItemDTO dto4 = new BorrowItemDTO(null, user4.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, 1753370491L, 1756048891L, null);
-        BorrowItemDTO dto5 = new BorrowItemDTO(null, user5.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, 1756135291L, 1756308091L, null);
+
+        Long borrowDate = UnixTime.getCurrentTime();
+        Long borrowedUntilDate = createBorrowedUntilDate();
+
+        BorrowItemDTO dto1 = new BorrowItemDTO(null, user1.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, borrowDate, borrowedUntilDate, null);
+        BorrowItemDTO dto2 = new BorrowItemDTO(null, user2.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, borrowDate, borrowedUntilDate, null);
+        BorrowItemDTO dto3 = new BorrowItemDTO(null, user3.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, borrowDate, borrowedUntilDate, null);
+        BorrowItemDTO dto4 = new BorrowItemDTO(null, user4.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, borrowDate, borrowedUntilDate, null);
+        BorrowItemDTO dto5 = new BorrowItemDTO(null, user5.getId(), collectionDTO.getId(), addedItem.getId(), collectionDTO.getName(), null, 1, borrowDate, borrowedUntilDate, null);
 
         BorrowItemDTO created1 = borrowItemService.createBorrowItem(dto1);
         borrowItemService.returnBorrowedItems(user1.getId(), Stream.of(created1).toList());
