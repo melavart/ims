@@ -15,19 +15,26 @@ services:
       - "443:443"
     restart: unless-stopped
     depends_on:
-      - mariadb
+      mariadb:
+        condition: service_healthy
 
   mariadb:
     image: mariadb:latest
     container_name: mariadb
     environment:
-      - MYSQL_ROOT_PASSWORD=UZYcr2T9cegAU2
-      - MYSQL_USER=inventory_system
-      - MYSQL_PASSWORD=Qv86S3RBsHL2tf
-      - MYSQL_DATABASE=inventory_system
+      - MARIADB_RANDOM_ROOT_PASSWORD=1
+      - MARIADB_USER=inventory_system
+      - MARIADB_PASSWORD=password
+      - MARIADB_DATABASE=inventory_system
     volumes:
       - mariadb_data:/var/lib/mysql
     restart: unless-stopped
+    healthcheck:
+      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
+      start_period: 10s
+      interval: 10s
+      timeout: 5s
+      retries: 3
 
 volumes:
   mariadb_data:
