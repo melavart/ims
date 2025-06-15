@@ -1,3 +1,5 @@
+name: ps-inventory-system
+
 services:
   inventory-system:
     image: inventory-system
@@ -6,7 +8,7 @@ services:
       context: .
       dockerfile: Dockerfile
     volumes:
-      - ./config:/app/config # Mount local config folder to the container
+      - ./config:/app/config
     ports:
       - "8080:8080"
       - "80:80"
