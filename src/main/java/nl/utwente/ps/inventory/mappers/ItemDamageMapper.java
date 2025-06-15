@@ -4,6 +4,7 @@ import nl.utwente.ps.inventory.api.damage.CreateItemDamageDTO;
 import nl.utwente.ps.inventory.api.damage.ItemDamageDTO;
 import nl.utwente.ps.inventory.database.ItemDamage;
 import org.mapstruct.Mapper;
+import org.mapstruct.Mapping;
 
 import java.util.List;
 
@@ -11,14 +12,11 @@ import java.util.List;
 public interface ItemDamageMapper {
     ItemDamageDTO damageToDamageDTO(ItemDamage itemDamage);
 
+    @Mapping(target = "borrow", ignore = true)
     ItemDamageDTO createDamageDTOToItemDamageDTO(CreateItemDamageDTO createItemDamageDTO);
-
-    CreateItemDamageDTO damageDTOToItemDamageDTO(ItemDamageDTO createItemDamageDTO);
 
     ItemDamage damageToDamageEntity(ItemDamageDTO itemDamageDTO);
 
     List<ItemDamageDTO> damageToDTOList(List<ItemDamage> entityList);
-
-    List<ItemDamage> damageToEntityList(List<ItemDamageDTO> DTOs);
 
 }

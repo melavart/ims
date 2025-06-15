@@ -30,19 +30,4 @@ public class Supervisor {
     @Column(name = "response_date")
     private Long responseDate;
 
-
-    /**
-     * @deprecated Use getGuest() instead
-     */
-    public User getUser() {
-        return guest;
-    }
-
-    /**
-     * @deprecated Use getEmployee() instead
-     */
-    public User getSupervisor() {
-        return employee;
-    }
-
 }
