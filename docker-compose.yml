@@ -24,13 +24,13 @@ services:
     environment:
       - MARIADB_RANDOM_ROOT_PASSWORD=1
       - MARIADB_USER=inventory_system
-      - MARIADB_PASSWORD=password
+      - MARIADB_PASSWORD=gEmTzlPDfal9kH
       - MARIADB_DATABASE=inventory_system
     volumes:
       - mariadb_data:/var/lib/mysql
     restart: unless-stopped
     healthcheck:
-      test: [ "CMD", "healthcheck.sh", "--connect", "--innodb_initialized" ]
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
       start_period: 10s
       interval: 10s
       timeout: 5s
