@@ -78,7 +78,8 @@ public class EmailServiceImpl implements EmailService {
     private void sendHtmlEmail(UserDTO to, String subject, String htmlBody, List<EmailAttachment> attachments) {
         // disable email sending
         if (!emailEnabled) {
-            throw new EmailException("The email service has been disabled", null);
+            // disable logging
+            return;
         }
 
         try {
