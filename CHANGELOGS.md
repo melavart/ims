@@ -1,5 +1,12 @@
 # Changelogs
 
+## v1.0.2
+**Release Date:** 24-06-2025
+
+- Disabled frontend dev mode which resulted in incorrect api calls
+- Removed the email disabled exception, since it caused a lot of unnecessary logs
+
+
 ## v1.0.1
 **Release Date:** 15-06-2025
 
