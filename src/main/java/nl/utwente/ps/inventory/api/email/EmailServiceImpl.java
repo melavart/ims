@@ -1,7 +1,9 @@
 package nl.utwente.ps.inventory.api.email;
 
-import jakarta.mail.internet.MimeMessage;
 import nl.utwente.ps.inventory.api.borrow.*;
+import nl.utwente.ps.inventory.api.email.provider.AzureEmailProvider;
+import nl.utwente.ps.inventory.api.email.provider.EmailProvider;
+import nl.utwente.ps.inventory.api.email.provider.SmtpEmailProvider;
 import nl.utwente.ps.inventory.api.exception.EmailException;
 import nl.utwente.ps.inventory.api.exception.EmailTemplateException;
 import nl.utwente.ps.inventory.api.supervisor.SupervisorDTO;
@@ -12,12 +14,10 @@ import nl.utwente.ps.inventory.utils.ReturnDueDate;
 import nl.utwente.ps.inventory.utils.UnixTime;
 import nl.utwente.ps.inventory.utils.ical.Calendar;
 import nl.utwente.ps.inventory.utils.ical.ICalGenerator;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.context.annotation.Profile;
 import org.springframework.core.io.ByteArrayResource;
-import org.springframework.core.io.InputStreamSource;
-import org.springframework.mail.javamail.JavaMailSender;
-import org.springframework.mail.javamail.MimeMessageHelper;
 import org.springframework.scheduling.annotation.Async;
 import org.springframework.stereotype.Service;
 import org.thymeleaf.TemplateEngine;
@@ -33,7 +33,6 @@ public class EmailServiceImpl implements EmailService {
     public static final String CONTENT_TYPE_PNG = "image/png";
     public static final String CONTENT_TYPE_CALENDAR = "text/calendar";
 
-    private final JavaMailSender emailSender;
     private final TemplateEngine templateEngine;
 
     private final UserService userService;
@@ -48,6 +47,12 @@ public class EmailServiceImpl implements EmailService {
 
     @Value("${web.address}")
     private String webAddress;
+
+    private EmailProvider emailProvider;
+
+    private final boolean emailEnabled;
+
+
     /**
      * Map containing all the available email assets
      */
@@ -55,47 +60,35 @@ public class EmailServiceImpl implements EmailService {
             "logo", new EmailAsset(webAddress + "/logo.png", CONTENT_TYPE_PNG),
             "logo_text", new EmailAsset(webAddress + "/logo_text.png", CONTENT_TYPE_PNG)
     );
-    @Value("${spring.mail.enabled}")
-    private boolean emailEnabled;
 
 
-    @SuppressWarnings("SpringJavaInjectionPointsAutowiringInspection")
-    public EmailServiceImpl(JavaMailSender emailSender, TemplateEngine templateEngine, UserService userService, BorrowRequestService borrowRequestService, BorrowItemService borrowItemService) {
-        this.emailSender = emailSender;
+    @Autowired
+    public EmailServiceImpl(TemplateEngine templateEngine, UserService userService,
+                            BorrowRequestService borrowRequestService, BorrowItemService borrowItemService,
+                            @Value("${spring.mail.enabled:false}") boolean emailEnabled,
+                            @Value("${spring.mail.provider:smtp}") String emailProviderName,
+                            @Autowired(required = false) SmtpEmailProvider smtpMailProvider,
+                            @Autowired(required = false) AzureEmailProvider azureMailProvider) {
+
         this.templateEngine = templateEngine;
         this.userService = userService;
         this.borrowRequestService = borrowRequestService;
         this.borrowItemService = borrowItemService;
-    }
 
-    /**
-     * Send an email with an HTML body
-     *
-     * @param to       to who the email should be sent
-     * @param subject  the subject of the email
-     * @param htmlBody the body of the message
-     */
-    private void sendHtmlEmail(UserDTO to, String subject, String htmlBody, List<EmailAttachment> attachments) {
-        // disable email sending
-        if (!emailEnabled) {
-            // disable logging
-            return;
-        }
+        this.emailEnabled = emailEnabled;
 
-        try {
-            MimeMessage message = emailSender.createMimeMessage();
-            MimeMessageHelper helper = new MimeMessageHelper(message, true, "UTF-8");
-            helper.setTo(to.getEmail());
-            helper.setSubject(subject);
-            helper.setText(htmlBody, true);
-
-            for (EmailAttachment attachment : attachments) {
-                helper.addAttachment(attachment.name, attachment.attachment, attachment.contentType);
+        if (emailEnabled) {
+            switch (emailProviderName.toLowerCase()) {
+                case "smtp":
+                    emailProvider = smtpMailProvider;
+                    break;
+                case "azure":
+                    emailProvider = azureMailProvider;
+                    break;
+                default:
+                    throw new EmailException("Invalid Email Provider", null);
             }
-
-            emailSender.send(message);
-        } catch (Exception e) {
-            throw new EmailException("Something went wrong while sending the email.", e);
+            System.out.println("Selected provider: " + emailProvider.getClass().getSimpleName());
         }
     }
 
@@ -119,7 +112,12 @@ public class EmailServiceImpl implements EmailService {
 
         // an email should be created, so process for email
         String content = getProcessedTemplate(user, email);
-        sendHtmlEmail(user, email.getSubject(), content, attachments);
+
+        // not enabled
+        if (!emailEnabled) return;
+
+        // send mail using the set email provider
+        emailProvider.sendEmail(user, email.getSubject(), content, attachments);
 
     }
 
@@ -543,6 +541,4 @@ public class EmailServiceImpl implements EmailService {
     record EmailAsset(String emailUrl, String contentType) {
     }
 
-    record EmailAttachment(String name, InputStreamSource attachment, String contentType) {
-    }
 }

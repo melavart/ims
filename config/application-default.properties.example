@@ -1,15 +1,45 @@
+# Change the following values with your own credentials
+# Use the values in config/application-default.properties.example for development
+
+# Port the server will use to host the website
+server.port=8080
 
 # Use a MariaDB database
-spring.datasource.url=jdbc:mariadb://hostname/your_database
-spring.datasource.username=ps-inventory-system
-spring.datasource.password=
+spring.datasource.url=jdbc:mariadb://185.240.242.187:3306/s12084_inventory_system
+spring.datasource.username=u12084_gIlfDuI91O
+spring.datasource.password=q=IbRo53593+th6TKztD2.3m
 
-# UT Email settings
-#spring.mail.host=smtp-mail.outlook.com
-#spring.mail.username=lab-ps-eemcs@utwente.nl
-#spring.mail.password=
-#spring.mail.properties.mail.transport.protocol=smtp
-#spring.mail.properties.mail.smtp.port=587
-#spring.mail.properties.mail.smtp.auth=true
-#spring.mail.properties.mail.smtp.starttls.enable=true
-#spring.mail.properties.mail.smtp.starttls.required=true
+
+# web address of the server, used for emails to point to the right place
+# The address should NOT end with a /
+web.address=http://localhost:8080
+
+# Email provider settings
+spring.mail.enabled=false
+# the email provider to use: smtp, azure
+spring.mail.provider=smtp
+# username should always be provided for both options
+spring.mail.username=ps-inventory-system
+
+# SMTP settings
+spring.mail.host=example.com
+spring.mail.password=pass
+spring.mail.properties.mail.transport.protocol=smtp
+spring.mail.properties.mail.smtp.port=25
+spring.mail.properties.mail.smtp.auth=true
+spring.mail.properties.mail.smtp.starttls.enable=true
+spring.mail.properties.mail.smtp.starttls.required=true
+
+# AZURE Settings
+microsoft.azure.client-id=clientid
+microsoft.azure.tenant-id=tenantid
+microsoft.azure.client-secret=yoursecret
+
+# return reminder settings
+# Execute the return reminders every day at 9:00
+inventory.return-reminder.cron=0 0 9 * * *
+# Time zone
+inventory.return-reminder.zone=Europe/Amsterdam
+# Day of the week a complete overview of all borrowed items due in the next two weeks will be sent
+# Set to 0 to disable, 1=monday, 2=tuesday, ..., 7=sunday
+inventory.return-reminder.overview-day=1
