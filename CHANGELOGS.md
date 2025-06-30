@@ -1,5 +1,10 @@
 # Changelogs
 
+## v1.0.3
+**Release Date:** 30-06-2025
+
+- Implemented the Microsoft Azure GraphAPI email client
+
 ## v1.0.2
 **Release Date:** 24-06-2025
 

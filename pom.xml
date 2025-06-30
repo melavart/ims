@@ -10,7 +10,7 @@
     </parent>
     <groupId>nl.utwente.ps</groupId>
     <artifactId>inventory</artifactId>
-    <version>1.0.2</version>
+    <version>1.0.3</version>
     <name>inventory</name>
     <description>Inventory System for Pervasive System&apos;s</description>
     <url/>
